@@ -1,9 +1,14 @@
 package server
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"image"
+	_ "image/gif"  // avatar formats, for avatarPNG
+	_ "image/jpeg" // (the same)
+	"image/png"
 	"io"
 	"net/http"
 	"os"
@@ -12,6 +17,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	_ "golang.org/x/image/webp" // (the same)
 )
 
 const (
@@ -310,10 +317,50 @@ func (s *Server) media(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	if r.URL.Query().Get("as") == "png" && strings.HasPrefix(key, "avatars/") {
+		avatarPNG(w, f)
+		return
+	}
 	// Keys are content hashes, so files never change.
 	w.Header().Set("Content-Type", ct)
 	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	http.ServeContent(w, r, "", st.ModTime(), f) // supports Range requests for audio seeking
+}
+
+// maxAvatarSide bounds what avatarPNG decodes: a small file can declare a huge image.
+const maxAvatarSide = 2048
+
+// avatarPNG serves an uploaded avatar as a PNG, for link preview images: their
+// renderer can't draw WebP, the format the web app uploads. A picture that can't
+// be converted (too large, animated WebP) is a 415, and the preview shows the
+// judge's initial.
+func avatarPNG(w http.ResponseWriter, f io.ReadSeeker) {
+	unsupported := func() {
+		writeErr(w, http.StatusUnsupportedMediaType, "bad_type", "This image can't be converted to PNG.")
+	}
+	cfg, _, err := image.DecodeConfig(f)
+	if err != nil || cfg.Width > maxAvatarSide || cfg.Height > maxAvatarSide {
+		unsupported()
+		return
+	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		unsupported()
+		return
+	}
+	img, _, err := image.Decode(f)
+	if err != nil {
+		unsupported()
+		return
+	}
+	var out bytes.Buffer
+	if err := png.Encode(&out, img); err != nil {
+		unsupported()
+		return
+	}
+	w.Header().Set("Content-Type", "image/png")
+	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	_, _ = w.Write(out.Bytes())
 }

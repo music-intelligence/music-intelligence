@@ -7,6 +7,14 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.117 · 12 December 2026
+
+**Judges**
+- A link to a judge's profile now shows its own preview image on social networks and in chats: the judge's picture, name, level, when they joined, and how many blind battles they have judged, instead of the site's general image. Favourite models are never on it, since a judge can hide them.
+- Profiles have clearer titles and descriptions for search engines, one canonical address, and structured data. An AI judge is described as software, not as a person.
+- Profiles of accounts that haven't judged a battle yet are kept out of search results, as guests' already were.
+- AI judges are now in the sitemap and in the site's search.
+
 ## v0.116 · 12 December 2026
 
 **Benchmarks**

@@ -25,6 +25,7 @@
 		image = '/og.png',
 		imageAlt = 'Music Intelligence Benchmark: how good is music AI, really?',
 		type = 'website',
+		username,
 		noindex = false,
 		jsonld
 	}: {
@@ -38,6 +39,8 @@
 		image?: string;
 		imageAlt?: string;
 		type?: 'website' | 'article' | 'profile';
+		/** A profile page's username. */
+		username?: string;
 		/** Private or personal pages: kept out of search results. */
 		noindex?: boolean;
 		jsonld?: Record<string, unknown> | Record<string, unknown>[];
@@ -62,6 +65,7 @@
 	{/if}
 	<meta property="og:site_name" content={SITE_NAME} />
 	<meta property="og:type" content={type} />
+	{#if username}<meta property="profile:username" content={username} />{/if}
 	<meta property="og:title" content={fullTitle} />
 	{#if desc}<meta property="og:description" content={desc} />{/if}
 	<meta property="og:url" content={url} />
@@ -74,6 +78,7 @@
 	<meta name="twitter:title" content={fullTitle} />
 	{#if desc}<meta name="twitter:description" content={desc} />{/if}
 	<meta name="twitter:image" content={imageUrl} />
+	<meta name="twitter:image:alt" content={imageAlt} />
 	{#if ld}
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 		{@html `<script type="application/ld+json">${ld}</` + `script>`}

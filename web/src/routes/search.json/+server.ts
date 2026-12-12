@@ -90,7 +90,7 @@ export async function GET({ fetch }) {
 	}
 
 	for (const j of d.judges.filter((j) => j.battles > 0)) {
-		items.push({ kind: 'judge', title: j.username, href: `/u/${j.username}`, sub: `Judge · ${j.battles} battle${j.battles === 1 ? '' : 's'}`, terms: 'judge' });
+		items.push({ kind: 'judge', title: j.username, href: `/u/${j.username}`, sub: `${j.ai ? 'AI judge' : 'Judge'} · ${j.battles} battle${j.battles === 1 ? '' : 's'}`, terms: j.ai ? `ai judge ${j.note ?? ''}` : 'judge' });
 	}
 
 	for (const doc of __MIB_SPEC_DOCS__) {

@@ -7,6 +7,7 @@
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import Ago from '#lib/components/Ago.svelte';
 	import { battleHref } from '#lib/api.ts';
+	import { indexable, judgeKind, judgeSummary, listened } from '#lib/judge.ts';
 	import { page } from '$app/state';
 	let { data } = $props();
 	const u = $derived(data.user);
@@ -27,25 +28,46 @@
 	const vis = $derived(u.tasteVisibility);
 	const VERDICT: Record<string, string> = { a: 'A better', b: 'B better', tie: 'About the same', both_bad: 'Both bad' };
 	const older = $derived(page.url.searchParams.has('before'));
-	/** 3 h 25 min, or 42 min under an hour. */
-	const listened = (secs: number) => {
-		const m = Math.floor(secs / 60);
-		return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
-	};
+	const kind = $derived(judgeKind(u));
+	/** Structured data: a person's profile page; an AI judge is software, not a person. */
+	const ld = $derived.by(() => {
+		const url = `${page.url.origin}/u/${u.username}`;
+		const image = u.avatarUrl ? { image: new URL(u.avatarUrl, page.url.origin).href } : {};
+		const about = { '@id': `${url}#judge`, name: `@${u.username}`, alternateName: u.username, url, ...image, ...(u.bio ? { description: u.bio } : {}) };
+		const base = { '@context': 'https://schema.org', url, name: `@${u.username}`, dateCreated: u.createdAt };
+		if (u.kind === 'service')
+			return { ...base, '@type': 'WebPage', mainEntity: { '@type': 'SoftwareApplication', applicationCategory: 'AI judge', ...about, ...(u.note ? { alternateName: u.note } : {}) } };
+		return {
+			...base,
+			'@type': 'ProfilePage',
+			mainEntity: {
+				'@type': 'Person',
+				...about,
+				identifier: u.username,
+				...(u.links.length ? { sameAs: u.links } : {}),
+				agentInteractionStatistic: { '@type': 'InteractionCounter', interactionType: 'https://schema.org/VoteAction', userInteractionCount: u.votes }
+			}
+		};
+	});
 </script>
 
 <Seo
-	title="@{u.username}"
+	title="@{u.username}, {u.kind === 'service' ? 'AI judge' : u.kind === 'guest' ? 'guest judge' : 'judge of music AI'}"
 	type="profile"
-	description={u.bio || `@${u.username}, a judge on the Music Intelligence Benchmark: level, achievements and musical taste from blind votes.`}
-	noindex={u.kind === 'guest'}
+	username={u.username}
+	path="/u/{u.username}"
+	description={judgeSummary(u)}
+	image="/og/u/{u.username}.png"
+	imageAlt="@{u.username}, {kind} on the Music Intelligence Benchmark: level {u.xp.level}, {u.votes} battle{u.votes === 1 ? '' : 's'} judged"
+	noindex={!indexable(u)}
+	jsonld={indexable(u) ? ld : undefined}
 />
 
 <div class="wrap page">
 	<div class="head">
 		<Avatar username={u.username} url={u.avatarUrl} size={112} />
 		<div>
-			<p class="eyebrow">{u.kind === 'service' ? 'AI judge' : u.kind === 'guest' ? 'Guest judge' : 'Judge'}</p>
+			<p class="eyebrow">{kind}</p>
 			<h1>@{u.username}</h1>
 			<p class="mono muted">
 				Joined {new Date(u.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })} · {u.votes} vote{u.votes === 1 ? '' : 's'}{#if u.listenedS >= 60}<span title="Time spent listening in the battles {mine ? 'you' : 'they'} voted on">{` · ${listened(u.listenedS)} listening`}</span>{/if}

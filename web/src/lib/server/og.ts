@@ -1,4 +1,4 @@
-// Link preview images (Open Graph, 1200 × 630) for model and maker pages, in the
+// Link preview images (Open Graph, 1200 × 630) for model, maker and judge pages, in the
 // style of the site's own og.png: drawn with satori (layout to SVG) and resvg
 // (SVG to PNG) on the server, from the same catalog data the pages show.
 // Node's type definitions aren't installed (as in vite.config.ts); this file runs in Node.
@@ -54,7 +54,7 @@ function logoData(file?: string | null): string | null {
 	return null;
 }
 
-function base64(b: Uint8Array) {
+export function base64(b: Uint8Array) {
 	let s = '';
 	for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
 	return btoa(s);
@@ -87,6 +87,8 @@ export interface Card {
 	eyebrow: string;
 	name: string;
 	logo?: string | null;
+	/** A judge's round picture instead of a logo: their image as a data URL, or their initial on their colour. */
+	avatar?: { url: string | null; data: string | null; initial: string; hue: number };
 	/** One line under the name: what it is. */
 	facts: string[];
 	/** The headline result, in the signal colour; or a muted note when there is none. */
@@ -94,6 +96,16 @@ export interface Card {
 	note?: string;
 	/** The site's domain, bottom right (platforms show the full link themselves). */
 	address: string;
+}
+
+function avatarNode(a: NonNullable<Card['avatar']>): Node {
+	const round = { width: 148, height: 148, flexShrink: 0, borderRadius: 74, overflow: 'hidden' };
+	if (a.data) return h('div', round, { type: 'img', props: { src: a.data, width: 148, height: 148, style: { objectFit: 'cover' } } });
+	return h(
+		'div',
+		{ ...round, alignItems: 'center', justifyContent: 'center', backgroundColor: `hsl(${a.hue}, 55%, 45%)`, color: '#ffffff', fontFamily: 'Instrument Serif', fontSize: 76, lineHeight: 1 },
+		a.initial
+	);
 }
 
 function layout(c: Card): Node {
@@ -127,7 +139,7 @@ function layout(c: Card): Node {
 			h(
 				'div',
 				{ alignItems: 'center', gap: 36 },
-				logo
+				c.avatar ? avatarNode(c.avatar) : logo
 					? h(
 							'div',
 							{
@@ -143,7 +155,7 @@ function layout(c: Card): Node {
 							{ type: 'img', props: { src: logo, width: vector ? 100 : 132, height: vector ? 100 : 132, style: { objectFit: 'contain' } } }
 						)
 					: null,
-				h('div', { fontFamily: 'Instrument Serif', fontSize: size, lineHeight: 1.02, maxWidth: logo ? 860 : 1040 }, c.name)
+				h('div', { fontFamily: 'Instrument Serif', fontSize: size, lineHeight: 1.02, maxWidth: logo || c.avatar ? 850 : 1040 }, c.name)
 			),
 			c.facts.length ? h('div', { fontSize: 30, color: C.ink2 }, c.facts.join('  ·  ')) : null
 		),
@@ -162,7 +174,8 @@ function layout(c: Card): Node {
 const cache = new Map<string, Uint8Array>();
 
 export async function render(card: Card): Promise<Uint8Array> {
-	const key = JSON.stringify(card);
+	// An avatar's address names its content, so the picture itself stays out of the key.
+	const key = JSON.stringify({ ...card, avatar: card.avatar && { ...card.avatar, data: !!card.avatar.data } });
 	const hit = cache.get(key);
 	if (hit) return hit;
 	await setup();

@@ -1,7 +1,8 @@
 <script lang="ts">
 	// User avatar: the uploaded image, or a deterministic coloured initial.
+	import { avatarHue } from '#lib/judge.ts';
 	let { username, url = null, size = 36 }: { username: string; url?: string | null; size?: number } = $props();
-	const hue = $derived([...username].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7));
+	const hue = $derived(avatarHue(username));
 </script>
 
 {#if url}

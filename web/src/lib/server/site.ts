@@ -10,7 +10,8 @@ export interface SiteData {
 	boards: { family: Family; board: FamilyBoard | null }[];
 	catalog: CatalogEntry[];
 	vendors: Vendor[];
-	judges: JudgeRow[];
+	/** People and AI judges with a profile. */
+	judges: (JudgeRow & { ai: boolean })[];
 }
 
 /** Everything public, fetched once per request. Missing parts are left empty, so a
@@ -22,7 +23,7 @@ export async function siteData(f: Fetch): Promise<SiteData> {
 		safe(api<{ family: Family; board: FamilyBoard | null }[]>('/leaderboards', {}, f), []),
 		safe(api<{ entries: CatalogEntry[] }>('/catalog', {}, f).then((c) => c.entries), []),
 		safe(api<Vendor[]>('/vendors', {}, f), []),
-		safe(api<{ people: JudgeRow[] }>('/judges?period=all', {}, f).then((j) => j.people ?? []), [])
+		safe(api<{ people: JudgeRow[]; ai: JudgeRow[] }>('/judges?period=all', {}, f).then((j) => [...(j.people ?? []).map((x) => ({ ...x, ai: false })), ...(j.ai ?? []).map((x) => ({ ...x, ai: true }))]), [])
 	]);
 	return { families, boards, catalog, vendors, judges };
 }

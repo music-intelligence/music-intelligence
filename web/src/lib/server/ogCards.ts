@@ -1,7 +1,8 @@
-// What a model's or maker's preview image says, from the catalog: the same facts
+// What a model's, maker's or judge's preview image says, from the catalog: the same facts
 // its page leads with (what it is, open or closed, its best blind-battle result).
-import { api, type CatalogEntry, type Family, type Vendor } from '#lib/api.ts';
-import type { Card } from './og.ts';
+import { api, ApiError, type CatalogEntry, type Family, type Me, type Vendor } from '#lib/api.ts';
+import { avatarHue, battlesJudged, judgeKind, listened } from '#lib/judge.ts';
+import { base64, type Card } from './og.ts';
 
 type Fetch = typeof fetch;
 const KIND: Record<string, string> = { model: 'Model', app: 'App', plugin: 'Plugin', library: 'Library' };
@@ -56,6 +57,34 @@ export async function vendorCard(f: Fetch, id: string, host: string): Promise<Ca
 		facts: [`${mine.length} ${mine.length === 1 ? 'entry' : 'entries'} in the catalog`, ...(open ? [`${open} open weights`] : [])],
 		highlight: top ? `${top[0].name}: #${top[1]![1].rank} in ${title.get(top[1]![0]) ?? top[1]![0]}` : undefined,
 		note: mine.some((e) => e.benchmarked.length) ? 'Being benchmarked in blind listening battles' : 'Not benchmarked yet',
+		address: host
+	};
+}
+
+/** An uploaded avatar as a data URL; null (the initial is drawn instead) when there is none or it can't be
+ * converted. Asked for as PNG: avatars are mostly WebP, which resvg leaves blank. */
+async function avatarData(f: Fetch, url: string | null): Promise<string | null> {
+	if (!url) return null;
+	const res = await f(`${url}?as=png`).catch(() => null);
+	if (!res?.ok || res.headers.get('content-type') !== 'image/png') return null;
+	return `data:image/png;base64,${base64(new Uint8Array(await res.arrayBuffer()))}`;
+}
+
+/** Only what everyone sees on the profile: never their favourite models, which a judge can hide. */
+export async function judgeCard(f: Fetch, username: string, host: string): Promise<Card | null> {
+	const u = await api<Me>(`/users/${encodeURIComponent(username)}`, {}, f).catch((e) => {
+		if (e instanceof ApiError && e.status === 404) return null;
+		throw e;
+	});
+	if (!u) return null;
+	const joined = new Date(u.createdAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+	return {
+		eyebrow: u.kind === 'service' && u.note ? `AI judge · ${u.note.length > 36 ? `${u.note.slice(0, 35)}…` : u.note}` : judgeKind(u),
+		name: `@${u.username}`,
+		avatar: { url: u.avatarUrl, data: await avatarData(f, u.avatarUrl), initial: u.username.slice(0, 1).toUpperCase(), hue: avatarHue(u.username) },
+		facts: [`Level ${u.xp.level}: ${u.xp.title}`, `Joined ${joined}`],
+		highlight: u.votes ? [battlesJudged(u), ...(u.listenedS >= 60 ? [`${listened(u.listenedS)} listening`] : [])].join(' · ') : undefined,
+		note: 'Judges music AI in blind listening battles',
 		address: host
 	};
 }
