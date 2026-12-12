@@ -83,7 +83,8 @@ export async function judgeCard(f: Fetch, username: string, host: string): Promi
 		name: `@${u.username}`,
 		avatar: { url: u.avatarUrl, data: await avatarData(f, u.avatarUrl), initial: u.username.slice(0, 1).toUpperCase(), hue: avatarHue(u.username) },
 		facts: [`Level ${u.xp.level}: ${u.xp.title}`, `Joined ${joined}`],
-		highlight: u.votes ? [battlesJudged(u), ...(u.listenedS >= 60 ? [`${listened(u.listenedS)} listening`] : [])].join(' · ') : undefined,
+		// Short enough for one line beside the address; without listening time there is room for "judged".
+		highlight: !u.votes ? undefined : u.listenedS >= 60 ? `${battlesJudged(u).replace(/ judged$/, '')} · ${listened(u.listenedS)} listening` : battlesJudged(u),
 		note: 'Judges music AI in blind listening battles',
 		address: host
 	};

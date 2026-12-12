@@ -7,6 +7,11 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.118 · 12 December 2026
+
+**Judges**
+- On a judge's preview image, the battles and listening time now fit on one line.
+
 ## v0.117 · 12 December 2026
 
 **Judges**
