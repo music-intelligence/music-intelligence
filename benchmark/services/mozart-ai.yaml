@@ -11,21 +11,40 @@ description: Mozart AI’s own service for its models. What each model can do, a
 access:
   - web
   - mobile
+  - api
+  - mcp
+links:
+  - label: Developer API
+    url: https://mozartai.com/developers
+    type: docs
+  - label: MCP server
+    url: https://mozartai.com/developers/mcp
+    type: docs
+note: >-
+  Its API and MCP server (api.mozartai.com/mcp) run Hans 2.0 only; Hans 1.0 is in its apps. Songs through the MCP
+  spend plan credits (Creator or above) or API credits.
 verified: 2026-12-15
 offers:
   - model: mozart-ai/hans-1.0
     access:
       - web
       - mobile
-    status: available
     official: true
     url: https://mozartai.com/
     source: https://mozartai.com/
   - model: mozart-ai/hans-2.0
+    name: hans-2
     access:
       - web
       - mobile
-    status: available
+      - api
+      - mcp
     official: true
-    url: https://mozartai.com/blog/hans-2
-    source: https://mozartai.com/blog/hans-2
+    price:
+      amount: 0.071
+      currency: USD
+      per: song
+      note: >-
+        Through the API, $0.071 to $0.091 a song by plan, from $20 a month for 220 songs.
+    url: https://mozartai.com/developers
+    source: https://mozartai.com/developers

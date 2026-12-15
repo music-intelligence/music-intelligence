@@ -14,10 +14,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/music-intelligence/music-intelligence-benchmark/api/internal/ratings"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/music-intelligence/music-intelligence-benchmark/api/internal/ratings"
 )
 
 type Config struct {
@@ -31,8 +31,8 @@ type Config struct {
 	CookieSecure  bool
 	// OAuth apps for signing in with GitHub, Google and Spotify, by provider id;
 	// a provider without keys shows no button.
-	Social map[string]ProviderKeys
-	SessionTTL    time.Duration
+	Social     map[string]ProviderKeys
+	SessionTTL time.Duration
 	// Jobs runs the background job queue (rating votes) in this process.
 	Jobs bool
 }

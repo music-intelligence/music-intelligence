@@ -31,43 +31,48 @@ offers:
   - model: google/lyria-3.5
     name: google/lyria-3.5
     url: https://replicate.com/google/lyria-3.5
-    status: available
     source: https://replicate.com/google/lyria-3.5
   - model: google/lyria-3-pro
     name: google/lyria-3-pro
     url: https://replicate.com/google/lyria-3-pro
-    status: available
     source: https://replicate.com/google/lyria-3-pro
   - model: minimax/music-2.6
     name: minimax/music-2.6
     url: https://replicate.com/minimax/music-2.6
-    status: available
     source: https://replicate.com/minimax/music-2.6
   - model: minimax/music-2.5
     name: minimax/music-2.5
     url: https://replicate.com/minimax/music-2.5
-    status: available
     source: https://replicate.com/minimax/music-2.5
   - model: stability/stable-audio-2.5
     name: stability-ai/stable-audio-2.5
     url: https://replicate.com/stability-ai/stable-audio-2.5
-    status: available
     source: https://replicate.com/stability-ai/stable-audio-2.5
   - model: meta/musicgen
     name: meta/musicgen
     url: https://replicate.com/meta/musicgen
-    status: available
-    price: "About $0.037 a run (varies with input)"
+    price:
+      amount: 0.037
+      currency: USD
+      per: run
+      approx: true
     source: https://replicate.com/meta/musicgen
   - model: riffusion/riffusion-original
     name: riffusion/riffusion
     url: https://replicate.com/riffusion/riffusion
-    status: available
-    price: "About $0.048 a run (varies with input)"
+    price:
+      amount: 0.048
+      currency: USD
+      per: run
+      approx: true
     source: https://replicate.com/riffusion/riffusion
   - model: meta/demucs
     name: ryan5453/demucs
     url: https://replicate.com/ryan5453/demucs
-    status: available
-    price: "About $0.0038 a run (varies with input); a community deployment"
+    price:
+      amount: 0.0038
+      currency: USD
+      per: run
+      approx: true
+      note: "A community deployment."
     source: https://replicate.com/ryan5453/demucs

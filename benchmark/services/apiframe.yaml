@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: apiframe
+name: Apiframe
+url: https://apiframe.ai/
+kinds:
+  - aggregator
+description: One API and credit balance for several music models through one endpoint (POST
+  /v2/music/generate), chosen by a model field, plus a web studio.
+access:
+  - api
+  - web
+pricing:
+  model: credits
+  summary: Credits per generation, set per model.
+  source: https://apiframe.ai/docs/pricing
+  as_of: 2026-12-15
+links:
+  - label: Music docs
+    url: https://apiframe.ai/docs/music
+    type: docs
+  - label: Credit costs
+    url: https://apiframe.ai/docs/pricing
+    type: pricing
+note: Apiframe also offers Udio (9 to 35 credits by length), Producer (6 credits) and ElevenLabs Music (9 to
+  94 credits by length) without naming versions, and Mureka 7.6, 8 and O2 and Suno V4, V4.5+ and V4.5 All,
+  which are not in the catalog.
+verified: 2026-12-15
+offers:
+  - model: suno/v4.5
+    name: suno, model_version V4_5
+    status: advertised
+    price:
+      amount: 11
+      currency: credits
+      per: generation
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://apiframe.ai/docs/music/suno
+  - model: suno/v5
+    name: suno, model_version V5
+    status: advertised
+    price:
+      amount: 11
+      currency: credits
+      per: generation
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://apiframe.ai/docs/music/suno
+  - model: suno/v5.5
+    name: suno, model_version V5_5
+    status: advertised
+    price:
+      amount: 11
+      currency: credits
+      per: generation
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://apiframe.ai/docs/music/suno
+  - model: mureka/v9
+    name: mureka, model_version mureka-9
+    price:
+      amount: 6
+      currency: credits
+      per: generation
+      note: Each call returns two songs.
+    source: https://apiframe.ai/docs/music/mureka
+  - model: google/lyria-3-clip
+    name: Lyria 3 Clip
+    price:
+      amount: 5
+      currency: credits
+      per: generation
+    source: https://apiframe.ai/docs/pricing
+  - model: google/lyria-3-pro
+    name: Lyria 3 Pro
+    price:
+      amount: 10
+      currency: credits
+      per: generation
+    source: https://apiframe.ai/docs/pricing

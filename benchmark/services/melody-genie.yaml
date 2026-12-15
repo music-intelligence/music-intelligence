@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: melody-genie
+name: Melody Genie
+url: https://melodygenie.app/
+kinds:
+  - app
+description: A songwriting suite that writes lyrics from reusable “Style DNA” presets and then makes full song
+  audio from them.
+access:
+  - web
+  - mcp
+pricing:
+  model: credits
+  free: true
+  summary: 14 free credits a month (up to 3 songs).
+  source: https://melodygenie.app/pricing
+  as_of: 2026-12-15
+note: It speaks of “seven music models” but its home, pricing and Style DNA pages name none, so no catalog
+  model is matched yet.
+verified: 2026-12-15
+offers: []

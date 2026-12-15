@@ -6,6 +6,7 @@ provider: ElevenLabs
 weights: closed
 url: https://elevenlabs.io/music
 access: official hosted MCP server and API
+service: elevenlabs
 configurations:
   - id: default
     description: Default settings; record exact model version and options at generation time.

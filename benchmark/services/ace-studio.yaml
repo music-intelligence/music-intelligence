@@ -18,7 +18,6 @@ offers:
   - model: ace-studio/ace-music-v1-flash
     access:
       - desktop
-    status: available
     official: true
     url: https://github.com/ACE-Music/ACE-Music-V1-Flash
     source: https://github.com/ACE-Music/ACE-Music-V1-Flash
@@ -27,7 +26,6 @@ offers:
       - web
       - api
       - mcp
-    status: available
     official: true
     url: https://acemusic.ai/acemusic-v1-1-preview/
     source: https://acemusic.ai/acemusic-v1-1-preview/
@@ -36,14 +34,12 @@ offers:
       - web
       - api
       - mcp
-    status: available
     official: true
     url: https://acemusic.ai/acemusic-v1/
     source: https://acemusic.ai/acemusic-v1/
   - model: ace-studio/ace-step-1.5-xl-hosted
     access:
       - web
-    status: available
     official: true
     url: https://acemusic.ai/help/articles/choose-an-ace-music-model/
     source: https://acemusic.ai/help/articles/choose-an-ace-music-model/

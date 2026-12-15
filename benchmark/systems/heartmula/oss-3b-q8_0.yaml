@@ -8,6 +8,7 @@ provider: MuLa Labs
 weights: open
 url: https://huggingface.co/themindstudio/HeartMuLa-GGUF
 access: local inference
+service: audio-cpp
 licence: Apache-2.0 (code and weights)
 description: >-
   The happy-new-year checkpoint of HeartMuLa-oss-3B, with HeartCodec, packed

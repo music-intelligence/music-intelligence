@@ -6,6 +6,7 @@ provider: Suno
 weights: closed
 url: https://suno.com
 access: official MCP server (beta) and web app
+service: suno
 configurations:
   - id: default
     description: Default settings; record exact model version and options at generation time.

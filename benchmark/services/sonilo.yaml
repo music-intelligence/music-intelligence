@@ -16,7 +16,6 @@ offers:
   - model: sonilo/v1.0
     access:
       - web
-    status: available
     official: true
     url: https://sonilo.com/news/sonilo-v1-1
     source: https://sonilo.com/news/sonilo-v1-1
@@ -24,7 +23,6 @@ offers:
     access:
       - web
       - api
-    status: available
     official: true
     url: https://sonilo.com/news/sonilo-v1-1
     source: https://sonilo.com/news/sonilo-v1-1

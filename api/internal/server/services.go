@@ -32,11 +32,16 @@ type offer struct {
 	Capabilities []string        `json:"capabilities"`
 	Logo         *string         `json:"logo"`
 	Meta         json.RawMessage `json:"meta"`
+	// MIB's systems that generate this model through this service: the offer is tested.
+	TestedBy []string `json:"testedBy"`
 }
+
+// testedBy: the systems that generate an offer's model through its service.
+const testedBy = `COALESCE(ARRAY(SELECT y.id FROM systems y WHERE y.model_id = o.model_id AND y.meta->>'service' = o.service_id ORDER BY y.id), '{}')`
 
 const offerSelect = `SELECT o.service_id, m.id, m.name, v.id, v.name, m.weights, m.meta->>'series',
 		COALESCE(ARRAY(SELECT jsonb_array_elements_text(m.meta->'capabilities')), '{}'),
-		coalesce(m.meta->>'logo', v.meta->>'logo'), o.meta
+		coalesce(m.meta->>'logo', v.meta->>'logo'), o.meta, ` + testedBy + `
 	FROM service_offers o JOIN models m ON m.id = o.model_id JOIN vendors v ON v.id = m.vendor_id`
 
 func (s *Server) offers(ctx context.Context, where string, arg any) ([]offer, error) {
@@ -48,7 +53,7 @@ func (s *Server) offers(ctx context.Context, where string, arg any) ([]offer, er
 	out := []offer{}
 	for rows.Next() {
 		var o offer
-		if err := rows.Scan(&o.Service, &o.Model, &o.ModelName, &o.Vendor, &o.VendorName, &o.Weights, &o.Series, &o.Capabilities, &o.Logo, &o.Meta); err != nil {
+		if err := rows.Scan(&o.Service, &o.Model, &o.ModelName, &o.Vendor, &o.VendorName, &o.Weights, &o.Series, &o.Capabilities, &o.Logo, &o.Meta, &o.TestedBy); err != nil {
 			return nil, err
 		}
 		out = append(out, o)
@@ -133,15 +138,18 @@ type modelService struct {
 	Logo  *string         `json:"logo"`
 	Offer json.RawMessage `json:"offer"`
 	// The service's own access, when the offer names none.
-	Access json.RawMessage `json:"access"`
+	Access   json.RawMessage `json:"access"`
+	TestedBy []string        `json:"testedBy"`
+	// Free software: no price to record.
+	Free bool `json:"free"`
 }
 
 func (s *Server) modelServices(ctx context.Context, id string) ([]modelService, error) {
 	rows, err := s.db.Query(ctx, `SELECT s.id, s.name, coalesce(s.meta->'kinds', '[]'), coalesce(s.meta->>'logo', v.meta->>'logo'),
-			o.meta, coalesce(s.meta->'access', '[]')
+			o.meta, coalesce(s.meta->'access', '[]'), `+testedBy+`, coalesce(s.meta->'pricing'->>'model' = 'free', false)
 		FROM service_offers o JOIN services s ON s.id = o.service_id LEFT JOIN vendors v ON v.id = s.meta->>'vendor'
 		WHERE o.model_id = $1
-		ORDER BY (s.meta->'kinds' ? 'official') DESC, (o.meta->>'status' = 'removed'), lower(s.name)`, id)
+		ORDER BY (s.meta->'kinds' ? 'official') DESC, coalesce(o.meta->>'status' = 'removed', false), lower(s.name)`, id)
 	if err != nil {
 		return nil, err
 	}
@@ -149,7 +157,7 @@ func (s *Server) modelServices(ctx context.Context, id string) ([]modelService, 
 	out := []modelService{}
 	for rows.Next() {
 		var x modelService
-		if err := rows.Scan(&x.ID, &x.Name, &x.Kinds, &x.Logo, &x.Offer, &x.Access); err != nil {
+		if err := rows.Scan(&x.ID, &x.Name, &x.Kinds, &x.Logo, &x.Offer, &x.Access, &x.TestedBy, &x.Free); err != nil {
 			return nil, err
 		}
 		out = append(out, x)

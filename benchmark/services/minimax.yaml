@@ -15,14 +15,12 @@ offers:
   - model: minimax/music-2.6
     access:
       - api
-    status: available
     official: true
     url: https://platform.minimax.io/docs/api-reference/music-generation
     source: https://platform.minimax.io/docs/api-reference/music-generation
   - model: minimax/music3
     access:
       - api
-    status: available
     official: true
     url: https://huggingface.co/MiniMaxAI/MiniMax-Music3
     source: https://huggingface.co/MiniMaxAI/MiniMax-Music3

@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: raomusic
+name: RaoMusic
+url: https://www.raomusic.com/
+kinds:
+  - aggregator
+  - app
+description: A web song studio with seven engines and one credit wallet, plus a free model of its own. It says
+  it reaches most engines through third-party API providers and ElevenLabs through its official API.
+access:
+  - web
+  - mcp
+pricing:
+  model: mixed
+  free: true
+  summary: "Free: 50 credits a month and 2 free songs a day; plans from $9 a month (1,000 credits) and credit packs."
+  source: https://www.raomusic.com/pricing
+  as_of: 2026-12-15
+links:
+  - label: Models
+    url: https://www.raomusic.com/ai-music-models
+    type: docs
+  - label: Pricing
+    url: https://www.raomusic.com/pricing
+    type: pricing
+note: It also offers “ACE Music”, built on ACE-Step 1.5 without a named checkpoint (from 10 credits), and Rao
+  Free, its own model, whose engine it does not name.
+verified: 2026-12-15
+offers:
+  - model: suno/v6
+    name: Suno v6
+    status: advertised
+    price:
+      amount: 20
+      currency: credits
+      per: generation
+      note: 20 to 30 credits; 2 songs a run.
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://www.raomusic.com/ai-music-models
+  - model: google/lyria-3.5
+    name: Google Lyria 3.5
+    price:
+      amount: 20
+      currency: credits
+      per: generation
+      note: From 20 credits.
+    source: https://www.raomusic.com/
+  - model: mureka/v9.5
+    name: Mureka 9.5
+    price:
+      amount: 20
+      currency: credits
+      per: generation
+      note: 20 to 40 credits by version.
+    source: https://www.raomusic.com/ai-music-models
+  - model: mureka/v9
+    name: Mureka 9
+    price:
+      amount: 20
+      currency: credits
+      per: generation
+      note: 20 to 40 credits by version.
+    source: https://www.raomusic.com/ai-music-models
+  - model: minimax/music3
+    name: MiniMax Music 3.0
+    price:
+      amount: 40
+      currency: credits
+      per: song
+    source: https://www.raomusic.com/ai-music-models
+  - model: m-a-p/yue2
+    name: YuE 2 (3B)
+    price:
+      amount: 30
+      currency: credits
+      per: song
+    source: https://www.raomusic.com/ai-music-models
+  - model: elevenlabs/eleven-music-v2.5
+    name: ElevenLabs Music v2.5
+    price:
+      amount: 40
+      currency: credits
+      per: minute
+    source: https://www.raomusic.com/ai-music-models
+  - model: elevenlabs/eleven-music-v2
+    name: ElevenLabs Music v2
+    price:
+      amount: 40
+      currency: credits
+      per: minute
+    source: https://www.raomusic.com/ai-music-models

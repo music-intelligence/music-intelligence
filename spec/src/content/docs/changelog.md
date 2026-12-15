@@ -7,6 +7,22 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.129 · 15 December 2026
+
+**Services**
+- 16 more services, 39 in all, each checked against its own docs:
+  - API aggregators: Apiframe, Kie.ai, OpenRouter, AI/ML API, APIMax, Muapi.
+  - Platforms: Runware, WaveSpeedAI, Tencent Cloud TokenHub.
+  - Music web apps: RaoMusic, MeloLab, Melody Genie, ListenHub.
+  - Local runtimes: audio.cpp, Remiqora, audio.cpp WebUI.
+- Each offer now says how sure MIB is that the service runs the model:
+  - **documented**: the service's docs name this exact model and version;
+  - **advertised**: claimed, but with no version MIB can match, or reached in a way the service doesn't explain, like every third-party Suno API, since Suno has no public developer API;
+  - **tested**: MIB itself generates the model through the service. A system names the service it runs through, and the offer turns tested by itself. 13 offers are tested so far, among them Suno through its MCP, YuE2, HeartMuLa and MiniMax Music 3 through audio.cpp, and Lyria 3.5 through Flow Music.
+- Prices are stored as an amount and a unit (per song, generation, run, minute or second; dollars or the service's credits) with conditions, and the grid has a Prices view that lines them up model by model. The service list no longer crowds prices into model names.
+- Vocuno lists the versions its model picker shows. Mozart AI's Hans 2.0 shows its API and MCP, with the API price per song. Suno's entry says how its MCP works. fal.ai notes both of its unversioned ACE-Step endpoints. MusicGPT notes its consumer web app.
+- The header fits on narrower desktop screens again: below 1100 px the name beside the avatar is hidden.
+
 ## v0.128 · 15 December 2026
 
 **Services**

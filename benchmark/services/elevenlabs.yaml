@@ -19,7 +19,6 @@ offers:
       - web
       - api
       - mcp
-    status: available
     official: true
     url: https://elevenlabs.io/music
     source: https://elevenlabs.io/music
@@ -27,7 +26,6 @@ offers:
     access:
       - web
       - api
-    status: available
     official: true
     url: https://elevenlabs.io/music
     source: https://elevenlabs.io/music
@@ -35,7 +33,6 @@ offers:
     access:
       - web
       - api
-    status: available
     official: true
     url: https://elevenlabs.io/sound-effects
     source: https://elevenlabs.io/sound-effects

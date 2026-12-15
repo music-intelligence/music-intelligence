@@ -12,6 +12,14 @@ access:
   - web
   - mobile
   - mcp
+links:
+  - label: Suno MCP
+    url: https://suno.com/mcp
+    type: docs
+note: >-
+  Suno’s MCP server (beta, api.suno.com/mcp) is open on every plan: you sign in with your Suno account, and songs
+  use your plan’s credits. Suno has no public developer API with its own sign-up, so third-party “Suno APIs” are
+  shown as advertised. MIB generates Suno’s songs through its MCP.
 verified: 2026-12-15
 offers:
   - model: suno/v6-mini
@@ -19,7 +27,6 @@ offers:
       - web
       - mobile
       - mcp
-    status: available
     official: true
     url: https://suno.com
     source: https://suno.com
@@ -28,7 +35,6 @@ offers:
       - web
       - mobile
       - mcp
-    status: available
     official: true
     url: https://suno.com
     source: https://suno.com
@@ -37,7 +43,6 @@ offers:
       - web
       - mobile
       - mcp
-    status: available
     official: true
     url: https://suno.com
     source: https://suno.com
@@ -46,7 +51,6 @@ offers:
       - web
       - mobile
       - mcp
-    status: available
     official: true
     url: https://suno.com
     source: https://suno.com
@@ -55,7 +59,6 @@ offers:
       - web
       - mobile
       - mcp
-    status: available
     official: true
     url: https://suno.com
     source: https://suno.com

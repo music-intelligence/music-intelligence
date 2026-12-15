@@ -17,7 +17,6 @@ offers:
     access:
       - web
       - api
-    status: available
     official: true
     url: https://www.mureka.ai
     source: https://www.mureka.ai
@@ -25,7 +24,6 @@ offers:
     access:
       - web
       - api
-    status: available
     official: true
     url: https://www.mureka.ai/blog_en/what-is-mureka.html
     source: https://www.mureka.ai/blog_en/what-is-mureka.html

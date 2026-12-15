@@ -6,6 +6,7 @@ provider: Google
 weights: closed
 url: https://deepmind.google/models/lyria/
 access: Flow Music (flowmusic.app), Gemini API, Vertex AI
+service: google
 configurations:
   - id: default
     description: >-

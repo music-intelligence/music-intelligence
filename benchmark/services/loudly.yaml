@@ -15,21 +15,18 @@ offers:
   - model: loudly/manta-1
     access:
       - web
-    status: available
     official: true
     url: https://www.loudly.com/
     source: https://www.loudly.com/
   - model: loudly/manta-2
     access:
       - web
-    status: available
     official: true
     url: https://www.loudly.com/
     source: https://www.loudly.com/
   - model: loudly/vega-2
     access:
       - web
-    status: available
     official: true
     url: https://www.loudly.com/
     source: https://www.loudly.com/

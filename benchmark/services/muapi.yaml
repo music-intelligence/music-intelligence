@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: muapi
+name: Muapi
+url: https://muapi.ai/
+kinds:
+  - aggregator
+description: One REST API with a submit-and-poll pattern for many generative models; its music API runs
+  MiniMax Music 3.0, Google Lyria and Suno-labelled tools.
+access:
+  - api
+  - web
+pricing:
+  model: per-use
+  summary: Per request, priced per model.
+  source: https://muapi.ai/ai-music-api
+  as_of: 2026-12-15
+links:
+  - label: AI music API
+    url: https://muapi.ai/ai-music-api
+    type: docs
+  - label: Pricing
+    url: https://muapi.ai/pricing
+    type: pricing
+note: Its Suno tools (create, extend, remix, mashup and others, $0.09 to $0.10 a request) name no Suno
+  version, so they are not matched; Lyria 2 ($0.06) is not in the catalog.
+verified: 2026-12-15
+offers:
+  - model: minimax/music3
+    name: minimax-music-3.0
+    price:
+      amount: 0.2
+      currency: USD
+      per: song
+      note: Vocal or instrumental.
+    source: https://muapi.ai/ai-music-api
+  - model: google/lyria-3-pro
+    name: lyria-3-pro
+    price:
+      amount: 0.08
+      currency: USD
+      per: generation
+      note: Up to 3 minutes.
+    source: https://muapi.ai/ai-music-api
+  - model: google/lyria-3-clip
+    name: lyria-3
+    price:
+      amount: 0.04
+      currency: USD
+      per: generation
+      note: Clips up to 30 s.
+    source: https://muapi.ai/ai-music-api

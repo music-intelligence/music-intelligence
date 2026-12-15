@@ -7,7 +7,7 @@
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import { SERVICE_ACCESS, SERVICE_KIND, type Service, type ServiceKind, type ServiceOffer } from '#lib/api.ts';
+	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, offerLevel, priceShort, priceText, type Service, type ServiceKind, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
@@ -17,6 +17,10 @@
 	let kind = $state<ServiceKind | 'all'>('all');
 	let model = $state('');
 	let q = $state('');
+	/** The grid shows how sure MIB is of each offer, or its price. */
+	let view = $state<'offers' | 'prices'>('offers');
+	const level = (o: ServiceOffer) => offerLevel(o.meta, o.testedBy);
+	const MARK = { tested: '✓', documented: '●', advertised: '◐', removed: '×' } as const;
 
 	const live = (o: ServiceOffer) => o.meta.status !== 'removed';
 	const count = (s: Service) => s.offers.filter(live).length;
@@ -43,11 +47,25 @@
 	);
 
 	// The grid: one column per third-party service, plus one for the makers' own services.
-	const thirdParty = $derived(data.services.filter((s) => !s.meta.kinds.includes('official') && s.offers.length).sort((a, b) => count(b) - count(a)));
+	const thirdParty = $derived(
+		data.services
+			.filter((s) => !s.meta.kinds.includes('official') && s.offers.length && (kind === 'all' || kind === 'official' || s.meta.kinds.includes(kind)))
+			.sort((a, b) => count(b) - count(a))
+	);
 	const officialOffer = (id: string) => data.services.filter((s) => s.meta.kinds.includes('official')).flatMap((s) => s.offers.filter((o) => o.model === id)).find(live);
 	// Rows: models at least one third-party service offers, grouped by maker.
 	const gridRows = $derived(models.filter((o) => thirdParty.some((s) => s.offers.some((x) => x.model === o.model))));
 	const cell = (s: Service, id: string) => s.offers.find((o) => o.model === id);
+	const free = (s: Service) => s.meta.pricing?.model === 'free';
+	// In the prices view, only models with a price (or a free runtime) somewhere.
+	const priceRows = $derived(
+		gridRows.filter((r) =>
+			thirdParty.some((s) => {
+				const c = cell(s, r.model);
+				return c && level(c) !== 'removed' && (c.meta.price || free(s));
+			})
+		)
+	);
 
 	const host = (url: string) => {
 		try {
@@ -110,8 +128,8 @@
 							{#each offers as o (o.model)}
 								<li>
 									<a class="model" class:hl={o.model === model} href="/models/{o.model}"
-										><MakerLogo logo={o.logo} name={o.vendorName} size={16} />{o.modelName}{#if o.meta.status === 'unverified'}<span class="st">unverified</span
-											>{/if}{#if o.meta.price}<span class="price mono">{o.meta.price}</span>{/if}</a
+										><MakerLogo logo={o.logo} name={o.vendorName} size={16} />{o.modelName}{#if level(o) !== 'documented'}<span class="st {level(o)}">{OFFER_LEVEL[level(o)].label.toLowerCase()}</span
+											>{/if}</a
 									>
 								</li>
 							{/each}
@@ -128,37 +146,62 @@
 
 	{#if gridRows.length}
 		<section class="grid-sec" aria-labelledby="grid-title">
-			<h2 id="grid-title">Which service offers which model</h2>
-			<p class="muted">
-				Models offered outside their maker’s own service. <span class="key"><span class="yes">●</span> offered</span>
-				<span class="key"><span class="unv">◐</span> advertised, not confirmed</span> <span class="key"><span class="gone">×</span> removed</span>
-				<span class="key"><span class="none">·</span> not listed (not known)</span>. Hover a dot for the price.
-			</p>
+			<div class="grid-head">
+				<h2 id="grid-title">{view === 'prices' ? 'Prices by model and service' : 'Which service offers which model'}</h2>
+				<div class="kinds" role="group" aria-label="The grid shows">
+					<button type="button" class="kind" aria-pressed={view === 'offers'} onclick={() => (view = 'offers')}>Who offers what</button>
+					<button type="button" class="kind" aria-pressed={view === 'prices'} onclick={() => (view = 'prices')}>Prices</button>
+				</div>
+			</div>
+			{#if view === 'offers'}
+				<p class="muted">
+					Models offered outside their maker’s own service{kind !== 'all' && kind !== 'official' ? `, by ${SERVICE_KIND[kind].label.toLowerCase()} services` : ''}.
+					{#each ['tested', 'documented', 'advertised', 'removed'] as const as l (l)}<Tip text={OFFER_LEVEL[l].tip}
+							><span class="key"><span class="lv {l}">{MARK[l]}</span> {OFFER_LEVEL[l].label.toLowerCase()}</span></Tip
+						>{' '}{/each}<span class="key"><span class="lv none">·</span> not listed (not known)</span>
+				</p>
+			{:else}
+				<p class="muted">
+					Each service’s price for one unit, as it states it. <span class="mono">gen</span> is one generation (one request’s result), <span class="mono">min</span> and
+					<span class="mono">s</span> are per minute or second of output, ≈ is an estimate. Credits are the service’s own, so see its page for what they cost. Units differ: compare
+					with care. <span class="mono">—</span> means offered without a recorded price; models with no price anywhere are left out. Hover a price for its conditions.
+				</p>
+			{/if}
 			<div class="scroll">
-				<table class="grid">
+				<table class="grid" class:prices={view === 'prices'}>
 					<thead>
 						<tr>
 							<th scope="col" class="m">Model</th>
-							<th scope="col"><span class="colh">Maker’s own</span></th>
-							{#each thirdParty as s (s.id)}<th scope="col"><a class="colh" href="/services/{s.id}"><MakerLogo logo={s.logo} name={s.name} size={18} />{s.name}</a></th>{/each}
+							<th scope="col"><span class="colh"><span class="vt">Maker’s own</span></span></th>
+							{#each thirdParty as s (s.id)}<th scope="col"><a class="colh" href="/services/{s.id}"><span class="vt">{s.name}</span><MakerLogo logo={s.logo} name={s.name} size={18} /></a></th>{/each}
 						</tr>
 					</thead>
 					<tbody>
-						{#each gridRows as r (r.model)}
+						{#each view === 'prices' ? priceRows : gridRows as r (r.model)}
 							{@const own = officialOffer(r.model)}
 							<tr>
 								<th scope="row" class="m"><a href="/models/{r.model}"><MakerLogo logo={r.logo} name={r.vendorName} size={16} />{r.modelName}</a></th>
-								<td>{#if own}<Tip text="Offered by {r.vendorName}"><span class="yes">●</span></Tip>{:else}<span class="none">·</span>{/if}</td>
-								{#each thirdParty as s (s.id)}
-									{@const c = cell(s, r.model)}
-									<td>
-										{#if !c}<span class="none">·</span>
-										{:else if c.meta.status === 'removed'}<Tip text="Removed{c.meta.note ? `: ${c.meta.note}` : ''}"><span class="gone">×</span></Tip>
-										{:else if c.meta.status === 'unverified'}<Tip text={c.meta.note ?? 'Advertised; MIB could not confirm which model it runs'}><span class="unv">◐</span></Tip>
-										{:else}<Tip text={[c.meta.name, c.meta.price ?? 'Price not recorded'].filter(Boolean).join(' · ')}><span class="yes">●</span></Tip>{/if}
+								<td>
+										{#if !own}<span class="lv none">·</span>
+										{:else if view === 'prices'}{#if own.meta.price}<Tip text={[priceText(own.meta.price), own.meta.price.note].filter(Boolean).join(' · ')}><span class="pr mono">{priceShort(own.meta.price)}</span></Tip
+											>{:else}<Tip text="Offered by {r.vendorName}; see the model page for its price"><span class="lv none">—</span></Tip>{/if}
+										{:else}<Tip text="{OFFER_LEVEL[level(own)].label}: offered by {r.vendorName}"><span class="lv {level(own)}">{MARK[level(own)]}</span></Tip>{/if}
 									</td>
-								{/each}
-							</tr>
+									{#each thirdParty as s (s.id)}
+										{@const c = cell(s, r.model)}
+										{@const l = c && level(c)}
+										<td>
+											{#if !c || !l}<span class="lv none">·</span>
+											{:else if view === 'prices' && l !== 'removed'}{#if c.meta.price}<Tip text={[c.meta.name, priceText(c.meta.price), c.meta.price.note, l === 'advertised' ? 'Advertised, not matched exactly' : ''].filter(Boolean).join(' · ')}
+														><span class="pr mono" class:adv={l === 'advertised'}>{priceShort(c.meta.price)}</span></Tip
+													>{:else if free(s)}<Tip text="Free software: runs on your own machine"><span class="pr free">free</span></Tip
+													>{:else}<Tip text="Offered; no price recorded"><span class="lv none">—</span></Tip>{/if}
+											{:else}<Tip text={[OFFER_LEVEL[l].label, c.meta.name, c.meta.note ?? (l === 'tested' ? `MIB’s ${c.testedBy.join(', ')}` : OFFER_LEVEL[l].tip)].filter(Boolean).join(' · ')}
+													><span class="lv {l}">{MARK[l]}</span></Tip
+												>{/if}
+										</td>
+									{/each}
+								</tr>
 						{/each}
 					</tbody>
 				</table>
@@ -375,15 +418,23 @@
 	.grid tbody tr:last-child > * {
 		border-bottom: 0;
 	}
-	.yes {
+	.lv.tested {
+		color: var(--signal-ink, var(--signal));
+		font-weight: 700;
+	}
+	.lv.documented {
 		color: var(--signal-ink, var(--signal));
 	}
-	.unv {
+	.lv.advertised {
 		color: var(--ink-2);
 	}
-	.gone,
-	.none {
+	.lv.removed,
+	.lv.none {
 		color: var(--muted);
+	}
+	.st.tested {
+		color: var(--signal-ink, var(--signal));
+		font-style: normal;
 	}
 	.foot {
 		margin-top: 32px;
@@ -410,5 +461,46 @@
 		font-size: 0.86rem;
 		font-weight: 400;
 		color: var(--ink);
+	}
+	.grid-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px 20px;
+	}
+	.grid-head h2 {
+		margin: 0;
+	}
+	.grid thead th:not(.m) .colh {
+		flex-direction: column;
+		gap: 6px;
+	}
+	.vt {
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
+		max-height: 150px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.grid td,
+	.grid thead th:not(.m) {
+		padding-left: 6px;
+		padding-right: 6px;
+	}
+	.pr {
+		font-size: 0.74rem;
+		white-space: nowrap;
+		color: var(--ink);
+	}
+	.pr.free {
+		color: var(--signal-ink, var(--signal));
+	}
+	.pr.adv {
+		color: var(--ink-2);
+		font-style: italic;
+	}
+	.grid tbody tr:hover > * {
+		background: color-mix(in srgb, var(--ink) 4%, var(--surface, var(--bg)));
 	}
 </style>

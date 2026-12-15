@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: kie
+name: Kie.ai
+url: https://kie.ai/
+kinds:
+  - aggregator
+description: A pay-as-you-go API for many AI models (1 credit is about $0.005). Its Music API makes songs
+  through one task endpoint; its pricing page labels it Suno.
+access:
+  - api
+  - web
+pricing:
+  model: credits
+  free: true
+  summary: Pay-as-you-go credits, about $0.005 each; 80 free credits on signup.
+  source: https://kie.ai/pricing
+  as_of: 2026-12-15
+links:
+  - label: Music API
+    url: https://kie.ai/music-api
+    type: docs
+  - label: Pricing
+    url: https://kie.ai/pricing
+    type: pricing
+note: The Music API page lists V6.1, V6.1 Wild, V6, V6 Mini and V6 Wild but does not say they are Suno’s; only
+  Kie’s pricing page calls the product Suno. Its FAQ names only V6, V6 Mini and V6 Wild.
+verified: 2026-12-15
+offers:
+  - model: suno/v6.1
+    name: ai-music-api/generate, V6_1
+    status: advertised
+    price:
+      amount: 0.06
+      currency: USD
+      per: generation
+      note: 12 credits; 24 credits ($0.12) in Max Mode.
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://kie.ai/music-api
+  - model: suno/v6.1-wild
+    name: ai-music-api/generate, V6_1_WILD
+    status: advertised
+    price:
+      amount: 0.06
+      currency: USD
+      per: generation
+      note: 12 credits; 24 credits ($0.12) in Max Mode.
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://kie.ai/music-api
+  - model: suno/v6
+    name: ai-music-api/generate, V6
+    status: advertised
+    price:
+      amount: 0.06
+      currency: USD
+      per: generation
+      note: 12 credits; 24 credits ($0.12) in Max Mode.
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://kie.ai/music-api
+  - model: suno/v6-mini
+    name: ai-music-api/generate, V6_MINI
+    status: advertised
+    price:
+      amount: 0.06
+      currency: USD
+      per: generation
+      note: 12 credits; 24 credits ($0.12) in Max Mode.
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://kie.ai/music-api
+  - model: suno/v6-wild
+    name: ai-music-api/generate, V6_WILD
+    status: advertised
+    price:
+      amount: 0.06
+      currency: USD
+      per: generation
+      note: 12 credits; 24 credits ($0.12) in Max Mode.
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://kie.ai/music-api

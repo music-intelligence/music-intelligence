@@ -8,6 +8,7 @@ provider: Ruach Studio
 weights: open
 url: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B
 access: remote GPU (rented)
+service: audio-cpp
 licence: >-
   Weights CC BY-NC-SA 4.0 (non-commercial; based on m-a-p's YuE2-3B, CC BY-NC
   4.0); engine yue2.cpp MIT inside Ruach Studio (AGPL-3.0); decoder RS x3 per its page.

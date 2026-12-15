@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: listenhub
+name: ListenHub
+url: https://listenhub.ai/
+kinds:
+  - aggregator
+description: "A developer API (with a JavaScript SDK and CLI) for music generation, covers, analysis and stem
+  separation, running on two providers chosen per request: Mureka and Suno."
+access:
+  - api
+  - cli
+pricing:
+  model: credits
+  free: true
+  summary: Credits per request; 100 free on signup; plans from 1,300 credits a month.
+  source: https://listenhub.ai/docs/en/openapi/pricing
+  as_of: 2026-12-15
+links:
+  - label: Music API
+    url: https://listenhub.ai/docs/en/openapi/api-reference/music
+    type: docs
+  - label: Pricing
+    url: https://listenhub.ai/docs/en/openapi/pricing
+    type: pricing
+note: It also offers Mureka 7.6, 8 and O2 and Suno V4, V4.5+ and V4.5 All, which are not in the catalog.
+verified: 2026-12-15
+offers:
+  - model: mureka/v9
+    name: mureka-9
+    price:
+      amount: 10
+      currency: credits
+      per: generation
+    note: Not for instrumentals.
+    source: https://listenhub.ai/docs/en/openapi/api-reference/music
+  - model: suno/v6
+    name: V6 (default)
+    status: advertised
+    price:
+      amount: 20
+      currency: credits
+      per: generation
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://listenhub.ai/docs/en/openapi/api-reference/music
+  - model: suno/v5.5
+    name: V5_5
+    status: advertised
+    price:
+      amount: 20
+      currency: credits
+      per: generation
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://listenhub.ai/docs/en/openapi/api-reference/music
+  - model: suno/v5
+    name: V5
+    status: advertised
+    price:
+      amount: 15
+      currency: credits
+      per: generation
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://listenhub.ai/docs/en/openapi/api-reference/music
+  - model: suno/v4.5
+    name: V4_5
+    status: advertised
+    price:
+      amount: 15
+      currency: credits
+      per: generation
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://listenhub.ai/docs/en/openapi/api-reference/music

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SERVICE_ACCESS, SERVICE_KIND } from '#lib/api.ts';
+	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, offerLevel, priceText } from '#lib/api.ts';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { CHECKS, rateText } from '#lib/checks.ts';
 	import { formatLine } from '#lib/audioFormat.ts';
@@ -662,15 +662,15 @@
 			</p>
 			<ul class="svcs">
 				{#each data.services as sv (sv.id)}
-					{@const st = sv.offer.status ?? 'available'}
+					{@const st = offerLevel(sv.offer, sv.testedBy)}
 					<li class:gone={st === 'removed'}>
 						<a class="svc" href="/services/{sv.id}"><MakerLogo logo={sv.logo} name={sv.name} size={28} /><span class="svc-n">{sv.name}</span></a>
-						<span class="svc-k">{sv.kinds.includes('official') ? 'Maker’s own' : sv.kinds.map((k) => SERVICE_KIND[k].label).join(', ')}{#if st !== 'available'}{' · '}<em
-									>{st === 'removed' ? 'removed' : 'unverified'}</em
-								>{/if}</span
+						<span class="svc-k">{sv.kinds.includes('official') ? 'Maker’s own' : sv.kinds.map((k) => SERVICE_KIND[k].label).join(', ')}{' · '}<Tip text={st === 'tested' ? `MIB generates it here: ${sv.testedBy.join(', ')}` : OFFER_LEVEL[st].tip}
+								><span class="lvl {st}">{OFFER_LEVEL[st].label.toLowerCase()}</span></Tip
+							></span
 						>
 						<span class="svc-a">{(sv.offer.access ?? sv.access).map((a) => SERVICE_ACCESS[a]).join(', ')}</span>
-						<span class="svc-p">{#if sv.offer.price}{sv.offer.price}{:else if !sv.kinds.includes('official')}<span class="muted">Price not recorded</span>{/if}</span>
+						<span class="svc-p">{#if sv.offer.price}{priceText(sv.offer.price)}{#if sv.offer.price.note}<span class="svc-pn">{sv.offer.price.note}</span>{/if}{:else if sv.free}Free{:else if !sv.kinds.includes('official')}<span class="muted">Price not recorded</span>{/if}</span>
 						<a class="svc-src small" href={sv.offer.url ?? sv.offer.source} rel="external noopener">{sv.offer.name ?? 'Open'} ↗</a>
 					</li>
 				{/each}
@@ -1573,5 +1573,18 @@
 		.svc-p {
 			grid-column: 1 / -1;
 		}
+	}
+	.lvl.tested {
+		color: var(--signal-ink, var(--signal));
+		font-weight: 600;
+	}
+	.lvl.advertised,
+	.lvl.removed {
+		font-style: italic;
+	}
+	.svc-pn {
+		display: block;
+		color: var(--muted);
+		font-size: 0.76rem;
 	}
 </style>

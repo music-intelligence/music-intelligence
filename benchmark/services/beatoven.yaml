@@ -17,7 +17,6 @@ offers:
     access:
       - web
       - api
-    status: available
     official: true
     url: https://www.beatoven.ai/
     source: https://www.beatoven.ai/

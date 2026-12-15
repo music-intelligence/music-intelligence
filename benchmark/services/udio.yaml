@@ -15,21 +15,18 @@ offers:
   - model: udio/v1.5-allegro
     access:
       - web
-    status: available
     official: true
     url: https://www.udio.com/
     source: https://www.udio.com/
   - model: udio/v1.5
     access:
       - web
-    status: available
     official: true
     url: https://www.udio.com/
     source: https://www.udio.com/
   - model: udio/v1
     access:
       - web
-    status: available
     official: true
     url: https://www.udio.com/
     source: https://www.udio.com/

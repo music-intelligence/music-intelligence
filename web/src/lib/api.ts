@@ -1259,11 +1259,11 @@ export interface OfferMeta {
 	name?: string;
 	url?: string;
 	access?: ServiceAccess[];
-	/** available: listed and documented; unverified: advertised, not confirmed; removed: no longer offered. */
-	status?: 'available' | 'unverified' | 'removed';
+	/** documented (default): its docs name this model and version; advertised: claimed, not matched exactly; removed: no longer offered. */
+	status?: 'documented' | 'advertised' | 'removed';
 	official?: boolean;
-	/** As the service states it, with its unit. */
-	price?: string;
+	/** As the service states it: the amount for one unit. */
+	price?: OfferPrice;
 	note?: string;
 	source: string;
 }
@@ -1278,6 +1278,8 @@ export interface ServiceOffer {
 	capabilities: string[];
 	logo: string | null;
 	meta: OfferMeta;
+	/** MIB's systems that generate this model through this service. */
+	testedBy: string[];
 }
 export interface Service {
 	id: string;
@@ -1296,6 +1298,20 @@ export interface Service {
 	};
 	offers: ServiceOffer[];
 }
+export interface OfferPrice {
+	amount: number;
+	currency: 'USD' | 'credits';
+	per: 'song' | 'generation' | 'run' | 'minute' | 'second' | '30-seconds';
+	approx?: boolean;
+	note?: string;
+}
+const PER_SHORT: Record<OfferPrice['per'], string> = { song: 'song', generation: 'gen', run: 'run', minute: 'min', second: 's', '30-seconds': '30 s' };
+const PER_LONG: Record<OfferPrice['per'], string> = { song: 'song', generation: 'generation', run: 'run', minute: 'minute of output', second: 'second of output', '30-seconds': '30 s of output' };
+const amount = (p: OfferPrice) => (p.currency === 'USD' ? `$${p.amount}` : `${p.amount} credits`);
+/** A price in a few characters, for grids: "$0.08 / gen", "≈$0.04 / run", "105 credits / song". */
+export const priceShort = (p: OfferPrice) => `${p.approx ? '≈' : ''}${amount(p)} / ${PER_SHORT[p.per]}`;
+/** A price in words: "$0.08 per generation", "about $0.04 per run". */
+export const priceText = (p: OfferPrice) => `${p.approx ? 'about ' : ''}${amount(p)} per ${PER_LONG[p.per]}`;
 /** One service offering a model, on the model's page. */
 export interface ModelService {
 	id: string;
@@ -1304,7 +1320,20 @@ export interface ModelService {
 	logo: string | null;
 	offer: OfferMeta;
 	access: ServiceAccess[];
+	testedBy: string[];
+	/** Free software: no price to record. */
+	free: boolean;
 }
+/** How sure MIB is that a service runs a model, strongest first. */
+export type OfferLevel = 'tested' | 'documented' | 'advertised' | 'removed';
+export const offerLevel = (meta: OfferMeta, testedBy: string[] = []): OfferLevel =>
+	meta.status === 'removed' ? 'removed' : testedBy.length ? 'tested' : (meta.status ?? 'documented');
+export const OFFER_LEVEL: Record<OfferLevel, { label: string; tip: string }> = {
+	tested: { label: 'Tested', tip: 'MIB generates this model through this service for its benchmarks' },
+	documented: { label: 'Documented', tip: 'The service’s docs or model list name this exact model and version' },
+	advertised: { label: 'Advertised', tip: 'The service claims it, but gives no version MIB can match, or how it reaches the model is unclear' },
+	removed: { label: 'Removed', tip: 'No longer offered' }
+};
 export const SERVICE_KIND: Record<ServiceKind, { label: string; tip: string }> = {
 	official: { label: 'Maker’s own', tip: 'The model maker’s own apps, API or MCP' },
 	platform: { label: 'Platform', tip: 'Hosts and runs models from many makers through one API' },

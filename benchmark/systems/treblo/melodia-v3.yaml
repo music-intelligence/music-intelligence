@@ -6,6 +6,7 @@ provider: Treblo
 weights: closed
 url: https://treblo.com/
 access: Treblo web app (browser automation)
+service: treblo
 description: Submit the brief verbatim with Music set to v3. Use Treblo's Custom
   Lyrics mode when the brief supplies lyrics, and its Instrumental switch for instrumentals. Treblo chooses the song length.
 configurations:

@@ -5,69 +5,249 @@
   "description": "A service is not a model and not a model maker: it is where models are used. It lists the catalog models it offers by their MIB ids. Leave out what is not known; never fill a gap by guessing.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "url", "kinds", "description", "verified", "offers"],
+  "required": [
+    "id",
+    "name",
+    "url",
+    "kinds",
+    "description",
+    "verified",
+    "offers"
+  ],
   "properties": {
-    "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Address of the service page: /services/<id>" },
-    "name": { "type": "string", "minLength": 1 },
-    "url": { "type": "string", "format": "uri" },
-    "logo": { "type": "string", "pattern": "^[a-z0-9._-]+\\.(svg|png|webp)$", "description": "A logo file in web/static/logos" },
-    "vendor": { "type": "string", "description": "Only for a maker's own service: its vendor id from benchmark/vendors (its logo is used when the service has none)" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Address of the service page: /services/<id>"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "logo": {
+      "type": "string",
+      "pattern": "^[a-z0-9._-]+\\.(svg|png|webp)$",
+      "description": "A logo file in web/static/logos"
+    },
+    "vendor": {
+      "type": "string",
+      "description": "Only for a maker's own service: its vendor id from benchmark/vendors (its logo is used when the service has none)"
+    },
     "kinds": {
-      "type": "array", "minItems": 1, "uniqueItems": true,
-      "items": { "enum": ["official", "platform", "aggregator", "app", "local"] },
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "official",
+          "platform",
+          "aggregator",
+          "app",
+          "local"
+        ]
+      },
       "description": "official: a model maker's own service; platform: hosts and runs models from many makers through an API; aggregator: one app or API in front of several makers' models; app: a creative app built on others' models; local: software to run models on your own machine"
     },
-    "description": { "type": "string", "minLength": 1, "description": "What it is and who runs it, in a few sentences." },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it is and who runs it, in a few sentences."
+    },
     "access": {
-      "type": "array", "uniqueItems": true,
-      "items": { "enum": ["web", "desktop", "mobile", "api", "mcp", "cli", "local"] },
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "web",
+          "desktop",
+          "mobile",
+          "api",
+          "mcp",
+          "cli",
+          "local"
+        ]
+      },
       "description": "How people use it"
     },
     "pricing": {
-      "type": "object", "additionalProperties": false, "required": ["source", "as_of"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "as_of"
+      ],
       "properties": {
-        "model": { "enum": ["free", "per-use", "subscription", "credits", "mixed"], "description": "How it charges, in the main" },
-        "free": { "type": "boolean", "description": "A free tier, free credits or free use exists" },
-        "summary": { "type": "string" },
-        "source": { "type": "string", "format": "uri" },
-        "as_of": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+        "model": {
+          "enum": [
+            "free",
+            "per-use",
+            "subscription",
+            "credits",
+            "mixed"
+          ],
+          "description": "How it charges, in the main"
+        },
+        "free": {
+          "type": "boolean",
+          "description": "A free tier, free credits or free use exists"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "format": "uri"
+        },
+        "as_of": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
       }
     },
     "links": {
       "type": "array",
       "items": {
-        "type": "object", "additionalProperties": false, "required": ["label", "url"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "url"
+        ],
         "properties": {
-          "label": { "type": "string" },
-          "url": { "type": "string", "format": "uri" },
-          "type": { "enum": ["docs", "pricing", "repo", "terms", "other"] }
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "type": {
+            "enum": [
+              "docs",
+              "pricing",
+              "repo",
+              "terms",
+              "other"
+            ]
+          }
         }
       }
     },
-    "note": { "type": "string", "description": "Restrictions or caveats that apply to the whole service" },
-    "verified": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "The day MIB last checked this service and its offers" },
+    "note": {
+      "type": "string",
+      "description": "Restrictions or caveats that apply to the whole service"
+    },
+    "verified": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The day MIB last checked this service and its offers"
+    },
     "offers": {
       "type": "array",
       "description": "The catalog models it offers, one entry per model (see benchmark/models)",
       "items": {
-        "type": "object", "additionalProperties": false, "required": ["model", "source"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "source"
+        ],
         "properties": {
-          "model": { "type": "string", "description": "The model's MIB id, <vendor>/<model>" },
-          "name": { "type": "string", "description": "What the service calls it: its model id, endpoint or label (fal-ai/minimax-music/v2.5)" },
-          "url": { "type": "string", "format": "uri", "description": "The model's page or docs on the service" },
+          "model": {
+            "type": "string",
+            "description": "The model's MIB id, <vendor>/<model>"
+          },
+          "name": {
+            "type": "string",
+            "description": "What the service calls it: its model id, endpoint or label (fal-ai/minimax-music/v2.5)"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The model's page or docs on the service"
+          },
           "access": {
-            "type": "array", "uniqueItems": true,
-            "items": { "enum": ["web", "desktop", "mobile", "api", "mcp", "cli", "local"] },
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "web",
+                "desktop",
+                "mobile",
+                "api",
+                "mcp",
+                "cli",
+                "local"
+              ]
+            },
             "description": "How this model is used there, when narrower than the service's access"
           },
           "status": {
-            "enum": ["available", "unverified", "removed"],
-            "description": "available: listed by the service and documented; unverified: advertised, but MIB could not confirm it runs that model; removed: no longer offered (kept for history)"
+            "enum": [
+              "documented",
+              "advertised",
+              "removed"
+            ],
+            "description": "How sure MIB is that the service runs this model. documented (the default): the service's docs or model list name this exact model and version. advertised: the service claims the model but gives no version or identifier MIB can match, or how it reaches the model is unclear. removed: no longer offered. A third level, tested, is never written here: MIB derives it from a system in benchmark/systems that names this service and model and generates through it."
           },
-          "official": { "type": "boolean", "description": "true: the maker's own service or an integration the maker or service announces as official; leave out when not known" },
-          "price": { "type": "string", "description": "Its price as the service states it, with the unit (\"$0.04 per song\"); leave out when not published" },
-          "note": { "type": "string" },
-          "source": { "type": "string", "format": "uri", "description": "Where the offer (and price) is stated" }
+          "official": {
+            "type": "boolean",
+            "description": "true: the maker's own service or an integration the maker or service announces as official; leave out when not known"
+          },
+          "price": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "currency",
+              "per"
+            ],
+            "description": "Its price as the service states it: the amount for one unit. Leave out when not published or not recorded.",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "enum": [
+                  "USD",
+                  "credits"
+                ],
+                "description": "credits: the service's own credits (see its pricing for what they cost)"
+              },
+              "per": {
+                "enum": [
+                  "song",
+                  "generation",
+                  "run",
+                  "minute",
+                  "second",
+                  "30-seconds"
+                ],
+                "description": "The unit charged: a song or generation (one request's result), a run (varies with input), or a length of output audio"
+              },
+              "approx": {
+                "type": "boolean",
+                "description": "The service gives it as an estimate (a run's cost varies with input)"
+              },
+              "note": {
+                "type": "string",
+                "description": "Conditions: rounding, other prices for other tasks or inputs"
+              }
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where the offer (and price) is stated"
+          }
         }
       }
     }

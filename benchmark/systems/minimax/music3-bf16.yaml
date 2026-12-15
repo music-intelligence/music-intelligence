@@ -8,6 +8,7 @@ provider: MiniMax
 weights: open
 url: https://huggingface.co/MiniMaxAI/MiniMax-Music3
 access: remote GPU (rented)
+service: audio-cpp
 licence: MiniMax-Music3 Community License
 description: >-
   MiniMax's open-weight Music 3 at full precision (BF16), run by audio.cpp on a

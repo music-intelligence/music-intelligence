@@ -8,8 +8,9 @@ kinds:
   - app
 description: >-
   A music workspace on subscription that routes songs, covers, voice cloning and
-  editing to other companies’ engines. Its pricing page counts credits in “Suno
-  songs” and its top plan promises unlimited Suno and Udio.
+  editing to other companies’ engines: Suno, Udio, ElevenLabs, Google Lyria, Mureka,
+  MiniMax, MusicGPT, Mozart AI and ACE-Step, chosen in a model picker. Its pricing
+  page counts credits in “Suno songs”.
 access:
   - web
 pricing:
@@ -21,6 +22,55 @@ links:
   - label: Pricing
     url: https://vocuno.com/pricing
     type: pricing
-note: Vocuno names engines (Suno, Udio and others) but not the model versions, so none is matched to a catalog model yet. Suno and Udio publish no public APIs; how Vocuno reaches them is not stated.
+note: >-
+  Models as Vocuno's model picker shows them to a signed-in user (checked 15 December 2026). It also offers Suno
+  v6-pro (not a Suno version MIB knows), Udio, ACE-Step 1.5, Mozart AI, MiniMax and MusicGPT without saying which
+  version, so those are not matched to catalog models, and Vocuno's own premium model.
 verified: "2026-12-15"
-offers: []
+offers:
+  - model: suno/v6.1
+    name: Suno v6.1
+    status: advertised
+    note: In Vocuno's Suno model picker. Suno offers no developer API (only its apps and an MCP for AI assistants), so how Vocuno reaches it is not known.
+    source: https://vocuno.com/
+  - model: suno/v6.1-wild
+    name: Suno v6.1-wild
+    status: advertised
+    note: In Vocuno's Suno model picker. Suno offers no developer API (only its apps and an MCP for AI assistants), so how Vocuno reaches it is not known.
+    source: https://vocuno.com/
+  - model: suno/v6-wild
+    name: Suno v6-wild
+    status: advertised
+    note: In Vocuno's Suno model picker. Suno offers no developer API (only its apps and an MCP for AI assistants), so how Vocuno reaches it is not known.
+    source: https://vocuno.com/
+  - model: suno/v6-mini
+    name: Suno v6-mini
+    status: advertised
+    note: In Vocuno's Suno model picker. Suno offers no developer API (only its apps and an MCP for AI assistants), so how Vocuno reaches it is not known.
+    source: https://vocuno.com/
+  - model: suno/v5.5
+    name: Suno V5.5
+    status: advertised
+    note: In Vocuno's Suno model picker. Suno offers no developer API (only its apps and an MCP for AI assistants), so how Vocuno reaches it is not known.
+    source: https://vocuno.com/
+  - model: suno/v5
+    name: Suno V5
+    status: advertised
+    note: In Vocuno's Suno model picker. Suno offers no developer API (only its apps and an MCP for AI assistants), so how Vocuno reaches it is not known.
+    source: https://vocuno.com/
+  - model: suno/v4.5
+    name: Suno V4.5
+    status: advertised
+    note: In Vocuno's Suno model picker. Suno offers no developer API (only its apps and an MCP for AI assistants), so how Vocuno reaches it is not known.
+    source: https://vocuno.com/
+  - model: elevenlabs/eleven-music-v2.5
+    name: ElevenLabs Music 2.5
+    source: https://vocuno.com/
+  - model: google/lyria-3.5
+    name: Lyria (described as Google Lyria 3.5 quality)
+    status: advertised
+    note: The picker says only “Google Lyria 3.5 quality”, not which Lyria model runs.
+    source: https://vocuno.com/
+  - model: mureka/v9.5
+    name: Mureka (Mureka V9.5 lyrics-to-song)
+    source: https://vocuno.com/

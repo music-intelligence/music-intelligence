@@ -4,14 +4,14 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import { SERVICE_ACCESS, SERVICE_KIND, type ServiceOffer } from '#lib/api.ts';
+	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, offerLevel, priceText, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
 	let { data } = $props();
 	const s = $derived(data.service);
 	const offers = $derived([...s.offers].sort((a, b) => Number(a.meta.status === 'removed') - Number(b.meta.status === 'removed')));
-	const STATUS: Record<string, string> = { available: 'Offered', unverified: 'Unverified', removed: 'Removed' };
+	const level = (o: ServiceOffer) => offerLevel(o.meta, o.testedBy);
 	const host = (url: string) => {
 		try {
 			return new URL(url).hostname.replace(/^www\./, '');
@@ -83,7 +83,7 @@
 							<th scope="col">Called there</th>
 							<th scope="col">Access</th>
 							<th scope="col">Price</th>
-							<th scope="col">Status</th>
+							<th scope="col"><Tip text="How sure MIB is that the service runs this model: tested, documented or advertised">Evidence</Tip></th>
 							<th scope="col">Source</th>
 						</tr>
 					</thead>
@@ -95,11 +95,11 @@
 								</th>
 								<td class="mono small">{#if o.meta.url}<a href={o.meta.url} rel="external noopener">{o.meta.name ?? host(o.meta.url)}</a>{:else}{o.meta.name ?? '—'}{/if}</td>
 								<td class="small">{access(o) || '—'}</td>
-								<td class="small">{o.meta.price ?? 'Not recorded'}</td>
+								<td class="small">{#if o.meta.price}{priceText(o.meta.price)}{#if o.meta.price.note}<span class="pnote">{o.meta.price.note}</span>{/if}{:else if s.meta.pricing?.model === 'free'}Free{:else}<span class="muted">Not recorded</span>{/if}</td>
 								<td class="small">
-									{#if o.meta.note}<Tip text={o.meta.note}><span class="st {o.meta.status ?? 'available'}">{STATUS[o.meta.status ?? 'available']}</span></Tip>{:else}<span
-											class="st {o.meta.status ?? 'available'}">{STATUS[o.meta.status ?? 'available']}</span
-										>{/if}
+									<Tip text={o.meta.note ?? (level(o) === 'tested' ? `MIB generates it here: ${o.testedBy.join(', ')}` : OFFER_LEVEL[level(o)].tip)}
+										><span class="st {level(o)}">{OFFER_LEVEL[level(o)].label}</span></Tip
+									>
 								</td>
 								<td class="small"><a href={o.meta.source} rel="external noopener">{host(o.meta.source)}</a></td>
 							</tr>
@@ -252,7 +252,7 @@
 	.gone {
 		opacity: 0.6;
 	}
-	.st.unverified {
+	.st.advertised {
 		color: var(--ink-2);
 		font-style: italic;
 	}
@@ -283,5 +283,14 @@
 		font-size: 0.86rem;
 		font-weight: 400;
 		color: var(--ink);
+	}
+	.pnote {
+		display: block;
+		color: var(--muted);
+		font-size: 0.78rem;
+	}
+	.st.tested {
+		color: var(--signal-ink, var(--signal));
+		font-weight: 600;
 	}
 </style>

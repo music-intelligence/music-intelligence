@@ -26,121 +26,165 @@ links:
   - label: Pricing
     url: https://fal.ai/pricing
     type: pricing
-note: fal also offers an ACE-Step endpoint (fal-ai/ace-step, $0.0002 per second) that does not say which ACE-Step version it runs, so it is not matched to a catalog model.
+note: >-
+  fal also offers two ACE-Step endpoints (fal-ai/ace-step for tags and lyrics, fal-ai/ace-step/prompt-to-audio for a
+  prompt; $0.0002 per second of output) that do not say which ACE-Step version or checkpoint they run, so they are
+  not matched to a catalog model.
 verified: "2026-12-15"
 offers:
   - model: elevenlabs/eleven-music-v2.5
     name: elevenlabs/music/v2.5
     url: https://fal.ai/models/elevenlabs/music/v2.5
-    status: available
-    price: "$0.60 per output minute, rounded up"
+    price:
+      amount: 0.6
+      currency: USD
+      per: minute
+      note: "Rounded up to whole minutes."
     source: https://fal.ai/models/elevenlabs/music/v2.5/llms.txt
   - model: elevenlabs/eleven-music-v2
     name: elevenlabs/music/v2
     url: https://fal.ai/models/elevenlabs/music/v2
-    status: available
-    price: "$0.60 per output minute, rounded up"
+    price:
+      amount: 0.6
+      currency: USD
+      per: minute
+      note: "Rounded up to whole minutes."
     source: https://fal.ai/models/elevenlabs/music/v2/llms.txt
   - model: google/lyria-3.5
     name: google/lyria-3.5
     url: https://fal.ai/models/google/lyria-3.5
-    status: available
-    price: "$0.10 per generation"
+    price:
+      amount: 0.1
+      currency: USD
+      per: generation
     source: https://fal.ai/models/google/lyria-3.5/llms.txt
   - model: google/lyria-3-pro
     name: fal-ai/lyria3/pro
     url: https://fal.ai/models/fal-ai/lyria3/pro
-    status: available
-    price: "$0.08 per generation"
+    price:
+      amount: 0.08
+      currency: USD
+      per: generation
     source: https://fal.ai/models/fal-ai/lyria3/pro/llms.txt
   - model: google/lyria-3-clip
     name: fal-ai/lyria3
     url: https://fal.ai/models/fal-ai/lyria3
-    status: available
-    price: "$0.04 per generation"
+    price:
+      amount: 0.04
+      currency: USD
+      per: generation
     source: https://fal.ai/models/fal-ai/lyria3/llms.txt
   - model: minimax/music3
     name: minimax/music-3
     url: https://fal.ai/models/minimax/music-3
-    status: available
-    price: "$0.002 per second"
+    price:
+      amount: 0.002
+      currency: USD
+      per: second
     source: https://fal.ai/models/minimax/music-3/llms.txt
   - model: minimax/music-2.6
     name: fal-ai/minimax-music/v2.6
     url: https://fal.ai/models/fal-ai/minimax-music/v2.6
-    status: available
-    price: "$0.15 per generation"
+    price:
+      amount: 0.15
+      currency: USD
+      per: generation
     source: https://fal.ai/models/fal-ai/minimax-music/v2.6/llms.txt
   - model: minimax/music-2.5
     name: fal-ai/minimax-music/v2.5
     url: https://fal.ai/models/fal-ai/minimax-music/v2.5
-    status: available
-    price: "$0.15 per generation"
+    price:
+      amount: 0.15
+      currency: USD
+      per: generation
     source: https://fal.ai/models/fal-ai/minimax-music/v2.5/llms.txt
   - model: mureka/v9.5
     name: mureka/v9.5/generate/song
     url: https://fal.ai/models/mureka/v9.5/generate/song
-    status: available
-    price: "$0.15 per song with lyrics, $0.50 from a prompt alone"
+    price:
+      amount: 0.15
+      currency: USD
+      per: song
+      note: "With your lyrics; $0.50 from a prompt alone."
     source: https://fal.ai/models/mureka/v9.5/generate/song/llms.txt
   - model: mureka/v9
     name: mureka/v9/generate/song
     url: https://fal.ai/models/mureka/v9/generate/song
-    status: available
-    price: "$0.045 per song with lyrics, $0.30 from a prompt alone"
+    price:
+      amount: 0.045
+      currency: USD
+      per: song
+      note: "With your lyrics; $0.30 from a prompt alone."
     source: https://fal.ai/models/mureka/v9/generate/song/llms.txt
   - model: bytedance/seed-audio-1.5
     name: bytedance/seed-audio-1.5/text-to-audio
     url: https://fal.ai/models/bytedance/seed-audio-1.5/text-to-audio
-    status: available
-    price: "$0.15 per minute"
+    price:
+      amount: 0.15
+      currency: USD
+      per: minute
     source: https://fal.ai/models/bytedance/seed-audio-1.5/text-to-audio/llms.txt
   - model: stability/stable-audio-2.5
     name: fal-ai/stable-audio-25/text-to-audio
     url: https://fal.ai/models/fal-ai/stable-audio-25/text-to-audio
-    status: available
-    price: "$0.20 per generation"
+    price:
+      amount: 0.2
+      currency: USD
+      per: generation
     source: https://fal.ai/models/fal-ai/stable-audio-25/text-to-audio/llms.txt
   - model: stability/stable-audio-3-medium
     name: fal-ai/stable-audio-3/medium/text-to-audio
     url: https://fal.ai/models/fal-ai/stable-audio-3/medium/text-to-audio
-    status: available
-    price: "$0.0376 per generation"
+    price:
+      amount: 0.0376
+      currency: USD
+      per: generation
     source: https://fal.ai/models/fal-ai/stable-audio-3/medium/text-to-audio/llms.txt
   - model: stability/stable-audio-3-small-music
     name: fal-ai/stable-audio-3/small/music/text-to-audio
     url: https://fal.ai/models/fal-ai/stable-audio-3/small/music/text-to-audio
-    status: available
-    price: "$0.0217 per generation"
+    price:
+      amount: 0.0217
+      currency: USD
+      per: generation
     source: https://fal.ai/models/fal-ai/stable-audio-3/small/music/text-to-audio/llms.txt
   - model: stability/stable-audio-3-small-sfx
     name: fal-ai/stable-audio-3/small/sfx/text-to-audio
     url: https://fal.ai/models/fal-ai/stable-audio-3/small/sfx/text-to-audio
-    status: available
-    price: "$0.0206 per generation"
+    price:
+      amount: 0.0206
+      currency: USD
+      per: generation
     source: https://fal.ai/models/fal-ai/stable-audio-3/small/sfx/text-to-audio/llms.txt
   - model: stability/stable-audio-open-1.0
     name: fal-ai/stable-audio
     url: https://fal.ai/models/fal-ai/stable-audio
-    status: available
     source: https://fal.ai/models/fal-ai/stable-audio/llms.txt
   - model: sonilo/v1.1
     name: sonilo/v1.1/video-to-music
     url: https://fal.ai/models/sonilo/v1.1/video-to-music
-    status: available
-    price: "$0.009 per second of output, per sample"
+    price:
+      amount: 0.009
+      currency: USD
+      per: second
+      note: "Per second of output, for each sample asked for."
     source: https://fal.ai/models/sonilo/v1.1/video-to-music/llms.txt
   - model: meta/demucs
     name: fal-ai/demucs
     url: https://fal.ai/models/fal-ai/demucs
-    status: available
-    price: "$0.0007 per second"
+    price:
+      amount: 0.0007
+      currency: USD
+      per: second
     source: https://fal.ai/models/fal-ai/demucs/llms.txt
   - model: meta/sam-audio
     name: fal-ai/sam-audio/separate
     url: https://fal.ai/models/fal-ai/sam-audio/separate
-    status: available
-    price: "$0.05 per 30 s of output"
+    price:
+      amount: 0.05
+      currency: USD
+      per: 30-seconds
+      note: "Plus $0.025 per 30 s for each extra reranking candidate."
     source: https://fal.ai/models/fal-ai/sam-audio/separate/llms.txt
   - model: beatoven/maestro
     name: Beatoven.ai Maestro (music and sound effects)

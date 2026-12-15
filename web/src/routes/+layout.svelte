@@ -431,6 +431,19 @@
 		color: var(--ink);
 		border-color: var(--ink-2);
 	}
+	/* Narrower desktops: the name beside the avatar goes and the links tighten, so the
+	   header fits without pushing the account menu off screen. */
+	@media (max-width: 1100px) {
+		.who {
+			display: none;
+		}
+		.bar {
+			gap: 16px;
+		}
+		nav a {
+			padding: 7px 9px;
+		}
+	}
 	@media (max-width: 760px) {
 		.brand span,
 		.who {

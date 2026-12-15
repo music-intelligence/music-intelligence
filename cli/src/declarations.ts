@@ -236,6 +236,14 @@ class Loader {
 				seen.add(o.model);
 			}
 		}
+		// A system that names its service makes that offer "tested": the service must offer the model.
+		for (const s of b.systems.values()) {
+			if (!s.service) continue;
+			const sv = b.services.get(s.service);
+			if (!sv) err(`${s._path}: unknown service ${s.service} (add benchmark/services/${s.service}.yaml first)`);
+			else if (s.model && !(sv.offers ?? []).some((o: Data) => o.model === s.model))
+				err(`${s._path}: service ${s.service} does not offer ${s.model}; add it to ${sv._path}`);
+		}
 		const variants = new Map<string, Data[]>();
 		for (const s of b.systems.values()) {
 			if (s.model && !b.models.has(s.model)) err(`${s._path}: unknown model ${s.model} (add benchmark/models/${s.model}.yaml)`);

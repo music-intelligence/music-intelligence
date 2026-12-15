@@ -8,6 +8,7 @@ provider: M-A-P (Multimodal Art Projection)
 weights: open
 url: https://github.com/multimodal-art-projection/YuE
 access: local inference
+service: audio-cpp
 licence: >-
   Code Apache-2.0; weights CC BY-NC 4.0 with additional creator permission
   (see MODEL_LICENSE in the repository).

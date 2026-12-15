@@ -17,7 +17,6 @@ offers:
     access:
       - web
       - api
-    status: available
     official: true
     url: https://platform.stepfun.ai/docs/en/guides/models/stepaudio-3-music
     source: https://platform.stepfun.ai/docs/en/guides/models/stepaudio-3-music

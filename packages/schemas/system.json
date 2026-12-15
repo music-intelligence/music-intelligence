@@ -5,7 +5,11 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "logo": { "type": "string", "pattern": "^[a-z0-9._-]+\\.(svg|png|webp)$", "description": "A logo file in web/static/logos for this system only. Leave it out to use its model's logo, else its vendor's." },
+    "logo": {
+      "type": "string",
+      "pattern": "^[a-z0-9._-]+\\.(svg|png|webp)$",
+      "description": "A logo file in web/static/logos for this system only. Leave it out to use its model's logo, else its vendor's."
+    },
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9-]+/[a-z0-9._-]+$"
@@ -26,9 +30,19 @@
     "download": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "precision"],
+      "required": [
+        "id",
+        "precision"
+      ],
       "description": "Which of its model's downloads (models' downloads[].id) this system runs, and at which of its precisions; the model page marks that precision as tested by MIB",
-      "properties": { "id": { "type": "string" }, "precision": { "type": "string" } }
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "string"
+        }
+      }
     },
     "provider": {
       "type": "string",
@@ -53,6 +67,11 @@
     "access": {
       "type": "string",
       "minLength": 1
+    },
+    "service": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "The service in benchmark/services this system generates through (a maker's own API or app, a platform, a local runtime). That service must offer the system's model; MIB then shows the offer as tested."
     },
     "duration": {
       "enum": [
@@ -90,14 +109,47 @@
       "type": "object",
       "additionalProperties": false,
       "description": "How the system answers reference-scored questions (F8): the endpoint, the exact model id and settings, and the conditions it can take. Conditions it cannot take are shown as unsupported.",
-      "required": ["kind", "model", "conditions"],
+      "required": [
+        "kind",
+        "model",
+        "conditions"
+      ],
       "properties": {
-        "kind": { "enum": ["gemini"] },
-        "model": { "type": "string", "minLength": 1, "description": "The model id sent to the endpoint" },
-        "conditions": { "type": "array", "uniqueItems": true, "minItems": 1, "items": { "enum": ["symbolic", "audio", "tool", "blind"] } },
-        "reasoning": { "type": "string", "description": "Reasoning mode as sent, e.g. a thinking level" },
-        "temperature": { "type": "number", "minimum": 0 },
-        "audio": { "type": "string", "description": "How audio is sent: format and any conversion" }
+        "kind": {
+          "enum": [
+            "gemini"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The model id sent to the endpoint"
+        },
+        "conditions": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "symbolic",
+              "audio",
+              "tool",
+              "blind"
+            ]
+          }
+        },
+        "reasoning": {
+          "type": "string",
+          "description": "Reasoning mode as sent, e.g. a thinking level"
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0
+        },
+        "audio": {
+          "type": "string",
+          "description": "How audio is sent: format and any conversion"
+        }
       }
     },
     "verified": {
@@ -257,7 +309,9 @@
             "login": {
               "type": "array",
               "minItems": 1,
-              "items": { "type": "string" },
+              "items": {
+                "type": "string"
+              },
               "description": "Optional program that opens the adapter's sign-in flow."
             },
             "info": {
@@ -294,8 +348,17 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["tool"],
-            "properties": { "tool": { "type": "string" }, "arguments": { "type": "object" } }
+            "required": [
+              "tool"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "object"
+              }
+            }
           }
         },
         "arguments": {
@@ -329,7 +392,10 @@
               "type": "string",
               "description": "The status that means done (default ready)"
             },
-            "failed_when": { "type": "string", "description": "mcp: a path that is true when the generation failed (ElevenLabs: has_failures)" },
+            "failed_when": {
+              "type": "string",
+              "description": "mcp: a path that is true when the generation failed (ElevenLabs: has_failures)"
+            },
             "failed": {
               "type": "array",
               "items": {
@@ -355,11 +421,22 @@
             "active": {
               "type": "object",
               "description": "http: GET path and add up the numbers at `at` (queued + running jobs). Zero while a job is not done means the server lost it (it restarted); the take fails. Checked when resuming and on every poll round.",
-              "required": ["path", "at"],
+              "required": [
+                "path",
+                "at"
+              ],
               "additionalProperties": false,
               "properties": {
-                "path": { "type": "string" },
-                "at": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+                "path": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                }
               }
             },
             "lost": {
@@ -468,7 +545,9 @@
               "tool": {
                 "type": "string"
               },
-              "then": { "$ref": "#/properties/generate/properties/then" },
+              "then": {
+                "$ref": "#/properties/generate/properties/then"
+              },
               "arguments": {
                 "type": "object"
               },

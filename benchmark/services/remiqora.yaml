@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: remiqora
+name: Remiqora
+url: https://github.com/inikolax/remiqora
+kinds:
+  - local
+  - app
+description: "A free, open-source music studio for your own computer: ACE-Step 1.5, YuE2, Stable Audio 3 and
+  ACE Music with stem separation and an arranger, in a web UI or an experimental desktop app."
+access:
+  - local
+  - web
+  - desktop
+pricing:
+  model: free
+  free: true
+  summary: Free and open source (MIT); model weights keep their own licences.
+  source: https://github.com/inikolax/remiqora
+  as_of: 2026-12-15
+links:
+  - label: Repository
+    url: https://github.com/inikolax/remiqora
+    type: repo
+note: It also runs ACE-Step 1.5 Base and SFT and Stable Audio 3 base checkpoints. YuE2 runs through audio.cpp.
+verified: 2026-12-15
+offers:
+  - model: ace-studio/ace-step-1.5-turbo
+    name: ACE-Step 1.5 turbo
+    source: https://github.com/inikolax/remiqora
+  - model: ace-studio/ace-step-1.5-xl-base
+    name: ACE-Step 1.5 XL base
+    source: https://github.com/inikolax/remiqora
+  - model: m-a-p/yue2
+    name: YuE2-3B
+    source: https://github.com/inikolax/remiqora
+  - model: stability/stable-audio-3-medium
+    name: Stable Audio 3 medium
+    source: https://github.com/inikolax/remiqora
+  - model: stability/stable-audio-3-small-music
+    name: Stable Audio 3 small-music
+    source: https://github.com/inikolax/remiqora
+  - model: stability/stable-audio-3-small-sfx
+    name: Stable Audio 3 small-sfx
+    source: https://github.com/inikolax/remiqora
+  - model: ace-studio/ace-music-v1-flash
+    name: ACE Music V1 Flash
+    source: https://github.com/inikolax/remiqora

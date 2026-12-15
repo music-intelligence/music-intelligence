@@ -33,6 +33,5 @@ offers:
     url: https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5
     access:
       - local
-    status: available
     note: Official template; Cover and Repaint are not in ComfyUI yet.
     source: https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5

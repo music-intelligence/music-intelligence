@@ -17,7 +17,6 @@ offers:
     access:
       - web
       - api
-    status: available
     official: true
     url: https://treblo.com/
     source: https://treblo.com/

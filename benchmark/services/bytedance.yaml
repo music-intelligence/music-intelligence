@@ -15,7 +15,6 @@ offers:
   - model: bytedance/seed-audio-1.5
     access:
       - web
-    status: available
     official: true
     url: https://seed.bytedance.com/en/seedaudio1_5
     source: https://seed.bytedance.com/en/seedaudio1_5

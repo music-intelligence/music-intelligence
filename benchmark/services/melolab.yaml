@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: melolab
+name: MeloLab
+url: https://melolab.ai/
+kinds:
+  - aggregator
+  - app
+description: A web music workspace (text to music, lyrics to song, stems) with a catalog of models from Suno,
+  Mureka, MiniMax, Google, ElevenLabs, Tencent and open models, on one credit balance.
+access:
+  - web
+pricing:
+  model: mixed
+  free: true
+  summary: 8 free credits; plans from $149 a year (400 credits a month) and credit packs.
+  source: https://melolab.ai/pricing
+  as_of: 2026-12-15
+links:
+  - label: Models
+    url: https://melolab.ai/models
+    type: docs
+  - label: Pricing
+    url: https://melolab.ai/pricing
+    type: pricing
+note: It also offers ACE Step 1.5 (1 credit) without a named checkpoint, Sonilo without a version, and Mureka
+  V8 and O2 and two Mureka V9.5 modes. It does not say how it reaches each model. Prices are recorded where
+  its pricing page gives them.
+verified: 2026-12-15
+offers:
+  - model: suno/v6
+    name: Suno V6
+    status: advertised
+    price:
+      amount: 6
+      currency: credits
+      per: generation
+      note: Up to 2 songs a request.
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://melolab.ai/models
+  - model: suno/v6-mini
+    name: Suno V6 Mini
+    status: advertised
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://melolab.ai/models
+  - model: suno/v6-wild
+    name: Suno V6 Wild
+    status: advertised
+    note: Suno has no public developer API (only its apps and an MCP for AI assistants), so how this service
+      reaches Suno is not known.
+    source: https://melolab.ai/models
+  - model: mureka/v9.5
+    name: Mureka V9.5 Song
+    source: https://melolab.ai/models
+  - model: mureka/v9
+    name: Mureka V9
+    source: https://melolab.ai/models
+  - model: minimax/music3
+    name: MiniMax Music 3.0
+    source: https://melolab.ai/models
+  - model: minimax/music-2.6
+    name: MiniMax Music 2.6
+    price:
+      amount: 5
+      currency: credits
+      per: generation
+    source: https://melolab.ai/pricing
+  - model: minimax/music-2.5
+    name: MiniMax Music 2.5
+    price:
+      amount: 5
+      currency: credits
+      per: generation
+    source: https://melolab.ai/pricing
+  - model: google/lyria-3.5
+    name: Google Lyria 3.5
+    source: https://melolab.ai/models
+  - model: google/lyria-3-pro
+    name: Google Lyria 3 Pro
+    price:
+      amount: 3
+      currency: credits
+      per: generation
+    source: https://melolab.ai/pricing
+  - model: google/lyria-3-clip
+    name: Google Lyria 3 Clip
+    source: https://melolab.ai/models
+  - model: heartmula/heartmula-oss-3b
+    name: HeartMuLa
+    status: advertised
+    price:
+      amount: 3
+      currency: credits
+      per: generation
+    note: Named HeartMuLa, without the checkpoint.
+    source: https://melolab.ai/pricing
+  - model: m-a-p/yue2
+    name: YuE2
+    source: https://melolab.ai/models
+  - model: elevenlabs/eleven-music-v2.5
+    name: ElevenLabs Music 2.5
+    source: https://melolab.ai/models
+  - model: tencent/songgeneration
+    name: SongGeneration (LeVo)
+    source: https://melolab.ai/models

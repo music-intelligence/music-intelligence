@@ -28,32 +28,45 @@ verified: "2026-12-15"
 offers:
   - model: mureka/v9.5
     name: mureka/v9.5
-    status: available
-    price: "105 credits a song or instrumental, 70 a soundtrack from video"
+    price:
+      amount: 105
+      currency: credits
+      per: song
+      note: "Also for an instrumental; 70 credits for a soundtrack from video."
     source: https://musicapi.ai/models
   - model: mureka/v9
     name: mureka/v9
-    status: available
-    price: "35 credits a song or instrumental, 70 a soundtrack from video"
+    price:
+      amount: 35
+      currency: credits
+      per: song
+      note: "Also for an instrumental; 70 credits for a soundtrack from video."
     source: https://musicapi.ai/models
   - model: google/lyria-3.5
     name: google/lyria-3.5
-    status: available
-    price: "60 credits"
+    price:
+      amount: 60
+      currency: credits
+      per: generation
     source: https://musicapi.ai/models
   - model: google/lyria-3-clip
     name: google/lyria-3-clip
-    status: available
-    price: "30 credits"
+    price:
+      amount: 30
+      currency: credits
+      per: generation
     source: https://musicapi.ai/models
   - model: bytedance/seed-audio-1.5
     name: bytedance/seed-audio-1.5
-    status: available
-    price: "1.8 credits per second (10.5 for a soundtrack from video)"
+    price:
+      amount: 1.8
+      currency: credits
+      per: second
+      note: "10.5 credits a second for a soundtrack from video."
     source: https://musicapi.ai/models
   - model: suno/v5
     name: Sonic (mv sonic-v5)
-    status: unverified
+    status: advertised
     official: false
-    note: Described as Suno-compatible. Suno publishes no public API, so MIB cannot confirm which model this runs.
+    note: Described as Suno-compatible. Suno offers no developer API (only its apps and an MCP for AI assistants), so MIB cannot confirm which model this runs.
     source: https://musicapi.ai/docs

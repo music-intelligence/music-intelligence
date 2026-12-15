@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: audio-cpp-webui
+name: audio.cpp WebUI
+url: https://github.com/kigner/audio.cpp-webui
+kinds:
+  - local
+description: A browser interface (Aixora Audio WebUI) around the audio.cpp engine for every task it runs,
+  music generation included, shipped mainly as a portable Windows package.
+access:
+  - local
+  - web
+pricing:
+  model: free
+  free: true
+  summary: Free.
+  source: https://github.com/kigner/audio.cpp-webui
+  as_of: 2026-12-15
+links:
+  - label: Repository
+    url: https://github.com/kigner/audio.cpp-webui
+    type: repo
+note: It names ACE-Step 1.5 without a checkpoint, and also runs MiniMax-H3, MiDashengLM-Gen, Foundation-1 and
+  SoulX-Singer.
+verified: 2026-12-15
+offers:
+  - model: m-a-p/yue2
+    name: YuE2
+    source: https://github.com/kigner/audio.cpp-webui
+  - model: heartmula/heartmula-oss-3b
+    name: HeartMuLa 3B
+    source: https://github.com/kigner/audio.cpp-webui
+  - model: heartmula/mulacover
+    name: MuLaCover
+    source: https://github.com/kigner/audio.cpp-webui
+  - model: minimax/music3
+    name: MiniMax Music 3
+    source: https://github.com/kigner/audio.cpp-webui
+  - model: stability/stable-audio-3-medium
+    name: Stable Audio 3 Medium
+    source: https://github.com/kigner/audio.cpp-webui
+  - model: stability/stable-audio-3-small-music
+    name: Stable Audio 3 Small Music
+    source: https://github.com/kigner/audio.cpp-webui
+  - model: stability/stable-audio-3-small-sfx
+    name: Stable Audio 3 Small SFX
+    source: https://github.com/kigner/audio.cpp-webui
+  - model: google/magenta-realtime-2
+    name: Magenta RealTime 2
+    source: https://github.com/kigner/audio.cpp-webui

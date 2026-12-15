@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: openrouter
+name: OpenRouter
+url: https://openrouter.ai/
+kinds:
+  - aggregator
+description: A gateway to models from many providers behind one API key and bill; its audio collection
+  includes Google’s Lyria 3 music models, served by Google AI Studio.
+access:
+  - api
+pricing:
+  model: per-use
+  summary: Per use, at the provider’s rate.
+  source: https://openrouter.ai/collections/audio-models
+  as_of: 2026-12-15
+links:
+  - label: Audio models
+    url: https://openrouter.ai/collections/audio-models
+    type: docs
+verified: 2026-12-15
+offers:
+  - model: google/lyria-3-pro
+    name: google/lyria-3-pro-preview
+    price:
+      amount: 0.08
+      currency: USD
+      per: song
+    note: A preview, served by Google AI Studio.
+    source: https://openrouter.ai/google/lyria-3-pro-preview
+  - model: google/lyria-3-clip
+    name: google/lyria-3-clip-preview
+    price:
+      amount: 0.04
+      currency: USD
+      per: song
+    note: A preview, served by Google AI Studio.
+    source: https://openrouter.ai/google/lyria-3-clip-preview

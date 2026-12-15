@@ -15,7 +15,6 @@ offers:
   - model: alibaba/fun-music-v1
     access:
       - api
-    status: available
     official: true
     url: https://www.alibabacloud.com/help/en/model-studio/fun-music-v1
     source: https://www.alibabacloud.com/help/en/model-studio/fun-music-v1
