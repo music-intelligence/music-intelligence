@@ -114,6 +114,24 @@ export function systemHref(s: System | undefined, systemId: string): string {
 export const FIXED_LENGTH =
 	'Cannot choose its own length or ending: it is told the task’s requested length and trimmed to it. The other systems decide when their songs end.';
 
+/** How long a model counts as new after its release, in days. */
+export const NEW_DAYS = 30;
+
+/** Whether a release date (YYYY-MM-DD) is in the last NEW_DAYS days. */
+export function isNew(released: string | null | undefined, now = Date.now()): boolean {
+	if (!released) return false;
+	const t = Date.parse(`${released}T00:00:00Z`);
+	return t <= now && now - t < NEW_DAYS * 86_400_000;
+}
+
+/** The tip on a New tag. */
+export function newTip(released: string): string {
+	const day = new Date(`${released}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+	return `Released ${day}. A new model has few votes yet, so its rating can still move a lot.`;
+}
+
+export const NOT_RATED = 'No votes counted yet: it gets a rating once judges have heard it in battles.';
+
 export interface LeaderboardRow {
 	system: string;
 	rank: number | null;

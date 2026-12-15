@@ -3,11 +3,15 @@
 
 Three short pieces written here as MIDI, rendered with FluidSynth and the free
 GeneralUser GS soundfont (the one F8 and score-to-music use), so MIB owns the
-music outright. Each clip is saved twice, both as FLAC so the browser decodes
-them the same way:
+music outright. Each clip is saved three times, all as FLAC so the browser
+decodes them the same way:
 
   <name>-ref.flac   the lossless render
-  <name>-64k.flac   the same render after a 64 kbps MP3 (LAME, CBR, joint stereo)
+  <name>-32k.flac   the same render after a 32 kbps MP3 (the easy level: LAME
+                    also cuts the treble at this rate, so it sounds muffled)
+  <name>-64k.flac   after a 64 kbps MP3 (the hard level)
+
+Both MP3s are LAME, CBR, joint stereo, decoded back to 44.1 kHz.
 
 The pieces lean on what MP3 at a low bitrate smears first: cymbals, hi-hats,
 shakers, harpsichord and bright attacks.
@@ -16,6 +20,7 @@ shakers, harpsichord and bright attacks.
 """
 
 import argparse
+import array
 import os
 import struct
 import subprocess
@@ -129,6 +134,34 @@ def rms_db(path: str) -> float:
     return float([l for l in out.splitlines() if "RMS level dB" in l][-1].split(":")[-1])
 
 
+def pcm(path: str, rate: int, lowpass: int | None = None) -> array.array:
+    """Mono 16-bit samples at `rate`, optionally low-passed."""
+    af = ["-af", f"lowpass=f={lowpass}"] if lowpass else []
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, *af, "-ac", "1", "-ar", str(rate), "-f", "s16le", "-"],
+                         capture_output=True, check=True).stdout
+    a = array.array("h")
+    a.frombytes(raw)
+    return a
+
+
+def best_lag(ref: array.array, x: array.array, lags: range, step: int = 1) -> int:
+    """The lag of x behind ref with the highest cross-correlation."""
+    n = min(len(ref), len(x))
+    def corr(lag: int) -> int:
+        return sum(ref[i] * x[i + lag] for i in range(max(0, -lag), min(n, n - lag), step))
+    return max(lags, key=corr)
+
+
+def delay(ref_wav: str, low_wav: str) -> int:
+    """How many samples (at SR) the decoded MP3 lags the original. At low bitrates
+    LAME resamples, and the decoder does not remove all of that delay."""
+    coarse = best_lag(pcm(ref_wav, 2000, 900), pcm(low_wav, 2000, 900), range(-400, 401), 2)
+    guess = round(coarse * SR / 2000)
+    # Refine on the first second at full rate.
+    ref, x = pcm(ref_wav, SR)[:SR + 400], pcm(low_wav, SR)[:SR + 400]
+    return best_lag(ref, x, range(guess - 40, guess + 41), 2)
+
+
 def main() -> None:
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap = argparse.ArgumentParser()
@@ -151,19 +184,25 @@ def main() -> None:
                  "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", ref_wav])
             ref = os.path.join(args.out, f"{name}-ref.flac")
             run(["ffmpeg", "-y", "-i", ref_wav, "-c:a", "flac", "-compression_level", "12", ref])
-            mp3 = os.path.join(tmp, f"{name}.mp3")
-            run(["lame", "--silent", "-b", "64", "--cbr", "-m", "j", ref_wav, mp3])
-            # The decoder drops LAME's padding (gapless info); trim to the same length.
-            # It comes out slightly quieter (the top end is gone): match its level to the
-            # original, so loudness never tells the two apart.
-            low_wav = os.path.join(tmp, f"{name}.64k.wav")
-            run(["ffmpeg", "-y", "-i", mp3, "-af", f"atrim=0:{SECONDS},apad=whole_dur={SECONDS}", "-ar", str(SR),
-                 "-ac", "2", "-c:a", "pcm_f32le", low_wav])
-            gain = rms_db(ref_wav) - rms_db(low_wav)
-            low = os.path.join(args.out, f"{name}-64k.flac")
-            run(["ffmpeg", "-y", "-i", low_wav, "-af", f"volume={gain:.3f}dB", "-sample_fmt", "s16",
-                 "-c:a", "flac", "-compression_level", "12", low])
-            print(f"{name}: {ref}, {low}")
+            for kbps in (32, 64):
+                mp3 = os.path.join(tmp, f"{name}.{kbps}k.mp3")
+                run(["lame", "--silent", "-b", str(kbps), "--cbr", "-m", "j", ref_wav, mp3])
+                # The decoder drops LAME's padding (gapless info); trim to the same length.
+                # It comes out slightly quieter (the top end is gone): match its level to the
+                # original, so loudness never tells the two apart.
+                dec_wav = os.path.join(tmp, f"{name}.{kbps}k.dec.wav")
+                run(["ffmpeg", "-y", "-i", mp3, "-ar", str(SR), "-ac", "2", "-c:a", "pcm_f32le", dec_wav])
+                # Line it up with the original to the sample, so switching A and B never jumps.
+                lag = delay(ref_wav, dec_wav)
+                low_wav = os.path.join(tmp, f"{name}.{kbps}k.wav")
+                pre = f"atrim=start_sample={lag},asetpts=N/SR/TB," if lag > 0 else (f"adelay={-lag}S:all=1," if lag < 0 else "")
+                run(["ffmpeg", "-y", "-i", dec_wav, "-af", f"{pre}atrim=0:{SECONDS},apad=whole_dur={SECONDS}",
+                     "-ar", str(SR), "-ac", "2", "-c:a", "pcm_f32le", low_wav])
+                gain = rms_db(ref_wav) - rms_db(low_wav)
+                low = os.path.join(args.out, f"{name}-{kbps}k.flac")
+                run(["ffmpeg", "-y", "-i", low_wav, "-af", f"volume={gain:.3f}dB", "-sample_fmt", "s16",
+                     "-c:a", "flac", "-compression_level", "12", low])
+                print(f"{name}: {low} (shifted {lag} samples, gain {gain:+.2f} dB)")
 
 
 if __name__ == "__main__":

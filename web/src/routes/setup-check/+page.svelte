@@ -1,12 +1,14 @@
 <script lang="ts">
-	// Setup check (optional): a few minutes of listening that say how this device
-	// plays music. Every vote from this browser then records the check for 30
-	// days. The sounds come from #lib/setupCheck.ts; the API scores the answers.
+	// Setup check (optional): short listening checks that say how this device plays
+	// music. The overview lists every part; each runs on its own, in any order, or
+	// all in a row. Each finished part saves a check carrying every part run so far
+	// on this device, and votes from this browser record it while it counts (30
+	// days from its oldest part). The sounds come from #lib/setupCheck.ts; the API
+	// scores the answers (api/internal/server/setup.go).
 	import { onDestroy, tick } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
-	import { invalidate } from '$app/navigation';
+	import { invalidate, pushState, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
-	import { Steps } from '@ark-ui/svelte/steps';
 	import { SegmentGroup } from '@ark-ui/svelte/segment-group';
 	import Seo from '#lib/components/Seo.svelte';
 	import ChoiceCards from '#lib/components/ui/ChoiceCards.svelte';
@@ -15,11 +17,12 @@
 	import {
 		CLIPS,
 		DEVICES,
+		PARTS,
 		Switcher,
 		bassTone,
 		hugginsTrial,
 		loadClips,
-		loadSetupCheck,
+		loadParts,
 		play,
 		release,
 		saveSetupCheck,
@@ -27,12 +30,19 @@
 		sideCue,
 		stopAll,
 		type Clip,
+		type ClipSet,
 		type Device,
+		type Part,
+		type PartTrials,
 		type SetupCheck
 	} from '#lib/setupCheck.ts';
 
-	const STEPS = ['Your setup', 'Volume', 'Left and right', 'Headphones', 'Compression', 'Bass', 'Done'];
-	let step = $state(0);
+	const INFO: Record<Part, { title: string; what: string; time: string; optional?: boolean }> = {
+		stereo: { title: 'Left and right', what: 'Do the left and right sides play where they should?', time: '20 s' },
+		headphones: { title: 'Headphone test', what: 'Does each ear get its own sound, as through headphones?', time: '45 s' },
+		compression: { title: 'Compression', what: 'Can you tell an MP3 copy from the original? Two levels: 32 kbps, then 64 kbps.', time: '1–3 min' },
+		bass: { title: 'Deep bass', what: 'Does your setup play a 50 Hz hum?', time: '20 s', optional: true }
+	};
 
 	const shuffle = <T,>(xs: T[]): T[] => {
 		const a = [...xs];
@@ -44,63 +54,119 @@
 	};
 	const coin = <T,>(a: T, b: T) => (Math.random() < 0.5 ? a : b);
 
+	// --- The check so far ------------------------------------------------------
+
 	let device = $state<Device | null>(null);
-	// The check this browser already has (read in the browser only).
-	let previous = $state<SetupCheck | null>(null);
+	let check = $state<SetupCheck | null>(null); // the last one saved, for this device
+	let trials = $state<PartTrials>({}); // every part's trials for this device
 	$effect(() => {
-		previous = loadSetupCheck(page.data.me?.username);
+		const saved = loadParts(page.data.me?.username);
+		if (!saved) return;
+		check = saved.check;
+		trials = saved.trials;
+		device = saved.check.device;
+	});
+	// A new device starts a new check; the old one still counts until a part is saved.
+	const sameDevice = $derived(!!check && device === check.device);
+	const result = (p: Part) => (sameDevice && check ? check[p] : null);
+	// A part counts as run when the check has its result (checks from before parts have no times).
+	const ran = (p: Part) => sameDevice && check?.[p] != null;
+	const left = $derived(PARTS.filter((p) => !ran(p)));
+	const anyRun = $derived(PARTS.some((p) => ran(p)));
+	function pickDevice(d: Device) {
+		device = d;
+	}
+
+	// --- Moving between the overview and a part --------------------------------
+
+	// The part open, if it was opened on this visit (its trials are drawn); else the overview.
+	let drawnFor = $state<Part | null>(null);
+	const view = $derived(page.state.setupPart && page.state.setupPart === drawnFor ? page.state.setupPart : null);
+	let queue = $state<Part[]>([]); // parts still to run in this go (run all)
+	let finished = $state(false); // the open part is done: show its result
+	let stage = $state<HTMLElement | null>(null);
+	const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const slide = { x: 28, duration: still ? 0 : 240 };
+	const appear = { duration: still ? 0 : 200 };
+
+	async function open(p: Part, rest: Part[], replace = false) {
+		stopAll();
+		volumeOn = false;
+		volumeLoop = null;
+		reset(p);
+		drawnFor = p;
+		queue = rest;
+		finished = false;
+		(replace ? replaceState : pushState)('', { setupPart: p });
+		if (p === 'compression' && !clips) void fetchClips();
+		await tick();
+		stage?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+	}
+	const runOne = (p: Part) => open(p, []);
+	const runAll = () => left.length && open(left[0], left.slice(1));
+	const next = () => queue.length && open(queue[0], queue.slice(1), true);
+	function overview() {
+		stopAll();
+		if (page.state.setupPart) history.back();
+	}
+	// Leaving a part, by the back button too, silences it.
+	let shown: Part | null = null;
+	$effect(() => {
+		if (view !== shown) {
+			if (shown) {
+				stopAll();
+				switcher = null;
+				listen = null;
+				busy = false;
+			}
+			shown = view;
+		}
 	});
 
-	// Trials, drawn afresh for every check.
-	const drawSides = () => shuffle<'left' | 'right'>(['left', 'right', 'left', 'right']);
-	const drawHug = () => Array.from({ length: 6 }, () => (1 + Math.floor(Math.random() * 3)) as 1 | 2 | 3);
-	const drawComp = () => shuffle<Clip>([...CLIPS, ...CLIPS]).map((clip) => ({ clip, compressed: coin<'a' | 'b'>('a', 'b') }));
-	const drawBass = () => Array.from({ length: 3 }, () => coin<'a' | 'b'>('a', 'b'));
-	let sides = $state(drawSides());
-	let hugTargets = $state(drawHug());
-	let compTrials = $state(drawComp());
-	let bassTargets = $state(drawBass());
+	// --- Trials ------------------------------------------------------------------
 
-	let stereoAnswers = $state<string[]>([]);
-	let hugAnswers = $state<number[]>([]);
-	let compAnswers = $state<string[]>([]);
-	let bassAnswers = $state<string[] | null>([]);
+	let sides = $state<('left' | 'right')[]>([]);
+	let hugTargets = $state<(1 | 2 | 3)[]>([]);
+	let compTrials = $state<{ kbps: 32 | 64; clip: Clip; compressed: 'a' | 'b' }[]>([]);
+	let bassTargets = $state<('a' | 'b')[]>([]);
+	let answers = $state<(string | number)[]>([]);
+	let level = $state<32 | 64>(32); // compression level now
+	let levelDone = $state(false); // between the two compression levels
+
+	const drawComp = (kbps: 32 | 64, n: number) =>
+		shuffle<Clip>(n === 6 ? [...CLIPS, ...CLIPS] : [...shuffle([...CLIPS]), CLIPS[Math.floor(Math.random() * 3)]]).map((clip) => ({
+			kbps,
+			clip,
+			compressed: coin<'a' | 'b'>('a', 'b')
+		}));
+
+	function reset(p: Part) {
+		answers = [];
+		heard = false;
+		saved = 0;
+		levelDone = false;
+		level = 32;
+		triedA = triedB = false;
+		if (p === 'stereo') sides = shuffle<'left' | 'right'>(['left', 'right', 'left', 'right']);
+		if (p === 'headphones') hugTargets = Array.from({ length: 6 }, () => (1 + Math.floor(Math.random() * 3)) as 1 | 2 | 3);
+		if (p === 'compression') compTrials = drawComp(32, 4);
+		if (p === 'bass') bassTargets = Array.from({ length: 3 }, () => coin<'a' | 'b'>('a', 'b'));
+	}
 
 	// Playback state for the current trial.
 	let busy = $state(false); // a sound is playing
 	let heard = $state(false); // the current trial was played through
 	let lit = $state<string | null>(null); // the interval playing now (1–3, a, b)
-	// Bumped on every answer: shows "Saved" briefly, so the next trial reads as new.
-	let saved = $state(0);
+	let saved = $state(0); // bumped on every answer: "Answer saved" shows briefly
 
-	// Motion: new trials slide in, new steps fade in, unless the judge asked for less motion.
-	const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const slide = { x: 28, duration: still ? 0 : 240 };
-	const appear = { duration: still ? 0 : 200 };
-	let stage = $state<HTMLElement | null>(null);
-
-	function answered() {
+	function answer(a: string | number, total: number, done: () => void) {
+		answers.push(a);
 		heard = false;
 		saved += 1;
+		if (answers.length === total) done();
 	}
 
-	async function nextStep() {
-		// Every sound stops between steps, the volume music included.
-		stopAll();
-		volumeOn = false;
-		volumeLoop = null;
-		switcher = null;
-		heard = false;
-		step += 1;
-		if (step === 4 && !clips) void fetchClips();
-		if (step === STEPS.length - 1) void submit();
-		// Bring the new step into view (on a phone it can start below the fold).
-		await tick();
-		const top = stage?.getBoundingClientRect().top ?? 0;
-		if (top < 0 || top > innerHeight * 0.6) stage?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-	}
-
-	// Volume
+	// Volume (on the overview)
 	let volumeOn = $state(false);
 	let volumeLoading = $state(false);
 	let volumeLoop: Switcher | null = null;
@@ -117,8 +183,8 @@
 			await fetchClips();
 			volumeLoading = false;
 		}
-		// The judge may have moved on, or left the page, while the music loaded.
-		if (!clips || step !== 1 || left) return;
+		// The judge may have opened a part, or left the page, while the music loaded.
+		if (!clips || view || gone) return;
 		volumeLoop?.stop();
 		volumeLoop = new Switcher(clips.groove.ref, clips.groove.ref);
 		volumeLoop.show('a');
@@ -128,20 +194,17 @@
 	// Left and right
 	async function playSide() {
 		busy = true;
-		await play(sideCue(sides[stereoAnswers.length]));
+		await play(sideCue(sides[answers.length]));
 		busy = false;
 		heard = true;
 	}
-	function answerSide(a: string) {
-		stereoAnswers.push(a);
-		answered();
-		if (stereoAnswers.length === sides.length) nextStep();
-	}
+	const answerSide = (a: string) =>
+		answer(a, sides.length, () => finish('stereo', sides.map((side, i) => ({ side, answer: answers[i] }))));
 
 	// Headphones (Huggins pitch)
 	async function playHuggins() {
 		busy = true;
-		const t = hugTargets[hugAnswers.length];
+		const t = hugTargets[answers.length];
 		const timers = [0, 1500, 3000].map((ms, i) => setTimeout(() => (lit = String(i + 1)), ms));
 		await play(hugginsTrial(t));
 		timers.forEach(clearTimeout);
@@ -149,31 +212,31 @@
 		busy = false;
 		heard = true;
 	}
-	function answerHuggins(n: number) {
-		hugAnswers.push(n);
-		answered();
-		if (hugAnswers.length === hugTargets.length) nextStep();
-	}
+	const answerHuggins = (n: number) =>
+		answer(n, hugTargets.length, () => finish('headphones', hugTargets.map((target, i) => ({ target, answer: answers[i] }))));
 
-	// Compression
-	let clips = $state<Awaited<ReturnType<typeof loadClips>> | null>(null);
+	// Compression: level 1 at 32 kbps; level 2 at 64 kbps only if all of level 1 was right.
+	let clips = $state<Record<Clip, ClipSet> | null>(null);
 	let clipError = $state<string | null>(null);
 	let switcher: Switcher | null = null;
 	let listen = $state<'a' | 'b' | null>(null);
 	let triedA = $state(false);
 	let triedB = $state(false);
+	const levelTrials = $derived(compTrials.filter((t) => t.kbps === level));
+	const levelAnswers = $derived(answers.slice(compTrials.length - levelTrials.length));
 	async function fetchClips() {
 		try {
 			clips = await loadClips();
 		} catch {
-			clipError = 'The music for this step could not be loaded. Check your connection and reload the page.';
+			clipError = 'The music for this part could not be loaded. Check your connection and reload the page.';
 		}
 	}
 	function showSide(side: 'a' | 'b') {
-		if (!clips) return;
-		const t = compTrials[compAnswers.length];
+		if (!clips || levelDone) return;
+		const t = compTrials[answers.length];
 		if (!switcher) {
-			const { ref, low } = clips[t.clip];
+			const { ref } = clips[t.clip];
+			const low = t.kbps === 32 ? clips[t.clip].k32 : clips[t.clip].k64;
 			switcher = t.compressed === 'a' ? new Switcher(low, ref) : new Switcher(ref, low);
 		}
 		switcher.show(side);
@@ -189,77 +252,145 @@
 	function answerCompression(a: 'a' | 'b') {
 		stopCompression();
 		triedA = triedB = false;
-		compAnswers.push(a);
-		answered();
-		// Keep listening: the next clip starts on A (which version A is was drawn at random).
-		if (compAnswers.length < compTrials.length) showSide('a');
-		if (compAnswers.length === compTrials.length) nextStep();
+		answers.push(a);
+		heard = false;
+		saved += 1;
+		if (answers.length < compTrials.length) {
+			// Keep listening: the next clip starts on A (which version A is was drawn at random).
+			showSide('a');
+			return;
+		}
+		const right = compTrials.filter((t, i) => answers[i] === t.compressed).length;
+		if (level === 32 && right === compTrials.length) {
+			levelDone = true; // offer the 64 kbps level
+			return;
+		}
+		finishCompression();
 	}
+	function startLevel2() {
+		level = 64;
+		levelDone = false;
+		saved = 0;
+		compTrials = [...compTrials, ...drawComp(64, 6)];
+		showSide('a');
+	}
+	const finishCompression = () => {
+		levelDone = false;
+		finish('compression', compTrials.map((t, i) => ({ ...t, answer: answers[i] })));
+	};
 
 	// Bass: a 50 Hz tone in interval A or B.
 	async function playBass() {
 		busy = true;
-		const t = bassTargets[(bassAnswers ?? []).length];
+		const t = bassTargets[answers.length];
 		lit = 'a';
 		await play(bassTone(t === 'a'));
 		lit = null;
 		await new Promise((r) => setTimeout(r, 500));
-		if (left) return;
+		if (gone || view !== 'bass') return;
 		lit = 'b';
 		await play(bassTone(t === 'b'));
 		lit = null;
 		busy = false;
 		heard = true;
 	}
-	function answerBass(a: string) {
-		bassAnswers!.push(a);
-		answered();
-		if (bassAnswers!.length === bassTargets.length) nextStep();
-	}
-	function skipBass() {
-		bassAnswers = null;
-		nextStep();
+	const answerBass = (a: string) =>
+		answer(a, bassTargets.length, () => finish('bass', bassTargets.map((target, i) => ({ target, answer: answers[i] }))));
+
+	// --- Saving: every part this device has, each time one finishes ---------------
+
+	let saving = $state(false);
+	let saveError = $state<string | null>(null);
+	let pending: { part: Part; trials: unknown[] } | null = null;
+	let earned = $state<Achievement | null>(null);
+
+	function finish(part: Part, t: unknown[]) {
+		pending = { part, trials: t };
+		finished = true;
+		void submit();
 	}
 
-	// Done: the API scores the trials and keeps the check.
-	let result = $state<(SetupCheck & { achievement?: Achievement }) | null>(null);
-	let saveError = $state<string | null>(null);
 	async function submit() {
+		if (!pending || !device) return;
+		saving = true;
 		saveError = null;
 		try {
 			if (!page.data.me) {
 				await api('/guest', { method: 'POST' });
 				await invalidate('app:me');
 			}
-			const body = {
-				device,
-				stereo: sides.map((side, i) => ({ side, answer: stereoAnswers[i] })),
-				headphones: hugTargets.map((target, i) => ({ target, answer: hugAnswers[i] })),
-				compression: compTrials.map((t, i) => ({ ...t, answer: compAnswers[i] })),
-				bass: bassAnswers && bassTargets.map((target, i) => ({ target, answer: bassAnswers![i] }))
-			};
-			result = await api<SetupCheck & { achievement?: Achievement }>('/me/setup-checks', { method: 'POST', json: body });
-			if (page.data.me) saveSetupCheck(page.data.me.username, result);
-			if (result.achievement) {
-				announce([result.achievement]);
+			// Parts from another device don't carry over.
+			const mine: PartTrials = sameDevice ? { ...trials } : {};
+			const at: Partial<Record<Part, string>> = sameDevice ? { ...check?.at } : {};
+			mine[pending.part] = pending.trials;
+			at[pending.part] = new Date().toISOString();
+			const res = await api<SetupCheck & { achievement?: Achievement }>('/me/setup-checks', {
+				method: 'POST',
+				json: { device, ...mine, at }
+			});
+			const { achievement, ...saved } = res;
+			check = saved;
+			trials = mine;
+			if (page.data.me) saveSetupCheck(page.data.me.username, saved, mine);
+			pending = null;
+			if (achievement) {
+				earned = achievement;
+				announce([achievement]);
 				invalidate('app:me');
 			}
 		} catch (e) {
-			saveError = e instanceof ApiError ? e.message : 'Your check could not be saved.';
+			saveError = e instanceof ApiError ? e.message : 'This part could not be saved.';
+		} finally {
+			saving = false;
 		}
 	}
 
-	function restart() {
-		sides = drawSides();
-		hugTargets = drawHug();
-		compTrials = drawComp();
-		bassTargets = drawBass();
-		stereoAnswers = [];
-		hugAnswers = [];
-		compAnswers = [];
-		bassAnswers = [];
-		result = null;
-		step = 1;
+	// --- Results ---------------------------------------------------------------
+
+	const wireless = $derived(device === 'wireless');
+	const onHeadphones = $derived(device === 'wired' || device === 'wireless');
+	function score(p: Part): string {
+		if (!check) return '';
+		if (p === 'compression') {
+			// Checks from before the 32 kbps level have one score, at 64 kbps.
+			const [s, kbps] = check.scores.compression64 ? [check.scores.compression64, 64] : check.scores.compression32 ? [check.scores.compression32, 32] : [check.scores.compression, 64];
+			return s ? `${s[0]} of ${s[1]} at ${kbps} kbps` : '';
+		}
+		const s = check.scores[p];
+		if (!s) return '';
+		return `${s[0]} of ${s[1]}`;
+	}
+	function advice(p: Part): string {
+		const c = check;
+		if (!c) return '';
+		if (p === 'stereo')
+			return c.stereo
+				? 'Each side plays where it should.'
+				: 'Left and right did not come through as expected. You may be hearing mono (a phone speaker, one earbud, or a mono setting in accessibility), or the sides are swapped.';
+		if (p === 'headphones')
+			return c.headphones
+				? 'Passed: each ear gets its own sound.'
+				: onHeadphones
+					? 'Not passed. Check that both sides are on, and that nothing mixes the two ears (spatial audio or a mono setting can).'
+					: 'As expected on speakers: this test only works through headphones.';
+		if (p === 'compression') {
+			const hide = wireless
+				? 'Bluetooth compresses everything it plays, which can hide the difference; wired headphones usually show it.'
+				: device === 'builtin'
+					? 'Small speakers hide much of the difference; headphones usually show it.'
+					: device === 'wired'
+						? 'Wired headphones usually show it: try a quiet room, and listen to the cymbals and hi-hats.'
+						: 'Many setups hide it; headphones usually show it.';
+			if (c.compressionKbps === 64) return 'You told even a 64 kbps MP3 from the original: your setup shows fine detail.';
+			if (c.compressionKbps === 32)
+				return c.scores.compression64
+					? `You heard the 32 kbps copy but not reliably the 64 kbps one. That is common: 64 kbps is hard to hear. ${hide}`
+					: 'You heard the 32 kbps copy. Run it again and try the 64 kbps level for the finer detail.';
+			return `You could not reliably tell even a 32 kbps MP3 from the original. ${hide}`;
+		}
+		return c.bass
+			? 'You heard 50 Hz: your setup plays deep bass.'
+			: 'No 50 Hz: small speakers and some earbuds can’t play it, so the deepest bass in songs won’t reach you.';
 	}
 
 	// The playhead under A/B: the same point in both, so a switch is seen to keep the music going.
@@ -273,9 +404,9 @@
 		return () => cancelAnimationFrame(frame);
 	});
 
-	// Keys A and B switch versions in the compression step.
+	// Keys A and B switch versions in the compression part.
 	function onkeydown(e: KeyboardEvent) {
-		if (step !== 4 || !clips || e.metaKey || e.ctrlKey || e.altKey) return;
+		if (view !== 'compression' || !clips || finished || levelDone || e.metaKey || e.ctrlKey || e.altKey) return;
 		// Typing in a text field is left alone; the A/B control's own radio inputs are not text.
 		const el = e.target as HTMLElement | null;
 		if (el?.closest('textarea, [contenteditable]') || (el instanceof HTMLInputElement && !['radio', 'checkbox'].includes(el.type))) return;
@@ -287,20 +418,16 @@
 	}
 
 	// Leaving the page silences everything, even a sound still loading or queued.
-	let left = false;
+	let gone = false;
 	onDestroy(() => {
-		left = true;
+		gone = true;
 		release();
 	});
-
-	const wireless = $derived(device === 'wireless');
-	const onHeadphones = $derived(device === 'wired' || device === 'wireless');
-	const score = (k: string) => (result?.scores[k] ? `${result.scores[k][0]} of ${result.scores[k][1]}` : '');
 </script>
 
-<Seo title="Check your listening setup" description="A three-minute listening check of the headphones or speakers you judge with: stereo, headphones, compression and bass." />
-
 <svelte:window {onkeydown} />
+
+<Seo title="Check your listening setup" description="Short listening checks of the headphones or speakers you judge with: stereo, headphones, compression and bass. Run them all or one at a time." />
 
 {#snippet progress(done: number, total: number, noun: string)}
 	<div class="trial" aria-live="polite">
@@ -316,224 +443,251 @@
 	</div>
 {/snippet}
 
+{#snippet status(p: Part)}
+	{#if ran(p)}
+		<span class="status" class:ok={result(p) === true} class:bad={result(p) === false}>
+			{result(p) ? '✓ Passed' : 'Not passed'}<span class="mono">{score(p)}</span>
+		</span>
+	{:else}
+		<span class="status none">Not checked yet</span>
+	{/if}
+{/snippet}
+
 <div class="wrap page">
-	<p class="eyebrow">Optional · about three minutes</p>
+	<p class="eyebrow">Optional · run all or one at a time</p>
 	<h1>Check your listening setup</h1>
 	<p class="lede">
 		Hear how your headphones or speakers play music before you judge. Votes count the same whatever your setup; MIB records which setup
 		each vote was made on, to check that rankings hold on every kind of setup.
 	</p>
 
-	<Steps.Root class="steps" count={STEPS.length} step={step} linear>
-		<Steps.List class="steps-list">
-			{#each STEPS as title, i (title)}
-				<Steps.Item class="steps-item" index={i}>
-					<Steps.Indicator class="steps-indicator">{i < step ? '✓' : i + 1}</Steps.Indicator>
-					<span class="steps-title">{title}</span>
-				</Steps.Item>
-			{/each}
-		</Steps.List>
-	</Steps.Root>
-
 	<section class="card stage" bind:this={stage}>
-		{#key step}
-		<div class="step" in:fade={appear}>
-		{#if step === 0}
-			{#if previous}
-				<p class="notice">
-					This browser has a check from {new Date(previous.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}: {setupSummary(previous)}.
-					Check again if you changed what you listen on.
-				</p>
-			{/if}
-			<h2>What are you listening on right now?</h2>
-			<p class="muted">Use what you judge with. If you switch, say between your phone and your laptop, check each one.</p>
-			<ChoiceCards options={DEVICES} value={device} label="What you are listening on" onchange={(v) => (device = v as Device)} />
-			<div class="actions">
-				<button class="btn btn-primary" disabled={!device} onclick={nextStep}>Start</button>
-			</div>
-		{:else if step === 1}
-			<h2>Set a comfortable volume</h2>
-			<p>Play the music and set your volume to a level you would happily listen at for a while. Keep it there for the whole check: some sounds are quiet on purpose.</p>
-			{#if clipError}<p class="error">{clipError}</p>{/if}
-			<div class="actions">
-				<button class="btn" onclick={toggleVolume} disabled={volumeLoading}>{volumeLoading ? 'Loading…' : volumeOn ? '■ Stop' : '▶ Play music'}</button>
-				<button class="btn btn-primary" onclick={nextStep}>The volume is set</button>
-			</div>
-		{:else if step === 2}
-			<h2>Left and right</h2>
-			<p>Three notes play in one ear or on one side only. Where do you hear them? Each sound is new, so listen to every one.</p>
-			{@render progress(stereoAnswers.length, sides.length, 'Sound')}
-			{#key stereoAnswers.length}
-				<div class="trial-body" in:fly={slide}>
-					<div class="actions">
-						<button class="btn" class:btn-primary={!heard} onclick={playSide} disabled={busy}>
-							{busy ? 'Playing…' : heard ? '↻ Play again' : `▶ Play sound ${stereoAnswers.length + 1}`}
-						</button>
-					</div>
-					<div class="answers">
-						<button class="btn" disabled={!heard || busy} onclick={() => answerSide('left')}>Left</button>
-						<button class="btn" disabled={!heard || busy} onclick={() => answerSide('both')}>Both sides the same</button>
-						<button class="btn" disabled={!heard || busy} onclick={() => answerSide('right')}>Right</button>
-					</div>
-					{#if !heard && !busy}<p class="hint">Play the sound to answer.</p>{/if}
-				</div>
-			{/key}
-		{:else if step === 3}
-			<h2>Headphone test</h2>
-			<p>
-				Each sound is three bursts of noise. One burst hides a faint tone, like a quiet whistle inside the hiss. Which one? Through headphones
-				it is easy to hear; over speakers it vanishes, so there just guess.
-			</p>
-			{@render progress(hugAnswers.length, hugTargets.length, 'Sound')}
-			{#key hugAnswers.length}
-				<div class="trial-body" in:fly={slide}>
-					<div class="actions">
-						<button class="btn" class:btn-primary={!heard} onclick={playHuggins} disabled={busy}>
-							{busy ? `Playing burst ${lit ?? '…'} of 3` : heard ? '↻ Play again' : `▶ Play sound ${hugAnswers.length + 1}`}
-						</button>
-					</div>
-					<p class="hint">Which burst had the tone?</p>
-					<div class="answers">
-						{#each [1, 2, 3] as n (n)}
-							<button class="btn interval" class:lit={lit === String(n)} disabled={!heard || busy} onclick={() => answerHuggins(n)}>Burst {n}</button>
-						{/each}
-					</div>
-				</div>
-			{/key}
-		{:else if step === 4}
-			<h2>Compression</h2>
-			<p>
-				The same music twice: one is the original, the other a lower-quality copy (an MP3 at 64 kbps). Switch between A and B as often as
-				you like; the music carries on from the same moment, only the quality changes. Which one is the copy?
-			</p>
-			<p class="hint">
-				The difference is small on purpose. Listen to cymbals, hi-hats and the air around the instruments: the copy sounds duller or
-				slightly swirly.<span class="keys"> Keys <kbd>A</kbd> and <kbd>B</kbd> switch too.</span>
-			</p>
-			{@render progress(compAnswers.length, compTrials.length, 'Clip')}
-			{#if clipError}
-				<p class="error">{clipError}</p>
-			{:else if !clips}
-				<p class="muted">Loading the music…</p>
-			{:else}
-				{#key compAnswers.length}
-					<div class="trial-body" in:fly={slide}>
-						<SegmentGroup.Root
-							class="ab"
-							orientation="horizontal"
-							value={listen}
-							aria-label="Listen to A or B"
-							onValueChange={(d) => d.value && showSide(d.value as 'a' | 'b')}
-						>
-							<SegmentGroup.Indicator />
-							{#each ['a', 'b'] as side (side)}
-								<SegmentGroup.Item value={side}>
-									<SegmentGroup.ItemText>{listen === side ? '♪' : '▶'} {side.toUpperCase()}</SegmentGroup.ItemText>
-									<SegmentGroup.ItemControl />
-									<SegmentGroup.ItemHiddenInput />
-								</SegmentGroup.Item>
-							{/each}
-						</SegmentGroup.Root>
-						<div class="now">
-							<span class="now-label" aria-live="polite">
-								{#if listen}Now playing <strong>{listen.toUpperCase()}</strong>{:else}Press A or B to play{/if}
-							</span>
-							<span class="playhead" aria-hidden="true"><span style:width="{listen ? pos * 100 : 0}%"></span></span>
-							{#if listen}<button class="btn btn-sm btn-ghost" onclick={stopCompression}>■ Stop</button>{/if}
+		{#key view}
+			<div class="view" in:fade={appear}>
+				{#if !view}
+					<!-- Overview: device, volume, and every part with its result. -->
+					<div class="block">
+						<h2><span class="num">1</span> What are you listening on right now?</h2>
+						<p class="muted">Use what you judge with. If you switch, say between your phone and your laptop, check each one.</p>
+						<div class="devices">
+							<ChoiceCards options={DEVICES} value={device} label="What you are listening on" onchange={(v) => pickDevice(v as Device)} />
 						</div>
-						<div class="answers">
-							<button class="btn" disabled={!triedA || !triedB} onclick={() => answerCompression('a')}>A is the copy</button>
-							<button class="btn" disabled={!triedA || !triedB} onclick={() => answerCompression('b')}>B is the copy</button>
-						</div>
-						{#if !triedA || !triedB}
-							<p class="hint">Listen to {!triedA && !triedB ? 'both A and B' : !triedA ? 'A too' : 'B too'} to answer.</p>
+						{#if check && device && device !== check.device}
+							<p class="notice">Your results so far are for {setupSummary(check).split(' · ')[0].toLowerCase()}. Checks on this device start afresh.</p>
 						{/if}
 					</div>
-				{/key}
-			{/if}
-		{:else if step === 5}
-			<h2>Deep bass <span class="muted small">(optional)</span></h2>
-			<p>Each sound is two parts, A then B. A low hum plays in one of them; the other is silent. Where is the hum? Small speakers often can't play it at all.</p>
-			{@render progress((bassAnswers ?? []).length, bassTargets.length, 'Sound')}
-			{#key (bassAnswers ?? []).length}
-				<div class="trial-body" in:fly={slide}>
-					<div class="actions">
-						<button class="btn" class:btn-primary={!heard} onclick={playBass} disabled={busy}>
-							{busy ? `Playing ${lit ? lit.toUpperCase() : '…'}` : heard ? '↻ Play again' : `▶ Play sound ${(bassAnswers ?? []).length + 1}`}
-						</button>
-						<button class="btn btn-ghost" onclick={skipBass} disabled={busy}>Skip this step</button>
+
+					<div class="block">
+						<h2><span class="num">2</span> Set a comfortable volume</h2>
+						<p>Play the music and set your volume to a level you would happily listen at for a while. Keep it there for every check: some sounds are quiet on purpose.</p>
+						{#if clipError}<p class="error">{clipError}</p>{/if}
+						<div class="actions">
+							<button class="btn" onclick={toggleVolume} disabled={volumeLoading}>{volumeLoading ? 'Loading…' : volumeOn ? '■ Stop' : '▶ Play music'}</button>
+						</div>
 					</div>
-					<p class="hint">Where was the hum?</p>
-					<div class="answers">
-						{#each ['a', 'b'] as side (side)}
-							<button class="btn interval" class:lit={lit === side} disabled={!heard || busy} onclick={() => answerBass(side)}>{side.toUpperCase()}</button>
-						{/each}
+
+					<div class="block">
+						<h2><span class="num">3</span> The checks</h2>
+						{#if !device}<p class="hint">Say what you are listening on first.</p>{/if}
+						<ul class="parts">
+							{#each PARTS as p (p)}
+								<li class:ok={result(p) === true} class:bad={result(p) === false}>
+									<div class="part-head">
+										<strong>{INFO[p].title}</strong>
+										<span class="muted small">{INFO[p].time}{INFO[p].optional ? ' · optional' : ''}</span>
+									</div>
+									<span class="part-what">{INFO[p].what}</span>
+									<div class="part-foot">
+										{@render status(p)}
+										<button class="btn btn-sm" disabled={!device} onclick={() => runOne(p)}>{ran(p) ? '↻ Run again' : '▶ Run'}</button>
+									</div>
+								</li>
+							{/each}
+						</ul>
+						<div class="actions">
+							{#if left.length}
+								<button class="btn btn-primary" disabled={!device} onclick={runAll}>
+									{anyRun ? `Run the ${left.length === 1 ? 'last check' : `other ${left.length}`}` : 'Run all checks'}
+								</button>
+							{/if}
+							{#if anyRun}<a class="btn" class:btn-primary={!left.length} href="/battle">Start judging</a>{/if}
+						</div>
 					</div>
-				</div>
-			{/key}
-		{:else if saveError}
-			<h2>Not saved</h2>
-			<p class="error">{saveError}</p>
-			<div class="actions"><button class="btn" onclick={submit}>Try again</button></div>
-		{:else if !result}
-			<p class="muted">Saving your check…</p>
-		{:else}
-			<h2>{setupSummary(result)}</h2>
-			<ul class="results">
-				<li class:ok={result.stereo}>
-					<strong>Left and right</strong><span class="mono">{score('stereo')}</span>
-					<span>
-						{result.stereo
-							? 'Each side plays where it should.'
-							: 'Left and right did not come through as expected. You may be hearing mono (a phone speaker, one earbud, or a mono setting in accessibility), or the sides are swapped.'}
-					</span>
-				</li>
-				<li class:ok={result.headphones}>
-					<strong>Headphone test</strong><span class="mono">{score('headphones')}</span>
-					<span>
-						{result.headphones
-							? 'Passed: each ear gets its own sound.'
-							: onHeadphones
-								? 'Not passed. Check that both sides are on, and that nothing mixes the two ears (spatial audio or a mono setting can).'
-								: 'As expected on speakers: this test only works through headphones.'}
-					</span>
-				</li>
-				<li class:ok={result.compression}>
-					<strong>Compression</strong><span class="mono">{score('compression')}</span>
-					<span>
-						{result.compression
-							? 'You told a 64 kbps MP3 from the original, so your setup shows fine detail.'
-							: wireless
-								? 'You could not reliably tell a 64 kbps MP3 from the original. Bluetooth compresses everything it plays, which can hide the difference; wired headphones usually show it.'
-								: device === 'builtin'
-									? 'You could not reliably tell a 64 kbps MP3 from the original. Small speakers hide much of the difference; headphones usually show it.'
-									: 'You could not reliably tell a 64 kbps MP3 from the original. Many setups hide it; headphones usually show it.'}
-					</span>
-				</li>
-				<li class:ok={result.bass === true} class:skipped={result.bass === null}>
-					<strong>Deep bass</strong><span class="mono">{result.bass === null ? 'skipped' : score('bass')}</span>
-					<span>
-						{result.bass === null
-							? 'Skipped.'
-							: result.bass
-								? 'You heard 50 Hz: your setup plays deep bass.'
-								: 'No 50 Hz: small speakers and some earbuds can’t play it, so the deepest bass in songs won’t reach you.'}
-					</span>
-				</li>
-			</ul>
-			{#if result.achievement}
-				<p class="earned">★ {result.achievement.title} <span class="mono">+{result.achievement.xp} XP</span></p>
-			{/if}
-			<p class="muted small">
-				Votes from this browser now carry this setup for 30 days. Every vote counts the same. Your results are private: your profile shows
-				only that you checked.
-			</p>
-			<div class="actions">
-				<a class="btn btn-primary" href="/battle">Start judging</a>
-				<button class="btn btn-ghost" onclick={restart}>Check again</button>
+
+					{#if anyRun && check}
+						<p class="muted small">
+							<strong>{setupSummary(check)}.</strong> Votes from this browser carry this setup until {new Date(check.validUntil).toLocaleDateString(undefined, {
+								dateStyle: 'medium'
+							})}, 30 days after its oldest check. Every vote counts the same. Your results are private: your profile shows only that you
+							checked.
+						</p>
+					{/if}
+				{:else}
+					<button class="back btn btn-ghost btn-sm" onclick={overview}>← All checks</button>
+
+					{#if finished}
+						<!-- The part's result, once saved. -->
+						{#if saveError}
+							<h2>Not saved</h2>
+							<p class="error">{saveError}</p>
+							<div class="actions"><button class="btn" onclick={submit}>Try again</button></div>
+						{:else if saving || !check}
+							<p class="muted">Saving…</p>
+						{:else}
+							<h2>{INFO[view].title}: {result(view) ? 'passed' : 'not passed'}</h2>
+							<ul class="results">
+								<li class:ok={result(view) === true}>
+									<strong>{INFO[view].title}</strong><span class="mono">{score(view)}</span>
+									<span>{advice(view)}</span>
+								</li>
+							</ul>
+							{#if earned}
+								<p class="earned">★ {earned.title} <span class="mono">+{earned.xp} XP</span></p>
+							{/if}
+							<div class="actions">
+								{#if queue.length}
+									<button class="btn btn-primary" onclick={next}>Next: {INFO[queue[0]].title} →</button>
+								{/if}
+								<button class="btn" class:btn-primary={!queue.length} onclick={overview}>All checks</button>
+								<button class="btn btn-ghost" onclick={() => open(view!, queue, true)}>↻ Run again</button>
+							</div>
+						{/if}
+					{:else if view === 'stereo'}
+						<h2>Left and right</h2>
+						<p>Three notes play in one ear or on one side only. Where do you hear them? Each sound is new, so listen to every one.</p>
+						{@render progress(answers.length, sides.length, 'Sound')}
+						{#key answers.length}
+							<div class="trial-body" in:fly={slide}>
+								<div class="actions">
+									<button class="btn" class:btn-primary={!heard} onclick={playSide} disabled={busy}>
+										{busy ? 'Playing…' : heard ? '↻ Play again' : `▶ Play sound ${answers.length + 1}`}
+									</button>
+								</div>
+								<div class="answers">
+									<button class="btn" disabled={!heard || busy} onclick={() => answerSide('left')}>Left</button>
+									<button class="btn" disabled={!heard || busy} onclick={() => answerSide('both')}>Both sides the same</button>
+									<button class="btn" disabled={!heard || busy} onclick={() => answerSide('right')}>Right</button>
+								</div>
+								{#if !heard && !busy}<p class="hint">Play the sound to answer.</p>{/if}
+							</div>
+						{/key}
+					{:else if view === 'headphones'}
+						<h2>Headphone test</h2>
+						<p>
+							Each sound is three bursts of noise. One burst hides a faint tone, like a quiet whistle inside the hiss. Which one? Through
+							headphones it is easy to hear; over speakers it vanishes, so there just guess.
+						</p>
+						{@render progress(answers.length, hugTargets.length, 'Sound')}
+						{#key answers.length}
+							<div class="trial-body" in:fly={slide}>
+								<div class="actions">
+									<button class="btn" class:btn-primary={!heard} onclick={playHuggins} disabled={busy}>
+										{busy ? `Playing burst ${lit ?? '…'} of 3` : heard ? '↻ Play again' : `▶ Play sound ${answers.length + 1}`}
+									</button>
+								</div>
+								<p class="hint">Which burst had the tone?</p>
+								<div class="answers">
+									{#each [1, 2, 3] as n (n)}
+										<button class="btn interval" class:lit={lit === String(n)} disabled={!heard || busy} onclick={() => answerHuggins(n)}>Burst {n}</button>
+									{/each}
+								</div>
+							</div>
+						{/key}
+					{:else if view === 'compression'}
+						<h2>Compression <span class="level">Level {level === 32 ? 1 : 2} of 2 · {level} kbps</span></h2>
+						{#if levelDone}
+							<div class="trial-body" in:fly={slide}>
+								<p class="passed">✓ Level 1 passed: you heard the 32 kbps copy every time.</p>
+								<p>
+									Level 2 is the same game with a 64 kbps copy, which is much closer to the original. Most setups and most ears can't tell it
+									reliably, so don't worry if you can't.
+								</p>
+								<div class="actions">
+									<button class="btn btn-primary" onclick={startLevel2}>Try level 2</button>
+									<button class="btn btn-ghost" onclick={finishCompression}>Stop here</button>
+								</div>
+							</div>
+						{:else}
+							<p>
+								The same music twice: one is the original, the other a lower-quality copy (an MP3 at {level} kbps). Switch between A and B
+								as often as you like; the music carries on from the same moment, only the quality changes. Which one is the copy?
+							</p>
+							<p class="hint">
+								{level === 32
+									? 'At 32 kbps the copy sounds muffled, as if a blanket were over the speakers: cymbals and hi-hats lose their shine.'
+									: 'At 64 kbps the difference is small: listen to cymbals, hi-hats and the air around the instruments; the copy sounds duller or slightly swirly.'}<span
+									class="keys"
+								>
+									Keys <kbd>A</kbd> and <kbd>B</kbd> switch too.</span
+								>
+							</p>
+							{@render progress(levelAnswers.length, levelTrials.length, 'Clip')}
+							{#if clipError}
+								<p class="error">{clipError}</p>
+							{:else if !clips}
+								<p class="muted">Loading the music…</p>
+							{:else}
+								{#key answers.length}
+									<div class="trial-body" in:fly={slide}>
+										<SegmentGroup.Root
+											class="ab"
+											orientation="horizontal"
+											value={listen}
+											aria-label="Listen to A or B"
+											onValueChange={(d) => d.value && showSide(d.value as 'a' | 'b')}
+										>
+											<SegmentGroup.Indicator />
+											{#each ['a', 'b'] as side (side)}
+												<SegmentGroup.Item value={side}>
+													<SegmentGroup.ItemText>{listen === side ? '♪' : '▶'} {side.toUpperCase()}</SegmentGroup.ItemText>
+													<SegmentGroup.ItemControl />
+													<SegmentGroup.ItemHiddenInput />
+												</SegmentGroup.Item>
+											{/each}
+										</SegmentGroup.Root>
+										<div class="now">
+											<span class="now-label" aria-live="polite">
+												{#if listen}Now playing <strong>{listen.toUpperCase()}</strong>{:else}Press A or B to play{/if}
+											</span>
+											<span class="playhead" aria-hidden="true"><span style:width="{listen ? pos * 100 : 0}%"></span></span>
+											{#if listen}<button class="btn btn-sm btn-ghost" onclick={stopCompression}>■ Stop</button>{/if}
+										</div>
+										<div class="answers">
+											<button class="btn" disabled={!triedA || !triedB} onclick={() => answerCompression('a')}>A is the copy</button>
+											<button class="btn" disabled={!triedA || !triedB} onclick={() => answerCompression('b')}>B is the copy</button>
+										</div>
+										{#if !triedA || !triedB}
+											<p class="hint">Listen to {!triedA && !triedB ? 'both A and B' : !triedA ? 'A too' : 'B too'} to answer.</p>
+										{/if}
+									</div>
+								{/key}
+							{/if}
+						{/if}
+					{:else if view === 'bass'}
+						<h2>Deep bass <span class="muted small">(optional)</span></h2>
+						<p>
+							Each sound is two parts, A then B. A low hum plays in one of them; the other is silent. Where is the hum? Small speakers often
+							can't play it at all.
+						</p>
+						{@render progress(answers.length, bassTargets.length, 'Sound')}
+						{#key answers.length}
+							<div class="trial-body" in:fly={slide}>
+								<div class="actions">
+									<button class="btn" class:btn-primary={!heard} onclick={playBass} disabled={busy}>
+										{busy ? `Playing ${lit ? lit.toUpperCase() : '…'}` : heard ? '↻ Play again' : `▶ Play sound ${answers.length + 1}`}
+									</button>
+								</div>
+								<p class="hint">Where was the hum?</p>
+								<div class="answers">
+									{#each ['a', 'b'] as side (side)}
+										<button class="btn interval" class:lit={lit === side} disabled={!heard || busy} onclick={() => answerBass(side)}>{side.toUpperCase()}</button>
+									{/each}
+								</div>
+							</div>
+						{/key}
+					{/if}
+				{/if}
 			</div>
-		{/if}
-		</div>
 		{/key}
 	</section>
 </div>
@@ -573,7 +727,12 @@
 	.error {
 		color: var(--bad);
 	}
-	.actions,
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		align-items: center;
+	}
 	/* Answers sit side by side in one row, on a phone too: 2 or 3 equal columns. */
 	.answers {
 		display: grid;
@@ -594,7 +753,6 @@
 			padding: 12px 8px;
 		}
 	}
-	.step,
 	.trial-body {
 		display: grid;
 		gap: 14px;
@@ -703,43 +861,110 @@
 		background: color-mix(in srgb, var(--signal) 18%, transparent);
 		color: var(--signal-ink);
 	}
-	/* Ark UI Steps: a row of numbered dots with titles. */
-	:global(.steps-list) {
-		display: flex;
+	/* Overview: three numbered blocks, then each part with its result. */
+	.view {
+		display: grid;
+		gap: 14px;
+	}
+	.block {
+		display: grid;
+		gap: 12px;
+	}
+	.block + .block {
+		padding-top: 18px;
+		border-top: 1px solid var(--line);
+	}
+	.num {
+		display: inline-grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		margin-right: 6px;
+		border-radius: 50%;
+		background: var(--signal-soft);
+		color: var(--signal-ink);
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		vertical-align: 3px;
+	}
+	/* Devices side by side where there is room, so the checks stay in view. */
+	.devices :global(.choice-cards) {
+		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	}
+	.parts {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 10px;
+	}
+	.parts li {
+		display: grid;
 		gap: 6px;
+		padding: 12px 14px;
+		border: 1px solid var(--line);
+		border-left: 3px solid var(--line-strong);
+		border-radius: 10px;
+	}
+	.parts li.ok {
+		border-left-color: var(--ok);
+	}
+	.parts li.bad {
+		border-left-color: var(--bad);
+	}
+	.part-head {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		align-items: baseline;
+	}
+	.part-what {
+		color: var(--muted);
+		font-size: 0.92rem;
+	}
+	.part-foot {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 12px;
 		flex-wrap: wrap;
 	}
-	:global(.steps-item) {
-		display: flex;
-		align-items: center;
-		gap: 6px;
+	.status {
+		display: inline-flex;
+		gap: 8px;
+		align-items: baseline;
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+	.status .mono {
+		font-weight: 400;
 		color: var(--muted);
 		font-size: 0.82rem;
 	}
-	:global(.steps-item[data-current]) {
-		color: var(--ink);
+	.status.ok {
+		color: var(--ok);
 	}
-	:global(.steps-indicator) {
-		display: inline-grid;
-		place-items: center;
-		width: 22px;
-		height: 22px;
-		border-radius: 50%;
-		border: 1px solid var(--line-strong);
+	.status.bad {
+		color: var(--bad);
+	}
+	.status.none {
+		color: var(--muted);
+		font-weight: 400;
+	}
+	.back {
+		justify-self: start;
+		margin-left: -10px;
+	}
+	.level {
+		margin-left: 8px;
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
-	}
-	:global(.steps-item[data-current] .steps-indicator) {
-		border-color: var(--signal);
+		font-size: 0.78rem;
 		color: var(--signal-ink);
+		vertical-align: 3px;
 	}
-	:global(.steps-item[data-complete] .steps-indicator) {
-		background: var(--signal-soft);
-		border-color: transparent;
-		color: var(--signal-ink);
-	}
-	.steps-title {
-		margin-right: 8px;
+	.passed {
+		color: var(--ok);
+		font-weight: 600;
 	}
 	/* Ark UI SegmentGroup: the A / B listening switch. */
 	:global(.ab) {
@@ -788,9 +1013,6 @@
 	}
 	.results li.ok {
 		border-left-color: var(--ok);
-	}
-	.results li.skipped {
-		border-left-color: var(--line-strong);
 	}
 	.results li > span:last-child {
 		grid-column: 1 / -1;

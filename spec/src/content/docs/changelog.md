@@ -7,6 +7,16 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.123 · 15 December 2026
+
+**Battles**
+- Setup check in parts: the page lists every part (left and right, headphone test, compression, deep bass) with its result, and each runs on its own, in any order, or all in a row. Each finished part is saved straight away, so a check can be built up over several visits. The browser's back button returns from a part to the list and silences it. A check counts for votes until its oldest part is 30 days old.
+- Compression has two levels: first a 32 kbps MP3 copy, which sounds muffled, then, if you heard it every time, the 64 kbps copy as before. The result is the highest bitrate you told apart. The 32 kbps clips are aligned to the original to the sample: LAME delays them by 69 ms, which would have given them away when switching.
+- The Setup checked achievement now comes once left and right, the headphone test and compression have all been run.
+
+**Leaderboards**
+- A model released in the last 30 days is tagged New on leaderboards and on its page, since its rating can still move a lot. A system with no counted votes says Not rated yet instead of a bare dash.
+
 ## v0.122 · 15 December 2026
 
 **Battles**

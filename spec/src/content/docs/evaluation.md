@@ -72,6 +72,7 @@ Every published result must be traceable to a **versioned task, system configura
 - Every system receives exactly the brief fields the task supplies, and voters see the same request. Where a task works on existing audio (a song to separate, a track to edit), the brief names that audio and its SHA-256, the hash is checked before every run, and voters hear the same audio.
 - Systems that need extra inputs (a score, a reference track) compete in a separate track, rather than gaining a silent advantage in a text-only test.
 - **Song length.** A system that decides its own length and ending is never told one. A system that cannot (it needs a duration, like Stable Audio 3) is told the task's single requested length, the same for every such system, and the leaderboard marks it *fixed length*. Choosing a fitting length and ending is part of what listeners judge, so the mark stays visible.
+- **New and unrated.** For 30 days after its release a model is tagged *new* on leaderboards and on its page: it has few votes yet, so its rating can still move a lot. A system with no counted votes is listed as *not rated yet*.
 
 ### Release policy
 

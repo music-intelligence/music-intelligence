@@ -22,6 +22,8 @@
 		ACCESS_LABEL,
 		ApiError,
 		FIXED_LENGTH,
+		isNew,
+		newTip,
 		STATUS_LABEL,
 		SUPPORT_LABEL,
 		TERM_LABEL,
@@ -336,6 +338,7 @@
 	<div class="badges">
 		<WeightsBadge weights={m.weights} full planned={status === 'announced'} />
 		{#if status !== 'available'}<span class="badge st-{status}">{STATUS_LABEL[status] ?? status}</span>{/if}
+		{#if meta.released && status === 'available' && isNew(meta.released)}<Tip text={newTip(meta.released)}><span class="badge badge-signal">New</span></Tip>{/if}
 		{#if fixedLength}<Tip text={FIXED_LENGTH}><span class="badge">Fixed length</span></Tip>{/if}
 		<span class="badge ev-{evaluation.key}">{evaluation.text}</span>
 	</div>

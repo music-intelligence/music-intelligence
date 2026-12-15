@@ -10,6 +10,10 @@ declare global {
 			message: string;
 			code?: string;
 		}
+		/** Shallow-routing state: the setup check part open (back returns to the overview). */
+		interface PageState {
+			setupPart?: 'stereo' | 'headphones' | 'compression' | 'bass';
+		}
 	}
 }
 export {};

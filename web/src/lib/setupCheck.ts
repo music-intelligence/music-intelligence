@@ -12,35 +12,82 @@ export const DEVICES: { value: Device; label: string; hint: string }[] = [
 	{ value: 'other', label: 'Something else', hint: 'A car, a TV or a mix of these' }
 ];
 
-/** What the API saved: kept in this browser, sent with every vote for 30 days. */
+/** The parts of a check, in the order the page offers them. */
+export const PARTS = ['stereo', 'headphones', 'compression', 'bass'] as const;
+export type Part = (typeof PARTS)[number];
+
+/** What the API saved: kept in this browser, sent with every vote while it counts. */
 export interface SetupCheck {
 	id: string;
 	createdAt: string;
+	/** 30 days after the oldest part; after that votes stop carrying it. */
+	validUntil: string;
 	device: Device;
-	stereo: boolean;
-	headphones: boolean;
-	compression: boolean;
+	/** Per part: null when not run on this device yet. */
+	stereo: boolean | null;
+	headphones: boolean | null;
+	/** Told the 32 kbps copy apart. */
+	compression: boolean | null;
+	/** The highest bitrate told apart: 32 or 64. */
+	compressionKbps: 32 | 64 | null;
 	bass: boolean | null;
+	/** Right and out of: stereo, headphones, compression32, compression64, bass. */
 	scores: Record<string, [number, number]>;
+	/** When each part was run. */
+	at: Partial<Record<Part, string>>;
+}
+
+/** The trials of each part run, kept so a later part can be saved with them. */
+export type PartTrials = Partial<Record<Part, unknown[]>>;
+
+interface Stored {
+	username: string;
+	check: SetupCheck;
+	trials: PartTrials;
 }
 
 const KEY = 'mib.setupCheck';
 const TTL_MS = 30 * 24 * 3600 * 1000;
 
-/** This browser's check for this judge, unless it is older than 30 days. */
-export function loadSetupCheck(username: string | undefined): SetupCheck | null {
+function readStored(username: string | undefined): Stored | null {
 	if (!username || typeof localStorage === 'undefined') return null;
 	try {
-		const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as (SetupCheck & { username: string }) | null;
-		if (!saved || saved.username !== username || Date.now() - Date.parse(saved.createdAt) > TTL_MS) return null;
-		return saved;
+		const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+		if (!raw || raw.username !== username) return null;
+		// Before parts (v0.122 and earlier) the check itself was stored, without trials.
+		const s: Stored = raw.check ? raw : { username, check: raw, trials: {} };
+		const until = s.check.validUntil ?? new Date(Date.parse(s.check.createdAt) + TTL_MS).toISOString();
+		if (Date.parse(until) <= Date.now()) return null;
+		// Old checks tested only 64 kbps.
+		s.check = { ...s.check, at: s.check.at ?? {}, compressionKbps: s.check.compressionKbps ?? (s.check.compression ? 64 : null), validUntil: until };
+		return s;
 	} catch {
 		return null;
 	}
 }
 
-export function saveSetupCheck(username: string, c: SetupCheck) {
-	localStorage.setItem(KEY, JSON.stringify({ ...c, username }));
+/** This browser's check for this judge, while it still counts. */
+export function loadSetupCheck(username: string | undefined): SetupCheck | null {
+	return readStored(username)?.check ?? null;
+}
+
+/**
+ * The parts this browser has for the judge's current check (trials and times),
+ * leaving out any part too old to count.
+ */
+export function loadParts(username: string | undefined): { check: SetupCheck; trials: PartTrials } | null {
+	const s = readStored(username);
+	if (!s) return null;
+	const trials: PartTrials = {};
+	for (const p of PARTS) {
+		const at = s.check.at?.[p];
+		if (s.trials[p] && at && Date.now() - Date.parse(at) < TTL_MS) trials[p] = s.trials[p];
+	}
+	return { check: s.check, trials };
+}
+
+export function saveSetupCheck(username: string, check: SetupCheck, trials: PartTrials) {
+	localStorage.setItem(KEY, JSON.stringify({ username, check, trials } satisfies Stored));
 }
 
 const SHORT: Record<Device, string> = {
@@ -51,9 +98,13 @@ const SHORT: Record<Device, string> = {
 	other: 'Other setup'
 };
 
-/** A short summary of a check: "Wired headphones · stereo · hears compression". */
+/** A short summary of a check: "Wired headphones · stereo · hears 64 kbps". Parts not run are left out. */
 export function setupSummary(c: SetupCheck): string {
-	return [SHORT[c.device] ?? 'Your setup', c.stereo ? 'stereo' : 'stereo unclear', c.compression ? 'hears compression' : 'compression not heard'].join(' · ');
+	const out = [SHORT[c.device] ?? 'Your setup'];
+	if (c.stereo !== null) out.push(c.stereo ? 'stereo' : 'stereo unclear');
+	if (c.headphones) out.push('headphone test passed');
+	if (c.compression !== null) out.push(c.compressionKbps ? `hears ${c.compressionKbps} kbps` : 'compression not heard');
+	return out.join(' · ');
 }
 
 // --- Sounds -----------------------------------------------------------------
@@ -258,15 +309,17 @@ export function hugginsTrial(target: 1 | 2 | 3): AudioBuffer {
 export const CLIPS = ['groove', 'baroque', 'acoustic'] as const;
 export type Clip = (typeof CLIPS)[number];
 
-/** Each clip lossless and after a 64 kbps MP3, both FLAC (cli/remote/setup_check_clips.py). */
-export async function loadClips(): Promise<Record<Clip, { ref: AudioBuffer; low: AudioBuffer }>> {
+export type ClipSet = { ref: AudioBuffer; k32: AudioBuffer; k64: AudioBuffer };
+
+/** Each clip lossless and after 32 and 64 kbps MP3s, all FLAC (cli/remote/setup_check_clips.py). */
+export async function loadClips(): Promise<Record<Clip, ClipSet>> {
 	const c = audio();
 	const get = async (path: string) => c.decodeAudioData(await (await fetch(path)).arrayBuffer());
-	const out = {} as Record<Clip, { ref: AudioBuffer; low: AudioBuffer }>;
+	const out = {} as Record<Clip, ClipSet>;
 	await Promise.all(
 		CLIPS.map(async (name) => {
-			const [ref, low] = await Promise.all([get(`/setup-check/${name}-ref.flac`), get(`/setup-check/${name}-64k.flac`)]);
-			out[name] = { ref, low };
+			const [ref, k32, k64] = await Promise.all(['ref', '32k', '64k'].map((v) => get(`/setup-check/${name}-${v}.flac`)));
+			out[name] = { ref, k32, k64 };
 		})
 	);
 	return out;

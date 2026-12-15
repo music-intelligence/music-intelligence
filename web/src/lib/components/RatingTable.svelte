@@ -3,7 +3,7 @@
 	import type { LeaderboardRow, System } from '#lib/api.ts';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
-	import { FIXED_LENGTH, familyWeights, seriesHref, systemHref, systemLabel, systemName } from '#lib/api.ts';
+	import { FIXED_LENGTH, NOT_RATED, familyWeights, isNew, newTip, seriesHref, systemHref, systemLabel, systemName } from '#lib/api.ts';
 	import { SegmentGroup } from '@ark-ui/svelte/segment-group';
 	import { boardView, restoreBoardView, setBoardView, type BoardView } from '#lib/boardView.svelte.ts';
 	import { groupRows, hasGroups } from '#lib/boardGroups.ts';
@@ -119,6 +119,8 @@
 							<span class="sys"><MakerLogo logo={s?.logo} name={s?.provider ?? r.system} size={compact ? 18 : 20} /><a href={systemHref(s, r.system)}>{systemName(s, r.system)}</a></span>
 						{/if}
 						{#if s}{@render weightsOf(it, s)}{/if}
+						{#if s?.released && it.group?.kind !== 'family' && isNew(s.released)}<Tip text={newTip(s.released)}><span class="badge badge-signal">New</span></Tip>{/if}
+						{#if r.rating == null}<Tip text={NOT_RATED}><span class="badge">Not rated yet</span></Tip>{/if}
 						{#if s?.meta?.duration === 'requested'}<Tip text={FIXED_LENGTH}><span class="badge">Fixed length</span></Tip>{/if}
 						</div>
 					</td>
