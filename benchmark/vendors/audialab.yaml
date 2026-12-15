@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: audialab
+name: Audialab
+url: https://audialab.com/

@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: meanaudio-authors/meanaudio
+vendor: meanaudio-authors
+name: MeanAudio
+weights: open
+capabilities:
+  - F4
+url: https://meanaudio.github.io
+description: A flow transformer for text-to-audio trained with the mean-flow objective, so it can
+  generate in a single step (real-time factor 0.013 on an RTX 3090) as well as in several. ACL 2026.
+access:
+  - weights
+  - source
+links:
+  - label: Code
+    url: https://github.com/xiquan-li/MeanAudio
+    type: repo
+  - label: Paper
+    url: https://aclanthology.org/2026.acl-long.654/
+    type: paper
+features:
+  text-prompt:
+    status: yes
+    source: https://meanaudio.github.io
+  local-inference:
+    status: yes
+    source: https://github.com/xiquan-li/MeanAudio

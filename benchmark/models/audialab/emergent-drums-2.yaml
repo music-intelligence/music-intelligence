@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: audialab/emergent-drums-2
+vendor: audialab
+name: Emergent Drums 2
+weights: closed
+capabilities:
+  - F4
+kind: plugin
+url: https://audialab.com/products/emergent-drums-2/
+description: A drum-sample generator and 16-pad instrument with two generative sound models; samples
+  are generated rather than taken from recordings. Deep Sampling transforms a dropped-in sample.
+  VST3 and AU.
+access:
+  - plugin
+links:
+  - label: Product page (Native Instruments)
+    url: https://www.native-instruments.com/products/emergent-drums-2
+    type: docs
+  - label: Review (Bonedo)
+    url: https://www.bonedo.de/artikel/audialab-emergent-drums-2-test/
+    type: other
+features:
+  local-inference:
+    status: yes
+    source: https://www.native-instruments.com/products/emergent-drums-2

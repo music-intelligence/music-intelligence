@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: sonilo/sound-effects-1.1
+vendor: sonilo
+name: Sonilo Sound Effects 1.1
+weights: closed
+capabilities:
+  - F4
+series: Sonilo Sound Effects
+url: https://fal.ai/models/sonilo/v1.1/text-to-sound-effects
+description: Sonilo's sound-effects model, launched with fal in July 2026 for text-to-sound and
+  video-to-sound, with control over type, texture, intensity and exact duration.
+access:
+  - api
+links:
+  - label: Text to sound effects on fal
+    url: https://fal.ai/models/sonilo/v1.1/text-to-sound-effects/llms.txt
+    type: docs
+  - label: Launch
+    url: https://sonilo.com/blog/product/sonilo-sound-effects-1-0-fal-ai
+    type: docs
+features:
+  text-prompt:
+    status: yes
+    source: https://fal.ai/models/sonilo/v1.1/text-to-sound-effects/llms.txt
+  duration-control:
+    status: yes
+    source: https://fal.ai/models/sonilo/v1.1/text-to-sound-effects/llms.txt

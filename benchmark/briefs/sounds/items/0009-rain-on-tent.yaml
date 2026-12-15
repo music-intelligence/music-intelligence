@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0009
+title: Rain on a tent
+prompt: >-
+  You are lying inside a small tent. Steady rain patters on the fabric above you, and thunder rolls once in the distance. Ten seconds.
+prompt_style: narrative
+vocals: none
+genres: ["foley"]
+constraints:
+  track: texture
+  duration_s: 10
+difficulty: intermediate
+focus:
+  - the close, papery sound of rain on fabric
+  - a distant thunder that sits behind it
+  - no music
+license: CC-BY-4.0
+author: mib-editors

@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: anysynth-authors/anysynth
+vendor: anysynth-authors
+name: AnySynth
+weights: pending
+capabilities:
+  - F4
+status: research
+url: https://anysynth-demo.github.io/
+description: Zero-shot instrument cloning through in-context learning with asymmetric hierarchical guidance.
+links:
+  - label: Paper
+    url: https://arxiv.org/abs/2607.11143
+    type: paper
+  - label: Demo
+    url: https://anysynth-demo.github.io/
+    type: demo

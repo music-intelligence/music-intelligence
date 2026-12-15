@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: point-and-play-authors
+name: Point-and-Play research team
+url: https://arxiv.org/abs/2610.19445

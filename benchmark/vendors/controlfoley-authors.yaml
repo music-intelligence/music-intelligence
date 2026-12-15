@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: controlfoley-authors
+name: ControlFoley research team
+url: https://yjx-research.github.io/ControlFoley/

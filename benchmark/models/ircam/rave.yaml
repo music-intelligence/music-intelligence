@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: ircam/rave
+vendor: ircam
+name: RAVE
+weights: open
+capabilities:
+  - F4
+  - F10
+kind: library
+url: https://github.com/acids-ircam/RAVE
+description: A real-time variational autoencoder for neural timbre synthesis, trained per instrument
+  or sound; used live in Max, Pure Data and plugins.
+access:
+  - source
+links:
+  - label: Code
+    url: https://github.com/acids-ircam/RAVE
+    type: repo
+  - label: Paper
+    url: https://arxiv.org/abs/2111.05011
+    type: paper
+features:
+  realtime:
+    status: yes
+    source: https://github.com/acids-ircam/RAVE
+  local-inference:
+    status: yes
+    source: https://github.com/acids-ircam/RAVE

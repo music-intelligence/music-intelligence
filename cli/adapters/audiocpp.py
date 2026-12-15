@@ -65,6 +65,7 @@ def heartmula_lyrics(text: str) -> tuple[str, list[dict]]:
 #   max_s: the family's own length limit, if it has one.
 #   lyrics_fn: optional section-tag conversion.
 #   fixed: flags always added for this family.
+#   seed: where the seed goes, when not audio.cpp's --seed.
 # Only heartmula is tried in mib so far; the rest follow audio.cpp's docs.
 FAMILIES: dict[str, dict] = {
     "heartmula": {
@@ -76,7 +77,12 @@ FAMILIES: dict[str, dict] = {
         "prompt": "--text", "lyrics": "--lyrics", "duration": "--duration-seconds",
         "fixed": ["--task-route", "text2music"],
     },
-    "stable-audio": {"prompt": "--text", "lyrics": None, "duration": "--duration-seconds"},
+    # Sound generation (F4). Names, options and limits from audio.cpp's model specs
+    # (libexec/model_specs/<family>.json). Here --max-duration is the exact length:
+    # every F4 system is told the brief's own (duration: requested).
+    "stable_audio": {"prompt": "--text", "lyrics": None, "duration": "@duration_sec", "max_s": 120.0},  # Stable Audio 3; Small SFX's own limit
+    "foundation_1": {"prompt": "--text", "lyrics": None, "duration": "@duration_sec", "max_s": 20.0, "seed": "@seed"},
+    "moss_soundeffect": {"prompt": "--text", "lyrics": None, "duration": "@duration_sec", "max_s": 30.0, "seed": "@seed"},
     # duration_sec is MiniMax's frame budget, not a fixed length: the song may end sooner.
     "minimax_music3": {"prompt": "--text", "lyrics": "@lyrics", "duration": "@duration_sec", "needs_lyrics": True},
 }
@@ -137,7 +143,9 @@ def main() -> None:
     if cap is not None:
         cmd += opt(fam["duration"], f"{cap:g}")
     out = Path(a.output).resolve()
-    cmd += ["--seed", str(a.seed), "--out", str(out), "--out-format", "pcm24", "--metrics", "--log", *extra]
+    # The seed: audio.cpp's --seed, or the family's own request option where it has one.
+    cmd += opt(fam.get("seed", "--seed"), str(a.seed))
+    cmd += ["--out", str(out), "--out-format", "pcm24", "--metrics", "--log", *extra]
 
     manifest = (model if model.is_dir() else model.parent) / ".mib-manifest.json"
     info = {"cli": cli, "cli_sha256": sha256(cli), "version": sh([cli, "--version"]),

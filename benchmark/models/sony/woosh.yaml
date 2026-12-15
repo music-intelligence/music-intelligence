@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: sony/woosh
+vendor: sony
+name: Woosh
+weights: open
+capabilities:
+  - F4
+url: https://github.com/SonyResearch/Woosh
+licence: Non-commercial weights (see repository)
+description: "Sony AI's sound-effects foundation model: its own audio encoder/decoder, text
+  conditioning and diffusion models for text-to-audio (Woosh-Flow, distilled Woosh-DFlow) and
+  video-to-audio. The public weights are for non-commercial use; a stronger model trained on
+  licensed studio libraries is not public. Mono autoencoder."
+access:
+  - weights
+  - source
+links:
+  - label: Code and weights
+    url: https://github.com/SonyResearch/Woosh
+    type: repo
+  - label: Paper
+    url: https://arxiv.org/abs/2604.01929
+    type: paper
+  - label: Samples
+    url: https://sonyresearch.github.io/Woosh/
+    type: demo
+  - label: Announcement
+    url: https://ai.sony/blog/introducing-woosh-sony-ais-sound-effect-foundation-model
+    type: docs
+features:
+  text-prompt:
+    status: yes
+    source: https://arxiv.org/abs/2604.01929
+  local-inference:
+    status: yes
+    source: https://github.com/SonyResearch/Woosh
+specs:
+  architecture:
+    value: Latent diffusion with its own autoencoder and text-audio alignment model; distilled variants
+      for few-step generation.
+    source: https://arxiv.org/abs/2604.01929

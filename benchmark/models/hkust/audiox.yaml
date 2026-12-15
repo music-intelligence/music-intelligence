@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: hkust/audiox
+vendor: hkust
+name: AudioX
+weights: open
+capabilities:
+  - F1
+  - F4
+url: https://huggingface.co/HKUSTAudio/AudioX
+licence: CC BY-NC 4.0
+description: "A unified diffusion transformer for anything-to-audio and music: text, video and audio
+  conditions in one model. Newer AudioX-MAF checkpoints follow. Weights under CC BY-NC 4.0."
+access:
+  - weights
+  - source
+links:
+  - label: Weights
+    url: https://huggingface.co/HKUSTAudio/AudioX
+    type: weights
+  - label: Code
+    url: https://github.com/ZeyueT/AudioX
+    type: repo
+  - label: Paper
+    url: https://arxiv.org/abs/2503.10522
+    type: paper
+features:
+  text-prompt:
+    status: yes
+    source: https://huggingface.co/HKUSTAudio/AudioX
+  local-inference:
+    status: yes
+    source: https://github.com/ZeyueT/AudioX

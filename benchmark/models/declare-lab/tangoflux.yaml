@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: declare-lab/tangoflux
+vendor: declare-lab
+name: TangoFlux
+weights: open
+capabilities:
+  - F4
+series: Tango
+url: https://huggingface.co/declare-lab/TangoFlux
+licence: Non-commercial research use; Stability AI Community License
+description: A 515M flow-matching text-to-audio model, aligned with CLAP-ranked preference
+  optimisation; up to 30 seconds of 44.1 kHz stereo. Weights for non-commercial research only, under
+  the Stable Audio Open licence terms as well.
+access:
+  - weights
+  - source
+links:
+  - label: Weights and licence
+    url: https://huggingface.co/declare-lab/TangoFlux
+    type: weights
+  - label: Code
+    url: https://github.com/declare-lab/TangoFlux
+    type: repo
+  - label: Paper
+    url: https://arxiv.org/abs/2412.21037
+    type: paper
+features:
+  text-prompt:
+    status: yes
+    source: https://huggingface.co/declare-lab/TangoFlux
+  duration-control:
+    status: yes
+    source: https://github.com/declare-lab/TangoFlux
+  local-inference:
+    status: yes
+    source: https://github.com/declare-lab/TangoFlux
+relations:
+  - type: succeeds
+    model: declare-lab/tango-2

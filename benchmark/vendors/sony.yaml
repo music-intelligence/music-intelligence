@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: sony
+name: Sony AI
+url: https://ai.sony/

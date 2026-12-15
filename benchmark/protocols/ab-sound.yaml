@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../packages/schemas/protocol.json
+id: ab-sound
+title: Blind A/B sound battle
+kind: pairwise
+# Both sides answer the same short sound description (a kick, a cello note, a
+# door creak). The question is the producer's one from the spec: would I use
+# this? rather than do I like it. Sounds are short, so the listen rule asks for
+# a few seconds or the whole sound, whichever is shorter.
+question: Which sound would you rather use?
+choices: [a, b, tie, both_bad]
+reasons: [Fits the request, Sound quality, Character, Ready to use]
+# Shown to listeners as "How to judge": plain words, no audio jargon.
+guide:
+  summary: >-
+    Two short sounds made by different AI systems from the same description:
+    a drum hit, an instrument note, a sound effect or a short loop. Pick the one
+    you would rather drop into a song, a game or a video. Trust your ears.
+  good:
+    - It is the sound that was asked for, at about the length asked for.
+    - It sounds real or deliberately designed, not like a blurry copy of one.
+    - It is clean. No hiss, crackle, warbling or sounds that don't belong.
+    - It starts when it should and ends cleanly, without a cut-off or a long empty tail.
+  reasons:
+    Fits the request: It is what the description asks for, including the details like the note, the length or "no echo".
+    Sound quality: It is clear and full, with no noise, distortion, metallic warble or muffled tone.
+    Character: It is convincing and interesting, with the weight, texture or feel the sound should have.
+    Ready to use: You could use it as it is, with a clean start and ending and nothing extra to cut out.
+  tip: >-
+    Play each sound more than once, and play A and B one after the other. Short
+    sounds are easier to compare back to back.
+rules:
+  same_brief: true          # both sounds answer the same description
+  randomise_order: true
+  hide_identity_until_vote: true
+  # Four seconds of each side, or the whole sound when it is shorter: a kick
+  # lasts a second, a texture ten. The web app and the API apply the cap.
+  require_listen_seconds: 4
+  unlistenable_listen_seconds: 1

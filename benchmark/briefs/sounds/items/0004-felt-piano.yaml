@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0004
+title: Felt piano note
+prompt: >-
+  A soft felt piano playing one note, A3, close-miked so you can hear the hammer and the pedal, left to ring out for five seconds.
+prompt_style: descriptive
+vocals: none
+genres: ["contemporary-classical"]
+constraints:
+  track: acoustic-instrument
+  duration_s: 5
+  pitch: A3
+difficulty: intermediate
+focus:
+  - correct pitch
+  - mechanical detail of the instrument
+  - a natural decay
+license: CC-BY-4.0
+author: mib-editors

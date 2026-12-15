@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: stability/stable-audio-3-small-sfx-f16
+name: Stable Audio 3 Small SFX (F16)
+model: stability/stable-audio-3-small-sfx
+variant: F16
+provider: Stability AI
+weights: open
+url: https://github.com/Stability-AI/stable-audio-3
+access: local inference
+licence: Stability AI Community License
+description: >-
+  Stable Audio 3 Small SFX run by audio.cpp (Metal) on the Mac, from audio.cpp's
+  F16 GGUF conversion (audio-cpp/audio.cpp-gguf, a community conversion, not an
+  official Stability release): the sound-effects diffusion transformer with the
+  SAME-Small decoder and the T5Gemma text encoder. Told each brief's length.
+duration: requested        # told the brief's length (duration_sec)
+pipeline:
+  - name: T5Gemma
+    role: text encoder for the prompt
+    precision: F16 GGUF
+  - name: Stable Audio 3 Small SFX DiT
+    role: 433M diffusion transformer
+    precision: F16 GGUF
+  - name: SAME-Small
+    role: decoder from latents to 44.1 kHz stereo audio
+    precision: F16 GGUF
+configurations:
+  - id: default
+    description: >-
+      audio.cpp's stable_audio defaults (8 steps, CFG 1.0), length from the
+      brief, a random seed per take (recorded).
+output_policy:
+  policy: all
+  per_call: 1              # local systems make one take at a time
+# audio.cpp as for HeartMuLa (GENERATING.md). Weights, 2.36 GB, in
+# $AUDIOCPP_MODELS_DIR: hf download audio-cpp/audio.cpp-gguf
+#   Stable-Audio-3-Small-SFX-GGUF/stable-audio-3-small-sfx-f16.gguf --local-dir .
+generate:
+  kind: command
+  run:
+    cwd: ${AUDIOCPP_MODELS_DIR:-/Volumes/RemiqoraData/audio-cpp-models}
+    command: [python3, "{{repo}}/cli/adapters/audiocpp.py", --family, stable_audio, --model, Stable-Audio-3-Small-SFX-GGUF/stable-audio-3-small-sfx-f16.gguf, --prompt, "{{prompt}}", --max-duration, "{{duration_s}}", --seed, "{{seed}}", --output, "{{out}}"]
+    output: wav
+    info:
+      - [sh, -c, "brew list --versions audio-cpp; ls -l $(command -v audiocpp_cli || echo /opt/homebrew/bin/audiocpp_cli)"]
+      - [sh, -c, "ls -l Stable-Audio-3-Small-SFX-GGUF/stable-audio-3-small-sfx-f16.gguf; echo 'hf (commit, sha256):'; head -2 .cache/huggingface/download/Stable-Audio-3-Small-SFX-GGUF/stable-audio-3-small-sfx-f16.gguf.metadata"]
+    timeout_s: 1800
+  model_version: Stable Audio 3 Small SFX (audio-cpp/audio.cpp-gguf F16 GGUF, audio.cpp Metal)
+verified: false            # set true once version, terms and output rights are checked

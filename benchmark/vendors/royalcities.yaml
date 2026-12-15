@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: royalcities
+name: RoyalCities
+url: https://huggingface.co/RoyalCities

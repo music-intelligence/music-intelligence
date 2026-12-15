@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: surrey/audioldm-2
+vendor: surrey
+name: AudioLDM 2
+weights: open
+capabilities:
+  - F1
+  - F4
+url: https://audioldm.github.io/audioldm2/
+description: A latent-diffusion model for speech, music and sound from text through a shared
+  'language of audio' representation; an earlier open baseline, also in Hugging Face diffusers.
+access:
+  - weights
+  - source
+links:
+  - label: Project
+    url: https://audioldm.github.io/audioldm2/
+    type: demo
+  - label: Diffusers pipeline
+    url: https://huggingface.co/docs/diffusers/api/pipelines/audioldm2
+    type: docs
+  - label: Paper
+    url: https://arxiv.org/abs/2308.05734
+    type: paper
+features:
+  text-prompt:
+    status: yes
+    source: https://huggingface.co/docs/diffusers/api/pipelines/audioldm2
+  local-inference:
+    status: yes
+    source: https://huggingface.co/docs/diffusers/api/pipelines/audioldm2

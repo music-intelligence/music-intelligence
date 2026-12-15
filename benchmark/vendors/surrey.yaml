@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: surrey
+name: University of Surrey
+url: https://audioldm.github.io/audioldm2/

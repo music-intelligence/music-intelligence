@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: stability/stable-audio-open-1.0
+name: Stable Audio Open 1.0
+model: stability/stable-audio-open-1.0
+provider: Stability AI
+weights: open
+url: https://huggingface.co/stabilityai/stable-audio-open-1.0
+access: local inference
+licence: Stability AI Community License
+description: >-
+  Stable Audio Open 1.0 run locally with Stability's stable-audio-tools: text
+  to 44.1 kHz stereo, told each brief's length (seconds_total) and trimmed to
+  it. No adapter yet: it is added, and the weights downloaded, once agreed.
+duration: requested        # told the brief's length; it fills a fixed window
+configurations:
+  - id: default
+    description: >-
+      The model card's settings (100 steps, CFG 7, dpmpp-3m-sde), a random seed
+      per take (recorded), length from the brief.
+output_policy:
+  policy: all
+  per_call: 1              # local systems make one take at a time
+verified: false            # set true once version, terms and output rights are checked

@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: meta/audiogen-medium
+name: AudioGen (medium)
+model: meta/audiogen
+variant: medium
+provider: Meta
+weights: open
+url: https://github.com/facebookresearch/audiocraft/blob/main/docs/AUDIOGEN.md
+access: local inference
+licence: MIT code; CC BY-NC 4.0 weights
+description: >-
+  AudioGen medium (1.5B) run locally with AudioCraft, told each brief's
+  length; 16 kHz mono, an older open model kept as the floor. No adapter yet:
+  it is added, and the weights downloaded, once agreed.
+duration: requested
+configurations:
+  - id: default
+    description: AudioCraft's default sampling (top-k 250), a random seed per take (recorded), length from the brief.
+output_policy:
+  policy: all
+  per_call: 1
+verified: false

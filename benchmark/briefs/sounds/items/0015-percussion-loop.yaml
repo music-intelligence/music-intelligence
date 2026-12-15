@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0015
+title: Shaker and conga loop
+prompt: >-
+  A seamless four-bar percussion loop at 120 BPM in 4/4, exactly 8 seconds: shaker in sixteenths and a two-conga pattern, dry, no other instruments.
+prompt_style: structural
+vocals: none
+genres: ["latin"]
+constraints:
+  track: percussion-loop
+  duration_s: 8
+  tempo_bpm: 120
+  bars: 4
+difficulty: advanced
+focus:
+  - steady tempo on the grid
+  - an end that loops back to the start
+  - percussion only
+license: CC-BY-4.0
+author: mib-editors

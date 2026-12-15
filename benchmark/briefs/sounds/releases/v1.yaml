@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../../packages/schemas/release.json
+# Frozen by `mib release`. Never edit: released briefs are immutable.
+pool: sounds
+version: v1
+frozen: 2026-12-07
+items:
+  - { id: sounds-0001, sha256: 98a8990b082bb38dfe370bdd5b219ab9756f5acf012e48705a2eead0763f777a }
+  - { id: sounds-0002, sha256: 7d798fb838eb461c01b88aabe9dec634462dfea087b0be33177f2535ec4dcfcd }
+  - { id: sounds-0003, sha256: 4d48bde69adefc55242f0626e2552d16f2328ec395c66b17599cc8734a1b1124 }
+  - { id: sounds-0004, sha256: d39916e877ae53632e5bbe23c9e62431ae76e3d2eebfd5906170062333a7fa4b }
+  - { id: sounds-0005, sha256: 225f6eb9e408969c3e20d36b716a4451d9988a4e81934219b4e73630fd654770 }
+  - { id: sounds-0006, sha256: 9dc19427a98a5ee1d39c52b07efc43275dbeefdb65b498d1361383fa2f187f6d }
+  - { id: sounds-0007, sha256: 931de4aecf85d4dcdd65124a53120bb7c091c5d57df161f257ee09503217c0ff }
+  - { id: sounds-0008, sha256: 9508d7977911bd8949b7dceca9e81a19c022998b1f0378b2847bf399e0142bc4 }
+  - { id: sounds-0009, sha256: 72108b1211fe23c91bd9396039f5e60aea276bbbc3f960e7a181870012411ec8 }
+  - { id: sounds-0010, sha256: edd09992316caf4c7f9d5a2569c268c5329989bb95583b2c3c8e3eecd0b73db1 }
+  - { id: sounds-0011, sha256: d0c0930c14b62974da656ea97931cbb2aa2327f2fce2eab1d5ded2281d039b02 }
+  - { id: sounds-0012, sha256: b1ef1457b6848368cb89b65c040ca3704a7e486ab1176ebaa32903bbef40458c }
+  - { id: sounds-0013, sha256: 5a2117ef308ea7855b0e7c1cce93ffd8631f5ff31df9017310c8a2b0c58f10d2 }
+  - { id: sounds-0014, sha256: e0edb3f14858c00cccfd28fc8b2031ef5513181bf6a7f85300830c7efbdabf5e }
+  - { id: sounds-0015, sha256: dc3bb507339366c181e2933dfa8163af06524537ac11be6a16901b29810380e6 }
+  - { id: sounds-0016, sha256: 8a9d6e2c0fd03524d44b772880fb474ec28195aecced475917dc1710a499407a }

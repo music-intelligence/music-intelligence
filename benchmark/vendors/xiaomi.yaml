@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: xiaomi
+name: Xiaomi
+url: https://github.com/xiaomi-research

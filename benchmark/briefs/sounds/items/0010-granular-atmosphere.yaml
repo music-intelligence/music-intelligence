@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0010
+title: Granular atmosphere
+prompt: >-
+  The sound of a frozen moment slowly thawing: a dark, evolving granular atmosphere, ten seconds.
+prompt_style: conceptual
+vocals: none
+genres: ["dark-ambient"]
+constraints:
+  track: texture
+  duration_s: 10
+difficulty: advanced
+focus:
+  - change over time, not a static drone
+  - no beat or melody
+license: CC-BY-4.0
+author: mib-editors

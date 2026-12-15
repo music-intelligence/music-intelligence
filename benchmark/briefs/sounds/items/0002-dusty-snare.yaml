@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0002
+title: Dusty snare
+prompt: >-
+  snare one-shot, boom bap, dusty vinyl sample, crisp crack, short room, 90s hip-hop, 1 second
+prompt_style: tag-based
+vocals: none
+genres: ["boom-bap"]
+constraints:
+  track: drum-one-shot
+  duration_s: 1
+difficulty: baseline
+focus:
+  - a single hit, not a pattern
+  - sampled character without noise for its own sake
+license: CC-BY-4.0
+author: mib-editors

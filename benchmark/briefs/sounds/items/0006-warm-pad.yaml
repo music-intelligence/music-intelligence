@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0006
+title: Warm pad
+prompt: >-
+  A warm, nostalgic synth pad chord that swells in slowly, like the opening of an 80s film, holding for six seconds and fading out gently.
+prompt_style: emotional
+vocals: none
+genres: ["synthwave"]
+constraints:
+  track: synthetic-instrument
+  duration_s: 6
+difficulty: baseline
+focus:
+  - slow attack and gentle fade
+  - one held chord, no melody or drums
+license: CC-BY-4.0
+author: mib-editors

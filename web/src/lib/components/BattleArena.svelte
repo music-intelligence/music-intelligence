@@ -98,17 +98,26 @@
 
 	const need = $derived(battle?.protocol.rules.require_listen_seconds ?? 0);
 	const flagAfter = $derived(battle?.protocol.rules.unlistenable_listen_seconds);
+	/**
+	 * How much of a side must be heard: the protocol's seconds, or the whole track
+	 * when it is shorter (a one-second kick in a sound battle), less a little for
+	 * the last frame and the encoder's padding. The API applies the same rule (listenNeed).
+	 */
+	const capped = (secs: number, duration: number | undefined) =>
+		duration && duration - 0.25 < secs ? Math.max(0, Math.ceil((duration - 0.25) * 10) / 10) : secs;
+	const needA = $derived(capped(need, battle?.a.durationS));
+	const needB = $derived(capped(need, battle?.b.durationS));
 	const unlistenable = $derived(flagA && flagB ? 'both' : flagA ? 'a' : flagB ? 'b' : null);
-	const ready = $derived(!!unlistenable || (listenA >= need && listenB >= need));
+	const ready = $derived(!!unlistenable || (listenA >= needA && listenB >= needB));
 	const needsAdherence = $derived(!!battle?.protocol.secondary);
 	const canSubmit = $derived(!!choice && (!needsAdherence || !!adherence) && ready && !sending && !reveal);
 	// What still stands between the judge and Submit, in plain words.
 	const status = $derived.by(() => {
 		if (unlistenable === 'both') return 'Both marked unlistenable: counts as both are bad';
 		if (unlistenable) return `${unlistenable.toUpperCase()} marked unlistenable: ${unlistenable === 'a' ? 'B' : 'A'} wins`;
-		const leftA = Math.max(0, need - listenA);
-		const leftB = Math.max(0, need - listenB);
-		if (leftA && leftB) return `Listen to both versions for ${need}s to submit`;
+		const leftA = Math.max(0, needA - listenA);
+		const leftB = Math.max(0, needB - listenB);
+		if (leftA && leftB) return needA < need && needB < need ? 'Play both sounds to the end to submit' : `Listen to both versions for ${need}s to submit`;
 		if (leftA) return `Listen to A for ${leftA.toFixed(1)}s more to submit`;
 		if (leftB) return `Listen to B for ${leftB.toFixed(1)}s more to submit`;
 		if (!choice) return 'Pick the version you prefer';
@@ -713,7 +722,7 @@
 					src={battle.a.url}
 					duration={battle.a.durationS}
 					peaks={battle.a.peaks}
-					{need}
+					need={needA}
 					bind:listened={listenA}
 					bind:heard={heardA}
 					bind:trail={trailA}
@@ -721,7 +730,7 @@
 					picked={choice === 'a'}
 					flagged={flagA}
 					onflag={flagAfter != null ? () => flag('a') : undefined}
-					flagAfter={flagAfter ?? 0}
+					flagAfter={capped(flagAfter ?? 0, battle.a.durationS)}
 					locked={!!reveal}
 					onpick={() => pick('a')}
 					group={linked ? 'battle' : undefined}
@@ -750,7 +759,7 @@
 					src={battle.b.url}
 					duration={battle.b.durationS}
 					peaks={battle.b.peaks}
-					{need}
+					need={needB}
 					bind:listened={listenB}
 					bind:heard={heardB}
 					bind:trail={trailB}
@@ -758,7 +767,7 @@
 					picked={choice === 'b'}
 					flagged={flagB}
 					onflag={flagAfter != null ? () => flag('b') : undefined}
-					flagAfter={flagAfter ?? 0}
+					flagAfter={capped(flagAfter ?? 0, battle.b.durationS)}
 					locked={!!reveal}
 					onpick={() => pick('b')}
 					group={linked ? 'battle' : undefined}

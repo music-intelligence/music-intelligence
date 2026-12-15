@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0013
+title: Riser into a hit
+prompt: >-
+  Cinematic transition, five seconds: four seconds of rising whoosh and tension, then one big low hit on the last second that rings out.
+prompt_style: structural
+vocals: none
+genres: ["film-score"]
+constraints:
+  track: sound-effect
+  duration_s: 5
+difficulty: advanced
+focus:
+  - the hit landing at the planned moment
+  - a build that keeps rising
+license: CC-BY-4.0
+author: mib-editors

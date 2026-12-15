@@ -24,6 +24,10 @@ features:
   local-inference:
     status: yes
     source: https://huggingface.co/stabilityai/stable-audio-open-1.0
+  duration-control:
+    status: yes
+    note: Variable length up to 47 seconds (seconds_total).
+    source: https://huggingface.co/stabilityai/stable-audio-open-1.0
 specs:
   max-duration:
     value: 47

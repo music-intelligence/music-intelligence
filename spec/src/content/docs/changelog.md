@@ -7,6 +7,25 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.132 · 15 December 2026
+
+**Sound generation**
+- The first [Sound generation](/spec/sound#first-pilot-text-to-sound) task is set up: *text to sound*, one short sound from a description. Its 16 briefs, written by the editors, span drum hits, instrument notes, sound effects, textures and loops, each with its own length.
+- Sound battles ask *Which sound would you rather use?*, with their own *How to judge* guide and reasons: fits the request, sound quality, character and ready to use.
+- Sound battles are open with two systems, 32 takes each, made on a Mac mini through audio.cpp: Stable Audio 3 Small SFX and Foundation-1, a sample model fine-tuned from Stable Audio Open. Pick *Sound generation* in battle preferences, or meet them mixed in with the other categories.
+- ElevenLabs Sound Effects v3, MOSS-SoundEffect v2.0, Stable Audio Open 1.0 and AudioGen join as their takes are made.
+
+**Catalog**
+- Thirty sound-generation entries added, each from its maker's own pages or paper: ElevenLabs Sound Effects v3, Woosh, Waves ILLUGEN, Emergent Drums 2, Mirelo SFX 2.0, Sonilo Sound Effects 1.1, Firefly sound effects, Mozart Studio, StepAudio 3 Gen, Synplant 2, TangoFlux, Tango 2, Mustango, EzAudio, AudioX, MiDashengLM-Gen, MeanAudio, Foundation-1, AudioLDM 2, MMAudio, ThinkSound, HunyuanVideo-Foley, ControlFoley, Omni2Sound, TokenSynth, LiveSynth, AnySynth, Point-and-Play, RAVE and DDSP.
+- ElevenLabs Sound Effects is now listed as v2, which ElevenLabs retires on 1 March 2027.
+
+**Battles**
+- A side shorter than the minimum listening time only has to be played to its end.
+
+**Specification**
+- [Sound generation](/spec/sound#first-pilot-text-to-sound): new *First pilot: text to sound*; the candidates list brought up to date (Stable Audio 3 is released), and GASA added to the starting points.
+- [Evaluation](/spec/evaluation#vote-semantics): the minimum listening rule, for short sounds too.
+
 ## v0.131 · 15 December 2026
 
 **Apps**

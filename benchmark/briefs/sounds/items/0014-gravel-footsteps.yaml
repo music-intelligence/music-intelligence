@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0014
+title: Footsteps on gravel
+prompt: >-
+  Could you make me four footsteps on gravel? Someone walking at a calm pace in boots, outdoors, about four seconds.
+prompt_style: conversational
+vocals: none
+genres: ["foley"]
+constraints:
+  track: sound-effect
+  duration_s: 4
+  count: 4
+difficulty: intermediate
+focus:
+  - the right number of steps
+  - steady walking timing
+license: CC-BY-4.0
+author: mib-editors

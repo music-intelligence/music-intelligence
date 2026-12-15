@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0016
+title: Kalimba loop
+prompt: >-
+  Kalimba melody loop in D minor, 120 BPM, eight bars, 16 seconds. Gentle and hypnotic, kalimba only, made to loop seamlessly.
+prompt_style: descriptive
+vocals: none
+genres: ["african-music"]
+constraints:
+  track: melodic-loop
+  duration_s: 16
+  key: D minor
+  tempo_bpm: 120
+  bars: 8
+difficulty: advanced
+focus:
+  - key and tempo held throughout
+  - an end that loops back to the start
+license: CC-BY-4.0
+author: mib-editors

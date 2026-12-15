@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../packages/schemas/task.json
+# Text to sound (spec: sound generation, the first track): a short sound from a
+# description, judged on the editors' sound pool. It spans the spec's tracks
+# that a text prompt can ask for: drum one-shots, acoustic and synthetic
+# instrument notes, sound effects, textures and short loops. Every brief sets
+# its own length (constraints.duration_s), and every system is told it, so a
+# one-second kick is compared with a one-second kick.
+id: f4-text-to-sound
+family: F4
+title: Text to sound
+capability: generate_sound
+protocol: ab-sound
+exercises: [text-prompt, duration-control]
+inputs:
+  brief: sounds@v1
+  supplied: [prompt]        # the length goes with it to systems that must be told one (duration: requested)
+output:
+  max_duration_s: 30
+  requested_duration_s: 5   # only for a brief without its own length; every brief in sounds@v1 has one
+audio:
+  # Level-matched with the peak capped and no limiter, so a punchy one-shot
+  # keeps its envelope and loudness alone is never rewarded (spec).
+  loudness_lufs: -16
+  peak_dbfs: -1
+  excerpt: full_song        # the whole sound

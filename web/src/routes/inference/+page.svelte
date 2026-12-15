@@ -27,6 +27,7 @@
 	/** What one take does, per family, for the sentences and the chart's caption. */
 	const JOB: Record<string, { noun: string; caption: string; doing: string }> = {
 		F1: { noun: 'song', doing: 'made', caption: 'Seconds of music made per second of generation. Past the line, a song is ready before it would finish playing.' },
+		F4: { noun: 'sound', doing: 'made', caption: 'Seconds of sound made per second of generation. Past the line, a sound is ready before it would finish playing.' },
 		F5: {
 			noun: 'song',
 			doing: 'separated',
@@ -60,7 +61,7 @@
 		r.where === 'remote-gpu' ? `${gpuName(r)}${r.gpuMemoryMib ? ` · ${gb(r.gpuMemoryMib)}` : ''}` : (r.machine ?? LOCAL_MAC);
 	const macs = $derived([...new Set(open.filter((r) => r.where === 'local').map(machine))]);
 	const sentence = (r: SpeedRow) =>
-		`${systemLabel(r, r.id)}: ${fmtX(r.realtime)} realtime — a typical ${fmtSong(r.songSeconds)} song ${job(r.family).doing} in ${fmtTime(r.secondsPerSong)} on ${machine(r)}` +
+		`${systemLabel(r, r.id)}: ${fmtX(r.realtime)} realtime — a typical ${fmtSong(r.songSeconds)} ${job(r.family).noun} ${job(r.family).doing} in ${fmtTime(r.secondsPerSong)} on ${machine(r)}` +
 		`${r.songsPerRun > 1 ? `, ${r.songsPerRun} songs per run` : ''}; median of ${r.takes} take${r.takes === 1 ? '' : 's'}`;
 </script>
 

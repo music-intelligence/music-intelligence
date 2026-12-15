@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../packages/schemas/pool.json
+id: sounds
+title: Sound briefs
+description: >-
+  Written by the MIB editors for text-to-sound generation (F4): short
+  descriptions of one sound each, spanning the spec's tracks a text prompt can
+  ask for (drum one-shots, acoustic and synthetic instrument notes, sound
+  effects, textures and short loops). Every brief sets its own length, and
+  constraints.track names the spec track it belongs to. Brief files are
+  immutable once released; fix a brief by adding a new one.
+owner: mib-editors

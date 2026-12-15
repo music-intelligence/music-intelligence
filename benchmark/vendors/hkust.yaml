@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: hkust
+name: HKUST Audio
+url: https://huggingface.co/HKUSTAudio

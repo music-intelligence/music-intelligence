@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: ezaudio-authors/ezaudio
+vendor: ezaudio-authors
+name: EzAudio
+weights: open
+capabilities:
+  - F4
+url: https://huggingface.co/OpenSound/EzAudio
+description: A text-to-audio diffusion transformer that works in a waveform VAE's latent space. It
+  led structured prompt adherence in the GASA benchmark (December 2026), level with TangoFlux. The
+  repository is tagged MIT, but the project page states CC BY-NC-SA; check before commercial use.
+access:
+  - weights
+  - source
+links:
+  - label: Weights
+    url: https://huggingface.co/OpenSound/EzAudio
+    type: weights
+  - label: Paper
+    url: https://arxiv.org/abs/2409.10819
+    type: paper
+  - label: GASA benchmark
+    url: https://arxiv.org/abs/2612.04530
+    type: paper
+features:
+  text-prompt:
+    status: yes
+    source: https://huggingface.co/OpenSound/EzAudio
+  local-inference:
+    status: yes
+    source: https://huggingface.co/OpenSound/EzAudio

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: google/ddsp
+vendor: google
+name: DDSP
+weights: open
+capabilities:
+  - F4
+kind: library
+url: https://github.com/magenta/ddsp
+licence: Apache-2.0
+description: "Differentiable digital signal processing from Magenta: oscillators, filters and reverb
+  as trainable layers, for controllable neural instruments that follow pitch and loudness."
+access:
+  - source
+links:
+  - label: Code
+    url: https://github.com/magenta/ddsp
+    type: repo
+  - label: Paper
+    url: https://arxiv.org/abs/2001.04643
+    type: paper
+features:
+  local-inference:
+    status: yes
+    source: https://github.com/magenta/ddsp

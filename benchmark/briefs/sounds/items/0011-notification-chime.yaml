@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0011
+title: Notification chime
+prompt: >-
+  Make a friendly app notification sound: two clean bell-like notes, rising, about one second long, with a short soft tail.
+prompt_style: instructional
+vocals: none
+genres: ["sound-design"]
+constraints:
+  track: sound-effect
+  duration_s: 1
+difficulty: baseline
+focus:
+  - exactly two notes, rising
+  - clean enough for an interface
+license: CC-BY-4.0
+author: mib-editors

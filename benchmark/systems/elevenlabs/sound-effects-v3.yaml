@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: elevenlabs/sound-effects-v3
+name: ElevenLabs Sound Effects v3
+model: elevenlabs/sound-effects-v3
+provider: ElevenLabs
+weights: closed
+url: https://elevenlabs.io/sound-effects
+access: official API
+description: >-
+  ElevenLabs Sound Effects v3 (eleven_text_to_sound_v3) through its official API, told each brief's length
+  (duration_seconds) and asked for lossless output where it offers it. No
+  adapter yet, and each take costs credits: it runs once the cost is agreed.
+duration: requested        # it can choose a length, but every system here is told the brief's
+configurations:
+  - id: default
+    description: Default prompt influence, no loop mode, length from the brief; record the exact model version at generation time.
+output_policy:
+  policy: all
+verified: false

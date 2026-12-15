@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: snu-marg
+name: Seoul National University MARG
+url: https://github.com/KyungsuKim42/tokensynth

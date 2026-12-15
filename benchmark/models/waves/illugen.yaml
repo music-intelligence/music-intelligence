@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: waves/illugen
+vendor: waves
+name: ILLUGEN
+weights: closed
+capabilities:
+  - F4
+kind: app
+url: https://www.waves.com/illugen
+description: Waves' text-to-sample generator for one-shots, loops and sound effects, three
+  variations per request. Version 2.5 (November 2026) adds a plugin for every DAW that generates in
+  the project's tempo and key; a standalone app also exists. Waves says it was trained only on
+  material it owns. Credit-based subscription.
+access:
+  - desktop
+  - plugin
+links:
+  - label: Product page
+    url: https://www.waves.com/illugen
+    type: docs
+  - label: FAQ
+    url: https://www.waves.com/illugen/faq
+    type: docs
+  - label: ILLUGEN 2.5 release (Sonicstate)
+    url: https://sonicstate.com/news/2026/11/09/waves-releases-illugen-25-/
+    type: other
+features:
+  text-prompt:
+    status: yes
+    source: https://www.waves.com/illugen
+  multiple-takes:
+    status: yes
+    source: https://www.musicradar.com/music-tech/powered-by-your-imagination-waves-pivots-from-plugins-to-samples-with-a-potentially-polarising-subscription-based-ai-text-to-sound-generator

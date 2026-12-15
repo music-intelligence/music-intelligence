@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0007
+title: Creaking door
+prompt: >-
+  Late at night, someone slowly pushes open an old wooden door in an empty house. The hinges creak for a long moment, then the door stops against the wall. 4 seconds.
+prompt_style: narrative
+vocals: none
+genres: ["foley"]
+constraints:
+  track: sound-effect
+  duration_s: 4
+difficulty: baseline
+focus:
+  - a believable creak with a clear end
+  - room sound that fits an empty house
+license: CC-BY-4.0
+author: mib-editors

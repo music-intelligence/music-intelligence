@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: adobe/firefly-sound-effects
+vendor: adobe
+name: Firefly Generate Sound Effects
+weights: closed
+capabilities:
+  - F4
+kind: app
+url: https://www.adobe.com/products/firefly/features/sound-effect-generator.html
+description: "Adobe Firefly's sound-effect generator: a text prompt, optionally with a recorded
+  voice imitation that sets the timing and intensity. Four variations per generation, up to 30
+  seconds each."
+access:
+  - web
+links:
+  - label: Product page
+    url: https://www.adobe.com/products/firefly/features/sound-effect-generator.html
+    type: docs
+  - label: Voice to sound effects
+    url: https://helpx.adobe.com/firefly/work-with-audio-and-video/work-with-audio/voice-to-sound-effects.html
+    type: docs
+features:
+  text-prompt:
+    status: yes
+    source: https://www.adobe.com/products/firefly/features/sound-effect-generator.html
+  reference-audio:
+    status: yes
+    source: https://helpx.adobe.com/firefly/work-with-audio-and-video/work-with-audio/voice-to-sound-effects.html
+  multiple-takes:
+    status: yes
+    source: https://helpx.adobe.com/firefly/web/firefly-video-editor/generate-audio/generate-sound-effects.html

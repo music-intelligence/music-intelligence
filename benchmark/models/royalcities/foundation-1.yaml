@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: royalcities/foundation-1
+vendor: royalcities
+name: Foundation-1
+weights: open
+capabilities:
+  - F4
+url: https://huggingface.co/RoyalCities/Foundation-1
+licence: Stability AI Community License (base model); see repository
+description: A text-to-sample model built on Stable Audio Open for loops and one-shots, trained to
+  treat instrument, timbre, effects, tempo, bars and key as separate parts of the prompt.
+access:
+  - weights
+links:
+  - label: Weights
+    url: https://huggingface.co/RoyalCities/Foundation-1
+    type: weights
+features:
+  text-prompt:
+    status: yes
+    source: https://huggingface.co/RoyalCities/Foundation-1
+  tempo-control:
+    status: yes
+    source: https://huggingface.co/RoyalCities/Foundation-1
+  key-control:
+    status: yes
+    source: https://huggingface.co/RoyalCities/Foundation-1
+  local-inference:
+    status: yes
+    source: https://huggingface.co/RoyalCities/Foundation-1
+relations:
+  - type: based-on
+    model: stability/stable-audio-open-1.0

@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: point-and-play-authors/point-and-play
+vendor: point-and-play-authors
+name: Point-and-Play
+weights: pending
+capabilities:
+  - F4
+status: research
+url: https://arxiv.org/abs/2610.19445
+description: Clones an instrument's timbre directly from a music mixture, so it can be played on its own.
+links:
+  - label: Paper
+    url: https://arxiv.org/abs/2610.19445
+    type: paper
+  - label: Code
+    url: https://github.com/User-tian/Point-and-Play
+    type: repo

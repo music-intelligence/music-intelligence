@@ -26,6 +26,10 @@ features:
   local-inference:
     status: yes
     source: https://github.com/facebookresearch/audiocraft/blob/main/docs/AUDIOGEN.md
+  duration-control:
+    status: yes
+    note: set_generation_params(duration=…) in AudioCraft.
+    source: https://github.com/facebookresearch/audiocraft/blob/main/docs/AUDIOGEN.md
 specs:
   sample-rate:
     value: 16000

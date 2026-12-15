@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: controlfoley-authors/controlfoley
+vendor: controlfoley-authors
+name: ControlFoley
+weights: open
+capabilities:
+  - F4
+url: https://yjx-research.github.io/ControlFoley/
+description: A video-to-audio framework controllable by text, video and reference audio together,
+  with handling for when they disagree.
+access:
+  - weights
+  - source
+links:
+  - label: Project, code and models
+    url: https://yjx-research.github.io/ControlFoley/
+    type: demo
+  - label: Paper
+    url: https://arxiv.org/abs/2604.15086
+    type: paper
+features:
+  text-prompt:
+    status: yes
+    source: https://arxiv.org/abs/2604.15086
+  reference-audio:
+    status: yes
+    source: https://arxiv.org/abs/2604.15086

@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: openmoss/moss-soundeffect-v2.0-bf16
+name: MOSS-SoundEffect v2.0 (BF16)
+model: openmoss/moss-soundeffect-v2.0
+variant: BF16
+provider: OpenMOSS
+weights: open
+url: https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0
+access: local inference
+licence: Apache-2.0
+description: >-
+  MOSS-SoundEffect v2.0 run by audio.cpp (Metal) on the Mac, from audio.cpp's
+  BF16 GGUF conversion (audio-cpp/audio.cpp-gguf, a community conversion, not an
+  official OpenMOSS release): Qwen3 text encoder, flow-matching DiT and DAC
+  decoder. Told each brief's length (up to 30 s).
+duration: requested        # told the brief's length (duration_sec)
+pipeline:
+  - name: Qwen3 text encoder
+    role: encodes the prompt
+    precision: BF16 GGUF
+  - name: MOSS-SoundEffect DiT
+    role: 1.3B flow-matching diffusion transformer
+    precision: BF16 GGUF
+  - name: DAC VAE
+    role: decoder from latents to 48 kHz audio
+    precision: BF16 GGUF
+configurations:
+  - id: default
+    description: >-
+      audio.cpp's moss_soundeffect defaults (100 Euler steps, CFG 4, sigma
+      shift 5), length from the brief, a random seed per take (recorded).
+output_policy:
+  policy: all
+  per_call: 1
+# audio.cpp as for HeartMuLa (GENERATING.md). Weights, 6.63 GB, in
+# $AUDIOCPP_MODELS_DIR: hf download audio-cpp/audio.cpp-gguf
+#   MOSS-SoundEffect-v2-GGUF/moss-soundeffect-v2-bf16.gguf --local-dir .
+generate:
+  kind: command
+  run:
+    cwd: ${AUDIOCPP_MODELS_DIR:-/Volumes/RemiqoraData/audio-cpp-models}
+    command: [python3, "{{repo}}/cli/adapters/audiocpp.py", --family, moss_soundeffect, --model, MOSS-SoundEffect-v2-GGUF/moss-soundeffect-v2-bf16.gguf, --prompt, "{{prompt}}", --max-duration, "{{duration_s}}", --seed, "{{seed}}", --output, "{{out}}"]
+    output: wav
+    info:
+      - [sh, -c, "brew list --versions audio-cpp; ls -l $(command -v audiocpp_cli || echo /opt/homebrew/bin/audiocpp_cli)"]
+      - [sh, -c, "ls -l MOSS-SoundEffect-v2-GGUF/moss-soundeffect-v2-bf16.gguf; echo 'hf (commit, sha256):'; head -2 .cache/huggingface/download/MOSS-SoundEffect-v2-GGUF/moss-soundeffect-v2-bf16.gguf.metadata"]
+    timeout_s: 1800
+  model_version: MOSS-SoundEffect v2.0 (audio-cpp/audio.cpp-gguf BF16 GGUF, audio.cpp Metal)
+verified: false

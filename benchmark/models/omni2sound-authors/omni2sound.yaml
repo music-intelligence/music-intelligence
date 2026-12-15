@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: omni2sound-authors/omni2sound
+vendor: omni2sound-authors
+name: Omni2Sound
+weights: pending
+capabilities:
+  - F4
+status: research
+url: https://omni2sound.github.io/
+description: One diffusion transformer for video-to-audio, text-to-audio and joint
+  video-text-to-audio, from Tsinghua, Monash and Shengshu AI (CVPR 2026 Highlight).
+links:
+  - label: Project
+    url: https://omni2sound.github.io/
+    type: demo
+  - label: Paper
+    url: https://arxiv.org/abs/2601.02731
+    type: paper

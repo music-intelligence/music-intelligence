@@ -150,3 +150,6 @@ items:
   - { id: celtic-music, label: "Celtic Music", parent: european-music }
   - { id: hindustani-classical, label: "Hindustani Classical", parent: south-asian-music }
   - { id: tango, label: "Tango", parent: latin }
+  # Sound briefs (F4) that are not music: effects, foley and interface sounds.
+  - { id: sound-design, label: "Sound design" }
+  - { id: foley, label: "Foley", parent: sound-design }

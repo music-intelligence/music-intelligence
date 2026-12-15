@@ -99,6 +99,19 @@ func (s *Server) loadProtocol(r *http.Request, experiment string) (protocolConfi
 	return pc, status, err
 }
 
+// listenNeed is how much of a side must be heard: the protocol's seconds, or the
+// whole track when it is shorter (a one-second kick in a sound battle), less a
+// little for the player's last frame and the listening copy's encoder padding.
+// The web app (BattleArena) applies the same rule.
+func listenNeed(need, duration float64) float64 {
+	if duration > 0 && duration-listenSlack < need {
+		return max(0, duration-listenSlack)
+	}
+	return need
+}
+
+const listenSlack = 0.25
+
 func (s *Server) battleByID(r *http.Request, id string, pc protocolConfig) (*battleResp, error) {
 	b := &battleResp{ID: id, Protocol: pc}
 	var title, prompt string
@@ -671,8 +684,11 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 	}
 	var experiment string
 	var votedAt *time.Time
-	err := s.db.QueryRow(ctx, `SELECT experiment_id, voted_at FROM battles WHERE id = $1 AND user_id = $2`,
-		r.PathValue("id"), u.ID).Scan(&experiment, &votedAt)
+	var durA, durB float64
+	err := s.db.QueryRow(ctx, `SELECT b.experiment_id, b.voted_at, oa.duration_s, ob.duration_s FROM battles b
+		JOIN outputs oa ON oa.id = b.output_a JOIN outputs ob ON ob.id = b.output_b
+		WHERE b.id = $1 AND b.user_id = $2`,
+		r.PathValue("id"), u.ID).Scan(&experiment, &votedAt, &durA, &durB)
 	if isNotFound(err) {
 		writeErr(w, http.StatusNotFound, "not_found", "No such battle.")
 		return
@@ -738,7 +754,7 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 	}
 	var unlistenable *string
 	if body.Unlistenable == "" {
-		if min := pc.Rules.RequireListenSeconds; !service && (body.ListenA < min || body.ListenB < min) {
+		if min := pc.Rules.RequireListenSeconds; !service && (body.ListenA < listenNeed(min, durA) || body.ListenB < listenNeed(min, durB)) {
 			writeErr(w, http.StatusBadRequest, "listen_more", "Please listen to both tracks before voting.")
 			return
 		}
@@ -754,7 +770,7 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		min := *pc.Rules.UnlistenableListenSeconds
-		if !service && ((body.Unlistenable != "b" && body.ListenA < min) || (body.Unlistenable != "a" && body.ListenB < min)) {
+		if !service && ((body.Unlistenable != "b" && body.ListenA < listenNeed(min, durA)) || (body.Unlistenable != "a" && body.ListenB < listenNeed(min, durB))) {
 			writeErr(w, http.StatusBadRequest, "listen_more", "Play a track before marking it unlistenable.")
 			return
 		}

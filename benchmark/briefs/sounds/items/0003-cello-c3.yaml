@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0003
+title: Cello C3
+prompt: >-
+  A single cello note, C3, bowed, mezzo-forte, sustained for 4 seconds with a natural release. Dry studio recording, no vibrato.
+prompt_style: technical
+vocals: none
+genres: ["classical"]
+constraints:
+  track: acoustic-instrument
+  duration_s: 4
+  pitch: C3
+difficulty: intermediate
+focus:
+  - correct pitch
+  - realistic bowing and release
+  - one note, not a phrase
+license: CC-BY-4.0
+author: mib-editors

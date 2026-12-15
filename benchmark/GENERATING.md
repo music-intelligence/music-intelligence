@@ -14,6 +14,7 @@ There are two experiments, one per task:
 | `2026-12-f1-text-to-song` | text-to-song | `songs@v1`: 10 starter briefs by the editors | the prompt only; the system writes the lyrics |
 | `2026-12-f1-lyrics-to-song` | lyrics-to-song | `lyrics@v1`: 10 basic songs with original lyrics by the editors | the prompt and the lyrics |
 | `2026-12-f1-native-instrumental` | native instrumental | `instrumentals@v2`: 20 vocal-free pieces by the editors (v1's four plus sixteen across genres, prompt styles and difficulty) | the prompt only |
+| `2026-12-f4-text-to-sound` (draft) | text to sound (F4) | `sounds@v1`: 16 short sounds by the editors (drum hits, instrument notes, effects, textures, loops) | the prompt, and the brief's length (`constraints.duration_s`) as `{{duration_s}}`: every F4 system is `duration: requested` |
 
 Both pools phrase their prompts in ten different ways (`prompt_style`: minimal,
 emotional, tag-based, descriptive, structural, technical, narrative,
@@ -444,8 +445,10 @@ many audio models from GGUF files with one command line, `audiocpp_cli --task
 gen --family … --model …`. One adapter, `cli/adapters/audiocpp.py`, serves every
 audio.cpp music system; each family reads the prompt, lyrics and length from
 different flags, and its `FAMILIES` table holds that mapping (heartmula, and
-from audio.cpp's docs ace-step, stable-audio and minimax-music3). A new model
-is one entry there plus a system YAML.
+from audio.cpp's docs ace-step and minimax-music3; for sound, stable_audio and
+moss_soundeffect from audio.cpp's model specs in
+`$(brew --prefix audio-cpp)/libexec/model_specs`). A new model is one entry
+there plus a system YAML.
 
 - **Install.** `brew tap 0xShug0/audio-cpp`, `brew trust 0xShug0/audio-cpp`,
   `brew install audio-cpp` (Metal build). The adapter finds `audiocpp_cli` on
@@ -459,6 +462,32 @@ is one entry there plus a system YAML.
   pin a setting without changing the adapter. The record's output ends with a
   `MIB_AUDIOCPP` line: the exact `audiocpp_cli` command, converted lyrics,
   section mapping and time taken.
+
+**Sound (F4) on audio.cpp.** Stable Audio 3 Small SFX
+(`stability/stable-audio-3-small-sfx-f16`, 2.36 GB) and MOSS-SoundEffect v2.0
+(`openmoss/moss-soundeffect-v2.0-bf16`, 6.63 GB) use audio.cpp's own
+full-precision GGUF conversions from the ungated `audio-cpp/audio.cpp-gguf`
+repository, downloaded into the models folder with their subfolder:
+`hf download audio-cpp/audio.cpp-gguf Stable-Audio-3-Small-SFX-GGUF/stable-audio-3-small-sfx-f16.gguf --local-dir .`
+(and `MOSS-SoundEffect-v2-GGUF/moss-soundeffect-v2-bf16.gguf`). Both are
+`duration: requested`: the brief's own length goes to `duration_sec`. MOSS takes
+its seed as a request option. Stable Audio Open 1.0 and AudioGen are not in
+audio.cpp.
+
+Foundation-1 (`royalcities/foundation-1-f16`) has no published GGUF in
+audio.cpp's layout, so MIB converts it once with audio.cpp's own script
+(`tools/gguf/foundation_1_convert.py` from the tag matching the installed
+audio.cpp, run with the `audiocpp_gguf` that Homebrew installs, CPU only):
+download `Foundation_1.safetensors`, `model_config.json` and `LICENSE.md` from
+`RoyalCities/Foundation-1` into `src/Foundation-1`, and T5-base's
+`model.safetensors`, `config.json`, `tokenizer.json` and `spiece.model` from
+`google-t5/t5-base` into `src/t5-base`, then convert with `--type f16` to
+`Foundation-1-GGUF/foundation-1-f16.gguf` (2.96 GB). `Foundation-1-GGUF/SOURCE.txt`
+records the revisions and hashes. About 15 s a take and 3.9 GB peak memory on
+the Mac mini; lengths up to 20 s.
+
+TangoFlux (`declare-lab/tangoflux`, PyTorch on the Apple GPU) is parked: two
+runs brought the 16 GB Mac mini down.
 
 **HeartMuLa-oss-3B** (`heartmula/oss-3b-q8_0`) is MuLa Labs'
 happy-new-year checkpoint with HeartCodec in one Q8_0 GGUF (7.7 GB,

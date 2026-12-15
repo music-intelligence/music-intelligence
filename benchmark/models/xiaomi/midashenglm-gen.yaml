@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: xiaomi/midashenglm-gen
+vendor: xiaomi
+name: MiDashengLM-Gen
+weights: open
+capabilities:
+  - F3
+  - F4
+url: https://huggingface.co/mispeech/midashenglm-gen
+description: "A unified audio-scene generator: a pretrained language model with per-token
+  conditional flow matching, for speech, music, sound effects and ambience mixed in one scene, of
+  variable length."
+access:
+  - weights
+  - source
+links:
+  - label: Weights
+    url: https://huggingface.co/mispeech/midashenglm-gen
+    type: weights
+  - label: Code
+    url: https://github.com/xiaomi-research/midashenglm-gen
+    type: repo
+  - label: Paper
+    url: https://arxiv.org/abs/2608.11804
+    type: paper
+features:
+  text-prompt:
+    status: yes
+    source: https://arxiv.org/abs/2608.11804
+  local-inference:
+    status: yes
+    source: https://huggingface.co/mispeech/midashenglm-gen

@@ -48,9 +48,20 @@ Non-musical sound effects sit here because they share the same tools and evaluat
 
 Sounds are heard both **in isolation** and in a **standardised musical context**, for example the same drum loop with only the kick replaced. Preference and production readiness are recorded separately. Levels are matched where appropriate, but timing and envelopes are preserved so that loudness alone is never rewarded.
 
+## First pilot: text to sound
+
+The first F4 task, **text to sound** (`f4-text-to-sound`), asks for one short sound from a description. It covers the tracks a text prompt can reach: drum one-shots, acoustic and synthetic instrument notes, sound effects, textures and short loops. Sample variations and playable instruments need more than one prompt and come later.
+
+- **Briefs.** `sounds@v1`: 16 descriptions written by the editors, from a 1-second snare to a 16-second kalimba loop, each with its own length and the spec track it belongs to. They are phrased in the ten prompt styles used across MIB, so no prompting convention is favoured. Some set a pitch, key, tempo or count of events that later automated checks can measure.
+- **Length.** Every system is told each brief's length, so a one-second kick is compared with a one-second kick.
+- **Battles.** Two sounds from the same description, heard in isolation and level-matched without a limiter, so envelopes are kept and loudness alone is never rewarded. The question is *Which sound would you rather use?*, with four reasons: fits the request, sound quality, character and ready to use. Each side must be played for 4 seconds, or to its end when it is shorter.
+- **Systems.** It opened on 15 December 2026 with Stable Audio 3 Small SFX and [Foundation-1](https://huggingface.co/RoyalCities/Foundation-1), two takes per brief each, made on a Mac mini through [audio.cpp](https://github.com/0xShug0/audio.cpp) at full precision. ElevenLabs Sound Effects v3, MOSS-SoundEffect v2.0, Stable Audio Open 1.0 and AudioGen (medium, the floor) join as their takes are made.
+
+With two systems and a small pool it is a pilot: its results are early signs, not the benchmark's ranking. Hearing a sound in a musical context, such as a kick replaced in a standard drum loop, is a second question for a later version.
+
 ## Starting points
 
-[NSynth](https://magenta.withgoogle.com/datasets/nsynth) provides annotated notes for pitch and timbre tasks. [TTA-Bench](https://nku-hlt.github.io/tta-bench/) is a starting point for text-to-audio evaluation. Verify licences before reuse.
+[NSynth](https://magenta.withgoogle.com/datasets/nsynth) provides annotated notes for pitch and timbre tasks. [TTA-Bench](https://nku-hlt.github.io/tta-bench/) is a starting point for text-to-audio evaluation. [GASA](https://arxiv.org/abs/2612.04530) (December 2026) measures structured prompt adherence (timing, pitch, timbre, duration, sources) across eleven open models, and finds precise pitch, timbre, loudness and duration still hard. Verify licences before reuse.
 
 ## Candidates
 
@@ -58,16 +69,24 @@ Sorted by expected capability within each task. The order is an editorial prior 
 
 | # | System | Weights | Tasks |
 | --: | --- | --- | --- |
-| 1 | [ElevenLabs Sound Effects](https://elevenlabs.io/docs/overview/capabilities/sound-effects) | Closed | Effects and musical components from a prompt |
-| 2 | Stable Audio 3 (Large · Medium · Small) | Pending | Samples, loops, textures |
-| 3 | Stable Audio 2.5 | Closed | Samples, loops, textures |
-| 4 | TangoFlux, Tango 2 | Open | Sound effects and textures |
-| 5 | [Stable Audio Open](https://stability.ai/news-updates/introducing-stable-audio-open) 1.0 and Small | Open | Short sounds, samples, loops; Small also as an on-device entry |
-| 6 | [AudioLDM 2](https://huggingface.co/docs/diffusers/api/pipelines/audioldm2) | Open | Text-to-audio sound tasks |
-| 7 | [AudioGen](https://github.com/facebookresearch/audiocraft/blob/main/docs/AUDIOGEN.md) | Open | Sound effects |
-| 8 | Song generators with loop or sample modes | Closed | Loops and stems, where officially supported |
-| 9 | [MusicGen](https://github.com/facebookresearch/audiocraft) | Open | Melodic and percussion loops |
-| 10 | [ACE Studio AI Instruments](https://acestudio.ai/) | Closed | Score-controlled instrument rendering |
-| 11 | [RAVE](https://github.com/acids-ircam/RAVE) | Open | Timbre models and playable instruments, trained per instrument |
+| 1 | [ElevenLabs Sound Effects v3](https://elevenlabs.io/blog/sfx-v3-for-developers) | Closed | Effects and musical components from a prompt; v2 for loops until it is retired |
+| 2 | Stable Audio 3 (Large · Medium · Small Music · Small SFX) | Large closed, others open | Samples, loops, textures; Small SFX for effects |
+| 3 | [Woosh](https://github.com/SonyResearch/Woosh) (Sony AI) | Open, non-commercial | Sound effects |
+| 4 | [MOSS-SoundEffect](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0) v2.0 | Open | Effects, ambience, short musical sounds |
+| 5 | [Waves ILLUGEN](https://www.waves.com/illugen) | Closed | One-shots, loops and effects in the project's tempo and key |
+| 6 | Mirelo SFX 2.0, Sonilo Sound Effects 1.1 | Closed | Sound effects |
+| 7 | [EzAudio](https://huggingface.co/OpenSound/EzAudio), [TangoFlux](https://huggingface.co/declare-lab/TangoFlux) | Open | Sound effects; strongest structured prompt adherence in GASA |
+| 8 | [Emergent Drums 2](https://audialab.com/products/emergent-drums-2/) | Closed | Drum one-shots, kits and sample variations |
+| 9 | AudioX, MeanAudio, MiDashengLM-Gen, Tango 2 | Open | Text-to-audio research models |
+| 10 | Stable Audio 2.5 | Closed | Previous generation |
+| 11 | [Foundation-1](https://huggingface.co/RoyalCities/Foundation-1) | Open | Loops and one-shots with tempo, bars and key in the prompt |
+| 12 | [Stable Audio Open](https://stability.ai/news-updates/introducing-stable-audio-open) 1.0 | Open | Historical open baseline |
+| 13 | [AudioLDM 2](https://huggingface.co/docs/diffusers/api/pipelines/audioldm2), [AudioGen](https://github.com/facebookresearch/audiocraft/blob/main/docs/AUDIOGEN.md), [MusicGen](https://github.com/facebookresearch/audiocraft) | Open | Historical baselines for effects and loops |
+| 14 | [ACE Studio AI Instruments](https://acestudio.ai/) | Closed | Score-controlled instrument rendering |
+| 15 | [TokenSynth](https://github.com/KyungsuKim42/tokensynth), LiveSynth | Open · research | Playable instruments: MIDI with a cloned or described timbre |
+| 16 | [Synplant 2](https://soniccharge.com/phenotype) | Closed | Editable synth patches from text or audio |
+| 17 | [RAVE](https://github.com/acids-ircam/RAVE), [DDSP](https://github.com/magenta/ddsp) | Open | Neural timbre models, trained per instrument |
+
+Video-to-audio models (MMAudio, ThinkSound, HunyuanVideo-Foley, ControlFoley, Omni2Sound) are in the catalog and become candidates if a video-conditioned track is added.
 
 Sample-library baselines (curated human-made one-shots and loops) are included as a non-AI reference.

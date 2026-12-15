@@ -1,13 +1,14 @@
 # yaml-language-server: $schema=../../../packages/schemas/model.json
 id: elevenlabs/sound-effects
 vendor: elevenlabs
-name: ElevenLabs Sound Effects
+name: ElevenLabs Sound Effects v2
+series: ElevenLabs Sound Effects
 weights: closed
 capabilities: [ F4 ]
 kind: model
 url: https://elevenlabs.io/sound-effects
 description: Text-driven effects, ambience and musical samples with an optional target duration and
-  seamless loop mode. Non-looping effects can be downloaded as 48 kHz WAV.
+  seamless loop mode (model id eleven_text_to_sound_v2; deprecated, to be removed on 1 March 2027). Non-looping effects can be downloaded as 48 kHz WAV.
 access: [ web, api ]
 features:
   text-prompt:

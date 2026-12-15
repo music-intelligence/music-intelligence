@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: declare-lab/tangoflux
+name: TangoFlux
+model: declare-lab/tangoflux
+provider: DeCLaRe Lab (SUTD)
+weights: open
+url: https://huggingface.co/declare-lab/TangoFlux
+access: local inference
+licence: Non-commercial research use; Stability AI Community License
+description: >-
+  TangoFlux run locally on the Mac (PyTorch, Apple GPU) with upstream's own
+  tangoflux package: the 515M flow-matching transformer with the FLAN-T5 Large
+  text encoder and the Stable Audio Open VAE, 44.1 kHz stereo. Told each
+  brief's length (up to 30 s). Upstream's inference wrapper always uses seed 0;
+  MIB's adapter passes each take's seed to the model. Parked: runs on the
+  16 GB Mac mini brought the machine down (December 2026), so it is in no
+  experiment until it is tried with less memory or on a rented GPU.
+duration: requested        # told the brief's length; the decoded audio is trimmed to it
+pipeline:
+  - name: FLAN-T5 Large
+    role: text encoder for the prompt (google/flan-t5-large)
+  - name: TangoFlux transformer
+    role: 515M flow-matching transformer (FLUX-style MMDiT and DiT blocks), duration-conditioned
+  - name: Stable Audio Open VAE (Oobleck)
+    role: decoder from latents to 44.1 kHz stereo audio
+configurations:
+  - id: default
+    description: >-
+      50 flow-matching steps (upstream README), guidance 4.5 (TangoFluxInference's
+      default), length from the brief, a random seed per take (recorded).
+output_policy:
+  policy: all
+  per_call: 1              # local systems make one take at a time
+# Runs cli/adapters/tangoflux_gen.py in $TANGOFLUX_DIR's .venv (GENERATING.md). Both
+# Hugging Face repositories are pinned to a commit; missing weights are fetched
+# into hf-cache/ on the first run (4.06 GB TangoFlux + 3.13 GB FLAN-T5).
+generate:
+  kind: command
+  run:
+    cwd: ${TANGOFLUX_DIR:-/Volumes/RemiqoraData/tangoflux}
+    command: [.venv/bin/python, "{{repo}}/cli/adapters/tangoflux_gen.py", --prompt, "{{prompt}}", --duration, "{{duration_s}}", --seed, "{{seed}}",
+      --revision, 367005e963cb3a9fb2e03a46104d7de23e34ceea, --text-encoder-revision, 0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a, --cache-dir, hf-cache, --output, "{{out}}"]
+    output: wav
+    info:
+      - [git, -C, TangoFlux, rev-parse, HEAD]
+      - [.venv/bin/python, -c, "import importlib.metadata as m; print(*(f'{k} {m.version(k)}' for k in ('torch','diffusers','transformers')))"]
+    timeout_s: 1800
+  model_version: TangoFlux (declare-lab/TangoFlux @367005e9, FLAN-T5 Large @0613663d, PyTorch MPS)
+verified: false            # set true once version, terms and output rights are checked

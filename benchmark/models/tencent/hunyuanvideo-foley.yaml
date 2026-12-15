@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: tencent/hunyuanvideo-foley
+vendor: tencent
+name: HunyuanVideo-Foley
+weights: open
+capabilities:
+  - F4
+url: https://github.com/Tencent-Hunyuan/HunyuanVideo-Foley
+description: Tencent Hunyuan's video-to-audio Foley model, guided by text as well as the picture.
+access:
+  - weights
+  - source
+links:
+  - label: Code and weights
+    url: https://github.com/Tencent-Hunyuan/HunyuanVideo-Foley
+    type: repo
+features:
+  text-prompt:
+    status: yes
+    source: https://github.com/Tencent-Hunyuan/HunyuanVideo-Foley
+  local-inference:
+    status: yes
+    source: https://github.com/Tencent-Hunyuan/HunyuanVideo-Foley

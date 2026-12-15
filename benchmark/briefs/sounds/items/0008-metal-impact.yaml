@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0008
+title: Metal impact
+prompt: >-
+  Mechanical impact: a heavy steel object strikes a metal plate, sharp transient, then a ringing metallic decay over 3 seconds.
+prompt_style: technical
+vocals: none
+genres: ["sound-design"]
+constraints:
+  track: sound-effect
+  duration_s: 3
+difficulty: intermediate
+focus:
+  - a sharp transient
+  - a convincing metallic ring that decays
+license: CC-BY-4.0
+author: mib-editors

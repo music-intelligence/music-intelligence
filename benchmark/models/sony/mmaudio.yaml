@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: sony/mmaudio
+vendor: sony
+name: MMAudio
+weights: open
+capabilities:
+  - F4
+url: https://github.com/hkchengrex/MMAudio
+description: A video- and text-to-audio model trained jointly on audio-visual and audio-text data,
+  from the University of Illinois and Sony AI (CVPR 2025).
+access:
+  - weights
+  - source
+links:
+  - label: Code and weights
+    url: https://github.com/hkchengrex/MMAudio
+    type: repo
+  - label: Paper
+    url: https://arxiv.org/abs/2412.15322
+    type: paper
+features:
+  text-prompt:
+    status: yes
+    source: https://github.com/hkchengrex/MMAudio
+  local-inference:
+    status: yes
+    source: https://github.com/hkchengrex/MMAudio

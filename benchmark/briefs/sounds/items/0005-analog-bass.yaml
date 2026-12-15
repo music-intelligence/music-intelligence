@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0005
+title: Metallic analog bass
+prompt: >-
+  analog synth bass, one note C2, detuned saws, metallic, resonant filter pluck, mono, 2 seconds
+prompt_style: tag-based
+vocals: none
+genres: ["electronic"]
+constraints:
+  track: synthetic-instrument
+  duration_s: 2
+  pitch: C2
+difficulty: intermediate
+focus:
+  - correct pitch in the low register
+  - one note, not a riff
+license: CC-BY-4.0
+author: mib-editors

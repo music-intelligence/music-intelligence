@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: adobe
+name: Adobe
+url: https://www.adobe.com/

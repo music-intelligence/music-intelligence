@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../../packages/schemas/brief.json
+id: sounds-0001
+title: Industrial kick
+prompt: >-
+  One-shot industrial techno kick drum, distorted body, strong sub-bass impact, fast attack, no reverb tail, 1.5 seconds.
+prompt_style: technical
+vocals: none
+genres: ["techno"]
+constraints:
+  track: drum-one-shot
+  duration_s: 1.5
+difficulty: baseline
+focus:
+  - punch and low end
+  - a dry ending with no tail
+license: CC-BY-4.0
+author: mib-editors

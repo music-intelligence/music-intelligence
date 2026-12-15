@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: declare-lab
+name: DeCLaRe Lab (SUTD)
+url: https://declare-lab.github.io/
