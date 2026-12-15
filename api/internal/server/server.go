@@ -146,6 +146,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/rules", s.rules)
 	mux.HandleFunc("GET /api/github", s.github)
 	mux.HandleFunc("POST /api/me/rules", s.requireUser(s.acceptRules))
+	mux.HandleFunc("POST /api/me/setup-checks", s.requireUser(s.saveSetupCheck))
 	mux.HandleFunc("DELETE /api/me", s.requireUser(s.removeMe))
 	mux.HandleFunc("GET /api/me/battles", s.requireUser(s.myBattles))
 	mux.HandleFunc("GET /api/me/taste", s.requireUser(s.myTaste))

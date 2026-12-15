@@ -14,6 +14,7 @@
 	import ScoreNotation from '#lib/components/ScoreNotation.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import { Toggle } from '@ark-ui/svelte/toggle';
+	import { loadSetupCheck, setupSummary } from '#lib/setupCheck.ts';
 	import { ToggleGroup } from '@ark-ui/svelte/toggle-group';
 	import BattlePrefsPanel from '#lib/components/BattlePrefs.svelte';
 	import BattleSkeleton from '#lib/components/BattleSkeleton.svelte';
@@ -185,7 +186,9 @@
 					unlistenable,
 					comment: comment.trim() || undefined,
 					// What was actually played, for editors: what each judge listens to, and in what order.
-					listening: { a: { heard: heardA, trail: trailA }, b: { heard: heardB, trail: trailB }, mix: { trail: trailMix } }
+					listening: { a: { heard: heardA, trail: trailA }, b: { heard: heardB, trail: trailB }, mix: { trail: trailMix } },
+					// This browser's setup check (optional), so the vote records the setup it was made on.
+					setupCheck: setupCheck?.id
 				}
 			});
 			votesThisSession += 1;
@@ -557,6 +560,12 @@
 		}
 	}
 
+	/** This browser's setup check, if the judge made one in the last 30 days (read in the browser only). */
+	let setupCheck = $state<ReturnType<typeof loadSetupCheck>>(null);
+	$effect(() => {
+		setupCheck = loadSetupCheck(page.data.me?.username);
+	});
+
 	const choiceLabel: Record<string, string> = { a: 'A is better', b: 'B is better', tie: 'about the same', both_bad: 'both are bad' };
 </script>
 
@@ -580,7 +589,10 @@
 				<span>Blind battle</span>{#if !battle && shown}<span class="sep">·</span><span>{shown.task}</span>{/if}{#if battle}<span class="sep">·</span><span>{battle.task}</span><span class="sep">·</span><a
 						class="eyebrow-link"
 						href="/benchmarks/{battle.familySlug}#{battle.experiment}">Leaderboard</a
-					>{/if}<span class="sep">·</span><a class="eyebrow-link" href="/rules" title="How battles work and the community rules">Rules</a>
+					>{/if}<span class="sep">·</span><a class="eyebrow-link" href="/rules" title="How battles work and the community rules">Rules</a
+				><span class="sep">·</span>{#if setupCheck}<a class="eyebrow-link" href="/setup-check" title="Your setup: {setupSummary(setupCheck)}. Check again if you changed it."
+						>Setup checked</a
+					>{:else}<a class="eyebrow-link" href="/setup-check" title="An optional three-minute check of your headphones or speakers">Check your setup</a>{/if}
 			</p>
 			<h1>{battle?.protocol.question || shown?.question || 'Which do you prefer?'}</h1>
 			{#if battle?.closeMatch && !reveal}

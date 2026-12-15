@@ -70,6 +70,7 @@ Votes are the community's contribution, and they are published back to everyone,
 - **What a release contains:** every counted vote, with its brief, the two systems and their outputs, the choice, the secondary answers and how long each song was listened to.
 - **Who voted:** a random judge number that changes with every release, so votes can be grouped by judge within one release but not followed across releases or linked to an account. Usernames, profile answers and guest votes are never included.
 - **Cohorts:** results by listener cohort (musicians, regular users of AI music…) are published only in aggregate, under the same [publication gates](/spec/evaluation#publication-gates) as any slice.
+- **Setup checks:** a judge's [setup check](/spec/arena#setup-check) results are never in a release. Results by kind of setup are published only in aggregate, under the same gates.
 - **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each release is versioned with the leaderboard it supports.
 
 Judges agree to this together with the [community rules](/spec/community#community-rules) (version 2 onwards). Votes already in a release stay in it; a removed account's votes leave the releases that follow.

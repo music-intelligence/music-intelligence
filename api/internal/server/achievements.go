@@ -1,9 +1,10 @@
 package server
 
-// Achievements (migration 0016): earned once, some with XP. Two kinds so far:
-// battle milestones, and the steps of the judge profile (progressive
-// profiling). Nothing about who a judge is ever earns XP beyond these five
-// structured questions, and no answer earns more than another.
+// Achievements (migration 0016): earned once, some with XP. Three kinds so far:
+// battle milestones, the steps of the judge profile (progressive profiling),
+// and the setup check. Nothing about who a judge is ever earns XP beyond the
+// profile's five structured questions, and no answer earns more than another
+// (a setup check earns the same whatever its results).
 
 import (
 	"context"
@@ -26,6 +27,7 @@ var achievementDefs = []achievementDef{
 	{"profile.genres", "Home genres", "Picked the genres you enjoy.", 25, "profile"},
 	{"profile.ai", "AI music background", "Said how familiar AI music is to you.", 25, "profile"},
 	{"profile.languages", "Your languages", "Said which languages you understand.", 25, "profile"},
+	{"setup.checked", "Setup checked", "Checked your listening setup.", 25, "profile"},
 	{"votes.1", "First battle", "Judged a first battle.", 25, "battles"},
 	{"votes.10", "Ten battles", "Judged 10 battles.", 25, "battles"},
 	{"votes.100", "A hundred battles", "Judged 100 battles.", 100, "battles"},

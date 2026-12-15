@@ -16,7 +16,8 @@
 	const R = 52;
 	const C = 2 * Math.PI * R;
 	/** Where an achievement not yet earned is earned. */
-	const how = (code: string) => (!code.startsWith('profile.') ? '/battle' : m.kind === 'guest' ? '/signup?next=%2Fxp' : '/settings');
+	const how = (code: string) =>
+		code.startsWith('setup.') ? '/setup-check' : !code.startsWith('profile.') ? '/battle' : m.kind === 'guest' ? '/signup?next=%2Fxp' : '/settings';
 </script>
 
 <Seo title="Your XP" noindex />

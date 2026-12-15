@@ -65,6 +65,19 @@ When the two systems in a battle are rated almost the same, the judge may be tol
 
 The label changes nothing about how a vote counts.
 
+### Setup check
+
+Judges can check their listening setup before they judge, at [/setup-check](https://musicintelligence.xyz/setup-check). It is optional for now and takes about three minutes. Votes count the same whatever the setup; MIB records which check each vote was made with, so it can test whether rankings hold on every kind of setup before deciding whether any task should ask for one.
+
+1. **Your setup.** The judge says what they listen on: wired headphones, Bluetooth headphones or earbuds, built-in speakers, external speakers, or something else.
+2. **Volume.** Music plays while they set a comfortable level, kept for the whole check. Every sound after it is moderate in level.
+3. **Left and right.** Three notes play in one ear only, four times; all four must be placed right. This catches mono playback, one earbud and swapped channels.
+4. **Headphone test.** Three bursts of noise, one hiding a faint tone that only headphones let through (Huggins pitch, as in [Milne et al., 2021](https://doi.org/10.3758/s13428-020-01514-0)). Passed with 5 of 6 right. Guessing passes 2% of the time, but in the authors' tests some speakers still let the tone through: the test recognised 80% of headphone users and passed 20% of speaker users. It says what a setup probably is, not what it certainly is.
+5. **Compression.** The same short clip as the original and as a 64 kbps MP3, level-matched and switched in sync. Passed by picking the copy 5 times out of 6; guessing passes 11% of the time. The clips are MIB's own: written as MIDI and rendered with FluidSynth and GeneralUser GS.
+6. **Deep bass (optional).** A 50 Hz tone in one of two intervals, three times; all three right.
+
+The API scores the answers. Each result comes with plain advice: for example, that Bluetooth compresses everything it plays, or that small speakers can't play 50 Hz. A check counts for votes from that browser for 30 days, and a judge on several devices checks each one. Results are private: they never appear on a profile or in a [vote release](/spec/governance#open-data). A profile shows only the **Setup checked** achievement (25 XP), which is the same whatever the results. AI judges have no setup and take no check.
+
 ## Listening methods
 
 | Method | Use |

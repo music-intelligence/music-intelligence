@@ -639,6 +639,8 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 		Comment string `json:"comment"`
 		// What the web player played of each track (see cleanListening).
 		Listening json.RawMessage `json:"listening"`
+		// The judge's setup check on this device (setup.go), if any.
+		SetupCheck string `json:"setupCheck"`
 	}
 	if err := readJSON(r, &body); err != nil {
 		writeErr(w, http.StatusBadRequest, "bad_request", "Invalid vote.")
@@ -736,12 +738,14 @@ func (s *Server) vote(w http.ResponseWriter, r *http.Request) {
 		unlistenable = &body.Unlistenable
 	}
 	var listening []byte
+	var setupCheck *string
 	if !service {
 		listening = cleanListening(body.Listening)
+		setupCheck = s.validSetupCheck(r, u.ID, body.SetupCheck)
 	}
 	tag, err := s.db.Exec(ctx, `UPDATE battles SET choice = $1, reasons = $2, listen_a_s = $3, listen_b_s = $4, adherence = $7, unlistenable = $8, comment = $9, voted_at = now(),
-		via = CASE WHEN $10 THEN 'mcp' END, listening = $11
-		WHERE id = $5 AND user_id = $6 AND voted_at IS NULL AND skipped_at IS NULL AND put_back_at IS NULL`, body.Choice, reasons, body.ListenA, body.ListenB, r.PathValue("id"), u.ID, adherence, unlistenable, comment, viaMCP, listening)
+		via = CASE WHEN $10 THEN 'mcp' END, listening = $11, setup_check = $12
+		WHERE id = $5 AND user_id = $6 AND voted_at IS NULL AND skipped_at IS NULL AND put_back_at IS NULL`, body.Choice, reasons, body.ListenA, body.ListenB, r.PathValue("id"), u.ID, adherence, unlistenable, comment, viaMCP, listening, setupCheck)
 	if err != nil {
 		s.internal(w, err)
 		return

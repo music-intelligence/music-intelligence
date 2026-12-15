@@ -7,6 +7,15 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.121 · 15 December 2026
+
+**Battles**
+- **Setup check**, optional for now: a three-minute listening check of the headphones or speakers a judge uses, at `/setup-check`. It asks what you listen on, then checks left and right, whether you're on headphones (a Huggins-pitch test), whether you can tell a 64 kbps MP3 from the original, and, optionally, deep bass. Each result comes with plain advice, such as that Bluetooth compresses everything it plays.
+- Votes from a browser with a check record which one they were made with, for 30 days, so MIB can test whether rankings hold on every kind of setup. Votes count the same whatever the results, and the results stay private. Battles link to the check from their header. [How the setup check works](/spec/arena#setup-check).
+
+**Judges**
+- New achievement: **Setup checked** (25 XP), the same whatever your results.
+
 ## v0.120 · 15 December 2026
 
 **Battles**
