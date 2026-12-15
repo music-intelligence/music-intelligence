@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: vocuno
+name: Vocuno
+url: https://vocuno.com/
+logo: vocuno.png
+kinds:
+  - aggregator
+  - app
+description: >-
+  A music workspace on subscription that routes songs, covers, voice cloning and
+  editing to other companies’ engines. Its pricing page counts credits in “Suno
+  songs” and its top plan promises unlimited Suno and Udio.
+access:
+  - web
+pricing:
+  model: subscription
+  summary: Monthly plans with credits ($19 to $49 a month, or yearly); the top plan has unlimited creation.
+  source: https://vocuno.com/pricing
+  as_of: "2026-12-15"
+links:
+  - label: Pricing
+    url: https://vocuno.com/pricing
+    type: pricing
+note: Vocuno names engines (Suno, Udio and others) but not the model versions, so none is matched to a catalog model yet. Suno and Udio publish no public APIs; how Vocuno reaches them is not stated.
+verified: "2026-12-15"
+offers: []

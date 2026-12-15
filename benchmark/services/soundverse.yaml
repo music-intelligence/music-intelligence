@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# The maker's own service, listing the catalog models usable now through its own web, apps, API or MCP
+# (from each model's access and sources in benchmark/models/soundverse).
+id: soundverse
+name: Soundverse
+url: https://www.soundverse.ai/
+vendor: soundverse
+kinds:
+  - official
+description: Soundverse’s own service for its models. What each model can do, and its price, is on its model page.
+access:
+  - web
+verified: 2026-12-15
+offers:
+  - model: soundverse/v9
+    access:
+      - web
+    status: available
+    official: true
+    url: https://www.soundverse.ai/
+    source: https://www.soundverse.ai/

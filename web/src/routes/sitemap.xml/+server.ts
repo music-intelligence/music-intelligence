@@ -1,12 +1,13 @@
 // Every public page, for search engines. Built from the API on each request
 // (cached for an hour), so new models and benchmarks appear without a deploy.
 import { siteData } from '#lib/server/site.ts';
-import { seriesHref } from '#lib/api.ts';
+import { api, seriesHref, type Service } from '#lib/api.ts';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export async function GET({ fetch, url }) {
 	const d = await siteData(fetch);
+	const services = await api<Service[]>('/services', {}, fetch).catch(() => [] as Service[]);
 	const updated = new Map(d.boards.filter((b) => b.board).map((b) => [b.family.slug, b.board!.computedAt.slice(0, 10)]));
 	const latest = [...updated.values()].sort().at(-1);
 	// Catalog pages change when their declaration does (its last commit, from mib sync);
@@ -24,6 +25,7 @@ export async function GET({ fetch, url }) {
 		{ path: '/models', priority: 0.8, changefreq: 'weekly' },
 		{ path: '/compare', priority: 0.6, changefreq: 'weekly' },
 		{ path: '/vendors', priority: 0.6, changefreq: 'weekly' },
+		{ path: '/services', priority: 0.6, changefreq: 'weekly' },
 		{ path: '/data', priority: 0.6, changefreq: 'daily' },
 		{ path: '/inference', priority: 0.6, changefreq: 'daily' },
 		{ path: '/community', priority: 0.5, changefreq: 'daily' },
@@ -37,6 +39,7 @@ export async function GET({ fetch, url }) {
 		})),
 		...[...new Set(d.catalog.map((e) => e.meta.series).filter((x): x is string => !!x))].map((s) => ({ path: seriesHref(s), priority: 0.6, changefreq: 'weekly' })),
 		...d.catalog.map((e) => ({ path: `/models/${e.id}`, priority: e.benchmarked.length ? 0.7 : 0.5, changefreq: 'weekly', lastmod: day(e.meta.updated) })),
+		...services.map((sv) => ({ path: `/services/${sv.id}`, priority: 0.4, changefreq: 'weekly', lastmod: sv.meta.verified })),
 		...d.vendors.map((v) => ({ path: `/vendors/${v.id}`, priority: 0.5, changefreq: 'weekly', lastmod: makerUpdated.get(v.id) })),
 		...d.judges.filter((j) => j.battles > 0).map((j) => ({ path: `/u/${j.username}`, priority: 0.3, changefreq: 'weekly' }))
 	];

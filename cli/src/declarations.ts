@@ -36,6 +36,8 @@ export interface Benchmark {
 	families: Map<string, Data>;
 	vendors: Map<string, Data>;
 	models: Map<string, Data>;
+	/** Where models can be used (benchmark/services). */
+	services: Map<string, Data>;
 	systems: Map<string, Data>;
 	protocols: Map<string, Data>;
 	tasks: Map<string, Data>;
@@ -77,6 +79,7 @@ class Loader {
 			families: new Map(),
 			vendors: new Map(),
 			models: new Map(),
+			services: new Map(),
 			systems: new Map(),
 			protocols: new Map(),
 			tasks: new Map(),
@@ -138,6 +141,7 @@ class Loader {
 		this.collect('families', 'family', b.families, 'code');
 		this.collect('vendors', 'vendor', b.vendors);
 		this.collect('models', 'model', b.models);
+		this.collect('services', 'service', b.services);
 		this.collect('systems', 'system', b.systems);
 		this.collect('protocols', 'protocol', b.protocols);
 		this.collect('tasks', 'task', b.tasks);
@@ -213,7 +217,7 @@ class Loader {
 		}
 
 		// Vendors → models → systems (the variants MIB rates).
-		for (const x of [...b.vendors.values(), ...b.models.values(), ...b.systems.values()])
+		for (const x of [...b.vendors.values(), ...b.models.values(), ...b.systems.values(), ...b.services.values()])
 			if (x.logo && !existsSync(join(repoRoot(), 'web/static/logos', x.logo))) err(`${x._path}: logo ${x.logo} is not in web/static/logos`);
 		for (const m of b.models.values()) {
 			if (!b.vendors.has(m.vendor)) err(`${m._path}: unknown vendor ${m.vendor} (add benchmark/vendors/${m.vendor}.yaml)`);
@@ -222,6 +226,15 @@ class Loader {
 			// Display names separate a version from its qualifier with a space: "Suno v6 mini", "ACE Music v1.1 preview".
 			const joined = String(m.name ?? '').match(VERSION_HYPHEN);
 			if (joined) err(`${m._path}: name "${m.name}" joins "${joined[0]}" with a hyphen; write it with a space ("${joined[0].replace('-', ' ')}")`);
+		}
+		for (const sv of b.services.values()) {
+			if (sv.vendor && !b.vendors.has(sv.vendor)) err(`${sv._path}: unknown vendor ${sv.vendor}`);
+			const seen = new Set<string>();
+			for (const o of sv.offers ?? []) {
+				if (!b.models.has(o.model)) err(`${sv._path}: offers unknown model ${o.model} (add benchmark/models/${o.model}.yaml first)`);
+				if (seen.has(o.model)) err(`${sv._path}: offers ${o.model} twice`);
+				seen.add(o.model);
+			}
 		}
 		const variants = new Map<string, Data[]>();
 		for (const s of b.systems.values()) {

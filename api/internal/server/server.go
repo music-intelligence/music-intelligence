@@ -94,6 +94,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/systems", s.listSystems)
 	mux.HandleFunc("GET /api/systems/{provider}/{name}", s.getSystem)
 	mux.HandleFunc("GET /api/vendors", s.listVendors)
+	mux.HandleFunc("GET /api/services", s.listServices)
+	mux.HandleFunc("GET /api/services/{id}", s.getService)
 	mux.HandleFunc("GET /api/vendors/{id}", s.getVendor)
 	mux.HandleFunc("GET /api/models/{vendor}/{name}", s.getModel)
 	mux.HandleFunc("GET /api/catalog", s.catalog)

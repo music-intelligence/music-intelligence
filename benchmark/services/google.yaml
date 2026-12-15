@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# The maker's own service, listing the catalog models usable now through its own web, apps, API or MCP
+# (from each model's access and sources in benchmark/models/google).
+id: google
+name: Google
+url: https://deepmind.google
+vendor: google
+kinds:
+  - official
+description: Google’s own apps and API for its models. What each model can do, and its price, is on its model page.
+access:
+  - web
+  - desktop
+  - mobile
+  - api
+verified: 2026-12-15
+offers:
+  - model: google/gemini-3.1-pro
+    access:
+      - api
+    status: available
+    official: true
+    url: https://ai.google.dev/gemini-api/docs/models
+    source: https://ai.google.dev/gemini-api/docs/models
+  - model: google/gemini-3.8-flash
+    access:
+      - api
+    status: available
+    official: true
+    url: https://ai.google.dev/gemini-api/docs/models
+    source: https://ai.google.dev/gemini-api/docs/models
+  - model: google/lyria-3-clip
+    access:
+      - api
+    status: available
+    official: true
+    url: https://ai.google.dev/gemini-api/docs/music-generation
+    source: https://ai.google.dev/gemini-api/docs/music-generation
+  - model: google/lyria-3-pro
+    access:
+      - api
+    status: available
+    official: true
+    url: https://blog.google/innovation-and-ai/technology/ai/lyria-3-pro/
+    source: https://blog.google/innovation-and-ai/technology/ai/lyria-3-pro/
+  - model: google/lyria-3.5
+    access:
+      - web
+      - mobile
+      - api
+    status: available
+    official: true
+    url: https://deepmind.google/models/lyria/
+    source: https://deepmind.google/models/lyria/
+  - model: google/lyria-realtime
+    access:
+      - api
+    status: available
+    official: true
+    url: https://deepmind.google/models/lyria/lyria-realtime/
+    source: https://deepmind.google/models/lyria/lyria-realtime/
+  - model: google/magenta-realtime-2
+    access:
+      - desktop
+    status: available
+    official: true
+    url: https://magenta.withgoogle.com/magenta-realtime-2
+    source: https://magenta.withgoogle.com/magenta-realtime-2

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SERVICE_ACCESS, SERVICE_KIND } from '#lib/api.ts';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { CHECKS, rateText } from '#lib/checks.ts';
 	import { formatLine } from '#lib/audioFormat.ts';
@@ -224,6 +225,7 @@
 			['capabilities', 'Capabilities', capGroups.length > 0],
 			['specs', 'Specs', specRows.length > 0 || prof.observed.length > 0],
 			['variants', many ? 'Variants' : 'How MIB runs it', m.variants.length > 0],
+			['services', 'Where to use it', data.services.length > 0],
 			['weights', 'Weights', (meta.downloads ?? []).length > 0],
 			['licence', 'Licence', !!meta.terms]
 		].filter((s) => s[2]) as [string, string, boolean][]
@@ -648,6 +650,31 @@
 					</section>
 				{/each}
 			</div>
+		</section>
+	{/if}
+
+	<!-- ── Where to use it ── -->
+	{#if data.services.length}
+		<section class="panel" id="services">
+			<h2>Where to use it</h2>
+			<p class="muted small svc-lede">
+				Services MIB has checked that offer {m.name}, with their price as they state it. Others may offer it too. <a href="/services">All services</a>
+			</p>
+			<ul class="svcs">
+				{#each data.services as sv (sv.id)}
+					{@const st = sv.offer.status ?? 'available'}
+					<li class:gone={st === 'removed'}>
+						<a class="svc" href="/services/{sv.id}"><MakerLogo logo={sv.logo} name={sv.name} size={28} /><span class="svc-n">{sv.name}</span></a>
+						<span class="svc-k">{sv.kinds.includes('official') ? 'Maker’s own' : sv.kinds.map((k) => SERVICE_KIND[k].label).join(', ')}{#if st !== 'available'}{' · '}<em
+									>{st === 'removed' ? 'removed' : 'unverified'}</em
+								>{/if}</span
+						>
+						<span class="svc-a">{(sv.offer.access ?? sv.access).map((a) => SERVICE_ACCESS[a]).join(', ')}</span>
+						<span class="svc-p">{#if sv.offer.price}{sv.offer.price}{:else if !sv.kinds.includes('official')}<span class="muted">Price not recorded</span>{/if}</span>
+						<a class="svc-src small" href={sv.offer.url ?? sv.offer.source} rel="external noopener">{sv.offer.name ?? 'Open'} ↗</a>
+					</li>
+				{/each}
+			</ul>
 		</section>
 	{/if}
 
@@ -1493,5 +1520,58 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
+	}
+	.svc-lede {
+		margin: -6px 0 12px;
+	}
+	.svcs {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.svcs li {
+		display: grid;
+		grid-template-columns: minmax(150px, 1.2fr) minmax(90px, 0.8fr) minmax(80px, 0.8fr) minmax(120px, 1.2fr) auto;
+		align-items: center;
+		gap: 4px 14px;
+		padding: 9px 0;
+		border-top: 1px solid var(--line);
+		font-size: 0.9rem;
+	}
+	.svcs li.gone {
+		opacity: 0.55;
+	}
+	.svc {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		color: var(--ink);
+		text-decoration: none;
+		min-width: 0;
+	}
+	.svc:hover .svc-n {
+		text-decoration: underline;
+	}
+	.svc-k,
+	.svc-a {
+		color: var(--ink-2);
+		font-size: 0.84rem;
+	}
+	.svc-src {
+		color: var(--muted);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-width: 220px;
+	}
+	@media (max-width: 720px) {
+		.svcs li {
+			grid-template-columns: 1fr auto;
+		}
+		.svc-k,
+		.svc-a,
+		.svc-p {
+			grid-column: 1 / -1;
+		}
 	}
 </style>

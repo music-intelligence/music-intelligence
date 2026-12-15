@@ -109,6 +109,7 @@
 			</a>
 			<a href="/benchmarks" class:on={current('/benchmarks')}>Benchmarks</a>
 			<a href="/models" class:on={current('/models')}>Models</a>
+			<a href="/services" class:on={current('/services')}>Services</a>
 			<a href="/community" class:on={current('/community')}>Community</a>
 			{#if data.me?.admin}<a href="/admin" class:on={current('/admin')}>Admin</a>{/if}
 		</nav>
@@ -179,6 +180,7 @@
 		<div class="links">
 			<a href="/rules">Rules</a>
 			<a href="/vendors">Vendors</a>
+			<a href="/services">Services</a>
 			<a href="/data">Data</a>
 			<a href="/inference">Inference</a>
 			<!-- Off the site (the spec, GitHub, Discord): marked with an arrow. -->

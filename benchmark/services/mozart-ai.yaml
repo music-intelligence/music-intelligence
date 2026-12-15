@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# The maker's own service, listing the catalog models usable now through its own web, apps, API or MCP
+# (from each model's access and sources in benchmark/models/mozart-ai).
+id: mozart-ai
+name: Mozart AI
+url: https://mozartai.com/
+vendor: mozart-ai
+kinds:
+  - official
+description: Mozart AI’s own service for its models. What each model can do, and its price, is on its model page.
+access:
+  - web
+  - mobile
+verified: 2026-12-15
+offers:
+  - model: mozart-ai/hans-1.0
+    access:
+      - web
+      - mobile
+    status: available
+    official: true
+    url: https://mozartai.com/
+    source: https://mozartai.com/
+  - model: mozart-ai/hans-2.0
+    access:
+      - web
+      - mobile
+    status: available
+    official: true
+    url: https://mozartai.com/blog/hans-2
+    source: https://mozartai.com/blog/hans-2

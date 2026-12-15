@@ -1250,3 +1250,74 @@ export const seriesSlug = (name: string) =>
 		.replace(/^-|-$/g, '');
 /** A model family's page. */
 export const seriesHref = (name: string) => `/model-families/${seriesSlug(name)}`;
+
+/** Where people can use music AI models (GET /services): a maker's own service, a platform, an aggregator, an app or a local runtime. */
+export type ServiceKind = 'official' | 'platform' | 'aggregator' | 'app' | 'local';
+export type ServiceAccess = 'web' | 'desktop' | 'mobile' | 'api' | 'mcp' | 'cli' | 'local';
+export interface OfferMeta {
+	/** What the service calls it: its model id or endpoint. */
+	name?: string;
+	url?: string;
+	access?: ServiceAccess[];
+	/** available: listed and documented; unverified: advertised, not confirmed; removed: no longer offered. */
+	status?: 'available' | 'unverified' | 'removed';
+	official?: boolean;
+	/** As the service states it, with its unit. */
+	price?: string;
+	note?: string;
+	source: string;
+}
+export interface ServiceOffer {
+	service: string;
+	model: string;
+	modelName: string;
+	vendor: string;
+	vendorName: string;
+	weights: string;
+	series: string | null;
+	capabilities: string[];
+	logo: string | null;
+	meta: OfferMeta;
+}
+export interface Service {
+	id: string;
+	name: string;
+	logo: string | null;
+	meta: {
+		url: string;
+		vendor?: string;
+		kinds: ServiceKind[];
+		description: string;
+		access?: ServiceAccess[];
+		pricing?: { model?: string; free?: boolean; summary?: string; source: string; as_of: string };
+		links?: { label: string; url: string; type?: string }[];
+		note?: string;
+		verified: string;
+	};
+	offers: ServiceOffer[];
+}
+/** One service offering a model, on the model's page. */
+export interface ModelService {
+	id: string;
+	name: string;
+	kinds: ServiceKind[];
+	logo: string | null;
+	offer: OfferMeta;
+	access: ServiceAccess[];
+}
+export const SERVICE_KIND: Record<ServiceKind, { label: string; tip: string }> = {
+	official: { label: 'Maker’s own', tip: 'The model maker’s own apps, API or MCP' },
+	platform: { label: 'Platform', tip: 'Hosts and runs models from many makers through one API' },
+	aggregator: { label: 'Aggregator', tip: 'One app or API in front of several makers’ models' },
+	app: { label: 'App', tip: 'A creative app built on other makers’ models' },
+	local: { label: 'Local', tip: 'Software to run models on your own machine' }
+};
+export const SERVICE_ACCESS: Record<ServiceAccess, string> = {
+	web: 'Web',
+	desktop: 'Desktop',
+	mobile: 'Mobile',
+	api: 'API',
+	mcp: 'MCP',
+	cli: 'CLI',
+	local: 'Local'
+};

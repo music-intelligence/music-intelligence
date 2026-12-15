@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: comfyui
+name: ComfyUI
+url: https://www.comfy.org/
+logo: comfyui.png
+kinds:
+  - local
+description: >-
+  Open-source, node-based software for running generative models on your own
+  machine (with an optional cloud). Official workflow templates load and run
+  open models; for audio, ACE-Step 1.5 is built in.
+access:
+  - desktop
+  - local
+  - web
+pricing:
+  model: free
+  free: true
+  summary: Free and open source to run locally; Comfy Cloud is paid.
+  source: https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5
+  as_of: "2026-12-15"
+links:
+  - label: ACE-Step 1.5 in ComfyUI
+    url: https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5
+    type: docs
+  - label: Source
+    url: https://github.com/comfyanonymous/ComfyUI
+    type: repo
+verified: "2026-12-15"
+offers:
+  - model: ace-studio/ace-step-1.5-turbo
+    name: ace_step_1.5_turbo_aio.safetensors
+    url: https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5
+    access:
+      - local
+    status: available
+    note: Official template; Cover and Repaint are not in ComfyUI yet.
+    source: https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5

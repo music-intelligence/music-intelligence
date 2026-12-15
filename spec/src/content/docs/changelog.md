@@ -7,6 +7,13 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.128 · 15 December 2026
+
+**Services**
+- New Services section (/services): where people can use the catalog's models. Each service is a maker's own apps and API, a hosting platform, an aggregator, an app or a local runtime, and lists the catalog models it offers, with what it calls each, how it is used, its price as the service states it, the source and the day MIB checked it. A grid shows which service offers which model; a model a service doesn't list counts as not known, never as unavailable, and offers MIB could not confirm (a Suno-compatible API, say) are marked as such.
+- First services: fal.ai (19 models, with prices), Replicate, MusicAPI, Vocuno, ComfyUI (ACE-Step 1.5 on your own machine) and 18 makers' own services, built from the catalog.
+- Every model page has a "Where to use it" section with the services offering it, and their prices.
+
 ## v0.127 · 15 December 2026
 
 **Catalog**

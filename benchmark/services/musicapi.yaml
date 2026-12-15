@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: musicapi
+name: MusicAPI
+url: https://musicapi.ai/
+kinds:
+  - aggregator
+description: >-
+  One REST API and credit balance for several music models: switch the model by
+  changing one field. Its model list names Mureka, Google and ByteDance models; its
+  docs also offer “Sonic”, a Suno-compatible endpoint.
+access:
+  - api
+  - web
+pricing:
+  model: credits
+  free: true
+  summary: Credits per generation, set per model and task; free credits on signup.
+  source: https://musicapi.ai/models
+  as_of: "2026-12-15"
+links:
+  - label: Models and credit rates
+    url: https://musicapi.ai/models
+    type: docs
+  - label: Docs
+    url: https://musicapi.ai/docs
+    type: docs
+verified: "2026-12-15"
+offers:
+  - model: mureka/v9.5
+    name: mureka/v9.5
+    status: available
+    price: "105 credits a song or instrumental, 70 a soundtrack from video"
+    source: https://musicapi.ai/models
+  - model: mureka/v9
+    name: mureka/v9
+    status: available
+    price: "35 credits a song or instrumental, 70 a soundtrack from video"
+    source: https://musicapi.ai/models
+  - model: google/lyria-3.5
+    name: google/lyria-3.5
+    status: available
+    price: "60 credits"
+    source: https://musicapi.ai/models
+  - model: google/lyria-3-clip
+    name: google/lyria-3-clip
+    status: available
+    price: "30 credits"
+    source: https://musicapi.ai/models
+  - model: bytedance/seed-audio-1.5
+    name: bytedance/seed-audio-1.5
+    status: available
+    price: "1.8 credits per second (10.5 for a soundtrack from video)"
+    source: https://musicapi.ai/models
+  - model: suno/v5
+    name: Sonic (mv sonic-v5)
+    status: unverified
+    official: false
+    note: Described as Suno-compatible. Suno publishes no public API, so MIB cannot confirm which model this runs.
+    source: https://musicapi.ai/docs

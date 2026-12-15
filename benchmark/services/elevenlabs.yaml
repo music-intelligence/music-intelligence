@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# The maker's own service, listing the catalog models usable now through its own web, apps, API or MCP
+# (from each model's access and sources in benchmark/models/elevenlabs).
+id: elevenlabs
+name: ElevenLabs
+url: https://elevenlabs.io
+vendor: elevenlabs
+kinds:
+  - official
+description: ElevenLabs’s own apps and API for its models. What each model can do, and its price, is on its model page.
+access:
+  - web
+  - api
+  - mcp
+verified: 2026-12-15
+offers:
+  - model: elevenlabs/eleven-music-v2.5
+    access:
+      - web
+      - api
+      - mcp
+    status: available
+    official: true
+    url: https://elevenlabs.io/music
+    source: https://elevenlabs.io/music
+  - model: elevenlabs/eleven-music-v2
+    access:
+      - web
+      - api
+    status: available
+    official: true
+    url: https://elevenlabs.io/music
+    source: https://elevenlabs.io/music
+  - model: elevenlabs/sound-effects
+    access:
+      - web
+      - api
+    status: available
+    official: true
+    url: https://elevenlabs.io/sound-effects
+    source: https://elevenlabs.io/sound-effects

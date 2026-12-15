@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# The maker's own service, listing the catalog models usable now through its own web, apps, API or MCP
+# (from each model's access and sources in benchmark/models/udio).
+id: udio
+name: Udio
+url: https://www.udio.com/
+vendor: udio
+kinds:
+  - official
+description: Udio’s own service for its models. What each model can do, and its price, is on its model page.
+access:
+  - web
+verified: 2026-12-15
+offers:
+  - model: udio/v1.5-allegro
+    access:
+      - web
+    status: available
+    official: true
+    url: https://www.udio.com/
+    source: https://www.udio.com/
+  - model: udio/v1.5
+    access:
+      - web
+    status: available
+    official: true
+    url: https://www.udio.com/
+    source: https://www.udio.com/
+  - model: udio/v1
+    access:
+      - web
+    status: available
+    official: true
+    url: https://www.udio.com/
+    source: https://www.udio.com/

@@ -68,6 +68,21 @@ export async function sync() {
 				ON CONFLICT (id) DO UPDATE SET vendor_id=EXCLUDED.vendor_id, name=EXCLUDED.name,
 					weights=EXCLUDED.weights, meta=EXCLUDED.meta`;
 		}
+		for (const sv of b.services.values()) {
+			const { id, name, offers, ...meta } = strip(sv);
+			await tx`INSERT INTO services (id, name, meta) VALUES (${id}, ${name}, ${tx.json(meta)})
+				ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, meta=EXCLUDED.meta`;
+			await tx`DELETE FROM service_offers WHERE service_id = ${id}`;
+			for (const [i, o] of (offers ?? []).entries()) {
+				const { model, ...om } = o;
+				await tx`INSERT INTO service_offers (service_id, model_id, sort, meta) VALUES (${id}, ${model}, ${i}, ${tx.json(om)})`;
+			}
+		}
+		for (const { id } of await tx`SELECT id FROM services`)
+			if (!b.services.has(id)) {
+				await tx`DELETE FROM services WHERE id = ${id}`;
+				console.log(`removed: services ${id} (no longer in benchmark/)`);
+			}
 		const reg = b.capabilities;
 		if (reg) {
 			const groups: Data[] = reg.groups ?? [];
@@ -181,7 +196,7 @@ export async function sync() {
 			console.log(`note: ${table} ${row.id} is in the database but no longer in benchmark/${removable.has(table) ? ' (kept: other rows refer to it)' : ''}`);
 		}
 	}
-	console.log(`synced ${b.families.size} families, ${b.vendors.size} vendors, ${b.models.size} models, ${b.systems.size} systems, ${b.tasks.size} tasks, ${b.experiments.size} experiments, ${n} briefs`);
+	console.log(`synced ${b.families.size} families, ${b.vendors.size} vendors, ${b.models.size} models, ${b.services.size} services, ${b.systems.size} systems, ${b.tasks.size} tasks, ${b.experiments.size} experiments, ${n} briefs`);
 }
 
 /** Freeze every brief currently in a pool as the next release. */

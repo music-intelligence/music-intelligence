@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# The maker's own service, listing the catalog models usable now through its own web, apps, API or MCP
+# (from each model's access and sources in benchmark/models/musicgpt).
+id: musicgpt
+name: MusicGPT
+url: https://musicgpt.com/
+vendor: musicgpt
+kinds:
+  - official
+description: MusicGPT’s own apps and API for its models. What each model can do, and its price, is on its model page.
+access:
+  - api
+verified: 2026-12-15
+offers:
+  - model: musicgpt/v6-pro
+    access:
+      - api
+    status: available
+    official: true
+    url: https://docs.musicgpt.com/api-documentation/conversions/musicaiv2
+    source: https://docs.musicgpt.com/api-documentation/conversions/musicaiv2
+  - model: musicgpt/v6
+    access:
+      - api
+    status: available
+    official: true
+    url: https://docs.musicgpt.com/api-documentation/conversions/musicaiv2
+    source: https://docs.musicgpt.com/api-documentation/conversions/musicaiv2
+  - model: musicgpt/v7-pro
+    access:
+      - api
+    status: available
+    official: true
+    url: https://docs.musicgpt.com/api-documentation/conversions/musicaiv2
+    source: https://docs.musicgpt.com/api-documentation/conversions/musicaiv2
+  - model: musicgpt/v7
+    access:
+      - api
+    status: available
+    official: true
+    url: https://docs.musicgpt.com/api-documentation/conversions/musicaiv2
+    source: https://docs.musicgpt.com/api-documentation/conversions/musicaiv2

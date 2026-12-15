@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# The maker's own service, listing the catalog models usable now through its own web, apps, API or MCP
+# (from each model's access and sources in benchmark/models/suno).
+id: suno
+name: Suno
+url: https://suno.com
+vendor: suno
+kinds:
+  - official
+description: Suno’s own service for its models. What each model can do, and its price, is on its model page.
+access:
+  - web
+  - mobile
+  - mcp
+verified: 2026-12-15
+offers:
+  - model: suno/v6-mini
+    access:
+      - web
+      - mobile
+      - mcp
+    status: available
+    official: true
+    url: https://suno.com
+    source: https://suno.com
+  - model: suno/v6-wild
+    access:
+      - web
+      - mobile
+      - mcp
+    status: available
+    official: true
+    url: https://suno.com
+    source: https://suno.com
+  - model: suno/v6.1-wild
+    access:
+      - web
+      - mobile
+      - mcp
+    status: available
+    official: true
+    url: https://suno.com
+    source: https://suno.com
+  - model: suno/v6.1
+    access:
+      - web
+      - mobile
+      - mcp
+    status: available
+    official: true
+    url: https://suno.com
+    source: https://suno.com
+  - model: suno/v6
+    access:
+      - web
+      - mobile
+      - mcp
+    status: available
+    official: true
+    url: https://suno.com
+    source: https://suno.com

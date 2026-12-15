@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: replicate
+name: Replicate
+url: https://replicate.com/
+logo: replicate.png
+kinds:
+  - platform
+description: >-
+  A platform for running models through an API, both partner models from their
+  makers (Google, MiniMax, ElevenLabs, Stability AI) and open models published by
+  anyone. Open models are billed by the hardware time they use, partner models by
+  their own rates.
+access:
+  - api
+  - web
+pricing:
+  model: per-use
+  summary: Pay as you go; open models by hardware time, partner models at their own rates (shown on each model’s page).
+  source: https://replicate.com/pricing
+  as_of: "2026-12-15"
+links:
+  - label: AI music generation collection
+    url: https://replicate.com/collections/ai-music-generation
+    type: docs
+  - label: Pricing
+    url: https://replicate.com/pricing
+    type: pricing
+note: Replicate also lists elevenlabs/music without saying which Eleven Music version it serves, so it is not matched to a catalog model. Partner models’ prices load only in the browser and are not recorded here.
+verified: "2026-12-15"
+offers:
+  - model: google/lyria-3.5
+    name: google/lyria-3.5
+    url: https://replicate.com/google/lyria-3.5
+    status: available
+    source: https://replicate.com/google/lyria-3.5
+  - model: google/lyria-3-pro
+    name: google/lyria-3-pro
+    url: https://replicate.com/google/lyria-3-pro
+    status: available
+    source: https://replicate.com/google/lyria-3-pro
+  - model: minimax/music-2.6
+    name: minimax/music-2.6
+    url: https://replicate.com/minimax/music-2.6
+    status: available
+    source: https://replicate.com/minimax/music-2.6
+  - model: minimax/music-2.5
+    name: minimax/music-2.5
+    url: https://replicate.com/minimax/music-2.5
+    status: available
+    source: https://replicate.com/minimax/music-2.5
+  - model: stability/stable-audio-2.5
+    name: stability-ai/stable-audio-2.5
+    url: https://replicate.com/stability-ai/stable-audio-2.5
+    status: available
+    source: https://replicate.com/stability-ai/stable-audio-2.5
+  - model: meta/musicgen
+    name: meta/musicgen
+    url: https://replicate.com/meta/musicgen
+    status: available
+    price: "About $0.037 a run (varies with input)"
+    source: https://replicate.com/meta/musicgen
+  - model: riffusion/riffusion-original
+    name: riffusion/riffusion
+    url: https://replicate.com/riffusion/riffusion
+    status: available
+    price: "About $0.048 a run (varies with input)"
+    source: https://replicate.com/riffusion/riffusion
+  - model: meta/demucs
+    name: ryan5453/demucs
+    url: https://replicate.com/ryan5453/demucs
+    status: available
+    price: "About $0.0038 a run (varies with input); a community deployment"
+    source: https://replicate.com/ryan5453/demucs

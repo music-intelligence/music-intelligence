@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# The maker's own service, listing the catalog models usable now through its own web, apps, API or MCP
+# (from each model's access and sources in benchmark/models/beatoven).
+id: beatoven
+name: Beatoven.ai
+url: https://www.beatoven.ai/
+vendor: beatoven
+kinds:
+  - official
+description: Beatoven.ai’s own apps and API for its models. What each model can do, and its price, is on its model page.
+access:
+  - web
+  - api
+verified: 2026-12-15
+offers:
+  - model: beatoven/maestro
+    access:
+      - web
+      - api
+    status: available
+    official: true
+    url: https://www.beatoven.ai/
+    source: https://www.beatoven.ai/

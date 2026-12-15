@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# The maker's own service, listing the catalog models usable now through its own web, apps, API or MCP
+# (from each model's access and sources in benchmark/models/ace-studio).
+id: ace-studio
+name: ACE Studio
+url: https://github.com/ACE-Music
+vendor: ace-studio
+kinds:
+  - official
+description: ACE Studio’s own apps and API for its models. What each model can do, and its price, is on its model page.
+access:
+  - web
+  - desktop
+  - api
+  - mcp
+verified: 2026-12-15
+offers:
+  - model: ace-studio/ace-music-v1-flash
+    access:
+      - desktop
+    status: available
+    official: true
+    url: https://github.com/ACE-Music/ACE-Music-V1-Flash
+    source: https://github.com/ACE-Music/ACE-Music-V1-Flash
+  - model: ace-studio/ace-music-v1.1-preview
+    access:
+      - web
+      - api
+      - mcp
+    status: available
+    official: true
+    url: https://acemusic.ai/acemusic-v1-1-preview/
+    source: https://acemusic.ai/acemusic-v1-1-preview/
+  - model: ace-studio/ace-music-v1
+    access:
+      - web
+      - api
+      - mcp
+    status: available
+    official: true
+    url: https://acemusic.ai/acemusic-v1/
+    source: https://acemusic.ai/acemusic-v1/
+  - model: ace-studio/ace-step-1.5-xl-hosted
+    access:
+      - web
+    status: available
+    official: true
+    url: https://acemusic.ai/help/articles/choose-an-ace-music-model/
+    source: https://acemusic.ai/help/articles/choose-an-ace-music-model/

@@ -5,6 +5,7 @@ import {
 	type CapabilityRegistry,
 	type CatalogEntry,
 	type FamilyPlacement,
+	type ModelService,
 	type Model,
 	type ModelProfile,
 	type Placement,
@@ -19,7 +20,7 @@ export async function load({ fetch, params, parent }) {
 	const { families: allFamilies } = await parent();
 	try {
 		const [res, registry, catalog] = await Promise.all([
-			api<{ model: Model; vendor: Vendor; placements: Placement[]; families: FamilyPlacement[]; profile: ModelProfile }>(
+			api<{ model: Model; vendor: Vendor; placements: Placement[]; families: FamilyPlacement[]; profile: ModelProfile; services: ModelService[] }>(
 				`/models/${params.vendor}/${params.name}`,
 				{},
 				fetch
