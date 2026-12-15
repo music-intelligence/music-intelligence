@@ -80,7 +80,7 @@ separation…); `kind` is `model` (the default), `app`, `plugin` or `library`;
 announced entry gives `expected`, when its maker says it will come out
 (`"2027"`, `"2026-Q4"`, `"2027-H1"` or `"2027-03"`); the catalog lists
 announced entries first, soonest first. Models of one line share a `series`,
-their model family by name (`Suno v6` for v6, v6 mini and v6 wild), which the
+their model family by name (`Suno v6` for v6, v6 mini, v6 wild, v6.1 and v6.1 wild), which the
 catalog can filter by. A catalog entry needs no system file.
 
 **Logos.** A vendor names its logo file with `logo: suno.png`; the file lives
@@ -201,9 +201,9 @@ document (`spec/public/oauth/mib-cli.json`, served by the spec site).
 
 ### Suno (MCP generation and playback audio)
 
-The Suno systems (`suno/v6`, `suno/v6-mini`, `suno/v6-wild`) use Suno's official
-MCP server (beta). Sign in once with `./mib systems login suno/v6`; the tokens
-work for all three. Each call makes two songs and spends your plan's credits.
+The Suno systems (`suno/v6`, `suno/v6-mini`, `suno/v6-wild`, `suno/v6.1`,
+`suno/v6.1-wild`) use Suno's official MCP server (beta). Sign in once with
+`./mib systems login suno/v6`; the tokens work for all of them. Each call makes two songs and spends your plan's credits.
 
 - **Text-to-song** uses Suno's simple mode: only the description, Suno writes
   the lyrics and style itself. **Lyrics-to-song** uses custom mode: the brief's

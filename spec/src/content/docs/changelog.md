@@ -7,6 +7,14 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.119 · 15 December 2026
+
+**Catalog**
+- Suno v6.1 and v6.1 wild, released on 14 December 2026, join the Suno v6 family. They follow v6 and v6 wild.
+
+**Benchmarks**
+- Suno v6.1 and v6.1 wild join text-to-song, lyrics-to-song and native instrumental (F1, December 2026), run through Suno's official MCP server like v6: simple mode for text-to-song and instrumentals, custom mode for lyrics.
+
 ## v0.118 · 12 December 2026
 
 **Judges**

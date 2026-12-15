@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: suno/v6.1-wild
+name: Suno v6.1 wild
+model: suno/v6.1-wild
+provider: Suno
+weights: closed
+url: https://suno.com
+access: official MCP server (beta) and web app
+configurations:
+  - id: default
+    description: Default settings; record the exact model version at generation time.
+output_policy:
+  policy: all              # every output is kept and used
+  per_call: 2              # one generation returns two songs
+# Suno's official MCP server (beta). Sign in once: ./mib systems login suno/v6.1-wild
+# audio-create makes two songs per call from your plan's credits. mib never calls
+# audio-download (it can spend download credits): it records each song's title
+# and link, marks the take `generated`, and you save the audio by hand under the
+# file name it prints; `mib import` then picks it up with its record.
+generate:
+  kind: mcp
+  server: { url: https://api.suno.com/mcp, auth: oauth }
+  tool: audio-create
+  by_task:
+    f1-text-to-song:           # simple mode: Suno writes the lyrics and style from the description
+      arguments: { model: v6.1-wild, description: "{{prompt}}", idempotency_key: "mib-{{experiment}}-v6.1-wild-{{id}}-t{{take}}" }
+      model_version: Suno v6.1-wild (MCP, simple mode)
+    f1-native-instrumental:    # simple mode with Suno's instrumental switch
+      arguments: { model: v6.1-wild, description: "{{prompt}}", instrumental: true, idempotency_key: "mib-{{experiment}}-v6.1-wild-{{id}}-t{{take}}" }
+      model_version: Suno v6.1-wild (MCP, simple mode, instrumental)
+    f1-lyrics-to-song:         # custom mode: the brief's lyrics, its prompt as the style
+      arguments: { model: v6.1-wild, style: "{{prompt}}", lyrics: "{{lyrics}}", idempotency_key: "mib-{{experiment}}-v6.1-wild-{{id}}-t{{take}}" }
+      model_version: Suno v6.1-wild (MCP, custom mode)
+  # audio-wait blocks up to ~50 s per call and returns every song under clips once all are settled.
+  poll: { tool: audio-wait, arguments: { ids: "{{result.clip_ids}}", until: complete }, status: "clips[].status", ready: complete, failed: [error], interval_s: 2, timeout_s: 1800 }
+  manual: { each: "result.clips[]", id: id, url: song_url, title: title }
+  used: { each: "result.clips[]", style: metadata.style, lyrics: metadata.lyrics, title: title }   # Suno rewrites the style (and writes lyrics in simple mode)
+verified: false            # set true once version, terms and output rights are checked

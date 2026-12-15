@@ -20,6 +20,8 @@ systems:
   - suno/v6
   - suno/v6-mini
   - suno/v6-wild
+  - suno/v6.1
+  - suno/v6.1-wild
   # parked (see benchmark/parked): - minimax/music3-mlx-4bit             # local, mlx-audio 4-bit: prompt + lyrics, capped at 300 s
   - minimax/music3-bf16        # remote GPU, audio.cpp BF16 GGUF: prompt + lyrics, frame budget 300 s
   - minimax/music3-q8_0        # remote GPU, audio.cpp Q8_0 GGUF: prompt + lyrics, frame budget 300 s

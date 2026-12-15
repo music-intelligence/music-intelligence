@@ -12,6 +12,8 @@ systems:
   - suno/v6                # official MCP, simple mode: Suno writes the lyrics; audio saved by hand
   - suno/v6-mini
   - suno/v6-wild
+  - suno/v6.1
+  - suno/v6.1-wild
   - elevenlabs/eleven-music-v2.5        # official hosted MCP: lyrics_type auto (it writes the lyrics), own length
   - google/lyria-3.5                    # Flow Music (flowmusic-cli --direct): prompt verbatim, Lyria writes the lyrics, own length
   - treblo/melodia-v3                   # Treblo web app, automated browser

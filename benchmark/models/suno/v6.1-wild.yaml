@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: suno/v6.1-wild
+vendor: suno
+name: Suno v6.1 wild
+series: Suno v6
+weights: closed
+capabilities:
+  - F1
+  - F6
+released: "2026-12-14" # Suno release notes: v6.1 and v6.1-wild (reported by The Next Web, Unite.AI)
+url: https://suno.com
+description: >-
+  Suno's update to v6 wild, offered as its own model next to v6.1 in the Suno app and MCP server.
+  Suno says it trades some predictability for more variation in melody, tone and instrumentation
+  than v6 wild. Like v6.1 it writes lyrics from a description or sings supplied lyrics, two songs
+  per generation.
+access:
+  - web
+  - mobile
+  - mcp
+features:
+  instrumental:
+    status: yes
+    source: https://help.suno.com/en/articles/2462273
+    note: "The Instrumental switch, in Simple and Custom mode."
+  text-prompt:
+    status: yes
+    source: https://help.suno.com/en/articles/13924801
+  full-song:
+    status: yes
+    source: https://help.suno.com/en/articles/13924801
+  lyrics-writing:
+    status: yes
+    source: https://help.suno.com/en/articles/13924481
+  custom-lyrics:
+    status: yes
+    source: https://help.suno.com/en/articles/13924481
+  own-length:
+    status: yes
+    source: https://help.suno.com/en/articles/13924481
+  structure-control:
+    status: yes
+    source: https://help.suno.com/en/articles/13924481
+  multiple-takes:
+    status: yes
+    source: https://help.suno.com/en/articles/13924481
+  extend:
+    status: yes
+    source: https://help.suno.com/en/articles/13924801
+    via:
+      - web
+  inpaint:
+    status: yes
+    source: https://help.suno.com/en/articles/13924801
+    via:
+      - web
+  cover:
+    status: yes
+    source: https://help.suno.com/en/articles/13924801
+    via:
+      - web
+specs:
+  max-duration:
+    value: 480
+    source: https://help.suno.com/en/articles/13924801
+  takes-per-request:
+    value: 2
+    source: https://help.suno.com/en/articles/13924481
+links:
+  - label: Model comparison
+    url: https://help.suno.com/en/articles/13924737
+    type: docs
+  - label: Features and length
+    url: https://help.suno.com/en/articles/13924801
+    type: docs
+  - label: Current pricing
+    url: https://suno.com/pricing
+    type: pricing
+  - label: Output rights
+    url: https://help.suno.com/en/articles/9601665
+    type: terms
+  - label: Download credits
+    url: https://help.suno.com/en/articles/13876865
+    type: docs
+  - label: Service terms
+    url: https://suno.com/terms
+    type: terms
+pricing:
+  free: false
+  summary: Available on paid plans.
+  source: https://help.suno.com/en/articles/13924737
+  as_of: 2026-12-04
+rights:
+  commercial: paid-plans
+  note: Suno documents commercial use rights for songs downloaded while subscribed.
+  source: https://help.suno.com/en/articles/9601665
+  as_of: 2026-12-04
+relations:
+  - type: succeeds
+    model: suno/v6-wild
