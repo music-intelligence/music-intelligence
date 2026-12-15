@@ -7,6 +7,11 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.143 · 15 December 2026
+
+- YuE2 Studio is now called Ultimate Music Studio, its maker's new name for it from version 6.0.0. Its page stays at the same address, and searching for the old name still finds it.
+- Its entry under Apps now lists ACE Music V1 Flash and Ruach Studio's FTW 4.6B among the models it runs.
+
 ## v0.142 · 15 December 2026
 
 **Lyria 4**
