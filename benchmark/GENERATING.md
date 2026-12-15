@@ -33,7 +33,7 @@ Native instrumental compares music without vocals on the vocal-free
 `instrumentals` briefs: Stable Audio 3, which cannot sing, and every song model
 with its own instrumental mode: ACE-Step and MiniMax Music 3 (`[Instrumental]` /
 `[instrumental]` as the lyrics), Eleven Music (`lyrics_type: instrumental`),
-Lyria 3.5 (Flow's `--instrumental`), Suno v6 (simple mode with
+Lyria 3.5 and Lyria 4 (Flow’s `--instrumental`), Suno v6 (simple mode with
 `instrumental: true`), ACE Music (style only, no lyrics) and Treblo Melodia v3
 (its Instrumental switch, `--instrumental` in the adapter) and LeVo 2
 (upstream's pure-music route, `--bgm` in the adapter: lyrics `.`, the

@@ -19,7 +19,7 @@ links:
   - label: Flow Music agent updates
     url: https://blog.google/innovation-and-ai/models-and-research/google-labs/flow-updates/
     type: docs
-verified: 2026-12-04
+verified: 2026-12-15
 offers:
   - model: google/lyria-3.5
     access:
@@ -29,3 +29,11 @@ offers:
     url: https://www.flowmusic.app/
     note: Flow Music uses Lyria for songs and edits.
     source: https://www.flowmusic.app/
+  - model: google/lyria-4
+    access:
+      - web
+      - mobile
+    official: true
+    url: https://www.flowmusic.app/
+    note: Flow Music’s default model from 15 December 2026.
+    source: https://blog.google/innovation-and-ai/models-and-research/google-labs/introducing-lyria-4/

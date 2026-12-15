@@ -30,6 +30,7 @@ systems:
   - levo/levo2-medium-mlx-4bit         # local, SongGeneration-MLX 4-bit + official decoder: prompt + lyrics in LeVo's format, own length up to 270 s
   - heartmula/oss-3b-q8_0               # local, audio.cpp (Metal), Q8_0 GGUF: prompt as tags + lyrics with HeartMuLa's section tags, up to 240 s
   - google/lyria-3.5                    # Flow Music (flowmusic-cli --direct): prompt verbatim + lyrics as given, own length
+  - google/lyria-4                      # Flow Music (flowmusic-cli --direct): prompt verbatim + lyrics as given, own length
   - treblo/melodia-v3                   # Treblo web app, Custom Lyrics mode
   # parked (see benchmark/parked): - ace-music/v1-flash-mlx-4bit         # local, acemusic service (MLX, LM 4-bit): prompt as caption + lyrics, own length
   - ace-music/v1-flash-mlx-8bit         # the same with the language model at 8 bits

@@ -47,6 +47,14 @@ offers:
     official: true
     url: https://deepmind.google/models/lyria/
     source: https://deepmind.google/models/lyria/
+  - model: google/lyria-4
+    access:
+      - web
+      - api
+    official: true
+    url: https://ai.google.dev/gemini-api/docs/music-generation
+    note: Gemini API paid tier only ($0.10 per request, each edit turn included) and AI Studio's Music Playground.
+    source: https://ai.google.dev/gemini-api/docs/music-generation
   - model: google/lyria-realtime
     access:
       - api

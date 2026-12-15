@@ -7,6 +7,13 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.142 · 15 December 2026
+
+**Lyria 4**
+- Google DeepMind's Lyria 4, released today, has its own model page. It makes songs of about 45 seconds to five minutes in 48 kHz and can extend them, replace sections, swap stems, restyle a track and translate lyrics while keeping the melody.
+- Google's Gemini API and Google Flow Music list Lyria 4 under Providers and Apps.
+- Lyria 4 joins the text-to-song, lyrics-to-song and native instrumental battles. MIB generates through Flow Music, the same way as Lyria 3.5.
+
 ## v0.141 · 15 December 2026
 
 **Search finds everything**

@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: google/lyria-4
+name: Lyria 4
+model: google/lyria-4
+provider: Google
+weights: closed
+url: https://deepmind.google/models/lyria/
+access: Flow Music (flowmusic.app), Gemini API, Google AI Studio
+service: google
+configurations:
+  - id: default
+    description: >-
+      The brief's prompt verbatim and, where the task supplies them, its lyrics
+      as given; Lyria chooses its own length. Lyria writes its own lyrics for
+      text-to-song; native instrumentals use the instrumental switch (lyrics
+      "[Instrumental]").
+output_policy:
+  policy: all              # every output is kept and used
+duration: own              # Lyria ends its songs itself
+# Generated in Flow Music through flowmusic-cli (unofficial; uses the signed-in
+# account). --direct sends the prompt to Flow's song tool unchanged instead of
+# through Flow's LLM producer, which would rewrite it.
+# flowmusic-cli (github.com/JvanLeeuwen4/flowmusic-cli, uv tool install
+# flowmusic-cli), signed in with `flowmusic auth`. cli/adapters/flowmusic.py runs
+# it and moves the WAV to {{out}}; each take spends Flow credits.
+generate:
+  kind: command
+  run:
+    command: [python3, "{{repo}}/cli/adapters/flowmusic.py", --model, Lyria 4, --prompt, "{{prompt}}", --lyrics, "{{lyrics}}", --output, "{{out}}"]
+    output: wav
+    info:
+      - [sh, -c, "flowmusic --version; flowmusic models"]
+    timeout_s: 1200
+  by_task:
+    f1-text-to-song:          # no lyrics: Lyria writes them
+      run:
+        command: [python3, "{{repo}}/cli/adapters/flowmusic.py", --model, Lyria 4, --prompt, "{{prompt}}", --output, "{{out}}"]
+        output: wav
+        info:
+          - [sh, -c, "flowmusic --version; flowmusic models"]
+        timeout_s: 1200
+    f1-native-instrumental:   # Flow's instrumental switch
+      run:
+        command: [python3, "{{repo}}/cli/adapters/flowmusic.py", --model, Lyria 4, --prompt, "{{prompt}}", --instrumental, --output, "{{out}}"]
+        output: wav
+        info:
+          - [sh, -c, "flowmusic --version; flowmusic models"]
+        timeout_s: 1200
+  model_version: Lyria 4 (Flow Music, flowmusic-cli --direct)
+verified: false            # set true once version, terms and output rights are checked

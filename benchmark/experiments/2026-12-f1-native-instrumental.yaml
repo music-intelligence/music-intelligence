@@ -19,6 +19,7 @@ systems:
   - minimax/music3-q8_0        # remote GPU, audio.cpp Q8_0 GGUF: prompt, lyrics "[instrumental]"
   - elevenlabs/eleven-music-v2.5        # official hosted MCP: its instrumental switch, own length
   - google/lyria-3.5                    # Flow Music (flowmusic-cli --direct): prompt verbatim + its instrumental switch, own length
+  - google/lyria-4                      # Flow Music (flowmusic-cli --direct): prompt verbatim + its instrumental switch, own length
   - ace-music/v1                       # official MCP: style only, no lyrics (its instrumental), own length
   - ace-music/v1.1-preview             # official MCP: style only, no lyrics (its instrumental), own length
   - suno/v6                            # official MCP: simple mode + its instrumental switch, own length
