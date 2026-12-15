@@ -7,7 +7,8 @@ export async function load({ fetch, params }) {
 			api<{ family: Family; experiments: Experiment[] }>(`/families/${params.slug}`, {}, fetch),
 			api<FamilyLeaderboard>(`/families/${params.slug}/leaderboard`, {}, fetch)
 		]);
-		return { ...detail, lb };
+		const source = { json: `/families/${params.slug}/leaderboard`, file: `benchmark/families/${detail.family.code.toLowerCase()}-${detail.family.slug}.yaml` };
+		return { ...detail, lb, source };
 	} catch (e) {
 		if (e instanceof ApiError && e.status === 404) error(404, 'No such benchmark');
 		throw e;

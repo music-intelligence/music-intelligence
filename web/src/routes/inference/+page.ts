@@ -30,5 +30,5 @@ export type SpeedRow = System & {
 };
 
 export async function load({ fetch }) {
-	return { rows: await api<SpeedRow[]>('/speed', {}, fetch) };
+	return { rows: await api<SpeedRow[]>('/speed', {}, fetch), source: { json: '/speed', folder: 'benchmark/systems' } };
 }

@@ -45,5 +45,5 @@ export async function load({ fetch, params, parent }) {
 			)
 		)
 	).filter((m): m is Member => !!m);
-	return { name, members, catalog, registry, allFamilies };
+	return { name, members, catalog, registry, allFamilies, source: { json: '/catalog', folder: 'benchmark/models' } };
 }

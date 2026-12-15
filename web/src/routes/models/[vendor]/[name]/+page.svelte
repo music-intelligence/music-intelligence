@@ -19,6 +19,7 @@
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import { ToggleGroup } from '@ark-ui/svelte/toggle-group';
 	import { Toggle } from '@ark-ui/svelte/toggle';
+	import SourceLinks from '#lib/components/SourceLinks.svelte';
 	import {
 		ACCESS_LABEL,
 		ApiError,
@@ -647,6 +648,7 @@
 							{#if sm(s).licence && sm(s).licence !== meta.licence}<dt>Licence</dt><dd>{sm(s).licence}</dd>{/if}
 							<dt>Registry id</dt><dd class="mono">{s.id}</dd>
 						</dl>
+						<SourceLinks small source={{ json: `/systems/${s.id}`, file: `benchmark/systems/${s.id}.yaml` }} />
 					</section>
 				{/each}
 			</div>

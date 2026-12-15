@@ -8,5 +8,5 @@ export async function load({ fetch }) {
 		const top = Math.max(...Object.values(e.ratings ?? {}).map((r) => r.rating));
 		if (Number.isFinite(top)) best[e.id] = top;
 	}
-	return { services, best };
+	return { services, best, source: { json: '/services', folder: 'benchmark/services' } };
 }

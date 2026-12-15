@@ -1,0 +1,19 @@
+// Where a page's data comes from, for its "JSON" and "Edit on GitHub" buttons:
+// the public API path the page is built from, and the file (or folder) in the
+// repository that declares it. A page's loader returns it as `source`; the
+// layout shows the buttons.
+export const REPO = 'https://github.com/music-intelligence/music-intelligence-benchmark';
+
+export interface PageSource {
+	/** The API path, without /api (e.g. /models/suno/v5). */
+	json?: string;
+	/** The file that declares this item, from the repository root (e.g. benchmark/models/suno/v5.yaml). */
+	file?: string;
+	/** For a list: the folder its items' files are in. */
+	folder?: string;
+}
+
+export const jsonUrl = (path: string) => `/api${path}`;
+export const editUrl = (file: string) => `${REPO}/edit/main/${file}`;
+export const fileUrl = (file: string) => `${REPO}/blob/main/${file}`;
+export const folderUrl = (folder: string) => `${REPO}/tree/main/${folder}`;

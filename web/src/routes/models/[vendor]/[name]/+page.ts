@@ -34,7 +34,8 @@ export async function load({ fetch, params, parent }) {
 		// The other members of its model family, if it has one.
 		const series = (res.model.meta as { series?: string }).series;
 		const siblings = series ? catalog.filter((e) => e.meta.series === series && e.id !== res.model.id) : [];
-		return { ...res, allFamilies, siblings, registry, catalog };
+		const source = { json: `/models/${params.vendor}/${params.name}`, file: `benchmark/models/${params.vendor}/${params.name}.yaml` };
+		return { ...res, allFamilies, siblings, registry, catalog, source };
 	} catch (e) {
 		if (!(e instanceof ApiError && e.status === 404)) throw e;
 		// An app or service that used to be a catalog entry: on to its page under Providers or Apps.

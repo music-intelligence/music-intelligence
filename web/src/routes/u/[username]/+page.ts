@@ -11,7 +11,7 @@ export async function load({ fetch, params, url }) {
 			const before = url.searchParams.get('before');
 			battles = await api(`/users/${name}/battles?limit=10${before ? `&before=${encodeURIComponent(before)}` : ''}`, {}, fetch);
 		}
-		return { user, taste, battles };
+		return { user, taste, battles, source: { json: `/users/${params.username}` } };
 	} catch (e) {
 		if (e instanceof ApiError && e.status === 404) error(404, 'No such judge');
 		throw e;

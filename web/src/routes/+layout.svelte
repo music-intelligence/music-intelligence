@@ -13,6 +13,7 @@
 	import BattleIcon from '~icons/mib/swords';
 	import { DISCORD_URL } from '#lib/components/Seo.svelte';
 	import { hasAffiliates, installAffiliateLinks } from '#lib/affiliates.ts';
+	import SourceLinks from '#lib/components/SourceLinks.svelte';
 
 	let { data, children } = $props();
 	let menuOpen = $state(false);
@@ -165,6 +166,10 @@
 </header>
 
 <main>
+	{#if page.data.source}
+		<!-- The page as data (JSON) and its file on GitHub, in the page's top margin. -->
+		<div class="wrap srcbar"><SourceLinks source={page.data.source} /></div>
+	{/if}
 	{@render children()}
 </main>
 
@@ -419,6 +424,16 @@
 		justify-content: space-between;
 		gap: 20px;
 		flex-wrap: wrap;
+	}
+	.srcbar {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		justify-content: flex-end;
+		height: 0;
+	}
+	.srcbar > :global(*) {
+		margin-top: 10px;
 	}
 	.aff {
 		flex-basis: 100%;

@@ -7,6 +7,14 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.139 · 15 December 2026
+
+**Every page as data**
+- Pages built from MIB's data now have a **JSON** button at the top. It opens the same data from the public API that the page is built from, as machine-readable JSON.
+- Pages for one item also have an **Edit on GitHub** button. It opens the file that declares the item, so anyone can suggest a correction as a pull request. This covers models, makers, providers, apps and benchmarks.
+- List pages link to the folder their entries come from.
+- On a model page, each variant MIB runs has its own JSON and Edit buttons. On a benchmark page, so does each task.
+
 ## v0.138 · 15 December 2026
 
 **Providers and Apps**

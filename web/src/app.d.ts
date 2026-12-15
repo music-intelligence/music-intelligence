@@ -10,6 +10,10 @@ declare global {
 			message: string;
 			code?: string;
 		}
+		/** A page's data source, for its JSON and Edit on GitHub buttons (see lib/source.ts). */
+		interface PageData {
+			source?: import('#lib/source.ts').PageSource;
+		}
 		/** Shallow-routing state: the setup check part open (back returns to the overview). */
 		interface PageState {
 			setupPart?: 'stereo' | 'headphones' | 'compression' | 'bass';

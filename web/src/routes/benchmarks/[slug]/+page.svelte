@@ -9,6 +9,7 @@
 	import RatingBars from '#lib/components/RatingBars.svelte';
 	import ReferenceTable from '#lib/components/ReferenceTable.svelte';
 	import ShareBoard from '#lib/components/ShareBoard.svelte';
+	import SourceLinks from '#lib/components/SourceLinks.svelte';
 
 	let { data } = $props();
 	const f = $derived(data.family);
@@ -188,6 +189,7 @@
 							</h3>
 							<p class="mono muted">{e.id} · {e.systems.length} systems · {e.outputs} outputs · {e.votes} votes</p>
 						</div>
+						<SourceLinks small source={{ json: `/experiments/${e.id}/leaderboard`, file: `benchmark/experiments/${e.id}.yaml` }} />
 					</div>
 					{#if ratedCount(rows) < 2}
 						<p class="muted small">Not enough votes for ratings in this task yet.</p>

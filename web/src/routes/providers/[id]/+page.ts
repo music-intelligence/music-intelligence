@@ -11,5 +11,5 @@ export async function load({ fetch, params, url }) {
 		throw e;
 	}
 	if (url.pathname !== serviceHref(service)) redirect(308, serviceHref(service));
-	return { service };
+	return { service, source: { json: `/services/${service.id}`, file: `benchmark/services/${service.id}.yaml` } };
 }

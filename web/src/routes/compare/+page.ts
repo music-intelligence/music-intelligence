@@ -26,5 +26,5 @@ export async function load({ fetch, url, parent }) {
 		// How fast each ran, as the Inference page measures it; only with something to compare.
 		ids.length ? api<SpeedRow[]>('/speed', {}, fetch).catch(() => [] as SpeedRow[]) : Promise.resolve([] as SpeedRow[])
 	]);
-	return { catalog, registry, picked: picked.filter((x): x is Compared => !!x), speed, allFamilies: families, max: MAX };
+	return { source: { json: '/catalog', folder: 'benchmark/models' }, catalog, registry, picked: picked.filter((x): x is Compared => !!x), speed, allFamilies: families, max: MAX };
 }
