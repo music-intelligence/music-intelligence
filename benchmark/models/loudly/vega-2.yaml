@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: loudly/vega-2
+vendor: loudly
+name: VEGA 2
+series: VEGA
+weights: closed
+capabilities:
+  - F1
+url: https://www.loudly.com/
+description: >-
+  Loudly’s in-house model for instrumental music, the second VEGA generation. Pick a genre (and
+  subgenre), tempo, key and energy; Loudly says it adds smarter mixing, automated mastering and genre-
+  specific production. Instrumental only.
+access:
+  - web
+links:
+  - label: Loudly AI music and song generator
+    url: https://www.loudly.com/
+    type: docs
+features:
+  text-prompt:
+    status: yes
+    source: https://www.loudly.com/
+  instrumental:
+    status: yes
+    source: https://www.loudly.com/
+  custom-lyrics:
+    status: no
+    source: https://www.loudly.com/
+specs:
+  architecture:
+    value: Builds on VEGA-1 with mixing, EQ, compression and mastering inside generation.
+    source: https://www.loudly.com/blog/vega-2-is-live-loudly-launched-its-most-advanced-ai-music-generator
+events:
+  - date: "2026-03-12"
+    title: VEGA-2 live for all subscribers at no extra cost
+    url: https://www.loudly.com/blog/vega-2-is-live-loudly-launched-its-most-advanced-ai-music-generator

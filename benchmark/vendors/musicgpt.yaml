@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: musicgpt
+name: MusicGPT
+url: https://musicgpt.com/
+logo: musicgpt.png
+description: >-
+  An AI music app and public API for songs, sound effects, stem separation and
+  voice conversion, with its own v6 and v7 song models.

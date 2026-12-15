@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: muse-authors
+name: Muse research team
+url: https://github.com/yuhui1038/Muse
+description: >-
+  The authors of Muse (Changhao Jiang and others, ACL 2026 Findings), an openly
+  reproducible song generator released with its training data and pipelines.

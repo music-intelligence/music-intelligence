@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: beatoven
+name: Beatoven.ai
+url: https://www.beatoven.ai/
+logo: beatoven.png
+description: >-
+  An Indian AI music company making licensed background music and sound effects
+  for creators, with its Maestro model.

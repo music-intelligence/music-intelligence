@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: sonilo/v1.0
+vendor: sonilo
+name: Sonilo v1.0
+series: Sonilo
+weights: closed
+capabilities:
+  - F1
+released: "2026-03-15" # Sonilo news index: Introducing Sonilo v1.0
+url: https://sonilo.com/news/sonilo-v1-1
+description: >-
+  Sonilo’s first video-to-music model, built on the idea that what a video’s score needs is already in
+  the video: it scores footage from its pacing, mood and timing.
+access:
+  - web
+links:
+  - label: Sonilo news (v1.0 and v1.1)
+    url: https://sonilo.com/news/sonilo-v1-1
+    type: docs
+features:
+  instrumental:
+    status: yes
+    source: https://sonilo.com/news/sonilo-v1-1
+events:
+  - date: "2026-05-15"
+    title: Sonilo API
+    url: https://sonilo.com/news/sonilo-v1-1

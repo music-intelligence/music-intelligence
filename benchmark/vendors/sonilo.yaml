@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: sonilo
+name: Sonilo
+url: https://sonilo.com/
+logo: sonilo.png
+description: >-
+  A San Francisco company scoring video with AI: video-to-music and sound
+  effect models on its site, its API and partner platforms.

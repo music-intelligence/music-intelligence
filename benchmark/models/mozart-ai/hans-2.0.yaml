@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: mozart-ai/hans-2.0
+vendor: mozart-ai
+name: Hans 2.0
+series: Hans
+weights: closed
+capabilities:
+  - F1
+released: "2026-07-20" # Mozart blog: the Hans 2.0 banner went up in the app on 20 July 2026
+url: https://mozartai.com/blog/hans-2
+description: >-
+  Mozart AI’s own song model, second generation. It turns a description, with or without your lyrics,
+  into a finished song with vocals; Mozart says the vocals, song structure and genre range improved
+  over Hans 1.0. One request returns two songs. Since August 2026 it also powers Cover, which turns a
+  recording into a produced song.
+access:
+  - web
+  - mobile
+links:
+  - label: Hans 2.0 announcement
+    url: https://mozartai.com/blog/hans-2
+    type: docs
+features:
+  text-prompt:
+    status: yes
+    source: https://mozartai.com/blog/hans-2
+  custom-lyrics:
+    status: yes
+    source: https://mozartai.com/blog/hans-2
+  instrumental:
+    status: yes
+    source: https://mozartai.com/blog/hans-2
+  full-song:
+    status: yes
+    source: https://mozartai.com/blog/hans-2
+  multiple-takes:
+    status: yes
+    note: One request returns two songs.
+    source: https://mozartai.com/blog/hans-2
+  cover:
+    status: yes
+    note: Cover turns your own recording into a produced song, keeping its melody.
+    source: https://mozartai.com/blog/hans-2
+  vocal-control:
+    status: yes
+    note: Vocal gender in the More options panel (September 2026).
+    source: https://mozartai.com/blog/hans-2
+specs:
+  takes-per-request:
+    value: 2
+    source: https://mozartai.com/blog/hans-2
+relations:
+  - type: succeeds
+    model: mozart-ai/hans-1.0
+events:
+  - date: "2026-07-17"
+    title: Hans 2.0 announced alongside Layers
+    url: https://mozartai.com/blog/category/product
+  - date: "2026-08"
+    title: Hans 2.0 powers Cover
+    url: https://mozartai.com/blog/hans-2
+  - date: "2026-09-21"
+    title: More options for Hans models (prompt and lyrics strength, variation, vocal gender)
+    url: https://mozartai.com/blog/hans-2

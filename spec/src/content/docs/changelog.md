@@ -7,6 +7,12 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.127 · 15 December 2026
+
+**Catalog**
+- 17 more models and 7 more makers, each with its features, specs and sources. Commercial: Mozart AI's Hans 1.0 and Hans 2.0; MusicGPT v6, v6 Pro, v7 and v7 Pro; Beatoven.ai's Maestro (instrumentals and sound effects, trained on licensed music); Loudly's VEGA 2 (instrumentals), MANTA 1 and MANTA 2 (songs with vocals); Sonilo v1.0 and v1.1 (video to music). Open: Muse (released with its training data and pipelines), SongGen, SongBloom and InspireMusic 1.5B Long; SongBloom's and InspireMusic's official repositories are gone, so they link to ModelScope, which still hosts them. Research: ByteDance's Seed-Music.
+- MiguMusic V1.0 is no longer research only: Migu launched it as MGC Music on 5 December 2026.
+
 ## v0.126 · 15 December 2026
 
 **Battles**

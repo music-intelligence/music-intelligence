@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../packages/schemas/vendor.json
+id: loudly
+name: Loudly
+url: https://www.loudly.com/
+logo: loudly.png
+description: >-
+  A Berlin music creation platform: VEGA models for instrumentals and MANTA
+  models for songs with vocals, plus remixing, mastering, stems, distribution
+  and a public music API.

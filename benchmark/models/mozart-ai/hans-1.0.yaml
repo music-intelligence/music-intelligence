@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: mozart-ai/hans-1.0
+vendor: mozart-ai
+name: Hans 1.0
+series: Hans
+weights: closed
+capabilities:
+  - F1
+url: https://mozartai.com/
+description: >-
+  Mozart AI’s first song model, which turns a description into a song with vocals. It stays in
+  Mozart’s model picker next to Hans 2.0.
+access:
+  - web
+  - mobile
+links:
+  - label: Hans 2.0 announcement (on Hans 1.0)
+    url: https://mozartai.com/blog/hans-2
+    type: docs
+features:
+  text-prompt:
+    status: yes
+    source: https://mozartai.com/blog/hans-2
+  full-song:
+    status: yes
+    source: https://mozartai.com/blog/hans-2

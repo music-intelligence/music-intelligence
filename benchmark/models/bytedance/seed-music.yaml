@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: bytedance/seed-music
+vendor: bytedance
+name: Seed-Music
+status: research
+weights: closed
+capabilities:
+  - F1
+  - F3
+  - F6
+url: https://seed.bytedance.com/en/public_papers/seed-music-a-unified-framework-for-high-quality-and-controlled-music-generation
+description: >-
+  ByteDance Seed’s 2024 framework for vocal and instrumental music with fine-grained style control. A
+  language model generates the music from style text, audio references, scores or a voice prompt, and
+  a diffusion stage handles editing. It also covers singing voice synthesis and conversion, and
+  editing the lyrics or vocal melody of existing audio. Published as a technical report with demos;
+  the system itself was not released.
+links:
+  - label: Technical report
+    url: https://arxiv.org/abs/2409.09214
+    type: paper
+  - label: ByteDance Seed page
+    url: https://seed.bytedance.com/en/public_papers/seed-music-a-unified-framework-for-high-quality-and-controlled-music-generation
+    type: docs
+features:
+  text-prompt:
+    status: yes
+    source: https://arxiv.org/abs/2409.09214
+  custom-lyrics:
+    status: yes
+    source: https://arxiv.org/abs/2409.09214
+  reference-audio:
+    status: yes
+    source: https://arxiv.org/abs/2409.09214
+  voice-reference:
+    status: yes
+    source: https://arxiv.org/abs/2409.09214
+  voice-conversion:
+    status: yes
+    source: https://arxiv.org/abs/2409.09214
+  inpaint:
+    status: yes
+    note: Edits lyrics and vocal melody inside existing audio.
+    source: https://arxiv.org/abs/2409.09214
+specs:
+  architecture:
+    value: Auto-regressive language model with diffusion for post-production editing.
+    source: https://arxiv.org/abs/2409.09214
+events:
+  - date: "2024-09-13"
+    title: Technical report posted
+    url: https://arxiv.org/abs/2409.09214

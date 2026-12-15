@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: songgen-authors/songgen
+vendor: songgen-authors
+name: SongGen
+weights: open
+capabilities:
+  - F1
+released: "2025-03-18" # SongGen README: Mixed_Pro checkpoint released 2025/3/18
+url: https://github.com/LiuZH-19/SongGen
+description: >-
+  A research text-to-song model (ICML 2025) that makes vocals and accompaniment in a single auto-
+  regressive transformer, controlled by lyrics, a text description and an optional reference voice. It
+  outputs either a mixed track or interleaved vocal and accompaniment tracks. The authors note it is
+  limited to English songs of up to 30 seconds.
+access:
+  - weights
+  - source
+links:
+  - label: Code and training guide
+    url: https://github.com/LiuZH-19/SongGen
+    type: repo
+  - label: Mixed Pro weights
+    url: https://huggingface.co/LiuZH-19/SongGen_mixed_pro
+    type: weights
+  - label: Interleaving (A-V) weights
+    url: https://huggingface.co/LiuZH-19/SongGen_interleaving_A_V
+    type: weights
+  - label: Paper
+    url: https://arxiv.org/abs/2502.13128
+    type: paper
+  - label: Demos
+    url: https://liuzh-19.github.io/SongGen/
+    type: demo
+features:
+  text-prompt:
+    status: yes
+    source: https://arxiv.org/abs/2502.13128
+  custom-lyrics:
+    status: yes
+    source: https://arxiv.org/abs/2502.13128
+  voice-reference:
+    status: yes
+    source: https://arxiv.org/abs/2502.13128
+  full-song:
+    status: no
+    note: Up to 30 seconds.
+    source: https://github.com/LiuZH-19/SongGen
+  stems-export:
+    status: partial
+    note: The interleaving checkpoint outputs vocals and accompaniment as separate tracks.
+    source: https://github.com/LiuZH-19/SongGen
+  local-inference:
+    status: yes
+    source: https://github.com/LiuZH-19/SongGen
+specs:
+  max-duration:
+    value: 30
+    source: https://github.com/LiuZH-19/SongGen
+  languages:
+    value: [en]
+    source: https://github.com/LiuZH-19/SongGen
+  architecture:
+    value: Single-stage auto-regressive transformer over X-Codec tokens.
+    source: https://arxiv.org/abs/2502.13128
+licence: Apache-2.0 (code)
+events:
+  - date: "2025-02-19"
+    title: Paper and demos
+    url: https://github.com/LiuZH-19/SongGen
+  - date: "2025-06-27"
+    title: Interleaving (A-V) checkpoint
+    url: https://github.com/LiuZH-19/SongGen
+  - date: "2025-07-04"
+    title: Training code
+    url: https://github.com/LiuZH-19/SongGen
