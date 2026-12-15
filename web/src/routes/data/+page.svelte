@@ -217,7 +217,7 @@
 
 <style>
 	.page {
-		padding-top: 28px;
+		padding-top: 40px;
 		padding-bottom: 40px;
 		max-width: 1200px;
 	}

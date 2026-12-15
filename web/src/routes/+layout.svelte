@@ -425,6 +425,9 @@
 		gap: 20px;
 		flex-wrap: wrap;
 	}
+	/* On wide screens the buttons sit on the page's first line (the eyebrow, 40px
+	   down on most pages), at the content's right edge; on narrow ones they get a
+	   row of their own above it, so a long breadcrumb never runs into them. */
 	.srcbar {
 		position: relative;
 		z-index: 2;
@@ -433,7 +436,16 @@
 		height: 0;
 	}
 	.srcbar > :global(*) {
-		margin-top: 10px;
+		margin-top: 36px;
+	}
+	@media (max-width: 760px) {
+		.srcbar {
+			height: auto;
+			margin-bottom: -24px;
+		}
+		.srcbar > :global(*) {
+			margin-top: 16px;
+		}
 	}
 	.aff {
 		flex-basis: 100%;

@@ -839,7 +839,7 @@
 		margin-left: 6px;
 	}
 	.page {
-		padding-top: 32px;
+		padding-top: 40px;
 		padding-bottom: 24px;
 	}
 
@@ -1010,7 +1010,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
-		padding-top: 30px;
+		/* Clear of the JSON and Edit buttons on the eyebrow line above. */
+		padding-top: 46px;
 	}
 	.facts {
 		display: grid;

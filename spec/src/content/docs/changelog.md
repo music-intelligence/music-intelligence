@@ -7,6 +7,11 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.140 · 15 December 2026
+
+- The JSON and Edit on GitHub buttons now sit on the page's first line, flush with the content's right edge. On phones they get a row of their own.
+- Model pages and Open data now start at the same height as the rest of the site.
+
 ## v0.139 · 15 December 2026
 
 **Every page as data**
