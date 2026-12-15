@@ -494,6 +494,8 @@ export interface Battle {
 	};
 	a: { url: string; durationS: number; peaks?: number[] };
 	b: { url: string; durationS: number; peaks?: number[] };
+	/** The two systems are rated almost the same: told to the listener before the vote (on half of such battles). */
+	closeMatch?: boolean;
 	protocol: {
 		question: string;
 		choices: string[];

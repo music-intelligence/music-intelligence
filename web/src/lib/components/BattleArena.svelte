@@ -583,6 +583,12 @@
 					>{/if}<span class="sep">·</span><a class="eyebrow-link" href="/rules" title="How battles work and the community rules">Rules</a>
 			</p>
 			<h1>{battle?.protocol.question || shown?.question || 'Which do you prefer?'}</h1>
+			{#if battle?.closeMatch && !reveal}
+				<p class="close-match">
+					<span class="close-tag">Close match</span>
+					<span>These two are rated almost the same. Listen for small differences: a slight preference still counts.</span>
+				</p>
+			{/if}
 		</div>
 		<div class="meta">
 			{#if page.data.me}
@@ -889,6 +895,27 @@
 	}
 	.sep {
 		margin: 0 0.5em;
+	}
+	/* Close match: shown before the vote, quiet enough not to compete with the question. */
+	.close-match {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		flex-wrap: wrap;
+		margin: 10px 0 0;
+		color: var(--muted);
+		font-size: 0.95rem;
+	}
+	.close-tag {
+		flex: none;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--signal-ink);
+		background: var(--signal-soft);
+		border-radius: 999px;
+		padding: 3px 10px;
 	}
 	/* Leaderboard and Rules: quiet links in the eyebrow, so only the battle's own actions are buttons. */
 	.eyebrow-link {

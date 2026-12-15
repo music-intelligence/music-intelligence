@@ -54,6 +54,17 @@ Each choice shows how many battles it still holds for that judge. Preferences ch
 
 A **battle link** carries preferences, so anyone can be sent straight to the battles that matter, a guest included. Opening `/battle?task=f1-lyrics-to-song&model=ace-studio/ace-music-v1-flash`, for example, deals lyrics-to-song battles with any variant of ACE Music v1 Flash on one side. The link's settings become that browser's preferences, and the judge can change them as usual. A link takes `task` (one category), `model` (every variant of a model) or `systems` (system ids, comma-separated), `versus` (their opponents, system ids or models, comma-separated), `weights=open`, and `stems=1`. The preferences dialog copies a link for the current choice. A link changes which pairs are dealt, never how a vote counts: votes from a link are blind like any other.
 
+### Close matches
+
+When the two systems in a battle are rated almost the same, the judge may be told so before the vote: a **Close match** label above the request asks them to listen for small differences, and says that a slight preference still counts. Ties between close systems say little about them; a slight preference says the most.
+
+- **Close** means the stronger system is expected to win less than 60% of the time, from the task's latest leaderboard when the battle is dealt (Bradley-Terry: 1 / (1 + 10^(−gap/400)), so up to about 70 rating points apart).
+- **Only settled ratings count.** Both systems need at least 20 battles on that leaderboard. A new model gets no label until it has them, so the label never rests on a guess.
+- **Only close pairs are labelled.** There is no "easy" label: it would tell the judge that one side is weak and invite a quick vote.
+- **It is tested before it is kept.** The label is shown on half of the close battles, chosen at random; the other half is the comparison group. Every battle records the expected chance and whether the label was shown, so its effect on ties, "Both are bad" and agreement with the ratings can be measured. AI judges never get the label.
+
+The label changes nothing about how a vote counts.
+
 ## Listening methods
 
 | Method | Use |

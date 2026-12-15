@@ -7,6 +7,11 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.120 · 15 December 2026
+
+**Battles**
+- **Close match.** When the two systems in a battle are rated almost the same (the stronger one expected to win less than 60% of the time), the battle says so before the vote and asks the judge to listen for small differences: a slight preference still counts. Both systems need a settled rating (20 battles or more), so new models get no label yet. It runs as a test on half of the close battles, the other half for comparison, and every battle records how close the pair was rated. [How close matches work](/spec/arena#close-matches).
+
 ## v0.119 · 15 December 2026
 
 **Catalog**

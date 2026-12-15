@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/music-intelligence/music-intelligence-benchmark/api/internal/ratings"
 )
 
 // maxComment matches the battles.comment check in the database.
@@ -29,8 +31,21 @@ const maxComment = 2000
 //   - without a chosen experiment, the task is random: a random active
 //     experiment that still has pairs this listener has not heard.
 // The heavier statistics (uncertainty-driven pairing) will come from the workers.
+//
+// Close match: when both systems' ratings are settled and the stronger one is
+// expected to win less than 60% of the time, the listener is told before the vote
+// that it is a close match, on half of such battles. The other half is the
+// comparison group: every battle records the expected chance and whether the
+// label was shown, so its effect on ties and agreement can be measured.
 
 const pendingBattleTTL = time.Hour
+
+const (
+	// A system's rating counts as settled from this many battles on the board.
+	closeMinBattles = 20
+	// Close: the expected chance that A wins is within 0.5 ± closeBand.
+	closeBand = 0.1
+)
 
 type protocolConfig struct {
 	Kind     string   `json:"kind"`
@@ -68,6 +83,8 @@ type battleResp struct {
 	A          battleSide     `json:"a"`
 	B          battleSide     `json:"b"`
 	Protocol   protocolConfig `json:"protocol"`
+	// CloseMatch: the two systems are rated almost the same (shown before the vote).
+	CloseMatch bool `json:"closeMatch,omitempty"`
 }
 
 func (s *Server) loadProtocol(r *http.Request, experiment string) (protocolConfig, string, error) {
@@ -86,7 +103,7 @@ func (s *Server) battleByID(r *http.Request, id string, pc protocolConfig) (*bat
 	b := &battleResp{ID: id, Protocol: pc}
 	var title, prompt string
 	var meta, peaksA, peaksB, supplied []byte
-	err := s.db.QueryRow(r.Context(), `SELECT b.experiment_id, t.title, f.slug, br.title, br.prompt, br.meta,
+	err := s.db.QueryRow(r.Context(), `SELECT b.experiment_id, coalesce(b.close_label, false), t.title, f.slug, br.title, br.prompt, br.meta,
 		coalesce(t.config->'inputs'->'supplied', '["prompt"]'),
 		oa.audio_key, oa.duration_s, coalesce(oa.meta->'peaks', 'null'),
 		ob.audio_key, ob.duration_s, coalesce(ob.meta->'peaks', 'null')
@@ -94,7 +111,7 @@ func (s *Server) battleByID(r *http.Request, id string, pc protocolConfig) (*bat
 		JOIN experiments e ON e.id = b.experiment_id JOIN tasks t ON t.id = e.task_id
 		JOIN families f ON f.code = t.family_code
 		JOIN outputs oa ON oa.id = b.output_a JOIN outputs ob ON ob.id = b.output_b
-		WHERE b.id = $1`, id).Scan(&b.Experiment, &b.Task, &b.FamilySlug, &title, &prompt, &meta, &supplied,
+		WHERE b.id = $1`, id).Scan(&b.Experiment, &b.CloseMatch, &b.Task, &b.FamilySlug, &title, &prompt, &meta, &supplied,
 		&b.A.URL, &b.A.DurationS, &peaksA, &b.B.URL, &b.B.DurationS, &peaksB)
 	if err != nil {
 		return nil, err
@@ -311,7 +328,7 @@ func (s *Server) nextBattle(w http.ResponseWriter, r *http.Request) {
 				break
 			}
 		}
-		id, err := s.insertBattle(ctx, u.ID, chosen.experiment, pickOption(chosen.opts))
+		id, err := s.insertBattle(ctx, u, chosen.experiment, pickOption(chosen.opts))
 		if err != nil {
 			s.internal(w, err)
 			return
@@ -507,16 +524,70 @@ func pickOption(opts []dealOption) dealOption {
 	return opts[len(opts)-1]
 }
 
-// insertBattle deals the chosen pair to the listener, A and B in random order.
-func (s *Server) insertBattle(ctx context.Context, userID, experiment string, o dealOption) (string, error) {
+// insertBattle deals the chosen pair to the listener, A and B in random order,
+// with how close the two systems are rated (for people; AI judges get neither).
+func (s *Server) insertBattle(ctx context.Context, u *user, experiment string, o dealOption) (string, error) {
 	a, b := o.a, o.b
 	if rand.IntN(2) == 0 {
 		a, b = b, a
 	}
+	var expected *float64
+	var label *bool
+	if u.Kind != "service" {
+		settled, err := s.settledRatings(ctx, experiment)
+		if err != nil {
+			return "", err
+		}
+		expected, label = closeMatch(settled, a.system, b.system, rand.IntN(2) == 0)
+	}
 	var id string
-	err := s.db.QueryRow(ctx, `INSERT INTO battles (experiment_id, user_id, brief_id, output_a, output_b)
-		VALUES ($1, $2, $3, $4, $5) RETURNING id::text`, experiment, userID, a.brief, a.id, b.id).Scan(&id)
+	err := s.db.QueryRow(ctx, `INSERT INTO battles (experiment_id, user_id, brief_id, output_a, output_b, expected_a, close_label)
+		VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id::text`, experiment, u.ID, a.brief, a.id, b.id, expected, label).Scan(&id)
 	return id, err
+}
+
+// settledRatings maps each system with a settled rating (closeMinBattles or more
+// battles) on the experiment's latest people's board to that rating.
+func (s *Server) settledRatings(ctx context.Context, experiment string) (map[string]float64, error) {
+	var raw []byte
+	err := s.db.QueryRow(ctx, `SELECT rows FROM leaderboards WHERE experiment_id = $1 AND judges = 'human'
+		ORDER BY computed_at DESC LIMIT 1`, experiment).Scan(&raw)
+	if isNotFound(err) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	var rows []ratings.Row
+	if err := json.Unmarshal(raw, &rows); err != nil {
+		return nil, err
+	}
+	out := map[string]float64{}
+	for _, r := range rows {
+		if r.Rating != nil && r.Battles >= closeMinBattles {
+			out[r.System] = *r.Rating
+		}
+	}
+	return out, nil
+}
+
+// expectedWin is the chance that a system rated ra beats one rated rb, on the
+// boards' Elo scale (Bradley-Terry).
+func expectedWin(ra, rb float64) float64 { return 1 / (1 + math.Pow(10, -(ra-rb)/400)) }
+
+// closeMatch is what a new battle records: the chance A's system wins (nil
+// unless both ratings are settled) and, for a close pair, whether the label is
+// shown (show is the coin toss; nil when the pair isn't close).
+func closeMatch(settled map[string]float64, a, b string, show bool) (*float64, *bool) {
+	ra, okA := settled[a]
+	rb, okB := settled[b]
+	if !okA || !okB {
+		return nil, nil
+	}
+	p := expectedWin(ra, rb)
+	if math.Abs(p-0.5) > closeBand {
+		return &p, nil
+	}
+	return &p, &show
 }
 
 // skipBattle records that the listener skipped this battle on purpose (Skip):
