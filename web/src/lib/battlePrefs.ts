@@ -126,15 +126,22 @@ export const samePrefs = (a: BattlePrefs, b: BattlePrefs) =>
 export function toRequest(prefs: BattlePrefs, categories: Category[] = []): Record<string, unknown> {
 	let tasks = liveTasks(prefs, categories);
 	// Every category mixed, but without the opt-in ones (stem separation) unless asked for.
+	// mixed tells the API these tasks are the default, not the judge's choice: each
+	// battle records only the preferences the judge set.
+	let mixed = false;
 	if (!tasks.length && !prefs.stems) {
 		const kept = categories.filter((c) => !OPT_IN_FAMILIES.includes(c.family ?? ''));
-		if (kept.length && kept.length < categories.length) tasks = kept.map((c) => c.id);
+		if (kept.length && kept.length < categories.length) {
+			tasks = kept.map((c) => c.id);
+			mixed = true;
+		}
 	}
 	const systems = liveSystems(prefs, categories).map((s) => s.id);
 	const versus = liveVersus(prefs, categories).map((s) => s.id);
 	return {
 		...(prefs.weights === 'open' ? { weights: 'open' } : {}),
 		...(tasks.length ? { tasks } : {}),
+		...(mixed ? { mixed } : {}),
 		...(systems.length ? { systems } : {}),
 		...(versus.length ? { versus } : {})
 	};

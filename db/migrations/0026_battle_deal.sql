@@ -1,0 +1,11 @@
+-- The battle preferences a battle was dealt under (spec: listening arena, battle
+-- preferences), so votes from judges who narrowed what they hear can be told
+-- apart from the rest. Only what narrowed the deal is kept:
+--   weights     "open": only pairs of open-weight systems
+--   tasks       the categories the judge chose (not the default mix)
+--   systems     systems under test: one of them on one side
+--   versus      with systems: the other side is one of these
+--   experiment  one experiment asked for by id
+-- {} : the default (every category mixed, any system). NULL: dealt before this
+-- column existed, so unknown.
+ALTER TABLE battles ADD COLUMN deal jsonb;

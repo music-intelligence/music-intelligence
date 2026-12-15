@@ -211,6 +211,10 @@ func (s *Server) nextBattle(w http.ResponseWriter, r *http.Request) {
 		Tasks      []string `json:"tasks"`      // optional: only active experiments of these tasks (categories); empty is every one
 		Systems    []string `json:"systems"`    // optional: only battles with one of these systems on a side, against anyone
 		Versus     []string `json:"versus"`     // optional, with systems: the other side is one of these
+		// The page's default mix (every category but the opt-in ones) is sent as
+		// tasks too; mixed says the judge did not choose them, so they are not
+		// recorded as a preference.
+		Mixed bool `json:"mixed"`
 	}
 	_ = readJSON(r, &body)
 	if need, err := s.needsRules(r, u); err != nil {
@@ -228,6 +232,23 @@ func (s *Server) nextBattle(w http.ResponseWriter, r *http.Request) {
 	match := pairFilter(body.Systems, body.Versus)
 	if len(body.Systems) == 0 {
 		body.Versus = nil // versus means against the systems under test
+	}
+	// What narrowed this deal, recorded on every battle it makes (migration 0026).
+	deal := map[string]any{}
+	if openOnly {
+		deal["weights"] = "open"
+	}
+	if len(body.Tasks) > 0 && !body.Mixed {
+		deal["tasks"] = body.Tasks
+	}
+	if len(body.Systems) > 0 {
+		deal["systems"] = body.Systems
+	}
+	if len(body.Versus) > 0 {
+		deal["versus"] = body.Versus
+	}
+	if body.Experiment != "" {
+		deal["experiment"] = body.Experiment
 	}
 
 	// Which experiments may deal: the chosen one, or every active one.
@@ -328,7 +349,7 @@ func (s *Server) nextBattle(w http.ResponseWriter, r *http.Request) {
 				break
 			}
 		}
-		id, err := s.insertBattle(ctx, u, chosen.experiment, pickOption(chosen.opts))
+		id, err := s.insertBattle(ctx, u, chosen.experiment, pickOption(chosen.opts), deal)
 		if err != nil {
 			s.internal(w, err)
 			return
@@ -526,7 +547,8 @@ func pickOption(opts []dealOption) dealOption {
 
 // insertBattle deals the chosen pair to the listener, A and B in random order,
 // with how close the two systems are rated (for people; AI judges get neither).
-func (s *Server) insertBattle(ctx context.Context, u *user, experiment string, o dealOption) (string, error) {
+// insertBattle deals a pair; deal is the preferences it was dealt under.
+func (s *Server) insertBattle(ctx context.Context, u *user, experiment string, o dealOption, deal map[string]any) (string, error) {
 	a, b := o.a, o.b
 	if rand.IntN(2) == 0 {
 		a, b = b, a
@@ -541,8 +563,8 @@ func (s *Server) insertBattle(ctx context.Context, u *user, experiment string, o
 		expected, label = closeMatch(settled, a.system, b.system, rand.IntN(2) == 0)
 	}
 	var id string
-	err := s.db.QueryRow(ctx, `INSERT INTO battles (experiment_id, user_id, brief_id, output_a, output_b, expected_a, close_label)
-		VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id::text`, experiment, u.ID, a.brief, a.id, b.id, expected, label).Scan(&id)
+	err := s.db.QueryRow(ctx, `INSERT INTO battles (experiment_id, user_id, brief_id, output_a, output_b, expected_a, close_label, deal)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id::text`, experiment, u.ID, a.brief, a.id, b.id, expected, label, deal).Scan(&id)
 	return id, err
 }
 

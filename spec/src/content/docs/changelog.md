@@ -7,6 +7,11 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.124 · 15 December 2026
+
+**Battles**
+- Every battle records the battle preferences it was dealt under: open weights only, the categories the judge chose, the systems under test and their opponents, or an experiment asked for by id. Battles dealt with the default preferences record none; battles from before this change are marked unknown. Votes from judges who picked, say, two models to compare can now be told apart from the rest and checked on their own. Vote releases will include it.
+
 ## v0.123 · 15 December 2026
 
 **Battles**

@@ -478,6 +478,13 @@ func TestPasskeyFlow(t *testing.T) {
 	if open == 2 && code != 201 {
 		t.Fatalf("open-weight battle: want 201, got %d", code)
 	}
+	if code == 201 {
+		var deal string
+		_ = srv.db.QueryRow(ctx, `SELECT deal->>'weights' FROM battles WHERE id = $1`, ob.ID).Scan(&deal)
+		if deal != "open" {
+			t.Errorf("an open-only battle should record weights open, got %q", deal)
+		}
+	}
 
 	// A second experiment with two open-weight systems and one that is not: an
 	// open-only listener gets exactly the one open pair, then nothing.

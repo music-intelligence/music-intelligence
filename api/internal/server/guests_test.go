@@ -116,6 +116,12 @@ func TestGuestFlow(t *testing.T) {
 	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp}, &bt); code != 201 {
 		t.Fatalf("guest battle: %d", code)
 	}
+	// The battle records the preferences it was dealt under: here, one experiment by id.
+	var deal string
+	_ = srv.db.QueryRow(ctx, `SELECT deal::text FROM battles WHERE id = $1`, bt.ID).Scan(&deal)
+	if want := `{"experiment": "` + exp + `"}`; deal != want {
+		t.Errorf("deal = %s, want %s", deal, want)
+	}
 	need := bt.Protocol.Rules.RequireListenSeconds
 	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "adherence": "a", "listenA": need - 1, "listenB": need}, nil); code != 400 {
 		t.Fatalf("guest vote without listening: want 400, got %d", code)
