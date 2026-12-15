@@ -220,11 +220,15 @@ class Loader {
 		for (const x of [...b.vendors.values(), ...b.models.values(), ...b.systems.values(), ...b.services.values()])
 			if (x.logo && !existsSync(join(repoRoot(), 'web/static/logos', x.logo))) err(`${x._path}: logo ${x.logo} is not in web/static/logos`);
 		// Screenshots: files beside the site's static assets, at most one featured on the Apps page.
+		const b2 = b.services;
 		for (const sv of b.services.values()) {
 			const shots = (sv.screenshots ?? []) as { file: string; featured?: boolean }[];
 			for (const sh of shots)
 				if (!existsSync(join(repoRoot(), 'web/static/screenshots', sv.id, sh.file))) err(`${sv._path}: screenshot ${sh.file} is not in web/static/screenshots/${sv.id}`);
 			if (shots.filter((sh) => sh.featured).length > 1) err(`${sv._path}: only one screenshot can be featured`);
+			for (const b of (sv.built_on ?? []) as string[]) if (!b2.has(b) || b === sv.id) err(`${sv._path}: built_on names unknown service ${b}`);
+			const k = sv.kinds as string[];
+			if ((k.includes('local') || k.includes('hybrid')) && !sv.app_type) err(`${sv._path}: local and hybrid software needs an app_type`);
 		}
 		for (const m of b.models.values()) {
 			if (!b.vendors.has(m.vendor)) err(`${m._path}: unknown vendor ${m.vendor} (add benchmark/vendors/${m.vendor}.yaml)`);

@@ -5,6 +5,9 @@ url: https://yovoice.leemysw.com
 kinds:
   - local
   - app
+app_type: studio
+built_on:
+  - audio-cpp
 description: "A free, open-source audio studio for your own computer: songs and instrumentals, text to speech,
   voice cloning and design, dubbing, subtitles, stems and MIDI scores, all on your own GPU or CPU through
   audio.cpp, with no cloud calls."
@@ -58,11 +61,11 @@ backends:
   - cuda
   - vulkan
   - cpu
-requirements: 4 to 6 GB of VRAM (or an Apple Silicon Mac with 8 GB) for voice cloning and design; 12 GB of VRAM
-  (or 16 GB on Apple Silicon) for full songs and instrumentals. macOS 14 on Apple Silicon, Windows 10 or 11, or
-  Linux with glibc 2.38.
-install: Installers from GitHub Releases (a macOS .dmg; Windows builds for CPU, CUDA 12.4 or CUDA 13.3; a Linux .deb
-  or .tar.gz).
+requirements: 4 to 6 GB of VRAM (or an Apple Silicon Mac with 8 GB) for voice cloning and design; 12 GB of
+  VRAM (or 16 GB on Apple Silicon) for full songs and instrumentals. macOS 14 on Apple Silicon, Windows 10 or
+  11, or Linux with glibc 2.38.
+install: Installers from GitHub Releases (a macOS .dmg; Windows builds for CPU, CUDA 12.4 or CUDA 13.3; a
+  Linux .deb or .tar.gz).
 release:
   version: v0.10.0
   url: https://github.com/leemysw/yovoice/releases
@@ -72,8 +75,8 @@ screenshots:
     source: https://raw.githubusercontent.com/leemysw/yovoice/main/docs/images/yovoice-workspace.png
     featured: true
 note: It also runs many speech models (IndexTTS, Qwen3-TTS, CosyVoice 3, Fish Audio S2 Pro, Kokoro and more),
-  speech recognition and a lyric aligner, which are not catalog models. Its optional AI assistant calls an LLM of
-  your choice with your own key.
+  speech recognition and a lyric aligner, which are not catalog models. Its optional AI assistant calls an LLM
+  of your choice with your own key.
 verified: 2026-12-15
 offers:
   - model: ace-studio/ace-step-1.5-turbo

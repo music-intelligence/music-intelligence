@@ -6,8 +6,10 @@ vendor: ace-studio
 kinds:
   - official
   - hybrid
-description: ACE Studio’s desktop production app for AI singing voices, virtual instruments and arrangements. Editing
-  works offline, but its AI rendering runs in ACE Studio’s cloud, so it asks for an internet connection.
+app_type: studio
+description: ACE Studio’s desktop production app for AI singing voices, virtual instruments and arrangements.
+  Editing works offline, but its AI rendering runs in ACE Studio’s cloud, so it asks for an internet
+  connection.
 authors:
   - name: Timedomain
     url: https://acestudio.ai/

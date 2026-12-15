@@ -5,6 +5,9 @@ url: https://github.com/inikolax/remiqora
 kinds:
   - local
   - app
+app_type: studio
+built_on:
+  - audio-cpp
 description: "A free, open-source music studio for your own computer: ACE-Step 1.5, YuE2, Stable Audio 3 and
   ACE Music with stem separation and an arranger, in a web UI or an experimental desktop app."
 access:

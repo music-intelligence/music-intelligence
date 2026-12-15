@@ -10,7 +10,7 @@
 	import OfferGrid from '#lib/components/OfferGrid.svelte';
 	import ServiceTabs from '#lib/components/ServiceTabs.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import { LOCAL_ACCESS, OFFER_LEVEL, PLATFORM_LABEL, isLocalService, screenshotSrc, offerLevel, serviceHref, type Service, type ServiceOffer } from '#lib/api.ts';
+	import { APP_TYPE, LOCAL_ACCESS, OFFER_LEVEL, PLATFORM_LABEL, isLocalService, screenshotSrc, offerLevel, serviceHref, type AppType, type Service, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
@@ -20,17 +20,14 @@
 		data.services.filter(isLocalService).sort((a, b) => b.offers.filter(live).length - a.offers.filter(live).length || a.name.localeCompare(b.name))
 	);
 	const hybrid = (s: Service) => s.meta.kinds.includes('hybrid');
+	// Grouped by what kind of software it is; where its AI runs is a badge (Hybrid).
+	const TYPES: AppType[] = ['studio', 'engine', 'workflow', 'utility'];
 	const groups = $derived(
-		[
-			{ id: 'local', title: 'Runs on your machine', lede: 'Free programs that load open weights and generate on your own computer, offline, with your music staying on it.', list: apps.filter((s) => !hybrid(s)) },
-			{
-				id: 'hybrid',
-				title: 'Hybrid apps',
-				lede: 'Installed on your computer, but some or all of their AI runs in the maker’s cloud, so they need an internet connection and usually an account.',
-				list: apps.filter(hybrid)
-			}
-		].filter((g) => g.list.length)
+		TYPES.map((t) => ({ id: t, title: APP_TYPE[t].plural, lede: APP_TYPE[t].lede, list: apps.filter((s) => (s.meta.app_type ?? 'studio') === t) })).filter((g) => g.list.length)
 	);
+	const byId = $derived(new Map(apps.map((s) => [s.id, s])));
+	/** The apps that run their models through this one. */
+	const usedBy = (s: Service) => apps.filter((x) => x.meta.built_on?.includes(s.id));
 	const providers = $derived(data.services.filter((s) => !isLocalService(s)).length);
 	const level = (o: ServiceOffer) => offerLevel(o.meta, o.testedBy);
 	const tested = (s: Service) => s.offers.filter((o) => level(o) === 'tested').length;
@@ -61,7 +58,8 @@
 		<div class="info">
 			<div class="top">
 				<a class="name" href={serviceHref(s)}><MakerLogo logo={s.logo} name={s.name} size={40} /><span>{s.name}</span></a>
-				{#if hybrid(s)}<Tip text="Installed on your machine; its AI runs in the maker’s cloud"><span class="badge cloud">Hybrid</span></Tip>{/if}
+				{#if hybrid(s)}<Tip text="Installed on your machine; its AI runs in the maker’s cloud"><span class="badge cloud">Hybrid</span></Tip
+					>{:else}<Tip text="Runs the models on your own machine, offline"><span class="badge local">Fully local</span></Tip>{/if}
 				{#if s.meta.kinds.includes('official')}<Tip text="Made by the maker of the models it runs"><span class="badge own">Maker’s own</span></Tip>{/if}
 				{#if tested(s)}<Tip text="MIB generates {tested(s)} of its benchmark entries’ models with {s.name}"><span class="badge">MIB uses it</span></Tip>{/if}
 			</div>
@@ -71,6 +69,12 @@
 				</p>
 			{/if}
 			<p class="desc">{s.meta.description}</p>
+			{#if s.meta.built_on?.length || usedBy(s).length}
+				<p class="rel">
+					{#if s.meta.built_on?.length}<span class="rel-k">Built on</span><span>{#each s.meta.built_on as id, i (id)}{i ? ', ' : ''}{#if byId.get(id)}<a href="#{id}">{byId.get(id)?.name}</a>{:else}{id}{/if}{/each}</span>{/if}
+					{#if usedBy(s).length}<span class="rel-k">Used by</span><span>{#each usedBy(s) as x, i (x.id)}{i ? ', ' : ''}<a href="#{x.id}">{x.name}</a>{/each}</span>{/if}
+				</p>
+			{/if}
 			<dl class="facts">
 				{#if ways(s).length}<div><dt>Use it as</dt><dd>{ways(s).join(', ')}</dd></div>{/if}
 				{#if s.meta.platforms?.length}<div><dt>Runs on</dt><dd>{s.meta.platforms.map((p) => PLATFORM_LABEL[p]).join(', ')}</dd></div>{/if}
@@ -260,6 +264,11 @@
 	.badge.cloud {
 		background: color-mix(in srgb, #4a8fe7 20%, transparent);
 	}
+	.badge.local {
+		background: none;
+		border: 1px solid var(--line-strong);
+		color: var(--ink-2);
+	}
 	.badge.own {
 		background: color-mix(in srgb, var(--ink) 9%, transparent);
 	}
@@ -276,6 +285,26 @@
 		color: var(--ink-2);
 		font-size: 0.95rem;
 		max-width: 72ch;
+	}
+	.rel {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 2px 8px;
+		margin: 0;
+		font-size: 0.88rem;
+	}
+	.rel a {
+		color: var(--ink);
+	}
+	.rel-k {
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--muted);
+	}
+	.rel-k:not(:first-child) {
+		margin-left: 16px;
 	}
 	.facts {
 		display: flex;

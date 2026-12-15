@@ -5,6 +5,7 @@ url: https://www.comfy.org/
 logo: comfyui.png
 kinds:
   - local
+app_type: workflow
 description: >-
   Open-source, node-based software for running generative models on your own machine (with an optional cloud).
   Official workflow templates load and run open models; for audio, ACE-Step 1.5 is built in.

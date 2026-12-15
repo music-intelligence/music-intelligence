@@ -6,7 +6,7 @@
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import ScreenshotGallery from '#lib/components/ScreenshotGallery.svelte';
-	import { BACKEND_LABEL, LOCAL_ACCESS, OFFER_LEVEL, PLATFORM_LABEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceText, type Service, type ServiceOffer } from '#lib/api.ts';
+	import { APP_TYPE, BACKEND_LABEL, LOCAL_ACCESS, OFFER_LEVEL, PLATFORM_LABEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceText, type Service, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
@@ -73,6 +73,18 @@
 			<dt>Checked by MIB</dt>
 			<dd>{when(s.meta.verified)}</dd>
 		</div>
+		{#if s.meta.app_type}
+			<div>
+				<dt>Type</dt>
+				<dd>{APP_TYPE[s.meta.app_type].label}{s.meta.kinds.includes('hybrid') ? ', hybrid' : ', fully local'}</dd>
+			</div>
+		{/if}
+		{#if s.meta.built_on?.length}
+			<div>
+				<dt>Built on</dt>
+				<dd>{#each s.meta.built_on as id, i (id)}{i ? ', ' : ''}<a href="/apps/{id}">{id}</a>{/each}</dd>
+			</div>
+		{/if}
 		{#if s.meta.authors?.length}
 			<div>
 				<dt>Made by</dt>

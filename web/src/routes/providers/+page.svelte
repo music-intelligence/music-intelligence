@@ -193,9 +193,17 @@
 		align-items: flex-end;
 		gap: 10px;
 	}
+	/* The same height as the model picker beside it, so both sit on one line. */
+	.search {
+		display: flex;
+		margin: 0;
+	}
 	.search input {
 		width: 240px;
+		height: 36px;
 		margin: 0;
+		padding: 0 12px;
+		font-size: 0.9rem;
 	}
 	.services {
 		list-style: none;

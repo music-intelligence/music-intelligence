@@ -4,6 +4,7 @@ name: audio.cpp
 url: https://github.com/0xShug0/audio.cpp
 kinds:
   - local
+app_type: engine
 description: "A pure C++ inference engine for audio models, built on ggml, with GGUF weights: a CLI, an HTTP
   server and a web UI, with builds for macOS (Metal), Windows and Linux (CUDA, Vulkan, CPU)."
 access:

@@ -4,6 +4,9 @@ name: audio.cpp WebUI
 url: https://github.com/kigner/audio.cpp-webui
 kinds:
   - local
+app_type: studio
+built_on:
+  - audio-cpp
 description: A browser interface (Aixora Audio WebUI) around the audio.cpp engine for every task it runs,
   music generation included, shipped mainly as a portable Windows package.
 access:

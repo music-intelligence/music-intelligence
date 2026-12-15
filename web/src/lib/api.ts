@@ -1290,6 +1290,10 @@ export interface Service {
 		url: string;
 		vendor?: string;
 		kinds: ServiceKind[];
+		/** For local and hybrid software: studio, engine, workflow or utility. */
+		app_type?: AppType;
+		/** Services whose engine it runs models through. */
+		built_on?: string[];
 		description: string;
 		access?: ServiceAccess[];
 		pricing?: { model?: string; free?: boolean; summary?: string; source: string; as_of: string };
@@ -1358,6 +1362,13 @@ export const isLocalService = (s: { meta?: { kinds: ServiceKind[] }; kinds?: Ser
 export const serviceHref = (s: { id: string; meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => `${isLocalService(s) ? '/apps' : '/providers'}/${s.id}`;
 /** How you use a program on your own machine (local: it runs there, which goes without saying on Apps). */
 export const LOCAL_ACCESS: Partial<Record<ServiceAccess, string>> = { desktop: 'Desktop app', web: 'Web UI', cli: 'Command line', api: 'HTTP API', mobile: 'Mobile' };
+export type AppType = 'studio' | 'engine' | 'workflow' | 'utility';
+export const APP_TYPE: Record<AppType, { label: string; plural: string; lede: string }> = {
+	studio: { label: 'Studio', plural: 'Studios', lede: 'Apps for making music, with their own interface: write, generate, compare and edit.' },
+	engine: { label: 'Engine', plural: 'Engines', lede: 'Backends that load the weights and run the models, from a command line, an API or inside other apps.' },
+	workflow: { label: 'Workflow tool', plural: 'Workflow tools', lede: 'Node editors for building your own pipelines out of models and steps.' },
+	utility: { label: 'Utility', plural: 'Utilities', lede: 'Tools for one job, such as separating stems.' }
+};
 export const PLATFORM_LABEL = { windows: 'Windows', macos: 'macOS', linux: 'Linux' } as const;
 export const BACKEND_LABEL = { cuda: 'NVIDIA CUDA', rocm: 'AMD ROCm', metal: 'Apple Metal', mlx: 'Apple MLX', vulkan: 'Vulkan', sycl: 'Intel SYCL', webgpu: 'WebGPU', cpu: 'CPU' } as const;
 /** A screenshot's address on the site. */

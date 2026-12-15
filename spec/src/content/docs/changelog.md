@@ -7,6 +7,18 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.134 · 15 December 2026
+
+**Apps**
+- Apps are grouped by what kind of software they are:
+  - **Studios:** apps for making music, with their own interface (Yovoice, audio.cpp WebUI, Remiqora, ACE Studio).
+  - **Engines:** backends that run the models (audio.cpp).
+  - **Workflow tools:** node editors (ComfyUI).
+  - **Utilities:** single-job tools (LALAL.AI desktop).
+- Where an app's AI runs is a badge on each row: **Fully local** or **Hybrid**.
+- Studios name the engine they are built on, and an engine lists the apps that use it: audio.cpp powers Yovoice, audio.cpp WebUI and Remiqora.
+- On Providers, the search box lines up with the model picker and the filters.
+
 ## v0.133 · 15 December 2026
 
 **Apps**
