@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: yue2mac
+name: YuE2Mac
+url: https://github.com/arinltte/YuE2Mac
+kinds:
+  - local
+  - app
+app_type: studio
+description: "A native macOS songwriting app that runs YuE2, ported to MLX, on the Apple GPU: lyrics and a
+  style in, a full song out, with an editor for the score YuE2 plans and on-device lyric drafting. No internet
+  connection or API keys."
+authors:
+  - name: arinltte
+    url: https://github.com/arinltte
+access:
+  - desktop
+links:
+  - label: Releases
+    url: https://github.com/arinltte/YuE2Mac/releases
+    type: download
+licence: MIT
+platforms:
+  - macos
+backends:
+  - mlx
+install: A macOS app from GitHub Releases.
+release:
+  version: v0.2.0
+  date: 2026-10-04
+  url: https://github.com/arinltte/YuE2Mac/releases/tag/v0.2.0
+verified: 2026-12-15
+offers:
+  - model: m-a-p/yue2
+    access:
+      - desktop
+    source: https://github.com/arinltte/YuE2Mac

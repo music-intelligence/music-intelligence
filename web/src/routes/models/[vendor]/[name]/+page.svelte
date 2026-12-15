@@ -58,7 +58,7 @@
 	const sm = (s: System) => s.meta as Record<string, any>;
 	const fixedLength = $derived(m.variants.length > 0 && m.variants.every((s) => sm(s).duration === 'requested'));
 	const rating = (v: number | null | undefined) => (v != null ? Math.round(v) : '–');
-	const KIND: Record<string, string> = { model: 'Model', app: 'App', plugin: 'Plugin', library: 'Library' };
+	const KIND: Record<string, string> = { model: 'Model', library: 'Library' };
 	/** What it does: the families it covers, linked to the catalog. */
 	const familyCodes = $derived((meta.capabilities ?? []) as string[]);
 	const does = $derived(familyCodes.map((c) => data.allFamilies.find((f) => f.code === c)).filter((f) => !!f));
@@ -662,7 +662,7 @@
 			</p>
 			<ul class="svcs">
 				<li class="svc-head" aria-hidden="true"><span>Service</span><span>Evidence</span><span>Access</span><span>Price</span><span></span></li>
-				{#each [{ h: 'Online', list: data.services.filter((x) => !isLocalService(x)) }, { h: 'On your own machine', list: data.services.filter(isLocalService) }].filter((g) => g.list.length) as g (g.h)}
+				{#each [{ h: 'Online', list: data.services.filter((x) => !isLocalService(x)) }, { h: 'Apps you install', list: data.services.filter(isLocalService) }].filter((g) => g.list.length) as g (g.h)}
 					<li class="svc-h">{g.h}</li>
 					{#each g.list as sv (sv.id)}
 						{@const st = offerLevel(sv.offer, sv.testedBy)}

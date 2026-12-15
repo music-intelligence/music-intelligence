@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# LALAL.AI, the product its maker ships lalal/lalal-ai in (it was a catalog entry of kind app).
+id: lalal
+name: LALAL.AI
+url: https://www.lalal.ai
+vendor: lalal
+kinds:
+  - official
+description: A web and desktop service that splits songs into stems such as vocals, drums, bass and other instruments.
+access:
+  - web
+  - desktop
+  - mobile
+  - api
+pricing:
+  free: true
+  summary: Free stem previews are available. Download permissions depend on the plan.
+  source: https://www.lalal.ai/pricing/
+  as_of: 2026-12-04
+links:
+  - label: Stem separation API
+    url: https://www.lalal.ai/api/
+    type: docs
+  - label: Plans
+    url: https://www.lalal.ai/pricing/
+    type: pricing
+note: Its desktop app is listed under Apps.
+verified: 2026-12-04
+offers:
+  - model: lalal/lalal-ai
+    access:
+      - web
+      - desktop
+      - mobile
+      - api
+    official: true
+    url: https://www.lalal.ai
+    source: https://www.lalal.ai

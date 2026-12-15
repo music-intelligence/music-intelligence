@@ -4,11 +4,10 @@ vendor: aiva
 name: AIVA
 weights: closed
 capabilities: [ F2 ]
-kind: app
 url: https://www.aiva.ai/
 description: >-
-  An AI composition app that writes pieces in many styles; they can be edited in its editor and
-  exported as MIDI or audio.
+  An AI composition app that writes pieces in many styles; they can be edited in its editor and exported as
+  MIDI or audio.
 features:
   midi-export:
     status: yes
@@ -25,8 +24,8 @@ links:
     type: pricing
 rights:
   commercial: paid-plans
-  note: Standard allows monetization on specified social platforms. AIVA describes full monetization
-    and creator ownership with Pro.
+  note: Standard allows monetization on specified social platforms. AIVA describes full monetization and creator
+    ownership with Pro.
   source: https://www.aiva.ai/
   as_of: 2026-12-04
 pricing:

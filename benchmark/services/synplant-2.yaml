@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# Synplant 2, the product its maker ships sonic-charge/synplant-2 in (it was a catalog entry of kind plugin).
+id: synplant-2
+name: Synplant 2
+url: https://soniccharge.com/synplant
+vendor: sonic-charge
+kinds:
+  - official
+  - local
+app_type: instrument
+description: A synthesizer whose patches are grown and mutated rather than programmed. Genopatch makes a patch
+  from an audio sample, and the free PhenoType extension (June 2026) makes one from a short text description,
+  locally. Every result is an editable Synplant patch, not audio.
+access:
+  - plugin
+links:
+  - label: PhenoType
+    url: https://soniccharge.com/phenotype
+    type: docs
+  - label: PhenoType release (KVR)
+    url: https://www.kvraudio.com/news/sonic-charge-releases-phenotype---free-text-to-patch-generator-for-synplant-2-67348
+    type: other
+note: Genopatch and the PhenoType extension generate patches locally, in the plugin.
+verified: 2026-12-15
+offers:
+  - model: sonic-charge/synplant-2
+    access:
+      - plugin
+    official: true
+    url: https://soniccharge.com/synplant
+    source: https://soniccharge.com/synplant

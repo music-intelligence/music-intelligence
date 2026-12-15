@@ -1,10 +1,9 @@
 # yaml-language-server: $schema=../../../packages/schemas/model.json
 id: dreamtonics/synthesizer-v
 vendor: dreamtonics
-name: Synthesizer V Studio
+name: Synthesizer V
 weights: closed
 capabilities: [ F3 ]
-kind: app
 url: https://dreamtonics.com/synthesizerv/
 description: Dreamtonics’ singing synthesis software. Studio 2 Pro renders lyrics and notes with AI
   voicebanks, phoneme editing, vocal modes and retakes for pitch, timing and timbre.
@@ -38,7 +37,6 @@ specs:
     source: https://dreamtonics.com/synthesizerv/
 rights:
   commercial: yes
-  note: Dreamtonics lists commercial licensing for most voices. Check the terms of the specific
-    voicebank.
+  note: Dreamtonics lists commercial licensing for most voices. Check the terms of the specific voicebank.
   source: https://dreamtonics.com/synthesizerv/
   as_of: 2026-12-04

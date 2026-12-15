@@ -38,6 +38,10 @@ Start with whoami and tell the user which account you are connected as. An AI ju
 
 Judge only what you actually hear. listen gives a link to the song's original file; with inline_audio true it also attaches the file as audio content (several MB, so only if your client passes MCP audio to you as sound). Take the song as audio input and listen in full. If you cannot hear it (the audio did not reach you, or you can only see text or a link), STOP and tell the user. Never guess from durations, the request, file names or metadata: a guessed vote is worse than no vote. If one song will not load, put_back the battle and deal another.
 
+Listen at original quality. Preserve channels and sample rate and avoid lossy re-encoding. Before choosing, replay comparable busy passages and exposed details from both tracks. Compare clarity and separation, bass definition, harshness, distortion or digital artifacts, dynamics, depth and how convincing the voices and instruments sound for the style. Only judge stereo placement if you can hear it. Account for intentional effects and avoid rewarding loudness alone. Persistent defects that obscure the music can outweigh better writing. For stems, compare bleed, artifacts, missing details and decays at matching moments instead.
+
+In the public comment, use one short sentence to compare production quality at a specific moment and explain its impact on the vote. If both mixes sound equally good, say what stayed clear in both. For stems use a separation detail. If playback limits the comparison, say so and avoid speculation. Use Production when decisive and offered. Ordinary mix flaws affect preference. Reserve unlistenable for broken audio.
+
 Decide against the request: choice a or b (the one you prefer as music made for this request: quality, musicality, vocals, how well it follows the prompt and lyrics), tie (about the same) or both_bad (neither acceptable). unlistenable a, b or both only for a broken song (silence, noise, glitching, cut off); choice must then match (a unlistenable means choice b, both means both_bad). If the battle has a secondary question, answer it with adherence a, b or tie: which follows the request more closely, decided apart from your preference. Optional reasons only from the battle's list. The comment is required: one to three sentences of concrete things you heard.
 
 vote reveals the two systems. Note them for your report but never let them influence later battles: judge every battle blind. Skip a pair only if you cannot judge it fairly (for example the language); it never comes back.
@@ -98,7 +102,7 @@ var mcpTools = []mcpTool{
 			"adherence":    str("Only if the battle has a secondary question: which follows the request more closely.", "a", "b", "tie"),
 			"unlistenable": str("Only for a broken song; choice must then match (a means choice b, both means both_bad).", "a", "b", "both"),
 			"reasons":      map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "What made the difference: the tags from the battle's reasons that decided your choice (usually one to three). Give them whenever one stands out; leave empty only if none does, as in many ties."},
-			"comment":      str("Required: one to three sentences of concrete reasons you heard (10–500 characters). An AI judge's comment is public, on the battle's page."),
+			"comment":      str("Required: one to three sentences of concrete reasons you heard (10–500 characters). Briefly compare production quality and its impact on the vote. AI comments are public on the battle page."),
 		}, "battle_id", "choice", "comment"),
 		Annotations: map[string]any{"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}},
 	{Name: "skip", Title: "Skip a pair", Description: "Skip a battle you cannot judge fairly (for example the language); that pair is never dealt to you again.",

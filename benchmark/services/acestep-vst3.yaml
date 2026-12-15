@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: acestep-vst3
+name: acestep.vst3
+url: https://github.com/ACE-Music/acestep.vst3
+vendor: ace-studio
+kinds:
+  - official
+  - local
+app_type: instrument
+built_on:
+  - acestep-cpp
+description: "The official VST3 plugin for ACE-Step 1.5: text and lyrics in, stereo 48 kHz audio out,
+  generated inside your DAW. It also ships a standalone server with a web UI."
+authors:
+  - name: ACE-Music
+    url: https://github.com/ACE-Music
+access:
+  - plugin
+  - web
+links:
+  - label: Releases
+    url: https://github.com/ACE-Music/acestep.vst3/releases
+    type: download
+licence: MIT
+platforms:
+  - macos
+  - windows
+  - linux
+backends:
+  - cpu
+  - cuda
+  - metal
+  - vulkan
+install: Built from source with CMake; pre-quantized GGUF weights from Hugging Face.
+release:
+  version: v0.1.1
+  date: 2026-03-25
+  url: https://github.com/ACE-Music/acestep.vst3/releases/tag/v0.1.1
+verified: 2026-12-15
+offers:
+  - model: ace-studio/ace-step-1.5-turbo
+    access:
+      - plugin
+      - web
+    official: true
+    note: Its default DiT checkpoint is acestep-v15-turbo.
+    source: https://github.com/ACE-Music/acestep.vst3

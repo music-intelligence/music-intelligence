@@ -48,19 +48,22 @@
           "aggregator",
           "app",
           "local",
-          "hybrid"
+          "hybrid",
+          "installed"
         ]
       },
-      "description": "official: a model maker's own service; platform: hosts and runs models from many makers through an API; aggregator: one app or API in front of several makers' models; app: a creative app built on others' models; local: software to run models on your own machine; hybrid: software you install whose AI runs (some or all of it) in the maker's cloud. local and hybrid services are listed under Apps."
+      "description": "official: a model maker's own service; platform: hosts and runs models from many makers through an API; aggregator: one app or API in front of several makers' models; app: a creative app built on others' models; local: software to run models on your own machine; hybrid: software you install whose AI runs (some or all of it) in the maker's cloud. local and hybrid services are listed under Apps. installed: software you install whose sources don't say where its AI runs (listed under Apps without a Local or Hybrid badge)."
     },
     "app_type": {
       "enum": [
         "studio",
+        "voice",
+        "instrument",
         "engine",
         "workflow",
         "utility"
       ],
-      "description": "For local and hybrid software, what kind it is. studio: a full app for making music, with its own interface; engine: a backend that loads and runs models, used from a command line, an API or by other apps; workflow: a node or graph editor for building pipelines; utility: a tool for one job, such as stem separation."
+      "description": "For installed software, what kind it is. studio: a full app for making music, with its own interface; voice: singing synthesis or voice conversion; instrument: a model you play live, or a plugin that generates or transcribes inside a DAW; engine: a backend that loads and runs models, used from a command line, an API or by other apps; workflow: a node or graph editor for building pipelines; utility: a tool for one job, such as stem separation, mastering, or giving an AI agent a sound studio."
     },
     "built_on": {
       "type": "array",
@@ -110,6 +113,7 @@
           "web",
           "desktop",
           "mobile",
+          "plugin",
           "api",
           "mcp",
           "cli",
@@ -328,6 +332,7 @@
                 "web",
                 "desktop",
                 "mobile",
+                "plugin",
                 "api",
                 "mcp",
                 "cli",

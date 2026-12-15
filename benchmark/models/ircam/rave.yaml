@@ -6,10 +6,9 @@ weights: open
 capabilities:
   - F4
   - F10
-kind: library
 url: https://github.com/acids-ircam/RAVE
-description: A real-time variational autoencoder for neural timbre synthesis, trained per instrument
-  or sound; used live in Max, Pure Data and plugins.
+description: A real-time variational autoencoder for neural timbre synthesis, trained per instrument or sound;
+  used live in Max, Pure Data and plugins.
 access:
   - source
 links:

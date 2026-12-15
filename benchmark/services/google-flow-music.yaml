@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# Google Labs’ music app (moved from the model catalog, where it was google/flow-music).
+id: google-flow-music
+name: Google Flow Music
+url: https://www.flowmusic.app/
+vendor: google
+kinds:
+  - official
+  - app
+description: Google Labs’ conversational music creation app, formerly ProducerAI. It uses Lyria for songs and
+  edits and supports creating instruments and effects with natural language in Spaces.
+access:
+  - web
+  - mobile
+links:
+  - label: Getting started
+    url: https://support.google.com/flow/answer/17083868
+    type: docs
+  - label: Flow Music agent updates
+    url: https://blog.google/innovation-and-ai/models-and-research/google-labs/flow-updates/
+    type: docs
+verified: 2026-12-04
+offers:
+  - model: google/lyria-3.5
+    access:
+      - web
+      - mobile
+    official: true
+    url: https://www.flowmusic.app/
+    note: Flow Music uses Lyria for songs and edits.
+    source: https://www.flowmusic.app/

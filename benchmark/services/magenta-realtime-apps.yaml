@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: magenta-realtime-apps
+name: Magenta RealTime apps
+url: https://magenta.tensorflow.org/mrt2
+vendor: google
+kinds:
+  - official
+  - local
+app_type: instrument
+description: "Google Magenta’s live music models as instruments you play: a standalone Mac app and an Audio
+  Unit plugin for DAWs, steered by text, audio and MIDI as they generate."
+authors:
+  - name: magenta
+    url: https://github.com/magenta
+access:
+  - desktop
+  - plugin
+links:
+  - label: Source code
+    url: https://github.com/magenta/magenta-realtime
+    type: repo
+  - label: Releases
+    url: https://github.com/magenta/magenta-realtime/releases
+    type: download
+licence: Apache-2.0
+platforms:
+  - macos
+backends:
+  - mlx
+requirements: An Apple Silicon Mac; audio at 48 kHz.
+install: A download bundle from the MRT2 page; the app downloads its weights on first launch (about 2.5 GB, or
+  450 MB for the small model).
+release:
+  version: v3.0.0
+  date: 2026-12-08
+  url: https://github.com/magenta/magenta-realtime/releases/tag/v3.0.0
+note: Magenta RealTime 3 has its own apps; it is not a catalog model yet.
+verified: 2026-12-15
+offers:
+  - model: google/magenta-realtime-2
+    access:
+      - desktop
+      - plugin
+    official: true
+    source: https://github.com/magenta/magenta-realtime

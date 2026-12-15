@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: audio-studio-mcp
+name: Audio Studio MCP
+url: https://github.com/kanaworksai-hue/audio-studio-mcp
+kinds:
+  - local
+  - app
+app_type: utility
+description: "An MCP server that gives Claude Code, Cursor and other AI agents a local sound studio:
+  background music and sound effects with Stable Audio 3, and songs with vocals with YuE2, on your own Mac or
+  Windows PC."
+authors:
+  - name: kanaworksai-hue
+    url: https://github.com/kanaworksai-hue
+access:
+  - mcp
+  - cli
+links:
+  - label: Releases
+    url: https://github.com/kanaworksai-hue/audio-studio-mcp/releases
+    type: download
+licence: MIT
+platforms:
+  - macos
+  - windows
+backends:
+  - mlx
+  - metal
+  - cuda
+install: A setup command fetches the official Stable Audio 3 runtime and asks before downloading weights; YuE2
+  is an optional second setup.
+release:
+  version: v1.3.1
+  date: 2026-11-22
+  url: https://github.com/kanaworksai-hue/audio-studio-mcp/releases/tag/v1.3.1
+verified: 2026-12-15
+offers:
+  - model: stability/stable-audio-3-medium
+    access:
+      - mcp
+      - cli
+    source: https://github.com/kanaworksai-hue/audio-studio-mcp
+  - model: m-a-p/yue2
+    access:
+      - mcp
+      - cli
+    source: https://github.com/kanaworksai-hue/audio-studio-mcp

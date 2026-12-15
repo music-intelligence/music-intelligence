@@ -1,0 +1,14 @@
+{
+	"about": "Catalog entries that were apps or services rather than models, and where they went. Their old /models addresses redirect here.",
+	"models": {
+		"suno/studio-2.0": "/providers/suno",
+		"google/flow-music": "/providers/google-flow-music",
+		"mureka/mureka-co": "/apps/mureka-co",
+		"ace-studio/ace-studio-agent": "/apps/ace-studio-app",
+		"soundverse/agent-one": "/providers/soundverse",
+		"soundverse/ai-studio": "/providers/soundverse",
+		"mozart-ai/mozart-studio": "/providers/mozart-ai",
+		"mvsep/mvsep": "/providers/mvsep",
+		"rvc-project/rvc-webui": "/models/rvc-project/rvc"
+	}
+}

@@ -27,7 +27,7 @@ relations:
     model: soul-ai-lab/soulx-singer
     note: Fine-tuned from SoulX-Singer.
   - type: alternative-to
-    model: rvc-project/rvc-webui
+    model: rvc-project/rvc
 links:
   - label: Code
     url: https://github.com/Soul-AILab/SoulX-Singer

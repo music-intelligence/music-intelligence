@@ -76,7 +76,7 @@
 		{#if s.meta.app_type}
 			<div>
 				<dt>Type</dt>
-				<dd>{APP_TYPE[s.meta.app_type].label}{s.meta.kinds.includes('hybrid') ? ', hybrid' : ', fully local'}</dd>
+				<dd>{APP_TYPE[s.meta.app_type].label}{s.meta.kinds.includes('hybrid') ? ', hybrid' : s.meta.kinds.includes('local') ? ', fully local' : ''}</dd>
 			</div>
 		{/if}
 		{#if s.meta.built_on?.length}

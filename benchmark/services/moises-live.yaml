@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: moises-live
+name: Moises Live
+url: https://moises.ai/products/live/
+vendor: moises
+kinds:
+  - official
+  - local
+app_type: utility
+description: Moises’ desktop app that separates whatever your computer is playing into instruments and vocals
+  in real time, on the device.
+access:
+  - desktop
+platforms:
+  - macos
+  - windows
+note: Moises says it runs entirely on the device; on Windows it needs a Snapdragon X PC. To export stems,
+  Moises points to its main app.
+verified: 2026-12-15
+offers:
+  - model: moises/moises
+    access:
+      - desktop
+    official: true
+    status: advertised
+    note: Moises doesn’t say which of its separation models Live runs.
+    source: https://moises.ai/products/live/

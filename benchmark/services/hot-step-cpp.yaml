@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: hot-step-cpp
+name: HOT-Step CPP
+url: https://github.com/scragnog/HOT-Step-CPP
+kinds:
+  - local
+  - app
+app_type: studio
+built_on:
+  - acestep-cpp
+description: "A desktop studio for local music generation in a native C++/GGML engine, with five model
+  families in one sidebar: ACE-Step 1.5, MiniMax Music 3, YuE2, Stable Audio 3 and HeartMuLa. Covers, repaint,
+  a song and stem builder, a live performance mode, stem separation, audio-to-MIDI and style-adapter (LoRA)
+  training, all on your own GPU."
+authors:
+  - name: scragnog
+    url: https://github.com/scragnog
+access:
+  - desktop
+links:
+  - label: Releases
+    url: https://github.com/scragnog/HOT-Step-CPP/releases
+    type: download
+licence: MIT
+platforms:
+  - windows
+  - linux
+  - macos
+backends:
+  - cuda
+  - vulkan
+  - metal
+  - cpu
+install: "Portable builds from GitHub Releases (Windows: CUDA, Vulkan or CPU); a Model Manager downloads the
+  models on first launch."
+release:
+  version: v1.6.0
+  date: 2026-11-26
+  url: https://github.com/scragnog/HOT-Step-CPP/releases/tag/v1.6.0
+note: Built on acestep.cpp and minimaxmusic.cpp. It also runs Stable Audio 3 (sizes not listed), RoFormer and
+  MDX23C stem separation, and dettato transcription.
+verified: 2026-12-15
+offers:
+  - model: ace-studio/ace-step-1.5-turbo
+    access:
+      - desktop
+    status: advertised
+    note: Names ACE-Step 1.5 without saying which checkpoints it loads; Turbo is ACE-Step 1.5’s default.
+    source: https://github.com/scragnog/HOT-Step-CPP
+  - model: minimax/music3
+    access:
+      - desktop
+    source: https://github.com/scragnog/HOT-Step-CPP
+  - model: m-a-p/yue2
+    access:
+      - desktop
+    source: https://github.com/scragnog/HOT-Step-CPP
+  - model: ruach-studio/yue2-rs-ftw-4.6b
+    access:
+      - desktop
+    status: advertised
+    note: Its Model Manager offers YuE2-RS fine-tunes without naming which.
+    source: https://github.com/scragnog/HOT-Step-CPP
+  - model: heartmula/heartmula-oss-3b
+    access:
+      - desktop
+    status: advertised
+    note: Names HeartMuLa without a version.
+    source: https://github.com/scragnog/HOT-Step-CPP
+  - model: kyutai/muscriptor
+    access:
+      - desktop
+    source: https://github.com/scragnog/HOT-Step-CPP

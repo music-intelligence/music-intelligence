@@ -462,7 +462,7 @@ function target(b: Benchmark, briefId: string, system: string, experiment?: stri
 			const task = b.tasks.get(e.task)!;
 			const supplied: string[] = task.inputs?.supplied ?? [];
 			const cfg = b.systems.get(system)?.generate ? forTask(b.systems.get(system)!.generate, e.task) : undefined;
-			const needs = cfg ? placeholders([cfg.arguments, cfg.submit]).filter((k) => !['id', 'instrumental', ...expand(supplied)].includes(k)) : [];
+			const needs = cfg ? placeholders([cfg.arguments, cfg.submit]).filter((k) => !['id', 'instrumental', 'duration_s', 'max_duration_s', ...expand(supplied)].includes(k)) : [];
 			return `  ${e.id} (${task.title}, systems get: ${supplied.join(' + ')}): ${
 				needs.length
 					? `${system} needs ${needs.join(', ')}, which this task does not supply, so it cannot do ${task.title.toLowerCase()} on its own`

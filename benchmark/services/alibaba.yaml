@@ -3,6 +3,7 @@
 # (from each model's access and sources in benchmark/models/alibaba).
 id: alibaba
 name: Alibaba
+logo: alibaba.png
 url: https://www.alibabacloud.com/
 vendor: alibaba
 kinds:

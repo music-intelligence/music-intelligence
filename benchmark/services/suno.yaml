@@ -16,10 +16,21 @@ links:
   - label: Suno MCP
     url: https://suno.com/mcp
     type: docs
+  - label: Studio 2.0 announcement
+    url: https://suno.com/blog/studio-2
+    type: docs
+  - label: Studio documentation
+    url: https://help.suno.com/en/articles/13670529
+    type: docs
+  - label: Plans
+    url: https://suno.com/pricing
+    type: pricing
 note: >-
-  Suno’s MCP server (beta, api.suno.com/mcp) is open on every plan: you sign in with your Suno account, and songs
-  use your plan’s credits. Suno has no public developer API with its own sign-up, so third-party “Suno APIs” are
-  shown as advertised. MIB generates Suno’s songs through its MCP.
+  Suno’s MCP server (beta, api.suno.com/mcp) is open on every plan: you sign in with your Suno account, and
+  songs use your plan’s credits. Suno has no public developer API with its own sign-up, so third-party “Suno
+  APIs” are shown as advertised. MIB generates Suno’s songs through its MCP. Suno Studio 2.0, its multitrack
+  production app in the browser (Premier and Platinum plans), adds an arrangement timeline, mixer automation,
+  effects, MIDI and stem separation; Suno documents v6 as powering its creation and editing workflows.
 verified: 2026-12-15
 offers:
   - model: suno/v6-mini

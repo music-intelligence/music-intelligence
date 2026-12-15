@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# AIVA, the product its maker ships aiva/aiva in (it was a catalog entry of kind app).
+id: aiva
+name: AIVA
+url: https://www.aiva.ai/
+vendor: aiva
+kinds:
+  - official
+description: An AI composition app that writes pieces in many styles; they can be edited in its editor and
+  exported as MIDI or audio.
+access:
+  - web
+  - desktop
+pricing:
+  free: true
+  summary: Free plan available. Annual Standard is €11/month and annual Pro is €33/month, plus VAT.
+  source: https://www.aiva.ai/
+  as_of: 2026-12-04
+links:
+  - label: Output formats and plan comparison
+    url: https://www.aiva.ai/
+    type: pricing
+verified: 2026-12-04
+offers:
+  - model: aiva/aiva
+    access:
+      - web
+      - desktop
+    official: true
+    url: https://www.aiva.ai/
+    source: https://www.aiva.ai/

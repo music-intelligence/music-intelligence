@@ -48,7 +48,7 @@ func TestCatalog(t *testing.T) {
 		t.Fatalf("catalog lists %d of %d models", len(body.Entries), models)
 	}
 	for _, e := range body.Entries {
-		if !slices.Contains([]string{"model", "app", "plugin", "library"}, e.Kind) ||
+		if !slices.Contains([]string{"model", "library"}, e.Kind) ||
 			!slices.Contains([]string{"available", "preview", "announced", "research", "discontinued"}, e.Status) {
 			t.Errorf("%s: kind %q, status %q", e.ID, e.Kind, e.Status)
 		}

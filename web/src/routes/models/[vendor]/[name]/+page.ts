@@ -12,6 +12,7 @@ import {
 	type System,
 	type Vendor
 } from '#lib/api.ts';
+import moved from '#lib/config/moved.json';
 
 const NO_REGISTRY: CapabilityRegistry = { groups: [], features: [], specs: [] };
 
@@ -36,6 +37,9 @@ export async function load({ fetch, params, parent }) {
 		return { ...res, allFamilies, siblings, registry, catalog };
 	} catch (e) {
 		if (!(e instanceof ApiError && e.status === 404)) throw e;
+		// An app or service that used to be a catalog entry: on to its page under Providers or Apps.
+		const to = (moved.models as Record<string, string>)[`${params.vendor}/${params.name}`];
+		if (to) redirect(308, to);
 		// A model folded into another (a hosted API merged into its model's entry)
 		// keeps its id as a system: send its old address on to the model it is now part of.
 		const sys = await api<{ system: System }>(`/systems/${params.vendor}/${params.name}`, {}, fetch).catch(() => null);

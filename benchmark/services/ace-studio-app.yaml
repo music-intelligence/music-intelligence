@@ -32,6 +32,9 @@ links:
   - label: Blog
     url: https://acestudio.ai/blog/
     type: other
+  - label: Installation and CLI/MCP setup
+    url: https://github.com/BeatMagic/acestudio_agent_plugin
+    type: repo
 platforms:
   - windows
   - macos
@@ -40,19 +43,12 @@ release:
   version: 2.1.1
   url: https://acestudio.ai/download/
 note: ACE Studio recommends always using it with an active internet connection. The ACE Music and ACE-Step
-  models are under the ACE Studio provider, not in this app.
+  models are under the ACE Studio provider, not in this app. ACE Studio agent skills (MIT, on GitHub) let AI
+  coding assistants drive the app over MCP.
 verified: 2026-12-15
 offers:
   - model: ace-studio/ace-studio
     access:
       - desktop
     official: true
-    source: https://acestudio.ai/
-  - model: ace-studio/ace-studio-agent
-    access:
-      - mcp
-      - cli
-    official: true
-    status: advertised
-    note: The site names MCP and CLI access without details.
     source: https://acestudio.ai/

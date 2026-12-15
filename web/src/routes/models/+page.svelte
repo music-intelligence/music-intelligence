@@ -17,7 +17,7 @@
 	const families = $derived<Family[]>(data.families);
 	const byCode = $derived(new Map(families.map((f) => [f.code, f])));
 
-	const KINDS: Record<CatalogKind, string> = { model: 'Model', app: 'App', plugin: 'Plugin', library: 'Library' };
+	const KINDS: Record<CatalogKind, string> = { model: 'Model', library: 'Library' };
 	const STATUS: Record<CatalogStatus, string> = STATUS_LABEL;
 	/** Entries picked for the compare page, up to four. */
 	let picked = $state<string[]>([]);

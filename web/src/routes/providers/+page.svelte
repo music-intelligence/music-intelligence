@@ -6,12 +6,13 @@
 	// doesn't list is "not listed", never "unavailable": MIB only records what it
 	// has checked.
 	import Seo from '#lib/components/Seo.svelte';
+	import ViewSwitch, { type ListView } from '#lib/components/ViewSwitch.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import OfferGrid from '#lib/components/OfferGrid.svelte';
 	import ServiceTabs from '#lib/components/ServiceTabs.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, serviceHref, type Service, type ServiceKind, type ServiceOffer } from '#lib/api.ts';
+	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceShort, priceText, serviceHref, type Service, type ServiceAccess, type ServiceKind, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
@@ -23,11 +24,23 @@
 	let kind = $state<ServiceKind | 'all'>('all');
 	let model = $state('');
 	let q = $state('');
+	// How you reach it (API, Web, MCP…): each one picked narrows the list to providers offering all of them.
+	let ways = $state<ServiceAccess[]>([]);
+	const toggleWay = (a: ServiceAccess) => (ways = ways.includes(a) ? ways.filter((x) => x !== a) : [...ways, a]);
+	const hasWays = (s: Service, need: ServiceAccess[]) => need.every((a) => s.meta.access?.includes(a));
 	const level = (o: ServiceOffer) => offerLevel(o.meta, o.testedBy);
 
 	const live = (o: ServiceOffer) => o.meta.status !== 'removed';
 	const count = (s: Service) => s.offers.filter(live).length;
 	const kindCount = (k: ServiceKind | 'all') => providers.filter((s) => k === 'all' || s.meta.kinds.includes(k)).length;
+	// The ways some provider offers, most common first; counts follow the kind filter and the other picked ways.
+	const WAYS = $derived.by(() => {
+		const n = new Map<ServiceAccess, number>();
+		for (const s of providers) for (const a of s.meta.access ?? []) n.set(a, (n.get(a) ?? 0) + 1);
+		return [...n.keys()].sort((a, b) => n.get(b)! - n.get(a)!);
+	});
+	const wayCount = (a: ServiceAccess) =>
+		providers.filter((s) => (kind === 'all' || s.meta.kinds.includes(kind)) && hasWays(s, ways.includes(a) ? ways : [...ways, a])).length;
 	const official = $derived(providers.filter((s) => s.meta.kinds.includes('official')));
 
 	// Every model offered somewhere, for the model filter.
@@ -41,6 +54,7 @@
 	const shown = $derived(
 		providers
 			.filter((s) => kind === 'all' || s.meta.kinds.includes(kind))
+			.filter((s) => hasWays(s, ways))
 			.filter((s) => !model || s.offers.some((o) => o.model === model && live(o)))
 			.filter((s) => {
 				const t = q.trim().toLowerCase();
@@ -56,6 +70,59 @@
 			.filter((s) => !s.meta.kinds.includes('official') && s.offers.length && (kind === 'all' || kind === 'official' || s.meta.kinds.includes(kind)))
 			.sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name))
 	);
+
+	let layout = $state<ListView>('table');
+
+	/** A provider's cheapest dollar price, preferring per-song and per-generation prices (comparable), then any. */
+	function cheapest(s: Service) {
+		const ps = s.offers.filter((o) => live(o) && o.meta.price?.currency === 'USD').map((o) => o.meta.price!);
+		const whole = ps.filter((p) => p.per === 'song' || p.per === 'generation' || p.per === 'run');
+		const pool = whole.length ? whole : ps;
+		return pool.length ? pool.reduce((a, b) => (b.amount < a.amount ? b : a)) : null;
+	}
+	const testedCount = (s: Service) => s.offers.filter((o) => level(o) === 'tested').length;
+	/**
+	 * The makers whose models it offers, for the table's logo stack: by their best-rated
+	 * model it offers (best across benchmarks, as on Models), then makers with no rated
+	 * model by how many of their models it offers.
+	 */
+	const makers = (s: Service) => {
+		const m = new Map<string, { o: ServiceOffer; best: number; n: number }>();
+		for (const o of s.offers.filter(live)) {
+			const r = data.best[o.model] ?? -Infinity;
+			const x = m.get(o.vendor);
+			if (!x) m.set(o.vendor, { o, best: r, n: 1 });
+			else {
+				x.n++;
+				x.best = Math.max(x.best, r);
+			}
+		}
+		return [...m.values()].sort((a, b) => b.best - a.best || b.n - a.n || a.o.vendorName.localeCompare(b.o.vendorName)).map((x) => x.o);
+	};
+
+	type SortKey = 'name' | 'models' | 'price' | 'checked';
+	let sortKey = $state<SortKey | null>(null);
+	let sortDir = $state<1 | -1>(1);
+	const sortBy = (k: SortKey) => {
+		if (sortKey === k) sortDir = sortDir === 1 ? -1 : 1;
+		else {
+			sortKey = k;
+			sortDir = k === 'models' || k === 'checked' ? -1 : 1;
+		}
+	};
+	const tableRows = $derived.by(() => {
+		if (!sortKey) return shown;
+		const k = sortKey;
+		const val = (s: Service): number | string =>
+			k === 'name' ? s.name.toLowerCase() : k === 'models' ? count(s) : k === 'checked' ? s.meta.verified : (cheapest(s)?.amount ?? Infinity);
+		return [...shown].sort((a, b) => {
+			const x = val(a),
+				y = val(b);
+			if (k === 'price' && (x === Infinity || y === Infinity)) return x === y ? 0 : x === Infinity ? 1 : -1;
+			return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
+		});
+	});
+	const aria = (k: SortKey) => (sortKey === k ? (sortDir === 1 ? 'ascending' : 'descending') : 'none');
 
 	const host = (url: string) => {
 		try {
@@ -78,14 +145,26 @@
 	</p>
 
 	<div class="filters">
-		<div class="kinds" role="group" aria-label="Kind of service">
-			{#each KINDS as k (k)}
-				<button type="button" class="kind" aria-pressed={kind === k} onclick={() => (kind = k)}
-					>{k === 'all' ? 'All' : SERVICE_KIND[k].label} <span class="n mono">{kindCount(k)}</span></button
-				>
-			{/each}
+		<div class="left">
+			<div class="kinds" role="group" aria-label="Kind of service">
+				{#each KINDS as k (k)}
+					<button type="button" class="kind" aria-pressed={kind === k} onclick={() => (kind = k)}
+						>{k === 'all' ? 'All' : SERVICE_KIND[k].label} <span class="n mono">{kindCount(k)}</span></button
+					>
+				{/each}
+			</div>
+			<div class="kinds ways" role="group" aria-label="How you use it">
+				<span class="lab mono">Use via</span>
+				{#each WAYS as a (a)}
+					<button type="button" class="kind sm" aria-pressed={ways.includes(a)} disabled={!ways.includes(a) && !wayCount(a)} onclick={() => toggleWay(a)}
+						>{SERVICE_ACCESS[a]} <span class="n mono">{wayCount(a)}</span></button
+					>
+				{/each}
+				{#if ways.length}<button type="button" class="clear small" onclick={() => (ways = [])}>Clear</button>{/if}
+			</div>
 		</div>
 		<div class="right">
+			<ViewSwitch bind:value={layout} key="mib.providers.view" label="Show providers as" />
 			<Select label="Offers" value={model} options={modelOptions} onchange={(v) => (model = v)} />
 			<label class="search">
 				<span class="visually-hidden">Search providers and models</span>
@@ -94,6 +173,50 @@
 		</div>
 	</div>
 
+	{#if layout === 'table'}
+		<div class="table-wrap tscroll">
+			<table class="dtable">
+				<thead>
+					<tr>
+						<th scope="col" aria-sort={aria('name')}><button type="button" onclick={() => sortBy('name')}>Provider</button></th>
+						<th scope="col">Kind</th>
+						<th scope="col" class="num" aria-sort={aria('models')}><button type="button" onclick={() => sortBy('models')}>Models</button></th>
+						<th scope="col">Makers</th>
+						<th scope="col">Access</th>
+						<th scope="col" class="num" aria-sort={aria('price')}
+							><button type="button" title="Its cheapest dollar price for one song, generation or run, when it states one" onclick={() => sortBy('price')}>From</button></th
+						>
+						<th scope="col">Free</th>
+						<th scope="col" class="num"><Tip text="Offers MIB generates through, for its own benchmark entries">Tested</Tip></th>
+						<th scope="col" aria-sort={aria('checked')}><button type="button" onclick={() => sortBy('checked')}>Checked</button></th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each tableRows as s (s.id)}
+						{@const low = cheapest(s)}
+						{@const mk = makers(s)}
+						<tr class:hl={!!model && s.offers.some((o) => o.model === model)}>
+							<th scope="row"><a class="tname" href={serviceHref(s)}><MakerLogo logo={s.logo} name={s.name} size={22} /><span>{s.name}</span></a></th>
+							<td class="small wrap">{s.meta.kinds.map((k) => SERVICE_KIND[k].label).join(', ')}</td>
+							<td class="num mono">{count(s)}</td>
+							<td>
+								<Tip text={mk.map((o) => o.vendorName).join(', ') || 'None in the catalog yet'}
+									><span class="stack">{#each mk.slice(0, 5) as o (o.vendor)}<MakerLogo logo={o.logo} name={o.vendorName} size={18} />{/each}{#if mk.length > 5}<span class="more mono">+{mk.length - 5}</span>{/if}</span></Tip
+								>
+							</td>
+							<td class="small">{(s.meta.access ?? []).map((a) => SERVICE_ACCESS[a]).join(', ')}</td>
+							<td class="num mono small">{#if low}<Tip text={priceText(low)}>{priceShort(low)}</Tip>{:else}<span class="muted">—</span>{/if}</td>
+							<td class="small">{#if s.meta.pricing?.free}Yes{:else}<span class="muted">—</span>{/if}</td>
+							<td class="num mono">{#if testedCount(s)}<span class="ok">{testedCount(s)}</span>{:else}<span class="muted">—</span>{/if}</td>
+							<td class="small muted">{when(s.meta.verified)}</td>
+						</tr>
+					{:else}
+						<tr><td colspan="9" class="empty muted">No provider matches.</td></tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	{:else}
 	<ul class="services">
 		{#each shown as s (s.id)}
 			{@const offers = s.offers.filter(live)}
@@ -133,6 +256,7 @@
 			<li class="empty muted">No provider matches.</li>
 		{/each}
 	</ul>
+	{/if}
 
 	<section class="grid-sec" aria-labelledby="grid-title">
 		<h2 id="grid-title">Which provider offers which model</h2>
@@ -183,6 +307,38 @@
 		border-color: var(--ink);
 		color: var(--bg);
 	}
+	.left {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.ways {
+		align-items: center;
+	}
+	.ways .lab {
+		margin-right: 4px;
+		font-size: 0.7rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--muted);
+	}
+	.kind:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+	.kind.sm {
+		padding: 3px 10px;
+		font-size: 0.82rem;
+	}
+	.clear {
+		border: 0;
+		background: none;
+		color: var(--muted);
+		text-decoration: underline;
+		cursor: pointer;
+		font: inherit;
+		font-size: 0.82rem;
+	}
 	.kind .n {
 		opacity: 0.6;
 		font-size: 0.78rem;
@@ -204,6 +360,37 @@
 		margin: 0;
 		padding: 0 12px;
 		font-size: 0.9rem;
+	}
+	.tscroll {
+		margin-top: 20px;
+	}
+	.dtable td.wrap {
+		white-space: normal;
+		min-width: 100px;
+	}
+	.tname {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.tname:hover span {
+		text-decoration: underline;
+	}
+	.stack {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+	}
+	.stack .more {
+		margin-left: 3px;
+		font-size: 0.72rem;
+		color: var(--muted);
+	}
+	.ok {
+		color: var(--signal-ink, var(--signal));
+		font-weight: 600;
 	}
 	.services {
 		list-style: none;

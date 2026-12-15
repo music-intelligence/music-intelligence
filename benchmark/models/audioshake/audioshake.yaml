@@ -4,13 +4,11 @@ vendor: audioshake
 name: AudioShake
 weights: closed
 capabilities: [ F5, F8 ]
-kind: app
 url: https://www.audioshake.ai
 description: >-
-  Stem separation for music, film and TV: vocals (lead and backing), drums and a six-part drum kit,
-  bass, guitars, piano, keys, strings and wind, plus dialogue and effects, single speakers, and
-  lyric transcription with word timings. Through a web studio, an API and an SDK that runs on the
-  device.
+  Stem separation for music, film and TV: vocals (lead and backing), drums and a six-part drum kit, bass,
+  guitars, piano, keys, strings and wind, plus dialogue and effects, single speakers, and lyric transcription
+  with word timings. Through a web studio, an API and an SDK that runs on the device.
 access: [ web, api ]
 features:
   source-separation:

@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../../packages/schemas/service.json
 id: tencent-tokenhub
 name: Tencent Cloud TokenHub
+logo: tencent.png
 url: https://cloud.tencent.com/document/product/1823
 kinds:
   - platform

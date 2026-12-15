@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# Kits AI, the product its maker ships kits-ai/kits-ai in (it was a catalog entry of kind app).
+id: kits-ai
+name: Kits AI
+url: https://www.kits.ai/
+vendor: kits-ai
+kinds:
+  - official
+description: Vocal production tools for converting singing to another voice, training custom voices,
+  generating harmonies and isolating stems. The service has a desktop app as well as a browser interface.
+access:
+  - web
+  - desktop
+note: Kits AI doesn’t say whether its desktop app converts on your machine or in its cloud.
+verified: 2026-12-04
+offers:
+  - model: kits-ai/kits-ai
+    access:
+      - web
+      - desktop
+    official: true
+    url: https://www.kits.ai/
+    source: https://www.kits.ai/

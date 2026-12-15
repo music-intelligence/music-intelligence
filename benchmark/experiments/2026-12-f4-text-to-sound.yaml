@@ -3,7 +3,6 @@
 # (sounds@v1): every system is told each brief's length. Opened on 15 December
 # 2026 with the two systems whose takes were made, both on the Mac mini through
 # audio.cpp. More join as their takes are made:
-#   elevenlabs/sound-effects-v3            official API: credits per take, no adapter yet
 #   openmoss/moss-soundeffect-v2.0-bf16    audio.cpp: works, about 7 min per take
 #   stability/stable-audio-open-1.0        stable-audio-tools: no adapter yet
 #   meta/audiogen-medium                   AudioCraft: the floor, no adapter yet
@@ -14,6 +13,7 @@ status: active
 systems:
   - stability/stable-audio-3-small-sfx-f16  # local, audio.cpp (Metal), F16 GGUF
   - royalcities/foundation-1-f16            # local, audio.cpp (Metal), MIB's F16 GGUF
+  - elevenlabs/sound-effects-v3             # ElevenLabs' hosted MCP server, credits per take
 outputs_per_brief: 2       # two takes, one run each
 selection: all
 seed: 20261208

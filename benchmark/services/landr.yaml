@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# LANDR, the product its maker ships landr/mastering in (it was a catalog entry of kind app).
+id: landr
+name: LANDR
+url: https://www.landr.com/online-audio-mastering
+vendor: landr
+kinds:
+  - official
+description: AI mastering for tracks and albums, with intensity and loudness choices and an option to master
+  against a reference track. The web service exports MP3, 16-bit WAV and 24-bit WAV.
+access:
+  - web
+  - mobile
+  - plugin
+pricing:
+  free: true
+  summary: Free mastering previews. Download with a subscription or a US$10 single-track purchase.
+  source: https://www.landr.com/online-audio-mastering
+  as_of: 2026-12-04
+links:
+  - label: Mastering formats and pricing
+    url: https://www.landr.com/online-audio-mastering
+    type: docs
+verified: 2026-12-04
+offers:
+  - model: landr/mastering
+    access:
+      - web
+      - mobile
+      - plugin
+    official: true
+    url: https://www.landr.com/online-audio-mastering
+    source: https://www.landr.com/online-audio-mastering

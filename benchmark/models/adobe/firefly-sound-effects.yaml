@@ -5,11 +5,9 @@ name: Firefly Generate Sound Effects
 weights: closed
 capabilities:
   - F4
-kind: app
 url: https://www.adobe.com/products/firefly/features/sound-effect-generator.html
-description: "Adobe Firefly's sound-effect generator: a text prompt, optionally with a recorded
-  voice imitation that sets the timing and intensity. Four variations per generation, up to 30
-  seconds each."
+description: "Adobe Firefly's sound-effect generator: a text prompt, optionally with a recorded voice
+  imitation that sets the timing and intensity. Four variations per generation, up to 30 seconds each."
 access:
   - web
 links:

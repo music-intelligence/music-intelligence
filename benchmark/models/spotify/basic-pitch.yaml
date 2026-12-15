@@ -4,12 +4,11 @@ vendor: spotify
 name: Basic Pitch
 weights: open
 capabilities: [ F8 ]
-kind: library
 url: https://github.com/spotify/basic-pitch
 licence: Apache-2.0
 description: >-
-  A lightweight model that transcribes a recording of one instrument or voice, chords included, into
-  MIDI notes with pitch bends.
+  A lightweight model that transcribes a recording of one instrument or voice, chords included, into MIDI
+  notes with pitch bends.
 access: [ weights, source ]
 features:
   music-transcription:

@@ -46,12 +46,10 @@
     "kind": {
       "enum": [
         "model",
-        "app",
-        "plugin",
         "library"
       ],
       "default": "model",
-      "description": "model: a model, used through its weights or an API; app: an app or web service for people; plugin: a plugin or DAW tool; library: a library, SDK or toolkit."
+      "description": "model: a model, used through its weights, an API or the product it ships in; library: a library, SDK or toolkit. Apps, plugins and services that use models are not catalog entries: they go in benchmark/services (Providers and Apps), offering the models they run."
     },
     "status": {
       "enum": [

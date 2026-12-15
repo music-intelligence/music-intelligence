@@ -228,7 +228,9 @@ class Loader {
 			if (shots.filter((sh) => sh.featured).length > 1) err(`${sv._path}: only one screenshot can be featured`);
 			for (const b of (sv.built_on ?? []) as string[]) if (!b2.has(b) || b === sv.id) err(`${sv._path}: built_on names unknown service ${b}`);
 			const k = sv.kinds as string[];
-			if ((k.includes('local') || k.includes('hybrid')) && !sv.app_type) err(`${sv._path}: local and hybrid software needs an app_type`);
+			const where = ['local', 'hybrid', 'installed'].filter((x) => k.includes(x));
+			if (where.length && !sv.app_type) err(`${sv._path}: installed software (local, hybrid or installed) needs an app_type`);
+			if (where.length > 1) err(`${sv._path}: use one of local, hybrid and installed`);
 		}
 		for (const m of b.models.values()) {
 			if (!b.vendors.has(m.vendor)) err(`${m._path}: unknown vendor ${m.vendor} (add benchmark/vendors/${m.vendor}.yaml)`);

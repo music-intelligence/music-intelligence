@@ -5,11 +5,10 @@ name: DDSP
 weights: open
 capabilities:
   - F4
-kind: library
 url: https://github.com/magenta/ddsp
 licence: Apache-2.0
-description: "Differentiable digital signal processing from Magenta: oscillators, filters and reverb
-  as trainable layers, for controllable neural instruments that follow pitch and loudness."
+description: "Differentiable digital signal processing from Magenta: oscillators, filters and reverb as
+  trainable layers, for controllable neural instruments that follow pitch and loudness."
 access:
   - source
 links:

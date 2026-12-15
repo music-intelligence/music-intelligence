@@ -351,6 +351,68 @@ th.num {
 	font-variant-numeric: tabular-nums;
 }
 
+/* A compact data table: one line a row, sortable headers (buttons inside th). */
+.dtable {
+	font-size: 0.88rem;
+}
+.dtable th,
+.dtable td {
+	padding: 7px 12px;
+	white-space: nowrap;
+	vertical-align: middle;
+}
+.dtable thead th {
+	background: color-mix(in srgb, var(--ink) 3%, var(--surface));
+}
+.dtable thead button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	cursor: pointer;
+}
+.dtable thead button:hover {
+	color: var(--ink);
+}
+.dtable th[aria-sort='ascending'] button::after {
+	content: ' ↑';
+}
+.dtable th[aria-sort='descending'] button::after {
+	content: ' ↓';
+}
+.dtable tbody th {
+	font-family: inherit;
+	font-size: 0.9rem;
+	font-weight: 400;
+	text-transform: none;
+	letter-spacing: normal;
+	color: var(--ink);
+}
+.dtable tbody tr:last-child > * {
+	border-bottom: 0;
+}
+.dtable tbody tr:hover > * {
+	background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.dtable tbody tr.hl > * {
+	background: color-mix(in srgb, var(--signal) 8%, transparent);
+}
+.dtable tbody th.dgroup {
+	padding-top: 14px;
+	font-family: var(--font-mono);
+	font-size: 0.7rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--muted);
+	background: color-mix(in srgb, var(--ink) 2%, var(--surface));
+}
+.dtable tbody tr:has(> th.dgroup):hover > * {
+	background: color-mix(in srgb, var(--ink) 2%, var(--surface));
+}
+
 .notice {
 	border: 1px solid var(--line);
 	border-left: 3px solid var(--c, var(--signal));

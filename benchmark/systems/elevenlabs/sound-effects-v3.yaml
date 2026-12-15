@@ -5,15 +5,35 @@ model: elevenlabs/sound-effects-v3
 provider: ElevenLabs
 weights: closed
 url: https://elevenlabs.io/sound-effects
-access: official API
+access: official hosted MCP server and API
+service: elevenlabs
 description: >-
-  ElevenLabs Sound Effects v3 (eleven_text_to_sound_v3) through its official API, told each brief's length
-  (duration_seconds) and asked for lossless output where it offers it. No
-  adapter yet, and each take costs credits: it runs once the cost is agreed.
+  ElevenLabs Sound Effects v3 (eleven_text_to_sound_v3) through ElevenLabs' hosted
+  MCP server, as an sfx node on a flow, told each brief's length (duration_seconds)
+  with the default prompt influence and no loop.
 duration: requested        # it can choose a length, but every system here is told the brief's
 configurations:
   - id: default
     description: Default prompt influence, no loop mode, length from the brief; record the exact model version at generation time.
 output_policy:
   policy: all
+# Same hosted MCP server and sign-in as Eleven Music (./mib systems login
+# elevenlabs/sound-effects-v3). Each take adds an sfx node (a new flow per take,
+# labelled with the brief), runs it once and polls the run; the signed download
+# link expires after about two hours and is fetched straight away.
+generate:
+  kind: mcp
+  server:
+    url: https://api.elevenlabs.io/v1/mcp
+    auth: oauth
+    client_metadata_url: https://spec.musicintelligence.xyz/oauth/mib-cli.json   # ElevenLabs has no dynamic registration
+  model_version: eleven_text_to_sound_v3
+  tool: creative_add_flow_node
+  arguments: { node_type: sfx, model_id: eleven_text_to_sound_v3, label: "mib {{experiment}} {{id}} t{{take}}", prompt: "{{prompt}}", model_parameters: { duration_seconds: "{{duration_s}}", prompt_influence: 0.3, loop: false } }
+  then:
+    # One generation: the node type's default is 4 variations, each charged.
+    - { tool: creative_run_flow_nodes, arguments: { flow_id: "{{result.flow_id}}", node_ids: ["{{result.node_ids.0}}"], generations_count: 1 } }
+  poll: { tool: creative_get_flow_run_status, arguments: { flow_id: "{{steps.0.flow_id}}", session_ids: "{{result.session_ids}}" }, status: all_completed, ready: "true", failed_when: has_failures, interval_s: 5, timeout_s: 600 }
+  download: { each: "result.generations[]", url: content_url }
+  timeout_s: 120
 verified: false

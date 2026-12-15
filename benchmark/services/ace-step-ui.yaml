@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: ace-step-ui
+name: ACE-Step UI
+url: https://github.com/fspecii/ace-step-ui
+kinds:
+  - local
+  - app
+app_type: studio
+description: "A Suno-style local interface for ACE-Step 1.5: a song library and player, stem extraction with
+  Demucs, an audio editor and a music-video maker. It talks to ACE-Step’s own API, installed beside it."
+authors:
+  - name: fspecii
+    url: https://github.com/fspecii
+access:
+  - web
+platforms:
+  - windows
+  - macos
+  - linux
+backends:
+  - cuda
+install: "From source: it starts ACE-Step’s API, its backend and its frontend together."
+note: Its repository has no licence file.
+verified: 2026-12-15
+offers:
+  - model: ace-studio/ace-step-1.5-turbo
+    access:
+      - web
+    status: advertised
+    note: Names ACE-Step 1.5 without saying which checkpoints it loads; Turbo is ACE-Step 1.5’s default.
+    source: https://github.com/fspecii/ace-step-ui
+  - model: meta/demucs
+    access:
+      - web
+    source: https://github.com/fspecii/ace-step-ui

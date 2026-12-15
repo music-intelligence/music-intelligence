@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../../packages/schemas/service.json
 id: kie
 name: Kie.ai
+logo: kie.png
 url: https://kie.ai/
 kinds:
   - aggregator

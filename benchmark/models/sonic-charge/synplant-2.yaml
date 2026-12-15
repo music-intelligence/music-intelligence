@@ -5,11 +5,10 @@ name: Synplant 2
 weights: closed
 capabilities:
   - F4
-kind: plugin
 url: https://soniccharge.com/synplant
-description: A synthesizer whose patches are grown and mutated rather than programmed. Genopatch
-  makes a patch from an audio sample, and the free PhenoType extension (June 2026) makes one from a
-  short text description, locally. Every result is an editable Synplant patch, not audio.
+description: A synthesizer whose patches are grown and mutated rather than programmed. Genopatch makes a patch
+  from an audio sample, and the free PhenoType extension (June 2026) makes one from a short text description,
+  locally. Every result is an editable Synplant patch, not audio.
 access:
   - plugin
 links:

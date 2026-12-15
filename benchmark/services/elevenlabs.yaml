@@ -36,3 +36,11 @@ offers:
     official: true
     url: https://elevenlabs.io/sound-effects
     source: https://elevenlabs.io/sound-effects
+  - model: elevenlabs/sound-effects-v3
+    access:
+      - web
+      - api
+      - mcp
+    official: true
+    url: https://elevenlabs.io/sound-effects
+    source: https://elevenlabs.io/blog/sfx-v3-for-developers

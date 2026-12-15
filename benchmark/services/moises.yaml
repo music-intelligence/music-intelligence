@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# Moises, the product its maker ships moises/moises in (it was a catalog entry of kind app).
+id: moises
+name: Moises
+url: https://moises.ai
+vendor: moises
+kinds:
+  - official
+description: A practice and production app with stem separation, chord and key detection, and tempo or pitch
+  changes for playback.
+access:
+  - web
+  - desktop
+  - mobile
+links:
+  - label: Feature guide
+    url: https://moises.ai/features/
+    type: docs
+verified: 2026-12-04
+offers:
+  - model: moises/moises
+    access:
+      - web
+      - desktop
+      - mobile
+    official: true
+    url: https://moises.ai
+    source: https://moises.ai

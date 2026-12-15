@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: sonora-studio
+name: Sonora Studio
+url: https://github.com/barbarabax/sonora-studio
+kinds:
+  - local
+  - app
+app_type: studio
+built_on:
+  - comfyui
+description: "A local-first music workspace: ACE-Step 1.5 songs through ComfyUI, and YuE2 songs that write an
+  editable melody and chords first and then sing them, with remix, edit and a song library."
+authors:
+  - name: barbarabax
+    url: https://github.com/barbarabax
+access:
+  - desktop
+links:
+  - label: Releases
+    url: https://github.com/barbarabax/sonora-studio/releases
+    type: download
+licence: MIT
+platforms:
+  - windows
+  - linux
+backends:
+  - cuda
+install: A portable Windows download; ACE-Step runs in your own ComfyUI (or on a rented RunPod or Vast.ai
+  machine), YuE2 in the yue2.cpp engine.
+release:
+  version: v1.1.3
+  date: 2026-11-03
+  url: https://github.com/barbarabax/sonora-studio/releases/tag/v1.1.3
+note: ACE-Step can run on your PC or on a rented cloud GPU; YuE2 runs on your PC.
+verified: 2026-12-15
+offers:
+  - model: ace-studio/ace-step-1.5-xl-turbo
+    access:
+      - desktop
+    source: https://github.com/barbarabax/sonora-studio
+  - model: m-a-p/yue2
+    access:
+      - desktop
+    source: https://github.com/barbarabax/sonora-studio
+  - model: m-a-p/sheetsage2
+    access:
+      - desktop
+    note: For the Reference mode, which transcribes a song for YuE2 to sing again.
+    source: https://github.com/barbarabax/sonora-studio

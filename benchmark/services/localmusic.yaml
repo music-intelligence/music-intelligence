@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: localmusic
+name: LocalMusic AI
+url: https://fspecii.github.io/LocalMusicAI/
+kinds:
+  - local
+  - app
+app_type: studio
+description: A Mac app that generates songs on the device with ACE-Step through Apple’s MLX. After the model
+  (about 4 GB) downloads on first use, it works offline; an optional cloud mode also exists.
+authors:
+  - name: fspecii
+    url: https://github.com/fspecii
+access:
+  - desktop
+links:
+  - label: Support
+    url: https://fspecii.github.io/LocalMusicAI/support.html
+    type: docs
+platforms:
+  - macos
+backends:
+  - mlx
+verified: 2026-12-15
+offers:
+  - model: ace-studio/ace-step-1.5-turbo
+    access:
+      - desktop
+    status: advertised
+    note: Says ACE-Step without a version or checkpoint.
+    source: https://fspecii.github.io/LocalMusicAI/

@@ -3,14 +3,13 @@ id: yamaha/vocaloid6
 vendor: yamaha
 name: VOCALOID6
 series: VOCALOID
-kind: app
 weights: closed
 capabilities:
   - F3
 released: "2022-10-13" # Yamaha release announcement
 url: https://www.vocaloid.com/en/
-description: Yamaha’s score-to-singing editor with VOCALOID:AI voicebanks, expressive controls and
-  VOCALO CHANGER, which converts a recorded performance to one of the supported AI voices.
+description: Yamaha’s score-to-singing editor with VOCALOID:AI voicebanks, expressive controls and VOCALO
+  CHANGER, which converts a recorded performance to one of the supported AI voices.
 access:
   - desktop
   - plugin

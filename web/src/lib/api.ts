@@ -280,7 +280,7 @@ export interface EarnedAchievement extends Achievement {
 	earnedAt: string;
 }
 
-export type CatalogKind = 'model' | 'app' | 'plugin' | 'library';
+export type CatalogKind = 'model' | 'library';
 export type CatalogStatus = 'available' | 'preview' | 'announced' | 'research' | 'discontinued';
 
 /** How a licence answers one use: allowed, with conditions, ask the maker, not allowed, or unclear. */
@@ -1253,8 +1253,8 @@ export const seriesSlug = (name: string) =>
 export const seriesHref = (name: string) => `/model-families/${seriesSlug(name)}`;
 
 /** Where people can use music AI models (GET /services): a maker's own service, a platform, an aggregator, an app or a local runtime. */
-export type ServiceKind = 'official' | 'platform' | 'aggregator' | 'app' | 'local' | 'hybrid';
-export type ServiceAccess = 'web' | 'desktop' | 'mobile' | 'api' | 'mcp' | 'cli' | 'local';
+export type ServiceKind = 'official' | 'platform' | 'aggregator' | 'app' | 'local' | 'hybrid' | 'installed';
+export type ServiceAccess = 'web' | 'desktop' | 'mobile' | 'plugin' | 'api' | 'mcp' | 'cli' | 'local';
 export interface OfferMeta {
 	/** What the service calls it: its model id or endpoint. */
 	name?: string;
@@ -1354,20 +1354,23 @@ export const SERVICE_KIND: Record<ServiceKind, { label: string; tip: string }> =
 	aggregator: { label: 'Aggregator', tip: 'One app or API in front of several makers’ models' },
 	app: { label: 'Creative app', tip: 'A creative app built on other makers’ models' },
 	local: { label: 'Local', tip: 'Software to run models on your own machine' },
-	hybrid: { label: 'Hybrid', tip: 'Software you install whose AI runs in the maker’s cloud' }
+	hybrid: { label: 'Hybrid', tip: 'Software you install whose AI runs in the maker’s cloud' },
+	installed: { label: 'Installed app', tip: 'Software you install; its maker doesn’t say whether its AI runs on your machine or in the cloud' }
 };
-/** Software you install (local, or hybrid with its AI in the cloud): listed under Apps, every other service under Providers. */
-export const isLocalService = (s: { meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => (s.meta?.kinds ?? s.kinds ?? []).some((k) => k === 'local' || k === 'hybrid');
+/** Software you install (local, hybrid with its AI in the cloud, or installed with that unstated): listed under Apps, every other service under Providers. */
+export const isLocalService = (s: { meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => (s.meta?.kinds ?? s.kinds ?? []).some((k) => k === 'local' || k === 'hybrid' || k === 'installed');
 /** A service's page: /apps/<id> for local software, /providers/<id> for the rest. */
 export const serviceHref = (s: { id: string; meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => `${isLocalService(s) ? '/apps' : '/providers'}/${s.id}`;
 /** How you use a program on your own machine (local: it runs there, which goes without saying on Apps). */
-export const LOCAL_ACCESS: Partial<Record<ServiceAccess, string>> = { desktop: 'Desktop app', web: 'Web UI', cli: 'Command line', api: 'HTTP API', mobile: 'Mobile' };
-export type AppType = 'studio' | 'engine' | 'workflow' | 'utility';
+export const LOCAL_ACCESS: Partial<Record<ServiceAccess, string>> = { desktop: 'Desktop app', plugin: 'DAW plugin', web: 'Web UI', cli: 'Command line', api: 'HTTP API', mobile: 'Mobile' };
+export type AppType = 'studio' | 'voice' | 'instrument' | 'engine' | 'workflow' | 'utility';
 export const APP_TYPE: Record<AppType, { label: string; plural: string; lede: string }> = {
 	studio: { label: 'Studio', plural: 'Studios', lede: 'Apps for making music, with their own interface: write, generate, compare and edit.' },
+	voice: { label: 'Singing & voice', plural: 'Singing & voice', lede: 'Singing synthesis from a score and lyrics, and voice conversion that makes a recording sing in another voice.' },
+	instrument: { label: 'Instrument or plugin', plural: 'Instruments & plugins', lede: 'Models you play live, and plugins that generate, sample or transcribe inside your DAW.' },
 	engine: { label: 'Engine', plural: 'Engines', lede: 'Backends that load the weights and run the models, from a command line, an API or inside other apps.' },
 	workflow: { label: 'Workflow tool', plural: 'Workflow tools', lede: 'Node editors for building your own pipelines out of models and steps.' },
-	utility: { label: 'Utility', plural: 'Utilities', lede: 'Tools for one job, such as separating stems.' }
+	utility: { label: 'Utility', plural: 'Utilities', lede: 'Tools for one job: separating stems, mastering, or giving an AI agent a sound studio.' }
 };
 export const PLATFORM_LABEL = { windows: 'Windows', macos: 'macOS', linux: 'Linux' } as const;
 export const BACKEND_LABEL = { cuda: 'NVIDIA CUDA', rocm: 'AMD ROCm', metal: 'Apple Metal', mlx: 'Apple MLX', vulkan: 'Vulkan', sycl: 'Intel SYCL', webgpu: 'WebGPU', cpu: 'CPU' } as const;
@@ -1377,6 +1380,7 @@ export const SERVICE_ACCESS: Record<ServiceAccess, string> = {
 	web: 'Web',
 	desktop: 'Desktop',
 	mobile: 'Mobile',
+	plugin: 'Plugin',
 	api: 'API',
 	mcp: 'MCP',
 	cli: 'CLI',

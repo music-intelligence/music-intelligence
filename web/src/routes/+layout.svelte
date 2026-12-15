@@ -12,6 +12,7 @@
 	import CommandPalette from '#lib/components/CommandPalette.svelte';
 	import BattleIcon from '~icons/mib/swords';
 	import { DISCORD_URL } from '#lib/components/Seo.svelte';
+	import { hasAffiliates, installAffiliateLinks } from '#lib/affiliates.ts';
 
 	let { data, children } = $props();
 	let menuOpen = $state(false);
@@ -35,6 +36,8 @@
 		const root = document.documentElement;
 		return root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
 	};
+	// Affiliate links (lib/config/affiliates.json) are swapped in when a link is opened.
+	$effect(() => installAffiliateLinks());
 	$effect(() => {
 		dark = isDark();
 	});
@@ -192,6 +195,12 @@
 			<a href="https://github.com/music-intelligence/music-intelligence-benchmark" rel="external noopener">Source<span class="arrow" aria-hidden="true">↗</span></a>
 			<a href={DISCORD_URL} rel="external noopener">Discord<span class="arrow" aria-hidden="true">↗</span></a>
 		</div>
+		{#if hasAffiliates}
+			<p class="aff">
+				Some links to services are affiliate or referral links: if you sign up or pay through them, MIB may earn a commission. It never changes what MIB lists, tests
+				or scores.
+			</p>
+		{/if}
 	</div>
 </footer>
 
@@ -410,6 +419,12 @@
 		justify-content: space-between;
 		gap: 20px;
 		flex-wrap: wrap;
+	}
+	.aff {
+		flex-basis: 100%;
+		margin: 0;
+		font-size: 0.78rem;
+		color: var(--muted);
 	}
 	.fb {
 		display: flex;

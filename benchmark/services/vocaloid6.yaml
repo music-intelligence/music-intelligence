@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# VOCALOID6, the product its maker ships yamaha/vocaloid6 in (it was a catalog entry of kind app).
+id: vocaloid6
+name: VOCALOID6
+url: https://www.vocaloid.com/en/
+vendor: yamaha
+kinds:
+  - official
+  - installed
+app_type: voice
+description: Yamaha’s score-to-singing editor with VOCALOID:AI voicebanks, expressive controls and VOCALO
+  CHANGER, which converts a recorded performance to one of the supported AI voices.
+access:
+  - desktop
+  - plugin
+links:
+  - label: Release and feature details
+    url: https://www.yamaha.com/en/news_release/2022/22101301/
+    type: docs
+  - label: System requirements
+    url: https://vocaloid.com/en/editor_sysreq
+    type: docs
+note: Yamaha’s system requirements ask for an internet connection only to authorise the editor; they don’t say
+  where VOCALOID:AI renders.
+verified: 2026-12-04
+offers:
+  - model: yamaha/vocaloid6
+    access:
+      - desktop
+      - plugin
+    official: true
+    url: https://www.vocaloid.com/en/
+    source: https://www.vocaloid.com/en/

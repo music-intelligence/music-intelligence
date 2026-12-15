@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: mlx-audio
+name: MLX Audio
+url: https://github.com/Neywa-Labs/mlx-audio
+kinds:
+  - local
+app_type: engine
+description: "A library for running audio models on Apple Silicon with MLX: speech in and out, music
+  generation, and video to audio."
+authors:
+  - name: Neywa-Labs
+    url: https://github.com/Neywa-Labs
+access:
+  - cli
+  - api
+links:
+  - label: Releases
+    url: https://github.com/Neywa-Labs/mlx-audio/releases
+    type: download
+licence: MIT
+platforms:
+  - macos
+backends:
+  - mlx
+install: From PyPI (pip install mlx-audio).
+release:
+  version: v0.6.11
+  date: 2026-12-14
+  url: https://github.com/Neywa-Labs/mlx-audio/releases/tag/v0.6.11
+note: It runs many speech models and MOSS-Music for music understanding, which are not matched to catalog
+  models here.
+verified: 2026-12-15
+offers:
+  - model: ace-studio/ace-music-v1-flash
+    access:
+      - cli
+      - api
+    source: https://github.com/Neywa-Labs/mlx-audio
+  - model: minimax/music3
+    access:
+      - cli
+      - api
+    source: https://github.com/Neywa-Labs/mlx-audio
+  - model: stability/stable-audio-3-small-sfx
+    access:
+      - cli
+      - api
+    source: https://github.com/Neywa-Labs/mlx-audio
+  - model: stability/stable-audio-3-small-music
+    access:
+      - cli
+      - api
+    source: https://github.com/Neywa-Labs/mlx-audio
+  - model: stability/stable-audio-3-medium
+    access:
+      - cli
+      - api
+    source: https://github.com/Neywa-Labs/mlx-audio

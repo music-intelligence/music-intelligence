@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# AudioShake, the product its maker ships audioshake/audioshake in (it was a catalog entry of kind app).
+id: audioshake
+name: AudioShake
+url: https://www.audioshake.ai
+vendor: audioshake
+kinds:
+  - official
+description: "Stem separation for music, film and TV: vocals (lead and backing), drums and a six-part drum
+  kit, bass, guitars, piano, keys, strings and wind, plus dialogue and effects, single speakers, and lyric
+  transcription with word timings. Through a web studio, an API and an SDK that runs on the device."
+access:
+  - web
+  - api
+pricing:
+  free: true
+  summary: 10 free API credits on sign-up, then credits per minute of audio and stem; enterprise on request
+  source: https://developer.audioshake.ai/billing.md
+  as_of: 2026-12-07
+links:
+  - label: Models and stems
+    url: https://developer.audioshake.ai/models.md
+    type: docs
+  - label: API
+    url: https://developer.audioshake.ai
+    type: docs
+  - label: Billing
+    url: https://developer.audioshake.ai/billing.md
+    type: pricing
+verified: 2026-12-07
+offers:
+  - model: audioshake/audioshake
+    access:
+      - web
+      - api
+    official: true
+    url: https://www.audioshake.ai
+    source: https://www.audioshake.ai

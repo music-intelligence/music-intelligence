@@ -61,7 +61,16 @@ export class FileOAuthProvider implements OAuthClientProvider {
 		};
 	}
 
-	clientInformation = () => this.read().client;
+	/** A client named by an older metadata address (the site moved) is forgotten, with its tokens, so sign-in uses the current one. */
+	clientInformation = () => {
+		const { client } = this.read();
+		if (client && this.clientMetadataUrl && /^https?:/.test(client.client_id) && client.client_id !== this.clientMetadataUrl) {
+			this.invalidateCredentials('client');
+			this.invalidateCredentials('tokens');
+			return undefined;
+		}
+		return client;
+	};
 	saveClientInformation = (client: OAuthClientInformationMixed) => this.write({ client });
 	tokens = () => this.read().tokens;
 	saveTokens = (tokens: OAuthTokens) => this.write({ tokens });

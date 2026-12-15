@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# Audimee, the product its maker ships audimee/audimee in (it was a catalog entry of kind app).
+id: audimee
+name: Audimee
+url: https://audimee.com/
+vendor: audimee
+kinds:
+  - official
+description: Web tools for converting a recorded singing performance, training a custom voice, generating
+  harmonies and separating a mix. Text to Vocals replaces lyrics on a melody and is offered in beta.
+access:
+  - web
+verified: 2026-12-04
+offers:
+  - model: audimee/audimee
+    access:
+      - web
+    official: true
+    url: https://audimee.com/
+    source: https://audimee.com/

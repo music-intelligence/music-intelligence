@@ -2,15 +2,13 @@
 id: kits-ai/kits-ai
 vendor: kits-ai
 name: Kits AI
-kind: app
 weights: closed
 capabilities:
   - F3
   - F5
 url: https://www.kits.ai/
 description: Vocal production tools for converting singing to another voice, training custom voices,
-  generating harmonies and isolating stems. The service has a desktop app as well as a browser
-  interface.
+  generating harmonies and isolating stems. The service has a desktop app as well as a browser interface.
 access:
   - web
   - desktop

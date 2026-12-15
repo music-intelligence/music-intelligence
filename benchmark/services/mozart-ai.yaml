@@ -20,9 +20,14 @@ links:
   - label: MCP server
     url: https://mozartai.com/developers/mcp
     type: docs
+  - label: Mozart Studio 1.0 (Product Hunt)
+    url: https://www.producthunt.com/p/mozart-ai/mozart-studio-1-0
+    type: other
 note: >-
-  Its API and MCP server (api.mozartai.com/mcp) run Hans 2.0 only; Hans 1.0 is in its apps. Songs through the MCP
-  spend plan credits (Creator or above) or API credits.
+  Its API and MCP server (api.mozartai.com/mcp) run Hans 2.0 only; Hans 1.0 is in its apps. Songs through the
+  MCP spend plan credits (Creator or above) or API credits. Mozart Studio is its browser workstation: it
+  generates stems, loops, vocals and sound effects beside a piano roll, with semantic sample search and
+  audio-to-MIDI.
 verified: 2026-12-15
 offers:
   - model: mozart-ai/hans-1.0

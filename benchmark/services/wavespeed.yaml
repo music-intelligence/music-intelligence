@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../../packages/schemas/service.json
 id: wavespeed
 name: WaveSpeedAI
+logo: wavespeed.png
 url: https://wavespeed.ai/
 kinds:
   - platform

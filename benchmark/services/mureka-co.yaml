@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+# Mureka’s desktop copilot (moved from the model catalog, where it was mureka/mureka-co).
+id: mureka-co
+name: Mureka Co
+url: https://www.mureka.ai/mureka-desktop
+vendor: mureka
+kinds:
+  - official
+  - installed
+app_type: studio
+description: A desktop music copilot that can generate source material, control tracks and effects in Ableton
+  Live and import beat-aligned stems into a project.
+access:
+  - desktop
+links:
+  - label: Ableton integration
+    url: https://www.mureka.ai/mureka-desktop
+    type: docs
+  - label: Workflow documentation
+    url: https://www.mureka.ai/knowledge_en
+    type: docs
+note: Mureka doesn’t say which of its models Mureka Co uses, or whether they run on your machine or in its cloud.
+verified: 2026-12-04
+offers: []

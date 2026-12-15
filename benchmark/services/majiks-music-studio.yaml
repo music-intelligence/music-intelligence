@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: majiks-music-studio
+name: Majik’s Music Studio
+url: https://github.com/Majiks-Studio/majiks-music-studio
+kinds:
+  - local
+  - app
+app_type: studio
+description: "A native macOS DAW built around local generation: ACE-Step 1.5 turns a sentence into a song on
+  Apple Silicon, which opens as editable stem tracks in a multitrack timeline. An in-app AI copilot and an MCP
+  server can run the studio, and every edit is journaled and undoable."
+authors:
+  - name: Majiks-Studio
+    url: https://github.com/Majiks-Studio
+access:
+  - desktop
+  - mcp
+licence: Apache-2.0
+platforms:
+  - macos
+backends:
+  - mlx
+  - metal
+requirements: macOS 14 or later on Apple Silicon; 16 to 32 GB of memory depending on the planner model.
+install: Built from source (Swift).
+verified: 2026-12-15
+offers:
+  - model: ace-studio/ace-step-1.5-turbo
+    access:
+      - desktop
+      - mcp
+    status: advertised
+    note: Names ACE-Step 1.5 without saying which checkpoints it loads; Turbo is ACE-Step 1.5’s default.
+    source: https://github.com/Majiks-Studio/majiks-music-studio
+  - model: meta/demucs
+    access:
+      - desktop
+      - mcp
+    note: htdemucs, for splitting a track into stems.
+    source: https://github.com/Majiks-Studio/majiks-music-studio

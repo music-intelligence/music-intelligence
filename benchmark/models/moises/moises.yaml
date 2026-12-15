@@ -6,10 +6,9 @@ weights: closed
 capabilities:
   - F5
   - F8
-kind: app
 url: https://moises.ai
-description: A practice and production app with stem separation, chord and key detection, and tempo
-  or pitch changes for playback.
+description: A practice and production app with stem separation, chord and key detection, and tempo or pitch
+  changes for playback.
 access:
   - web
   - desktop

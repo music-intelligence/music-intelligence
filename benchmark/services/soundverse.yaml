@@ -1,3 +1,13 @@
+links:
+  - label: Studio and launch guide
+    url: https://www.soundverse.ai/blog/article/soundverse-fall-2026-launches
+    type: docs
+  - label: Plans
+    url: https://www.soundverse.ai/pricing
+    type: pricing
+note: Its apps include AI Studio, a browser DAW with editable tracks, stem splitting, effects and AI mixing and
+  mastering, and Agent One, a music agent that plans and runs creation and editing steps and can open a song
+  as an AI Studio project.
 # yaml-language-server: $schema=../../packages/schemas/service.json
 # The maker's own service, listing the catalog models usable now through its own web, apps, API or MCP
 # (from each model's access and sources in benchmark/models/soundverse).

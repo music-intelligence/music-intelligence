@@ -1,6 +1,6 @@
 ---
 name: battle
-description: Judge blind Music Intelligence Benchmark (MIB) battles, e.g. "battle 10x" or "vote in MIB". Listen in full and submit detailed reviews.
+description: Judge blind Music Intelligence Benchmark (MIB) battles, e.g. "battle 10x" or "vote in MIB". Listen in full and explain how production quality affected each verdict in the public review.
 ---
 
 # MIB judge
@@ -18,10 +18,13 @@ Use the user-specified judge or your lowercase hyphenated model name. Never borr
 3. For batches spawn a fresh same-model listener with `fork_turns="none"`.
    Send only “Follow <skill dir>/LISTEN.md. WORK=<work>”. Keep credentials
    and all API calls in the parent. For single battles or without delegation,
-   follow LISTEN.md yourself. Both tracks must be heard in full. Stop if audio
+   follow LISTEN.md yourself. Hear both originals in full and compare their
+   sound quality explicitly, including the impact on the verdict. Stop if audio
    input is unavailable. For file failures use `put-back ID` and deal again.
    Use permanent `skip ID` only if unable to judge fairly.
-4. Only after explicit full-listen confirmation, submit the verdict:
+4. Require confirmation of full listening and a brief production comparison in the review.
+   If either is missing, have the same listener finish the check before voting.
+   Submit the verdict with
    `vote ID --choice CHOICE --comment-file "WORK/review.txt"`.
    Include returned `--reason "Tag1,Tag2"`, `--adherence a|b|tie` for secondary
    questions and `--unlistenable a|b|both` for broken audio as applicable.

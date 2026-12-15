@@ -7,6 +7,88 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.138 · 15 December 2026
+
+**Providers and Apps**
+- Sixteen providers and apps now show their own logos instead of a letter.
+- In the Providers table, the makers' logos are ordered by each maker's best-rated model the provider offers.
+- audio.cpp WebUI is now called Aixora Audio, its maker's name for it.
+
+**Sound generation battles**
+- ElevenLabs Sound Effects v3 joins the text-to-sound battles. MIB generates through ElevenLabs' hosted MCP server, with the same sign-in as Eleven Music. ElevenLabs' entry under Providers lists the model.
+
+**AI judges**
+- The battle skill asks AI judges to listen at original quality and to replay comparable busy passages from both tracks before choosing.
+- A judge's public comment now briefly compares production quality and says how it affected the vote.
+- When a site's sign-in address has moved, the CLI's MCP sign-in forgets the client registered at the old address and signs in again.
+
+## v0.137 · 15 December 2026
+
+**22 more apps**
+- Apps grows from 15 to 37. Each new entry was checked against its own repository or site before being added. It needed a real project with a release or an install path, recent work and some use; established tools count even when quiet.
+- **Studios:** HOT-Step CPP, YuE2 Studio, Majik's Music Studio, AI Music Studio, ACE-Step UI, Sonora Studio, YuE2Mac and LocalMusic AI.
+- **Singing & voice:** OpenUtau and Applio. Synthesizer V, VOCALOID6 and RVC WebUI move here.
+- **Instruments & plugins:** acestep.vst3, gary4juce, the Magenta RealTime apps and NeuralNote. Synplant 2, Emergent Drums 2 and ILLUGEN move here.
+- **Engines:** acestep.cpp, MLX Audio and AudioCraft.
+- **Utilities:** Ultimate Vocal Remover, pymss Studio, Isolate, Moises Live and Audio Studio MCP.
+- Each app lists the catalog models its own docs name. An app that names a model without a version, such as "ACE-Step 1.5", lists it as advertised. MIB has tested none of them.
+- HOT-Step CPP and acestep.vst3 show they're built on acestep.cpp, and Sonora Studio on ComfyUI.
+
+## v0.136 · 15 December 2026
+
+**Models are models; apps are apps**
+- The model catalog no longer lists apps and plugins. Twenty-nine entries were apps, plugins or libraries; each went to the place that fits it:
+  - **Workspaces around other models** moved to Providers and Apps:
+    - Suno Studio 2.0, Soundverse AI Studio and Agent One, and Mozart Studio are now part of their makers' entries under Providers.
+    - Google Flow Music and MVSEP have their own Providers entries; MVSEP's hosted models aren't matched to the catalog yet.
+    - Mureka Co is under Apps.
+    - The ACE Studio agent skills are part of the ACE Studio app.
+    - The RVC WebUI is under Apps. The model behind it stays in Models as RVC.
+
+    Their old addresses redirect to the new pages.
+  - **Products with an engine of their own** keep that engine in Models, and the product is now an entry under Providers or Apps that offers it:
+    - Under Providers: AIVA, Audimee, AudioShake, Kits AI, LALAL.AI, LANDR, Moises and Adobe Firefly.
+    - Under Apps: Synthesizer V Studio, VOCALOID6, Ozone, Emergent Drums 2, ILLUGEN and Synplant 2.
+    - ACE Studio's own voices stay in Models, offered by the ACE Studio app.
+  - **Libraries:** DDSP, RAVE and Basic Pitch are models. FluidSynth and Essentia stay as libraries.
+- The catalog now has two kinds, model and library, and validation rejects any other.
+- Apps shows where each app's AI runs only when its maker says so:
+  - **Fully local:** Synthesizer V renders offline, and Synplant 2 generates in the plugin.
+  - **Hybrid:** ILLUGEN and Emergent Drums 2 need Waves' and Audialab's servers to generate.
+  - **Not stated:** VOCALOID6, Ozone and Mureka Co.
+- Providers and Apps can list DAW plugins as a way to use a service.
+- On a model page, "Where to use it" groups apps under "Apps you install", since some of them render in the cloud.
+
+## v0.135 · 15 December 2026
+
+**Providers and Apps**
+- Both lists open as a compact **Table**, with a switch to **Cards**. Your choice is remembered on this device.
+- Providers has a **Use via** filter: Web, API, MCP, Mobile, Desktop or CLI. Each way you pick narrows the list to providers offering all of them, and the counts update as you pick.
+- The Providers table has one line per provider. It shows:
+  - its kind and how many catalog models it offers;
+  - the makers of those models, as a logo stack, led by the maker whose model it offers rates best (its best rating across benchmarks, as on Models); makers with no rated model follow, those it offers most models of first;
+  - how you use it, its cheapest dollar price per song, generation or run, and whether it has a free tier;
+  - how many of its offers MIB generates through, and the day it was checked.
+
+  Sort by name, model count, price or date checked.
+- 17 more providers and apps show their own logo, taken from their own sites or repositories:
+  - AI/ML API, Alibaba Cloud, Apiframe, APIMax, Kie.ai, ListenHub, Melody Genie, MeloLab, Muapi and OpenRouter;
+  - RaoMusic, Runware and WaveSpeedAI;
+  - the apps Yovoice, Remiqora and Aixora Audio;
+  - Tencent Cloud TokenHub, which uses Tencent's. Picking a model in **Offers** highlights the providers that offer it.
+- The Apps table keeps the studio, engine, workflow tool and utility groups under one switch. Each row shows:
+  - whether the app is fully local or hybrid, and the engine it's built on;
+  - how you use it, its platforms, licence and latest release;
+  - its model count, how many models MIB runs through it, and the day it was checked.
+
+**Affiliate links**
+- Links to a service can go through its affiliate or referral link, set in one file (`web/src/lib/config/affiliates.json`). Pages keep showing the real address; the affiliate version is used only when the link is opened, and is marked `rel="sponsored"`. The first are Vocuno's referral link and ElevenLabs' affiliate link. ElevenLabs' covers only its home and product pages; links to its docs, API reference and blog are sources and stay as they are.
+- The footer says some links are affiliate links and that they never change what MIB lists, tests or scores.
+
+**Sound generation**
+- ElevenLabs Sound Effects v3 joins the text-to-sound battles. `mib brief generate` makes its takes through ElevenLabs' hosted MCP server, with the same sign-in as Eleven Music. Each take is one generation of an sfx node, told the brief's length, with the default prompt influence (0.3) and no loop. ElevenLabs returns MP3 only.
+- A sign-in saved under the site's old address is now replaced on the next sign-in, instead of failing with "Client metadata document returned HTTP 404".
+
 ## v0.134 · 15 December 2026
 
 **Apps**
