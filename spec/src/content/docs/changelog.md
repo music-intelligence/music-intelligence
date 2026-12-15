@@ -7,6 +7,14 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.122 · 15 December 2026
+
+**Battles**
+- Setup check: the volume music stops when you move on to the next step or leave the page. It used to keep playing, and a second click on Play while the music was loading started another copy that nothing could stop.
+- Setup check, step by step: each listening step shows a dot per sound, which one you are on, and "Answer saved, here's the next one" after every answer, and the new sound slides in, so a new trial no longer looks like the same one. Play buttons name the sound ("Play sound 2") and say what is playing ("Playing burst 2 of 3").
+- Setup check, compression: the page shows which version is playing, with a playhead that keeps its place when you switch, since the music carries on and only the quality changes. The next clip starts on its own once you answer. The A and B keys now work after clicking A or B; before, they did nothing while the A/B switch had focus.
+- Setup check on phones: answer buttons stay in one row, and each new step scrolls into view.
+
 ## v0.121 · 15 December 2026
 
 **Battles**

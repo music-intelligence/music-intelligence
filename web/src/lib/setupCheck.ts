@@ -87,11 +87,39 @@ function render(seconds: number, fill: (t: number, ch: number) => number): Audio
 
 let playing: AudioBufferSourceNode | null = null;
 
+// Every source this module starts, trial sounds and music loops alike, so that
+// leaving a step or the page can silence all of them, whoever started them.
+const live = new Set<AudioBufferSourceNode>();
+function track(src: AudioBufferSourceNode): AudioBufferSourceNode {
+	live.add(src);
+	src.addEventListener('ended', () => live.delete(src));
+	return src;
+}
+
+/** Stop every sound this module started. */
+export function stopAll() {
+	for (const s of live) {
+		try {
+			s.stop();
+		} catch {
+			/* not started yet or already stopped */
+		}
+	}
+	live.clear();
+	playing = null;
+}
+
+/** Leaving the page: stop everything and pause the audio context (the next sound resumes it). */
+export function release() {
+	stopAll();
+	if (ctx?.state === 'running') void ctx.suspend();
+}
+
 /** Play a buffer, stopping whatever this module played before; resolves when it ends. */
 export function play(buf: AudioBuffer): Promise<void> {
 	stop();
 	const c = audio();
-	const src = c.createBufferSource();
+	const src = track(c.createBufferSource());
 	src.buffer = buf;
 	src.connect(c.destination);
 	playing = src;
@@ -251,6 +279,7 @@ export async function loadClips(): Promise<Record<Clip, { ref: AudioBuffer; low:
 export class Switcher {
 	private srcs: AudioBufferSourceNode[] = [];
 	private gains: GainNode[] = [];
+	private startedAt = 0;
 	current: 'a' | 'b' | null = null;
 
 	constructor(
@@ -263,8 +292,9 @@ export class Switcher {
 		if (!this.srcs.length) {
 			stop();
 			const at = c.currentTime + 0.05;
+			this.startedAt = at;
 			for (const buf of [this.a, this.b]) {
-				const src = c.createBufferSource();
+				const src = track(c.createBufferSource());
 				src.buffer = buf;
 				src.loop = true;
 				const g = c.createGain();
@@ -281,6 +311,13 @@ export class Switcher {
 			g.gain.setTargetAtTime((side === 'a') === (i === 0) ? 1 : 0, t, 0.004);
 		});
 		this.current = side;
+	}
+
+	/** Where the loop is now, 0–1 (the same point in A and B). */
+	position(): number {
+		if (!this.srcs.length) return 0;
+		const t = audio().currentTime - this.startedAt;
+		return t <= 0 ? 0 : (t / this.a.duration) % 1;
 	}
 
 	stop() {
