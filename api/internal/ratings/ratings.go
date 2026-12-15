@@ -22,7 +22,8 @@ const Method = "bradley-terry · ties as half wins · ridge 0.05 · bootstrap 30
 var Judges = []string{"human", "ai"}
 
 // battles returns the counted votes in some experiments by one kind of judge,
-// oldest first. Votes on a system no longer in the experiment do not count.
+// oldest first. Votes on a system no longer in the experiment do not count, nor
+// trial votes (made as a guest, not opted in on joining).
 func battles(ctx context.Context, db *pgxpool.Pool, experiments []string, judges string) ([]Battle, error) {
 	kind := "person"
 	if judges == "ai" {
@@ -31,7 +32,7 @@ func battles(ctx context.Context, db *pgxpool.Pool, experiments []string, judges
 	rows, err := db.Query(ctx, `SELECT oa.system_id, ob.system_id, bt.choice, bt.experiment_id FROM battles bt
 		JOIN outputs oa ON oa.id = bt.output_a JOIN outputs ob ON ob.id = bt.output_b
 		JOIN experiments e ON e.id = bt.experiment_id JOIN users u ON u.id = bt.user_id
-		WHERE bt.experiment_id = ANY($1) AND bt.voted_at IS NOT NULL AND u.kind = $2
+		WHERE bt.experiment_id = ANY($1) AND bt.voted_at IS NOT NULL AND NOT bt.trial AND u.kind = $2
 			AND oa.system_id = ANY(e.systems) AND ob.system_id = ANY(e.systems)
 		ORDER BY bt.voted_at, bt.id`, experiments, kind)
 	if err != nil {

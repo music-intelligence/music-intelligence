@@ -64,7 +64,7 @@ const experimentSelect = `SELECT e.id, e.task_id, t.title, e.status, e.systems,
 	(SELECT count(*) FROM outputs o WHERE o.experiment_id = e.id AND o.system_id = ANY(e.systems)),
 	(SELECT count(*) FROM battles b JOIN outputs oa ON oa.id = b.output_a JOIN outputs ob ON ob.id = b.output_b
 		JOIN users vu ON vu.id = b.user_id
-		WHERE b.experiment_id = e.id AND b.voted_at IS NOT NULL AND vu.kind <> 'guest'
+		WHERE b.experiment_id = e.id AND b.voted_at IS NOT NULL AND NOT b.trial AND vu.kind <> 'guest'
 		AND oa.system_id = ANY(e.systems) AND ob.system_id = ANY(e.systems)),
 	coalesce(p.config->>'question', ''), f.code, f.slug, coalesce(p.config->>'kind', 'pairwise')
 	FROM experiments e JOIN tasks t ON t.id = e.task_id JOIN families f ON f.code = t.family_code

@@ -563,8 +563,9 @@ func (s *Server) insertBattle(ctx context.Context, u *user, experiment string, o
 		expected, label = closeMatch(settled, a.system, b.system, rand.IntN(2) == 0)
 	}
 	var id string
-	err := s.db.QueryRow(ctx, `INSERT INTO battles (experiment_id, user_id, brief_id, output_a, output_b, expected_a, close_label, deal)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id::text`, experiment, u.ID, a.brief, a.id, b.id, expected, label, deal).Scan(&id)
+	// A guest's battle is a trial: it never counts unless the judge opts in on joining.
+	err := s.db.QueryRow(ctx, `INSERT INTO battles (experiment_id, user_id, brief_id, output_a, output_b, expected_a, close_label, deal, trial)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id::text`, experiment, u.ID, a.brief, a.id, b.id, expected, label, deal, u.Kind == "guest").Scan(&id)
 	return id, err
 }
 

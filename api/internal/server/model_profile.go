@@ -255,7 +255,7 @@ func (s *Server) profile(ctx context.Context, r *http.Request, m model) (map[str
 			SELECT oa.system_id a, ob.system_id b, bt.choice FROM battles bt
 			JOIN outputs oa ON oa.id = bt.output_a JOIN outputs ob ON ob.id = bt.output_b
 			JOIN experiments e ON e.id = bt.experiment_id JOIN users u ON u.id = bt.user_id
-			WHERE bt.voted_at IS NOT NULL AND bt.choice IS NOT NULL AND u.kind = 'person'
+			WHERE bt.voted_at IS NOT NULL AND NOT bt.trial AND bt.choice IS NOT NULL AND u.kind = 'person'
 				AND oa.system_id = ANY(e.systems) AND ob.system_id = ANY(e.systems)
 				AND (oa.system_id = ANY($1) OR ob.system_id = ANY($1))
 				AND NOT (oa.system_id = ANY($1) AND ob.system_id = ANY($1))),

@@ -29,7 +29,7 @@
 	let error = $state<string | null>(null);
 	let supported = $state(true);
 	let timer: ReturnType<typeof setTimeout>;
-	/** A guest registering keeps its account: history and votes come along and start counting. */
+	/** A guest registering keeps its account: history and votes come along; the votes count only if the judge chooses (after agreeing to the rules). */
 	const guest = $derived(page.data.me?.kind === 'guest' ? page.data.me : null);
 
 	const name = $derived(username.trim().toLowerCase());
@@ -87,8 +87,8 @@
 		<h1>{guest ? 'Register to keep your votes' : 'Create your account'}</h1>
 		{#if guest}
 			<p class="keep">
-				{#if guest.votes}Your {guest.votes} guest vote{guest.votes === 1 ? '' : 's'} and battle history move to the new account and
-					start counting in the leaderboards.{:else}The battles you started as a guest move to the new account.{/if}
+				{#if guest.votes}Your {guest.votes} guest vote{guest.votes === 1 ? '' : 's'} and battle history move to the new account. After
+					the community rules you can choose to count them in the leaderboards.{:else}The battles you started as a guest move to the new account.{/if}
 			</p>
 		{/if}
 		{#if via && pendingGone}

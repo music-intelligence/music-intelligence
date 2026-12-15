@@ -224,9 +224,12 @@ p {
 
 /* Forms */
 label {
-	display: block;
 	font-weight: 500;
 	margin-bottom: 6px;
+}
+/* Form labels stack; Ark UI labels (checkboxes, switches, cards) lay themselves out. */
+label:where(:not([data-scope])) {
+	display: block;
 }
 /* Ark UI renders some parts as labels (segment items, checkboxes, switches,
    radio cards); they lay themselves out, so the form spacing stays off them. */

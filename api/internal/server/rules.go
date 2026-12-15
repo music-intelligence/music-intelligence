@@ -81,12 +81,54 @@ func (s *Server) acceptRules(w http.ResponseWriter, r *http.Request) {
 	s.me(w, r)
 }
 
-// needsRules: whether this request must agree to the rules first (people and
-// guests in the web app; never AI judges or MCP).
+// needsRules: whether this request must agree to the rules first (people in the
+// web app; never AI judges or MCP, and never guests: they are only trying it,
+// and their trial votes don't count).
 func (s *Server) needsRules(r *http.Request, u *user) (bool, error) {
-	if u.Kind == "service" || isMCPCall(r.Context()) {
+	if u.Kind == "service" || u.Kind == "guest" || isMCPCall(r.Context()) {
 		return false, nil
 	}
 	ok, err := s.acceptedRules(r.Context(), u.ID)
 	return !ok, err
+}
+
+// POST /api/me/trial-votes: a registered judge who agreed to the rules counts
+// the votes they made while trying battles as a guest. Without this they never
+// count. The experiments they were in are rated again.
+func (s *Server) countTrialVotes(w http.ResponseWriter, r *http.Request) {
+	u := userFrom(r)
+	if u.Kind != "person" {
+		writeErr(w, http.StatusForbidden, "not_person", "Join first: votes from trying it out count only for registered judges.")
+		return
+	}
+	if ok, err := s.acceptedRules(r.Context(), u.ID); err != nil {
+		s.internal(w, err)
+		return
+	} else if !ok {
+		writeErr(w, http.StatusForbidden, "rules", "Agree to the community rules first.")
+		return
+	}
+	ctx := r.Context()
+	tx, err := s.db.Begin(ctx)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	defer tx.Rollback(ctx)
+	if _, err := tx.Exec(ctx, `INSERT INTO jobs (kind, payload)
+		SELECT 'ratings', jsonb_build_object('experiment', x.experiment_id) FROM (SELECT DISTINCT experiment_id FROM battles
+			WHERE user_id = $1 AND trial AND voted_at IS NOT NULL) x
+		WHERE NOT EXISTS (SELECT 1 FROM jobs j WHERE j.kind = 'ratings' AND j.status = 'queued' AND j.payload->>'experiment' = x.experiment_id)`, u.ID); err != nil {
+		s.internal(w, err)
+		return
+	}
+	if _, err := tx.Exec(ctx, `UPDATE battles SET trial = false WHERE user_id = $1 AND trial`, u.ID); err != nil {
+		s.internal(w, err)
+		return
+	}
+	if err := tx.Commit(ctx); err != nil {
+		s.internal(w, err)
+		return
+	}
+	s.me(w, r)
 }

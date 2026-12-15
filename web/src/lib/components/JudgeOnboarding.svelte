@@ -3,8 +3,8 @@
 	import { Dialog } from '@ark-ui/svelte/dialog';
 	import { Portal } from '@ark-ui/svelte/portal';
 	// The new judge's wizard, offered once after signing up:
-	//   1. the community rules: the one required step (already done by a guest
-	//      who agreed before their first battle);
+	//   1. the community rules: the one required step; a judge who tried battles
+	//      as a guest first may also count those votes, only by ticking the box;
 	//   2. the profile: avatar, a few words, links;
 	//   3. five judge-profile questions (the last, languages, by search), each optional, each first answer worth
 	//      25 XP (the XP bursts into the header as it is earned);
@@ -33,6 +33,9 @@
 	let bio = $state('');
 	let links = $state<string[]>(['']);
 	let step = $state(0);
+	/** Count the votes from trying it out as a guest: never by default. */
+	let countTrial = $state(false);
+	const trialVotes = $derived(me.trialVotes ?? 0);
 	let busy = $state(false);
 	let error = $state<string | null>(null);
 	let fileInput: HTMLInputElement | undefined = $state();
@@ -80,6 +83,10 @@
 		run(async () => {
 			if (!me.rulesAccepted) {
 				await api('/me/rules', { method: 'POST', json: { version: rules!.version } });
+				await invalidate('app:me');
+			}
+			if (countTrial && trialVotes) {
+				await api('/me/trial-votes', { method: 'POST' });
 				await invalidate('app:me');
 			}
 			step = 1;
@@ -194,6 +201,16 @@
 				<p class="muted">The one step you can't skip: a fair benchmark needs fair judges.</p>
 				<RulesList bind:rules />
 				{#if me.rulesAccepted}<p class="success small">✓ You agreed to these before your first battle.</p>{/if}
+				{#if trialVotes}
+					<div class="trial">
+						<Checkbox
+							card
+							bind:checked={countTrial}
+							label="Also count my {trialVotes} vote{trialVotes === 1 ? '' : 's'} from trying it out"
+							hint="They were made before you joined, so they don't count unless you choose to. Tick only if you judged them as these rules ask."
+						/>
+					</div>
+				{/if}
 			{:else if kind === 'profile'}
 				<h2 id="onb-title">Your profile</h2>
 				<p class="muted">How other judges see you. All optional.</p>
@@ -387,5 +404,8 @@
 		.star {
 			animation: none;
 		}
+	}
+	.trial {
+		margin-top: 16px;
 	}
 </style>

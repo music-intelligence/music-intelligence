@@ -52,6 +52,9 @@ type publicUser struct {
 	RulesAccepted bool `json:"rulesAccepted"`
 	// Only on /me: the newest rules version agreed to (0 for none), so a changed version can say what is new.
 	RulesAgreed int `json:"rulesAgreed"`
+	// Only on /me, for a registered judge: votes made as a guest that don't
+	// count yet; ticking "Count my votes from trying it out" makes them count.
+	TrialVotes int `json:"trialVotes,omitempty"`
 }
 
 func (s *Server) publicUser(r *http.Request, u *user) (publicUser, error) {
@@ -93,7 +96,8 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 	}
 	p.RulesAccepted = p.RulesAgreed >= rulesVersion
 	if u.Kind == "person" {
-		if err := s.db.QueryRow(r.Context(), `SELECT onboarded_at IS NULL FROM users WHERE id = $1`, u.ID).Scan(&p.Onboarding); err != nil {
+		if err := s.db.QueryRow(r.Context(), `SELECT onboarded_at IS NULL,
+				(SELECT count(*) FROM battles WHERE user_id = $1 AND trial AND voted_at IS NOT NULL) FROM users WHERE id = $1`, u.ID).Scan(&p.Onboarding, &p.TrialVotes); err != nil {
 			s.internal(w, err)
 			return
 		}

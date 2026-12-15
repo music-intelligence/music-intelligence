@@ -275,10 +275,6 @@
 	.admin :global(.nowrap) {
 		white-space: nowrap;
 	}
-	/* Ark checkboxes are labels; the site's label rule would stack the box over its text. */
-	.admin :global(label[data-scope='checkbox'][data-part='root']) {
-		display: inline-flex;
-	}
 	.admin :global(.kind) {
 		margin-left: 6px;
 		padding: 0 5px;

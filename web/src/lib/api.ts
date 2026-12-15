@@ -251,6 +251,8 @@ export interface Me {
 	rulesAccepted?: boolean;
 	/** The newest rules version agreed to (0 for none). */
 	rulesAgreed?: number;
+	/** Only on /me, for a registered judge: votes made while trying it out as a guest, which don't count unless they choose to count them. */
+	trialVotes?: number;
 }
 
 /** The community rules (GET /rules). */

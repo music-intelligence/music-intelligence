@@ -430,7 +430,8 @@ func (s *Server) registerFinish(w http.ResponseWriter, r *http.Request) {
 			s.internal(w, err)
 			return
 		}
-		// Its votes count from now on: rate every experiment it voted in.
+		// Rate every experiment it voted in. Its trial votes (all of a guest's)
+		// still don't count until the judge opts in (POST /api/me/trial-votes).
 		if _, err := tx.Exec(ctx, `INSERT INTO jobs (kind, payload)
 			SELECT 'ratings', jsonb_build_object('experiment', x.experiment_id) FROM (SELECT DISTINCT experiment_id FROM battles
 				WHERE user_id = $1 AND voted_at IS NOT NULL) x

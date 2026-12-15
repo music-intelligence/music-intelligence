@@ -7,6 +7,13 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.126 · 15 December 2026
+
+**Battles**
+- Someone without an account now gets a welcome instead of the rules: two AIs, one request, pick your favourite, then see who made what. One button starts battling as a guest, with nothing to agree to; the battles are the same blind battles, and a note says the votes are just for fun.
+- The community rules come when a guest joins. Votes made while trying it out are trial votes and still don't count after joining; the rules screen (and the new judge's setup) offers *Also count my N votes from trying it out*, unticked, for judges who listened by the rules. Every battle records whether it is a trial, and trial votes stay out of leaderboards, vote counts, model pages and open data.
+- Fixed: checkboxes shown as cards stacked the box above their text.
+
 ## v0.125 · 15 December 2026
 
 **Admin**

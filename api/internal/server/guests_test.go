@@ -103,22 +103,20 @@ func TestGuestFlow(t *testing.T) {
 
 	// A guest battle and vote, under the usual rules.
 	var bt battleResp
-	// The community rules come first: no battle before agreeing.
-	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp}, nil); code != 403 {
-		t.Fatalf("battle before the rules: want 403, got %d", code)
-	}
+	// A guest is only trying it: no rules to agree to first, and the battle is a trial.
 	if code := c.do("POST", "/api/me/rules", map[string]int{"version": rulesVersion + 1}, nil); code != 409 {
 		t.Fatalf("old rules: want 409, got %d", code)
-	}
-	if code := c.do("POST", "/api/me/rules", map[string]int{"version": rulesVersion}, nil); code != 200 {
-		t.Fatalf("agree to rules: %d", code)
 	}
 	if code := c.do("POST", "/api/battles", map[string]string{"experiment": exp}, &bt); code != 201 {
 		t.Fatalf("guest battle: %d", code)
 	}
 	// The battle records the preferences it was dealt under: here, one experiment by id.
 	var deal string
-	_ = srv.db.QueryRow(ctx, `SELECT deal::text FROM battles WHERE id = $1`, bt.ID).Scan(&deal)
+	var trial bool
+	_ = srv.db.QueryRow(ctx, `SELECT deal::text, trial FROM battles WHERE id = $1`, bt.ID).Scan(&deal, &trial)
+	if !trial {
+		t.Error("a guest's battle must be a trial")
+	}
 	if want := `{"experiment": "` + exp + `"}`; deal != want {
 		t.Errorf("deal = %s, want %s", deal, want)
 	}
@@ -335,9 +333,28 @@ func TestGuestFlow(t *testing.T) {
 	if jobs != 1 {
 		t.Fatalf("registering must queue ratings for its votes, got %d jobs", jobs)
 	}
+	// Joining doesn't make trial votes count: the judge must agree to the rules
+	// and then choose to count them.
+	c.do("GET", "/api/experiments/"+exp, nil, &exps)
+	if exps.Votes != 0 {
+		t.Fatalf("trial votes must not count after joining: %d", exps.Votes)
+	}
+	if code := c.do("GET", "/api/me", nil, &me); code != 200 || me.TrialVotes != 1 || me.RulesAccepted {
+		t.Fatalf("me after joining: trial votes %d, rules %v", me.TrialVotes, me.RulesAccepted)
+	}
+	if code := c.do("POST", "/api/me/trial-votes", nil, nil); code != 403 {
+		t.Fatalf("counting trial votes before the rules: want 403, got %d", code)
+	}
+	if code := c.do("POST", "/api/me/rules", map[string]int{"version": rulesVersion}, nil); code != 200 {
+		t.Fatalf("agree to rules: %d", code)
+	}
+	me = Me{}
+	if code := c.do("POST", "/api/me/trial-votes", nil, &me); code != 200 || me.TrialVotes != 0 {
+		t.Fatalf("count trial votes: %d %+v", code, me.TrialVotes)
+	}
 	c.do("GET", "/api/experiments/"+exp, nil, &exps)
 	if exps.Votes != 1 {
-		t.Fatalf("registered votes count: %d", exps.Votes)
+		t.Fatalf("counted trial votes: %d", exps.Votes)
 	}
 	if code := c.do("DELETE", "/api/me", nil, nil); code != 403 {
 		t.Fatalf("removing a registered account here: want 403, got %d", code)

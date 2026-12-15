@@ -9,11 +9,11 @@
 {#if me?.kind === 'guest'}
 	<aside class="guest" aria-label="Guest mode">
 		<div class="text">
-			<p class="title">You're voting as a guest<span class="long">: your votes don't count</span><span class="short">. Votes don't count yet.</span></p>
+			<p class="title">You're trying it out<span class="long">: just for fun, your votes don't count</span><span class="short">. Votes don't count.</span></p>
 			<p class="why">
 				They're kept only in this browser and never enter the leaderboards{me.votes
 					? ` (${me.votes} so far)`
-					: ''}. Register to keep your history and make every vote count, past ones included.
+					: ''}. Join to keep your history and judge for real; you can choose to count these votes too.
 			</p>
 		</div>
 		<a class="btn btn-signal" href="/signup?next={encodeURIComponent(page.url.pathname)}">Register</a>

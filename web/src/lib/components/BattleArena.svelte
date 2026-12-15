@@ -9,6 +9,7 @@
 	import { announce } from '#lib/achievements.svelte.ts';
 	import GuestNotice from '#lib/components/GuestNotice.svelte';
 	import BattleIntro from '#lib/components/BattleIntro.svelte';
+	import GuestWelcome from '#lib/components/GuestWelcome.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import JudgeGuide from '#lib/components/JudgeGuide.svelte';
 	import ScoreNotation from '#lib/components/ScoreNotation.svelte';
@@ -515,17 +516,19 @@
 	});
 	$effect(() => () => flush());
 
-	/** The first time, a one-screen intro with the community rules; agreeing is the only way on. AI judges never see it. */
-	const needIntro = $derived(!page.data.me || (page.data.me.kind !== 'service' && !page.data.me.rulesAccepted));
+	/** A registered judge's first counted battle: the community rules; agreeing is the only way on. Guests and AI judges never see it. */
+	const needIntro = $derived(page.data.me?.kind === 'person' && !page.data.me.rulesAccepted);
+	/** No account yet: a welcome, then battles as a guest, just for fun (nothing to agree to). */
+	const needWelcome = $derived(!page.data.me);
 	let introBusy = $state(false);
 	let introError = $state<string | null>(null);
-	async function agree(version: number) {
+	async function agree(version: number, countTrial: boolean) {
 		introBusy = true;
 		introError = null;
 		try {
-			// No account yet: the agreement makes a guest (votes kept, never rated) and is kept with it.
-			if (!page.data.me) await api('/guest', { method: 'POST' });
 			await api('/me/rules', { method: 'POST', json: { version } });
+			// Votes from trying it out as a guest count only when the judge ticked the box.
+			if (countTrial) await api('/me/trial-votes', { method: 'POST' });
 			await invalidate('app:me');
 		} catch (e) {
 			introError = e instanceof ApiError ? e.message : 'Something went wrong. Try again?';
@@ -541,10 +544,9 @@
 			// The summary needs the live categories even when a battle is resumed, not dealt.
 			loadCategories();
 		}
-		if (needIntro) return;
+		if (needIntro || needWelcome) return;
 		if (page.data.me && !resumed) start(page.data.me.username);
 		else if (page.data.me && !battle && !loading && !message) next();
-		else if (!page.data.me && !startingGuest && !message) startGuest();
 	});
 
 	/** No account: try battles as a guest. The banner says plainly that its votes don't count. */
@@ -575,7 +577,9 @@
 <svelte:head><title>Blind battle · MIB</title></svelte:head>
 
 <div class="wrap page">
-	{#if needIntro}
+	{#if needWelcome}
+	<GuestWelcome onstart={startGuest} busy={startingGuest} error={message} />
+	{:else if needIntro}
 	<BattleIntro onagree={agree} busy={introBusy} error={introError} />
 	{:else}
 	<GuestNotice />

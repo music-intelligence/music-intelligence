@@ -101,7 +101,7 @@ const sideVotes = `
 		CASE WHEN bt.output_a = o.id THEN bt.listen_a_s ELSE bt.listen_b_s END AS listen
 	FROM battles bt JOIN users u ON u.id = bt.user_id
 	JOIN outputs o ON o.id IN (bt.output_a, bt.output_b)
-	WHERE bt.voted_at IS NOT NULL AND u.kind IN ('person', 'service')`
+	WHERE bt.voted_at IS NOT NULL AND NOT bt.trial AND u.kind IN ('person', 'service')`
 
 func (s *Server) dataReport(ctx context.Context) (*dataReport, error) {
 	rep := &dataReport{Updated: time.Now().UTC(), Licence: "CC BY 4.0", SliceMin: sliceMin, SliceJudges: sliceMinJudges, Weeks: []dataWeek{}, Experiments: []dataExperiment{}}
@@ -109,7 +109,7 @@ func (s *Server) dataReport(ctx context.Context) (*dataReport, error) {
 	err := s.db.QueryRow(ctx, `SELECT
 			count(*) FILTER (WHERE u.kind = 'person'), count(*) FILTER (WHERE u.kind = 'service'),
 			count(DISTINCT u.id) FILTER (WHERE u.kind = 'person'), count(DISTINCT u.id) FILTER (WHERE u.kind = 'service')
-		FROM battles bt JOIN users u ON u.id = bt.user_id WHERE bt.voted_at IS NOT NULL`).Scan(&t.Votes, &t.AIVotes, &t.Judges, &t.AIJudges)
+		FROM battles bt JOIN users u ON u.id = bt.user_id WHERE bt.voted_at IS NOT NULL AND NOT bt.trial`).Scan(&t.Votes, &t.AIVotes, &t.Judges, &t.AIJudges)
 	if err != nil {
 		return nil, err
 	}
@@ -121,7 +121,7 @@ func (s *Server) dataReport(ctx context.Context) (*dataReport, error) {
 	wrows, err := s.db.Query(ctx, `SELECT to_char(date_trunc('week', bt.voted_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD'),
 			count(*) FILTER (WHERE u.kind = 'person'), count(*) FILTER (WHERE u.kind = 'service')
 		FROM battles bt JOIN users u ON u.id = bt.user_id
-		WHERE bt.voted_at IS NOT NULL AND u.kind IN ('person', 'service') GROUP BY 1 ORDER BY 1`)
+		WHERE bt.voted_at IS NOT NULL AND NOT bt.trial AND u.kind IN ('person', 'service') GROUP BY 1 ORDER BY 1`)
 	if err != nil {
 		return nil, err
 	}
@@ -252,7 +252,7 @@ func (s *Server) dataReport(ctx context.Context) (*dataReport, error) {
 			coalesce(b.meta->>'language', ''), coalesce(b.meta->>'prompt_style', ''),
 			coalesce(bt.listen_a_s, 0) + coalesce(bt.listen_b_s, 0), (bt.listen_a_s IS NOT NULL OR bt.listen_b_s IS NOT NULL)
 		FROM battles bt JOIN users u ON u.id = bt.user_id JOIN briefs b ON b.id = bt.brief_id
-		WHERE bt.voted_at IS NOT NULL AND u.kind IN ('person', 'service')`)
+		WHERE bt.voted_at IS NOT NULL AND NOT bt.trial AND u.kind IN ('person', 'service')`)
 	if err != nil {
 		return nil, err
 	}
