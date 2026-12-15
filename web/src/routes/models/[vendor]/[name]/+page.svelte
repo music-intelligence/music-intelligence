@@ -660,24 +660,34 @@
 			<p class="muted small svc-lede">
 				Where MIB has checked that {m.name} is offered, with the price as stated. Others may offer it too. <a href="/providers">All providers</a> · <a href="/apps">All apps</a>
 			</p>
-			{#each [{ h: 'Online', list: data.services.filter((x) => !isLocalService(x)) }, { h: 'On your own machine', list: data.services.filter(isLocalService) }].filter((g) => g.list.length) as g (g.h)}
-			<h3 class="svc-h">{g.h}</h3>
 			<ul class="svcs">
-				{#each g.list as sv (sv.id)}
-					{@const st = offerLevel(sv.offer, sv.testedBy)}
-					<li class:gone={st === 'removed'}>
-						<a class="svc" href={serviceHref(sv)}><MakerLogo logo={sv.logo} name={sv.name} size={28} /><span class="svc-n">{sv.name}</span></a>
-						<span class="svc-k">{sv.kinds.includes('official') ? 'Maker’s own' : sv.kinds.map((k) => SERVICE_KIND[k].label).join(', ')}{' · '}<Tip text={st === 'tested' ? `MIB generates it here: ${sv.testedBy.join(', ')}` : OFFER_LEVEL[st].tip}
-								><span class="lvl {st}">{OFFER_LEVEL[st].label.toLowerCase()}</span></Tip
-							></span
-						>
-						<span class="svc-a">{(sv.offer.access ?? sv.access).map((a) => SERVICE_ACCESS[a]).join(', ')}</span>
-						<span class="svc-p">{#if sv.offer.price}{priceText(sv.offer.price)}{#if sv.offer.price.note}<span class="svc-pn">{sv.offer.price.note}</span>{/if}{:else if sv.free}Free{:else if !sv.kinds.includes('official')}<span class="muted">Price not recorded</span>{/if}</span>
-						<a class="svc-src small" href={sv.offer.url ?? sv.offer.source} rel="external noopener">{sv.offer.name ?? 'Open'} ↗</a>
-					</li>
+				<li class="svc-head" aria-hidden="true"><span>Service</span><span>Evidence</span><span>Access</span><span>Price</span><span></span></li>
+				{#each [{ h: 'Online', list: data.services.filter((x) => !isLocalService(x)) }, { h: 'On your own machine', list: data.services.filter(isLocalService) }].filter((g) => g.list.length) as g (g.h)}
+					<li class="svc-h">{g.h}</li>
+					{#each g.list as sv (sv.id)}
+						{@const st = offerLevel(sv.offer, sv.testedBy)}
+						<li class:gone={st === 'removed'}>
+							<a class="svc" href={serviceHref(sv)}
+								><MakerLogo logo={sv.logo} name={sv.name} size={28} /><span class="svc-t"
+									><span class="svc-n">{sv.name}</span><span class="svc-k">{sv.kinds.includes('official') ? 'Maker’s own' : sv.kinds.map((k) => SERVICE_KIND[k].label).join(', ')}</span></span
+								></a
+							>
+							<span
+								><Tip text={st === 'tested' ? `MIB generates it here: ${sv.testedBy.join(', ')}` : OFFER_LEVEL[st].tip}
+									><span class="lvl {st}">{OFFER_LEVEL[st].label.toLowerCase()}</span></Tip
+								></span
+							>
+							<span class="svc-a">{(sv.offer.access ?? sv.access).map((a) => SERVICE_ACCESS[a]).join(', ')}</span>
+							<span class="svc-p"
+								>{#if sv.offer.price}{priceText(sv.offer.price)}{#if sv.offer.price.note}<span class="svc-pn">{sv.offer.price.note}</span>{/if}{:else if sv.free}Free{:else if !sv.kinds.includes('official')}<span
+										class="muted">Not recorded</span
+									>{/if}</span
+							>
+							<a class="svc-src small" href={sv.offer.url ?? sv.offer.source} rel="external noopener" title={sv.offer.name ?? 'Open'}>{sv.offer.name ?? 'Open'} ↗</a>
+						</li>
+					{/each}
 				{/each}
 			</ul>
-			{/each}
 		</section>
 	{/if}
 
@@ -1527,27 +1537,40 @@
 	.svc-lede {
 		margin: -6px 0 12px;
 	}
-	.svc-h {
-		margin: 18px 0 6px;
-		font-size: 0.8rem;
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--muted);
-	}
+	/* One grid for every row (subgrid), so the columns line up down the list. */
 	.svcs {
 		list-style: none;
 		padding: 0;
 		margin: 0;
+		display: grid;
+		grid-template-columns: minmax(180px, 1.6fr) auto minmax(70px, 0.7fr) minmax(130px, 1.2fr) minmax(0, 1fr);
+		column-gap: 20px;
 	}
 	.svcs li {
+		grid-column: 1 / -1;
 		display: grid;
-		grid-template-columns: minmax(150px, 1.2fr) minmax(90px, 0.8fr) minmax(80px, 0.8fr) minmax(120px, 1.2fr) auto;
+		grid-template-columns: subgrid;
 		align-items: center;
-		gap: 4px 14px;
-		padding: 9px 0;
+		padding: 10px 0;
 		border-top: 1px solid var(--line);
 		font-size: 0.9rem;
+	}
+	.svcs li.svc-head {
+		padding: 0 0 6px;
+		border-top: 0;
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--muted);
+	}
+	.svcs li.svc-h {
+		display: block;
+		padding: 16px 0 6px;
+		font-size: 0.78rem;
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--muted);
 	}
 	.svcs li.gone {
 		opacity: 0.55;
@@ -1560,32 +1583,55 @@
 		text-decoration: none;
 		min-width: 0;
 	}
+	.svc-t {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
 	.svc:hover .svc-n {
 		text-decoration: underline;
 	}
-	.svc-k,
+	.svc-k {
+		color: var(--muted);
+		font-size: 0.78rem;
+	}
 	.svc-a {
 		color: var(--ink-2);
 		font-size: 0.84rem;
 	}
+	.lvl {
+		display: inline-block;
+		padding: 1px 8px;
+		border-radius: 999px;
+		font-size: 0.76rem;
+		white-space: nowrap;
+		background: color-mix(in srgb, var(--ink) 8%, transparent);
+		color: var(--ink-2);
+	}
 	.svc-src {
+		justify-self: end;
+		max-width: 100%;
 		color: var(--muted);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		max-width: 220px;
 	}
 	@media (max-width: 720px) {
-		.svcs li {
-			grid-template-columns: 1fr auto;
+		.svcs {
+			grid-template-columns: minmax(0, 1fr) auto;
 		}
-		.svc-k,
+		.svcs li.svc-head {
+			display: none;
+		}
 		.svc-a,
-		.svc-p {
+		.svc-p,
+		.svc-src {
 			grid-column: 1 / -1;
+			justify-self: start;
 		}
 	}
 	.lvl.tested {
+		background: color-mix(in srgb, var(--signal) 18%, transparent);
 		color: var(--signal-ink, var(--signal));
 		font-weight: 600;
 	}

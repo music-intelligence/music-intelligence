@@ -7,6 +7,13 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.133 · 15 December 2026
+
+**Apps**
+- New: Yovoice, a free, open-source desktop studio by leemysw. It runs songs and instrumentals (ACE-Step 1.5, YuE2, MiniMax Music 3, Stable Audio 3), sound effects, stems and MIDI scores entirely on your own machine through audio.cpp, with a CLI, HTTP API and MCP server.
+- A model's "Where to use it" table lines up: one set of columns (service, evidence, access, price, link) for every row, with a header. Each service's kind sits under its name, and the evidence level is a small badge.
+- Each app row puts its details on the left and its screenshot on the right. Its models are compact chips across the bottom, and the ones MIB runs are outlined and ticked.
+
 ## v0.132 · 15 December 2026
 
 **Sound generation**

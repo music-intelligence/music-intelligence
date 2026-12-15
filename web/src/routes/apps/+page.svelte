@@ -93,9 +93,9 @@
 			<ul>
 				{#each offers as o (o.model)}
 					{@const l = level(o)}
-					<li>
+					<li class:t={l === 'tested'}>
 						<a href="/models/{o.model}"><MakerLogo logo={o.logo} name={o.vendorName} size={16} />{o.modelName}</a>
-						{#if l === 'tested'}<Tip text="MIB’s {o.testedBy.join(', ')}"><span class="ok small">✓ MIB runs</span></Tip>
+						{#if l === 'tested'}<Tip text="MIB runs it here: {o.testedBy.join(', ')}"><span class="ok small">✓</span></Tip>
 						{:else if l !== 'documented'}<Tip text={OFFER_LEVEL[l].tip}><span class="muted small">{OFFER_LEVEL[l].label.toLowerCase()}</span></Tip>{/if}
 					</li>
 				{/each}
@@ -176,15 +176,17 @@
 		grid-template-columns: minmax(0, 1fr);
 		grid-template-areas: 'info' 'runs';
 		gap: 18px 28px;
-		padding: 22px;
+		padding: 26px;
 		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: var(--surface, var(--bg));
+		border-radius: calc(var(--radius) + 4px);
+		background:
+			radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--signal) 6%, transparent), transparent 60%),
+			var(--surface, var(--bg));
 		scroll-margin-top: 80px;
 	}
 	.app.has-shot {
-		grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
-		grid-template-areas: 'shot info' 'runs runs';
+		grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+		grid-template-areas: 'info shot' 'runs runs';
 	}
 	.shot {
 		grid-area: shot;
@@ -193,9 +195,12 @@
 		align-self: start;
 		aspect-ratio: 16 / 10;
 		overflow: hidden;
-		border: 1px solid var(--line);
-		border-radius: 8px;
+		border: 1px solid var(--line-strong);
+		border-radius: 10px;
 		background: color-mix(in srgb, var(--ink) 4%, var(--surface, var(--bg)));
+		box-shadow:
+			0 1px 2px color-mix(in srgb, #000 20%, transparent),
+			0 18px 40px -18px color-mix(in srgb, #000 55%, transparent);
 	}
 	.shot img {
 		display: block;
@@ -273,13 +278,13 @@
 		max-width: 72ch;
 	}
 	.facts {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-		gap: 8px 18px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px 28px;
 		margin: 4px 0 0;
 	}
 	.facts .wide {
-		grid-column: 1 / -1;
+		flex-basis: 100%;
 	}
 	.facts dt {
 		font-size: 0.72rem;
@@ -313,16 +318,25 @@
 		list-style: none;
 		padding: 0;
 		margin: 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-		gap: 6px 18px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
 	}
 	.runs li {
-		display: flex;
+		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		font-size: 0.88rem;
-		min-width: 0;
+		padding: 3px 10px 3px 4px;
+		border: 1px solid var(--line-strong);
+		border-radius: 999px;
+		font-size: 0.85rem;
+		white-space: nowrap;
+	}
+	.runs li:hover {
+		border-color: var(--ink-2);
+	}
+	.runs li.t {
+		border-color: color-mix(in srgb, var(--signal) 55%, var(--line-strong));
 	}
 	.runs li a {
 		display: inline-flex;
@@ -330,12 +344,6 @@
 		gap: 6px;
 		color: var(--ink);
 		text-decoration: none;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.runs li a:hover {
-		text-decoration: underline;
 	}
 	.ok {
 		color: var(--signal-ink, var(--signal));
@@ -364,7 +372,7 @@
 	@media (max-width: 820px) {
 		.app.has-shot {
 			grid-template-columns: minmax(0, 1fr);
-			grid-template-areas: 'shot' 'info' 'runs';
+			grid-template-areas: 'info' 'shot' 'runs';
 		}
 	}
 </style>
