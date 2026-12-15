@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { systemHref, systemLabel, systemName } from '#lib/api.ts';
@@ -63,10 +64,7 @@
 		`${r.songsPerRun > 1 ? `, ${r.songsPerRun} songs per run` : ''}; median of ${r.takes} take${r.takes === 1 ? '' : 's'}`;
 </script>
 
-<svelte:head>
-	<title>Inference · MIB</title>
-	<meta name="description" content="How the open-weights music models in MIB run, by job (generation, separation): time per song, speed against realtime, hardware, precision, GPU memory and download size, measured on every take." />
-</svelte:head>
+<Seo title="Inference" description="How the open-weights music models in MIB run, by job (generation, separation): time per song, speed against realtime, hardware, precision, GPU memory and download size, measured on every take." />
 
 <div class="wrap page">
 	<p class="eyebrow mono">Inference · open weights</p>

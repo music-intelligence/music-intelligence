@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '#lib/components/Seo.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
@@ -35,10 +36,7 @@
 	const updated = $derived(new Date(rep.updated).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }));
 </script>
 
-<svelte:head>
-	<title>Open data · MIB</title>
-	<meta name="description" content="Aggregated results of the Music Intelligence Benchmark: votes, systems and slices, free to reuse under CC BY 4.0." />
-</svelte:head>
+<Seo title="Open data" description="Aggregated results of the Music Intelligence Benchmark: votes, systems and slices, free to reuse under CC BY 4.0." />
 
 <div class="wrap page">
 	<p class="eyebrow mono">Open data · {rep.licence}</p>
@@ -139,7 +137,7 @@
 								{#each [...e.systems].sort((a, b) => (judges === 'ai' ? b.ai.votes - a.ai.votes : b.people.votes - a.people.votes)) as s (s.id)}
 									{@const o: DataOutcomes = judges === 'ai' ? s.ai : s.people}
 									<tr>
-										<td><a href="/systems/{s.id}">{s.name}</a></td>
+										<td><a href={s.model ? `/models/${s.model}` : `/systems/${s.id}`}>{s.name}</a></td>
 										<td class="num">{s.takes || '–'}</td>
 										<td class="num">{o.votes || '–'}</td>
 										<td class="num">{o.votes ? (o.won ?? 0) : '–'}</td>

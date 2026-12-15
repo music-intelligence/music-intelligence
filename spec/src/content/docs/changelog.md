@@ -7,6 +7,22 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.130 · 15 December 2026
+
+**Providers and Apps**
+- Services became two pages, since online services and software on your own machine have little in common:
+  - [Providers](https://musicintelligence.xyz/providers): makers' own services, platforms, aggregators and creative apps, with prices.
+  - [Apps](https://musicintelligence.xyz/apps): free programs that run open models locally. Each card shows how you use the program (desktop app, web UI, command line, HTTP API), its licence and the catalog models it runs, and marks the ones MIB generates its own entries with.
+- Old /services links redirect to the right page. A model's "Where to use it" section is split into Online and On your own machine.
+- The grid of which model is offered where, on both pages:
+  - It scrolls in its own box, so the service names stay at the top and the model names at the left.
+  - The column under the pointer is highlighted.
+  - **Group by family** folds each model family, such as Suno v6 or Lyria 3, into one row that shows its surest offer. A count like 1/3 means only some of the family is offered there. Click a family to open it, or use Open all.
+- The "App" kind of provider is now called "Creative app", so it isn't confused with the Apps page.
+
+**Site**
+- The header fits narrow desktops: the links scroll instead of overflowing, and the current page is marked. Data, Inference and error pages get full SEO tags. Data links systems straight to their model pages.
+
 ## v0.129 · 15 December 2026
 
 **Services**

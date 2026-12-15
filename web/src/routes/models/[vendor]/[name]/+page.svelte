@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, offerLevel, priceText } from '#lib/api.ts';
+	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceText, serviceHref } from '#lib/api.ts';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { CHECKS, rateText } from '#lib/checks.ts';
 	import { formatLine } from '#lib/audioFormat.ts';
@@ -658,13 +658,15 @@
 		<section class="panel" id="services">
 			<h2>Where to use it</h2>
 			<p class="muted small svc-lede">
-				Services MIB has checked that offer {m.name}, with their price as they state it. Others may offer it too. <a href="/services">All services</a>
+				Where MIB has checked that {m.name} is offered, with the price as stated. Others may offer it too. <a href="/providers">All providers</a> · <a href="/apps">All apps</a>
 			</p>
+			{#each [{ h: 'Online', list: data.services.filter((x) => !isLocalService(x)) }, { h: 'On your own machine', list: data.services.filter(isLocalService) }].filter((g) => g.list.length) as g (g.h)}
+			<h3 class="svc-h">{g.h}</h3>
 			<ul class="svcs">
-				{#each data.services as sv (sv.id)}
+				{#each g.list as sv (sv.id)}
 					{@const st = offerLevel(sv.offer, sv.testedBy)}
 					<li class:gone={st === 'removed'}>
-						<a class="svc" href="/services/{sv.id}"><MakerLogo logo={sv.logo} name={sv.name} size={28} /><span class="svc-n">{sv.name}</span></a>
+						<a class="svc" href={serviceHref(sv)}><MakerLogo logo={sv.logo} name={sv.name} size={28} /><span class="svc-n">{sv.name}</span></a>
 						<span class="svc-k">{sv.kinds.includes('official') ? 'Maker’s own' : sv.kinds.map((k) => SERVICE_KIND[k].label).join(', ')}{' · '}<Tip text={st === 'tested' ? `MIB generates it here: ${sv.testedBy.join(', ')}` : OFFER_LEVEL[st].tip}
 								><span class="lvl {st}">{OFFER_LEVEL[st].label.toLowerCase()}</span></Tip
 							></span
@@ -675,6 +677,7 @@
 					</li>
 				{/each}
 			</ul>
+			{/each}
 		</section>
 	{/if}
 
@@ -1523,6 +1526,14 @@
 	}
 	.svc-lede {
 		margin: -6px 0 12px;
+	}
+	.svc-h {
+		margin: 18px 0 6px;
+		font-size: 0.8rem;
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--muted);
 	}
 	.svcs {
 		list-style: none;

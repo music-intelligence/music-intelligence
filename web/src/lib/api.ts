@@ -895,7 +895,8 @@ export interface DataReport {
 		takes: number;
 		votes: number;
 		aiVotes: number;
-		systems: { id: string; name: string; takes: number; people: DataOutcomes; ai: DataOutcomes }[];
+		/** model: its catalog model (vendor/name), whose page the system is a variant on. */
+		systems: { id: string; name: string; model?: string; takes: number; people: DataOutcomes; ai: DataOutcomes }[];
 		slices: { kind: 'language' | 'prompt_style'; value: string; shown: boolean; data?: DataOutcomes }[];
 	}[];
 }
@@ -1338,9 +1339,13 @@ export const SERVICE_KIND: Record<ServiceKind, { label: string; tip: string }> =
 	official: { label: 'Maker’s own', tip: 'The model maker’s own apps, API or MCP' },
 	platform: { label: 'Platform', tip: 'Hosts and runs models from many makers through one API' },
 	aggregator: { label: 'Aggregator', tip: 'One app or API in front of several makers’ models' },
-	app: { label: 'App', tip: 'A creative app built on other makers’ models' },
+	app: { label: 'Creative app', tip: 'A creative app built on other makers’ models' },
 	local: { label: 'Local', tip: 'Software to run models on your own machine' }
 };
+/** Software that runs on your own machine: listed under Apps, every other service under Providers. */
+export const isLocalService = (s: { meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => (s.meta?.kinds ?? s.kinds ?? []).includes('local');
+/** A service's page: /apps/<id> for local software, /providers/<id> for the rest. */
+export const serviceHref = (s: { id: string; meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => `${isLocalService(s) ? '/apps' : '/providers'}/${s.id}`;
 export const SERVICE_ACCESS: Record<ServiceAccess, string> = {
 	web: 'Web',
 	desktop: 'Desktop',

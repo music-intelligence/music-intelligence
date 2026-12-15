@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import Seo from '#lib/components/Seo.svelte';
 </script>
+
+<Seo title={page.status === 404 ? 'Not found' : 'Something went wrong'} noindex />
 
 <div class="wrap page">
 	<p class="eyebrow">Error {page.status}</p>

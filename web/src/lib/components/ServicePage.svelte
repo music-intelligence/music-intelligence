@@ -1,15 +1,17 @@
 <script lang="ts">
-	// One service: what it is, how it is used and what it charges, then every
-	// catalog model it offers with its name there, price, status and source.
+	// One service, for /providers/<id> and /apps/<id>: what it is, how it is used
+	// and what it charges, then every catalog model it offers with its name there,
+	// price, status and source.
 	import Seo from '#lib/components/Seo.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, offerLevel, priceText, type ServiceOffer } from '#lib/api.ts';
+	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceText, type Service, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
-	let { data } = $props();
-	const s = $derived(data.service);
+	let { service }: { service: Service } = $props();
+	const s = $derived(service);
+	const local = $derived(isLocalService(s));
 	const offers = $derived([...s.offers].sort((a, b) => Number(a.meta.status === 'removed') - Number(b.meta.status === 'removed')));
 	const level = (o: ServiceOffer) => offerLevel(o.meta, o.testedBy);
 	const host = (url: string) => {
@@ -26,7 +28,7 @@
 <Seo title={`${s.name}: music AI models offered`} description={s.meta.description} />
 
 <div class="wrap page">
-	<p class="eyebrow"><a href="/services">Services</a></p>
+	<p class="eyebrow">{#if local}<a href="/apps">Apps</a>{:else}<a href="/providers">Providers</a>{/if}</p>
 	<div class="head">
 		<MakerLogo logo={s.logo} name={s.name} size={56} />
 		<div>

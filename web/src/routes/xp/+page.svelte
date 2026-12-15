@@ -20,7 +20,7 @@
 		code.startsWith('setup.') ? '/setup-check' : !code.startsWith('profile.') ? '/battle' : m.kind === 'guest' ? '/signup?next=%2Fxp' : '/settings';
 </script>
 
-<Seo title="Your XP" noindex />
+<Seo title="Your XP" description="Your judging level, the XP each battle earned and what the next level takes." noindex />
 
 <div class="wrap page">
 	<p class="eyebrow">Your progress</p>

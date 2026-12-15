@@ -107,11 +107,12 @@
 			<a class="battle" class:on={current('/battle')} href="/battle" aria-current={current('/battle') ? 'page' : undefined}>
 				<BattleIcon aria-hidden="true" />Battle
 			</a>
-			<a href="/benchmarks" class:on={current('/benchmarks')}>Benchmarks</a>
-			<a href="/models" class:on={current('/models')}>Models</a>
-			<a href="/services" class:on={current('/services')}>Services</a>
-			<a href="/community" class:on={current('/community')}>Community</a>
-			{#if data.me?.admin}<a href="/admin" class:on={current('/admin')}>Admin</a>{/if}
+			<a href="/benchmarks" class:on={current('/benchmarks')} aria-current={current('/benchmarks') ? 'page' : undefined}>Benchmarks</a>
+			<a href="/models" class:on={current('/models')} aria-current={current('/models') ? 'page' : undefined}>Models</a>
+			<a href="/providers" class:on={current('/providers')} aria-current={current('/providers') ? 'page' : undefined}>Providers</a>
+			<a href="/apps" class:on={current('/apps')} aria-current={current('/apps') ? 'page' : undefined}>Apps</a>
+			<a href="/community" class:on={current('/community')} aria-current={current('/community') ? 'page' : undefined}>Community</a>
+			{#if data.me?.admin}<a href="/admin" class:on={current('/admin')} aria-current={current('/admin') ? 'page' : undefined}>Admin</a>{/if}
 		</nav>
 		<div class="right">
 			<CommandPalette />
@@ -121,7 +122,7 @@
 			{#if data.me && signedIn}
 				<XpMeter xp={data.me.xp} who={data.me.username} />
 				<div class="menu" bind:this={menuEl}>
-					<button class="me" onclick={() => (menuOpen = !menuOpen)} aria-expanded={menuOpen} aria-haspopup="menu">
+					<button class="me" onclick={() => (menuOpen = !menuOpen)} aria-expanded={menuOpen} aria-haspopup="menu" aria-label="Account menu, {guest ? 'guest' : data.me.username}">
 						<Avatar username={data.me.username} url={data.me.avatarUrl} size={30} />
 						<span class="who">{guest ? 'Guest' : data.me.username}</span>
 					</button>
@@ -180,7 +181,8 @@
 		<div class="links">
 			<a href="/rules">Rules</a>
 			<a href="/vendors">Vendors</a>
-			<a href="/services">Services</a>
+			<a href="/providers">Providers</a>
+			<a href="/apps">Apps</a>
 			<a href="/data">Data</a>
 			<a href="/inference">Inference</a>
 			<!-- Off the site (the spec, GitHub, Discord): marked with an arrow. -->
@@ -431,28 +433,18 @@
 		color: var(--ink);
 		border-color: var(--ink-2);
 	}
-	/* Narrower desktops: the name beside the avatar goes and the links tighten, so the
-	   header fits without pushing the account menu off screen. */
-	@media (max-width: 1100px) {
+	/* The account name goes first when the bar gets tight. */
+	@media (max-width: 1360px) {
 		.who {
 			display: none;
 		}
+	}
+	@media (max-width: 1100px) {
 		.bar {
 			gap: 16px;
 		}
-		nav a {
-			padding: 7px 9px;
-		}
-	}
-	@media (max-width: 760px) {
-		.brand span,
-		.who {
-			display: none;
-		}
-		.bar {
-			gap: 10px;
-		}
-		/* The links scroll sideways; Battle, the theme switch and the account stay in view. */
+		/* When they don't fit, the links scroll sideways inside the bar instead of pushing
+		   search and the account off screen; Battle, search and the account stay in view. */
 		nav {
 			min-width: 0;
 			overflow-x: auto;
@@ -468,6 +460,19 @@
 		}
 		.right {
 			flex-shrink: 0;
+		}
+	}
+	/* The wordmark gives way to the links before they need to scroll. */
+	@media (max-width: 960px) {
+		.brand span {
+			display: none;
+		}
+	}
+	@media (max-width: 760px) {
+		.bar {
+			gap: 10px;
+		}
+		.right {
 			gap: 2px;
 		}
 		nav a.battle {

@@ -55,8 +55,10 @@ type dataOutcomes struct {
 }
 
 type dataSystem struct {
-	ID     string       `json:"id"`
-	Name   string       `json:"name"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Its catalog model (vendor/name), whose page the system is a variant on.
+	Model  *string      `json:"model,omitempty"`
 	Takes  int          `json:"takes"`
 	People dataOutcomes `json:"people"`
 	AI     dataOutcomes `json:"ai"`
@@ -144,17 +146,20 @@ func (s *Server) dataReport(ctx context.Context) (*dataReport, error) {
 		return nil, err
 	}
 	names := map[string]string{}
-	nrows, err := s.db.Query(ctx, `SELECT id, name FROM systems`)
+	models := map[string]*string{}
+	nrows, err := s.db.Query(ctx, `SELECT id, name, model_id FROM systems`)
 	if err != nil {
 		return nil, err
 	}
 	for nrows.Next() {
 		var id, name string
-		if err := nrows.Scan(&id, &name); err != nil {
+		var model *string
+		if err := nrows.Scan(&id, &name, &model); err != nil {
 			nrows.Close()
 			return nil, err
 		}
 		names[id] = name
+		models[id] = model
 	}
 	nrows.Close()
 
@@ -308,7 +313,7 @@ func (s *Server) dataReport(ctx context.Context) (*dataReport, error) {
 			Systems: []dataSystem{}, Slices: []dataSlice{}}
 		_ = s.db.QueryRow(ctx, `SELECT t.family_code FROM experiments e JOIN tasks t ON t.id = e.task_id WHERE e.id = $1`, e.ID).Scan(&de.Family)
 		for _, id := range e.Systems {
-			ds := dataSystem{ID: id, Name: names[id], Takes: takes[[2]string{e.ID, id}],
+			ds := dataSystem{ID: id, Name: names[id], Model: models[id], Takes: takes[[2]string{e.ID, id}],
 				People: finish(sys[[3]string{e.ID, id, "person"}]), AI: finish(sys[[3]string{e.ID, id, "service"}])}
 			if ds.Name == "" {
 				ds.Name = id
