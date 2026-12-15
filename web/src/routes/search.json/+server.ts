@@ -2,12 +2,12 @@
 // Built from the API (cached for a minute), so new models and judges appear
 // without a deploy; specification pages come from the build.
 import { PUBLIC_SPEC_URL } from '$app/env/public';
-import { AREA_LABEL, seriesHref } from '#lib/api.ts';
+import { APP_TYPE, AREA_LABEL, SERVICE_KIND, isLocalService, seriesHref, serviceHref } from '#lib/api.ts';
 import { siteData } from '#lib/server/site.ts';
 import type { SearchItem } from '#lib/search.ts';
 import { DISCORD_URL } from '#lib/components/Seo.svelte';
 
-const KIND: Record<string, string> = { model: 'Model', app: 'App', plugin: 'Plugin', library: 'Library' };
+const KIND: Record<string, string> = { model: 'Model', library: 'Library' };
 
 export async function GET({ fetch }) {
 	const d = await siteData(fetch);
@@ -17,7 +17,10 @@ export async function GET({ fetch }) {
 	const page = (t: string, href: string, sub: string, terms = '') => items.push({ kind: 'page', title: t, href, sub, terms });
 	page('Battle', '/battle', 'Listen to two tracks and vote', 'vote listen arena play');
 	page('Benchmarks', '/benchmarks', 'All benchmarks and their leaderboards', 'leaderboards rankings');
-	page('Models', '/models', 'Every model, app, plugin and library', 'catalog tools list apps plugins libraries');
+	page('Models', '/models', 'Every music AI model and library', 'catalog list libraries');
+	page('Providers', '/providers', 'Where to use the models online: services and APIs, with prices', 'services api apis platforms aggregators pricing price buy online where');
+	page('Apps', '/apps', 'Software to run the models on your own machine', 'local offline desktop plugins vst daw studios engines install run');
+	page('Setup check', '/setup-check', 'Check your headphones or speakers before judging', 'headphones speakers stereo audio test bass compression');
 	page('Compare', '/compare', 'Models side by side', 'versus vs');
 	page('Community', '/community', 'Judges, the Discord and how to take part', 'judges leaderboard xp discord people join');
 	page('Makers', '/vendors', 'Companies and labs behind the models', 'vendors companies');
@@ -59,6 +62,39 @@ export async function GET({ fetch }) {
 			sub: [e.vendorName, KIND[e.kind] ?? e.kind, rank || (e.status === 'announced' ? 'Announced' : '')].filter(Boolean).join(' · '),
 			terms: [e.vendorName, e.vendor, e.id, e.meta.series, e.weights === 'open' ? 'open weights' : '', ...e.capabilities.map((c) => title.get(c) ?? '')].join(' '),
 			boost: best ? 20 - Math.min(best[1].rank ?? 20, 20) + 5 : 0
+		});
+	}
+
+	// Providers and apps: found by their name, what they are and the models they offer,
+	// so "suno" also finds the places that offer Suno.
+	for (const s of d.services) {
+		const local = isLocalService(s);
+		const models = [...new Set(s.offers.filter((o) => o.meta.status !== 'removed').map((o) => o.modelName))];
+		const makers = [...new Set(s.offers.map((o) => o.vendorName))];
+		const what = local
+			? (s.meta.app_type ? APP_TYPE[s.meta.app_type].label : 'App')
+			: s.meta.kinds.filter((k) => k !== 'local' && k !== 'hybrid' && k !== 'installed').map((k) => SERVICE_KIND[k]?.label ?? k).join(', ');
+		items.push({
+			kind: local ? 'app' : 'provider',
+			title: s.name,
+			href: serviceHref(s),
+			logo: s.logo,
+			sub: [what, models.length ? `${models.length} model${models.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '),
+			terms: [s.id, ...makers, ...models, ...(s.meta.access ?? []), s.meta.access?.includes('plugin') ? 'vst au daw' : '', local ? 'app local' : 'provider service online'].join(' '),
+			boost: Math.min(models.length, 5)
+		});
+	}
+
+	// Benchmark tasks, on their benchmark's page.
+	for (const e of d.experiments.filter((e) => e.status !== 'draft')) {
+		items.push({
+			kind: 'task',
+			title: e.task,
+			href: `/benchmarks/${e.familySlug}#${e.id}`,
+			code: e.family,
+			area: d.families.find((f) => f.code === e.family)?.area,
+			sub: `${title.get(e.family) ?? e.family} · ${e.status === 'active' ? 'collecting votes' : e.status}`,
+			terms: `${e.id} ${e.taskId} task benchmark`
 		});
 	}
 

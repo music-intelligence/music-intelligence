@@ -1,7 +1,7 @@
 // What the site publishes for crawlers: the public pages for the sitemap, and
 // the same knowledge as plain Markdown for language models (llms.txt).
 import { PUBLIC_SPEC_URL } from '$app/env/public';
-import { api, systemLabel, type CatalogEntry, type Family, type FamilyBoard, type JudgeRow, type Vendor } from '#lib/api.ts';
+import { api, systemLabel, type CatalogEntry, type Experiment, type Family, type FamilyBoard, type JudgeRow, type Service, type Vendor } from '#lib/api.ts';
 
 type Fetch = typeof fetch;
 
@@ -12,20 +12,26 @@ export interface SiteData {
 	vendors: Vendor[];
 	/** People and AI judges with a profile. */
 	judges: (JudgeRow & { ai: boolean })[];
+	/** Providers and apps. */
+	services: Service[];
+	/** The benchmark tasks (experiments) the API lists. */
+	experiments: Experiment[];
 }
 
 /** Everything public, fetched once per request. Missing parts are left empty, so a
  * sitemap or llms.txt is still served if one API call fails. */
 export async function siteData(f: Fetch): Promise<SiteData> {
 	const safe = <T>(p: Promise<T>, empty: T) => p.catch(() => empty);
-	const [families, boards, catalog, vendors, judges] = await Promise.all([
+	const [families, boards, catalog, vendors, judges, services, experiments] = await Promise.all([
 		safe(api<Family[]>('/families', {}, f), []),
 		safe(api<{ family: Family; board: FamilyBoard | null }[]>('/leaderboards', {}, f), []),
 		safe(api<{ entries: CatalogEntry[] }>('/catalog', {}, f).then((c) => c.entries), []),
 		safe(api<Vendor[]>('/vendors', {}, f), []),
-		safe(api<{ people: JudgeRow[]; ai: JudgeRow[] }>('/judges?period=all', {}, f).then((j) => [...(j.people ?? []).map((x) => ({ ...x, ai: false })), ...(j.ai ?? []).map((x) => ({ ...x, ai: true }))]), [])
+		safe(api<{ people: JudgeRow[]; ai: JudgeRow[] }>('/judges?period=all', {}, f).then((j) => [...(j.people ?? []).map((x) => ({ ...x, ai: false })), ...(j.ai ?? []).map((x) => ({ ...x, ai: true }))]), []),
+		safe(api<Service[]>('/services', {}, f), []),
+		safe(api<{ experiment: Experiment }[]>('/experiments', {}, f).then((xs) => xs.map((x) => x.experiment)), [])
 	]);
-	return { families, boards, catalog, vendors, judges };
+	return { families, boards, catalog, vendors, judges, services, experiments };
 }
 
 export const SPEC_ROOT = PUBLIC_SPEC_URL.replace(/\/spec$/, '');

@@ -2,7 +2,7 @@
 // jumping to, served by /search.json, and the ranking that orders matches.
 import Fuse, { type IFuseOptions } from 'fuse.js';
 
-export type SearchKind = 'page' | 'admin' | 'benchmark' | 'model' | 'family' | 'maker' | 'judge' | 'spec';
+export type SearchKind = 'page' | 'admin' | 'benchmark' | 'task' | 'model' | 'family' | 'provider' | 'app' | 'maker' | 'judge' | 'spec';
 
 export interface SearchItem {
 	kind: SearchKind;
@@ -10,7 +10,7 @@ export interface SearchItem {
 	/** One line under the title: maker, kind, rank and similar. */
 	sub?: string;
 	href: string;
-	/** A logo file in /logos (models, families, makers). */
+	/** A logo file in /logos (models, families, providers, apps, makers). */
 	logo?: string | null;
 	/** Benchmark code (F1…) and area, for the coloured chip. */
 	code?: string;
@@ -28,13 +28,16 @@ export const KIND_LABEL: Record<SearchKind, string> = {
 	page: 'Pages',
 	admin: 'Admin',
 	benchmark: 'Benchmarks',
+	task: 'Tasks',
 	model: 'Models',
 	family: 'Model families',
+	provider: 'Providers',
+	app: 'Apps',
 	maker: 'Makers',
 	judge: 'Judges',
 	spec: 'Specification'
 };
-export const KIND_ORDER: SearchKind[] = ['page', 'admin', 'benchmark', 'model', 'family', 'maker', 'judge', 'spec'];
+export const KIND_ORDER: SearchKind[] = ['page', 'admin', 'benchmark', 'task', 'model', 'family', 'provider', 'app', 'maker', 'judge', 'spec'];
 
 /** Lower case, without accents, punctuation as spaces: "ACE-Step 1.5" → "ace step 1 5". */
 export const fold = (s: string) =>

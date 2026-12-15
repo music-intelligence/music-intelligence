@@ -7,6 +7,14 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.141 · 15 December 2026
+
+**Search finds everything**
+- Site search now finds every provider and app, by name, by what it is (for example Aggregator, Studio or Instrument or plugin), and by the models it offers. Searching "suno" lists the places that offer Suno next to its models, "yue2" finds the apps that run YuE2, and "vst" finds the DAW plugins.
+- Benchmark tasks such as Text-to-song or Text to sound are searchable and open at their section of the benchmark page.
+- The Providers, Apps and Setup check pages are in search too.
+- The Models page and llms.txt no longer describe Models as including apps and plugins, and llms.txt lists Providers and Apps.
+
 ## v0.140 · 15 December 2026
 
 - The JSON and Edit on GitHub buttons now sit on the page's first line, flush with the content's right edge. On phones they get a row of their own.

@@ -2,6 +2,7 @@
 // Markdown for language models, with the current leaders of each live benchmark.
 // The full rankings and catalog are in /llms-full.txt.
 import { PROVISIONAL, SPEC_ROOT, SUMMARY, boardNote, rankingTable, siteData } from '#lib/server/site.ts';
+import { isLocalService } from '#lib/api.ts';
 
 export async function GET({ fetch, url }) {
 	const d = await siteData(fetch);
@@ -34,7 +35,9 @@ export async function GET({ fetch, url }) {
 		'',
 		`- [Benchmarks](${o}/benchmarks): every benchmark and its current ranking`,
 		...live.map((b) => `- [${b.family.title} benchmark](${o}/benchmarks/${b.family.slug}): ${b.family.summary}`),
-		`- [Models](${o}/models): ${d.catalog.length} music AI models, apps, plugins and libraries, released or announced, with open-weight status and ratings`,
+		`- [Models](${o}/models): ${d.catalog.length} music AI models and libraries, released or announced, with open-weight status and ratings`,
+		`- [Providers](${o}/providers): ${d.services.filter((s) => !isLocalService(s)).length} online services and APIs that offer the models, with prices`,
+		`- [Apps](${o}/apps): ${d.services.filter(isLocalService).length} apps, plugins and engines to run the models on your own machine`,
 		`- Model families: ${o}/model-families/{name} (e.g. ${o}/model-families/suno-v6): every model in a family with ratings, battles within and against other families, capabilities and history`,
 		`- [Compare](${o}/compare?m=suno/v6,ace-studio/ace-step-1.5-turbo): any two to four models side by side (ratings, head-to-head battles, capabilities, specs); set ?m= to their ids`,
 		`- [Makers](${o}/vendors): the companies and labs behind them`,

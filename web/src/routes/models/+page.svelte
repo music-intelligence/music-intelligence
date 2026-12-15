@@ -165,7 +165,7 @@
 
 <Seo
 	title={type ? `${type.title} · Music AI models` : 'Music AI models'}
-	description="Every model, app, plugin and library in music AI, released or announced: {data.entries?.length ?? ''} entries grouped into families, with open-weight status and blind benchmark ratings."
+	description="Every model and library in music AI, released or announced: {data.entries?.length ?? ''} entries grouped into families, with open-weight status and blind benchmark ratings."
 	path={type ? `/models?type=${type.slug}` : '/models'}
 />
 
@@ -173,8 +173,9 @@
 	<p class="eyebrow">Models</p>
 	<h1>The music AI catalog</h1>
 	<p class="lede">
-		Every model, app and tool for making, editing and understanding music, released or announced. Filter by what it does; open ones show how fast they run on
-		<a href="/inference">Inference</a>, makers are on <a href="/vendors">Vendors</a>.
+		Every model for making, editing and understanding music, released or announced. Filter by what it does; open ones show how fast they run on
+		<a href="/inference">Inference</a>, and makers are on <a href="/vendors">Makers</a>. To use one, see <a href="/providers">Providers</a> (online) and
+		<a href="/apps">Apps</a> (on your own machine).
 	</p>
 	<p class="stats mono">
 		<span><b>{data.entries.length}</b> entries</span><span><b>{makers}</b> makers</span><span><b>{openCount}</b> open weights</span><span

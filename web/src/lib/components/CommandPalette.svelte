@@ -168,7 +168,7 @@
 						<Listbox.Input
 							bind:ref={inputEl}
 							autoHighlight
-							placeholder="Search models, benchmarks, makers, judges…"
+							placeholder="Search models, benchmarks, providers, apps, makers…"
 							value={query}
 							oninput={(e: Event) => (query = (e.currentTarget as HTMLInputElement).value)}
 							onkeydown={(e: KeyboardEvent) => {
@@ -194,7 +194,7 @@
 									<Listbox.Item item={it} class="cmd-item">
 										<span class="cmd-icon">
 											{#if it.code}<span class="code tone-{it.area}">{it.code}</span>
-											{:else if it.kind === 'model' || it.kind === 'family' || it.kind === 'maker'}<MakerLogo logo={it.logo} name={it.title} size={22} />
+											{:else if it.kind === 'model' || it.kind === 'family' || it.kind === 'maker' || it.kind === 'provider' || it.kind === 'app'}<MakerLogo logo={it.logo} name={it.title} size={22} />
 											{:else}<span class="cmd-dot k-{it.kind}" aria-hidden="true"></span>{/if}
 										</span>
 										<span class="cmd-text">
