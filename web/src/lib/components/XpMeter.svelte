@@ -81,11 +81,29 @@
 		fill = progress(xp);
 		if (newLevel) {
 			await new Promise((r) => setTimeout(r, 500));
-			levelUp = newLevel;
-			setTimeout(() => {
-				if (levelUp === newLevel) levelUp = null;
-			}, 3200);
+			showLevelUp(newLevel);
 		}
+	}
+
+	// The level-up card never blocks the page: clicks go through it to whatever is
+	// underneath (a modal dialog, such as the judge profile, may be open and owns the
+	// pointer), and any click or key, or a few seconds, put it away. By a token, not
+	// by comparing objects: $state wraps the card's object in a proxy.
+	let levelUpToken = 0;
+	function showLevelUp(x: XpInfo) {
+		const token = ++levelUpToken;
+		levelUp = x;
+		const close = () => {
+			removeEventListener('pointerdown', close, true);
+			removeEventListener('keydown', close, true);
+			if (token === levelUpToken) levelUp = null;
+		};
+		// After this click's own events, so the click that earned the level doesn't close it.
+		setTimeout(() => {
+			addEventListener('pointerdown', close, true);
+			addEventListener('keydown', close, true);
+		}, 300);
+		setTimeout(close, 3200);
 	}
 
 	function countUp(from: number, to: number, ms: number) {
@@ -124,8 +142,7 @@
 {/each}
 
 {#if levelUp}
-	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions, a11y_no_noninteractive_element_interactions -->
-	<div class="levelup" onclick={() => (levelUp = null)} role="status" use:portal>
+	<div class="levelup" role="status" use:portal>
 		<div class="rays" aria-hidden="true"></div>
 		<div class="card">
 			<p class="eyebrow">Level up</p>
@@ -267,7 +284,7 @@
 		place-items: center;
 		background: color-mix(in srgb, var(--bg) 55%, transparent);
 		backdrop-filter: blur(3px);
-		cursor: pointer;
+		pointer-events: none;
 		animation: fade 0.3s ease-out;
 	}
 	.rays {

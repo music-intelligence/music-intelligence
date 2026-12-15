@@ -5,7 +5,7 @@
 
 <nav class="tabs" aria-label="Where to use the models">
 	<a href="/providers" aria-current={on === 'providers' ? 'page' : undefined}>Providers <span class="n mono">{providers}</span><span class="sub">online services and APIs</span></a>
-	<a href="/apps" aria-current={on === 'apps' ? 'page' : undefined}>Apps <span class="n mono">{apps}</span><span class="sub">run models on your own machine</span></a>
+	<a href="/apps" aria-current={on === 'apps' ? 'page' : undefined}>Apps <span class="n mono">{apps}</span><span class="sub">software you install</span></a>
 </nav>
 
 <style>

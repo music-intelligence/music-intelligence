@@ -219,6 +219,13 @@ class Loader {
 		// Vendors → models → systems (the variants MIB rates).
 		for (const x of [...b.vendors.values(), ...b.models.values(), ...b.systems.values(), ...b.services.values()])
 			if (x.logo && !existsSync(join(repoRoot(), 'web/static/logos', x.logo))) err(`${x._path}: logo ${x.logo} is not in web/static/logos`);
+		// Screenshots: files beside the site's static assets, at most one featured on the Apps page.
+		for (const sv of b.services.values()) {
+			const shots = (sv.screenshots ?? []) as { file: string; featured?: boolean }[];
+			for (const sh of shots)
+				if (!existsSync(join(repoRoot(), 'web/static/screenshots', sv.id, sh.file))) err(`${sv._path}: screenshot ${sh.file} is not in web/static/screenshots/${sv.id}`);
+			if (shots.filter((sh) => sh.featured).length > 1) err(`${sv._path}: only one screenshot can be featured`);
+		}
 		for (const m of b.models.values()) {
 			if (!b.vendors.has(m.vendor)) err(`${m._path}: unknown vendor ${m.vendor} (add benchmark/vendors/${m.vendor}.yaml)`);
 			else if (!String(m.id).startsWith(m.vendor + '/')) err(`${m._path}: id must start with its vendor, ${m.vendor}/`);

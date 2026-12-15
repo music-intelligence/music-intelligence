@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../packages/schemas/service.json
+id: ace-studio-app
+name: ACE Studio app
+url: https://acestudio.ai/
+vendor: ace-studio
+kinds:
+  - official
+  - hybrid
+description: ACE Studio’s desktop production app for AI singing voices, virtual instruments and arrangements. Editing
+  works offline, but its AI rendering runs in ACE Studio’s cloud, so it asks for an internet connection.
+authors:
+  - name: Timedomain
+    url: https://acestudio.ai/
+access:
+  - desktop
+  - mcp
+  - cli
+pricing:
+  model: subscription
+  summary: Membership plans; see its pricing page.
+  source: https://acestudio.ai/pricing/
+  as_of: 2026-12-15
+links:
+  - label: Download
+    url: https://acestudio.ai/download/
+    type: download
+  - label: Pricing
+    url: https://acestudio.ai/pricing/
+    type: pricing
+  - label: Blog
+    url: https://acestudio.ai/blog/
+    type: other
+platforms:
+  - windows
+  - macos
+install: An online installer from acestudio.ai; ACE Bridge adds it to a DAW as a VST3, AU or AAX plugin.
+release:
+  version: 2.1.1
+  url: https://acestudio.ai/download/
+note: ACE Studio recommends always using it with an active internet connection. The ACE Music and ACE-Step
+  models are under the ACE Studio provider, not in this app.
+verified: 2026-12-15
+offers:
+  - model: ace-studio/ace-studio
+    access:
+      - desktop
+    official: true
+    source: https://acestudio.ai/
+  - model: ace-studio/ace-studio-agent
+    access:
+      - mcp
+      - cli
+    official: true
+    status: advertised
+    note: The site names MCP and CLI access without details.
+    source: https://acestudio.ai/

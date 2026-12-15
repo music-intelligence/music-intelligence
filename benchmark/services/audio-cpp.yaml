@@ -20,6 +20,43 @@ links:
   - label: Repository
     url: https://github.com/0xShug0/audio.cpp
     type: repo
+  - label: Usage guide
+    url: https://github.com/0xShug0/audio.cpp/blob/main/docs/usage.md
+    type: docs
+  - label: HTTP server
+    url: https://github.com/0xShug0/audio.cpp/blob/main/app/server/README.md
+    type: docs
+  - label: Releases
+    url: https://github.com/0xShug0/audio.cpp/releases
+    type: download
+  - label: GGUF weights on Hugging Face
+    url: https://huggingface.co/audio-cpp/audio.cpp-gguf
+    type: models
+  - label: Try it in Colab
+    url: https://colab.research.google.com/github/0xShug0/audio.cpp/blob/main/Notebooks/colab_audio_cpp.ipynb
+    type: other
+authors:
+  - name: 0xShug0
+    url: https://github.com/0xShug0
+    role: maintainer
+platforms:
+  - windows
+  - macos
+  - linux
+backends:
+  - cuda
+  - rocm
+  - metal
+  - vulkan
+  - sycl
+  - webgpu
+  - cpu
+install: Prebuilt packages from GitHub Releases, Homebrew on macOS (brew tap 0xShug0/audio-cpp), Docker, or
+  build from source with CMake.
+release:
+  version: v0.9.8-mr3-acemusic
+  date: 2026-12-13
+  url: https://github.com/0xShug0/audio.cpp/releases
 note: It also runs ACE-Step 1.5 Base, Magenta RealTime 3, Foundation-1, MiDashengLM-Gen, MiniMax-H3 and Vevo2,
   which are not catalog models yet. MIB runs YuE2, YuE2 RS-FTW, HeartMuLa and MiniMax Music 3 through it.
 verified: 2026-12-15

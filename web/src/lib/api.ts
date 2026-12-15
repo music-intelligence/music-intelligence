@@ -1253,7 +1253,7 @@ export const seriesSlug = (name: string) =>
 export const seriesHref = (name: string) => `/model-families/${seriesSlug(name)}`;
 
 /** Where people can use music AI models (GET /services): a maker's own service, a platform, an aggregator, an app or a local runtime. */
-export type ServiceKind = 'official' | 'platform' | 'aggregator' | 'app' | 'local';
+export type ServiceKind = 'official' | 'platform' | 'aggregator' | 'app' | 'local' | 'hybrid';
 export type ServiceAccess = 'web' | 'desktop' | 'mobile' | 'api' | 'mcp' | 'cli' | 'local';
 export interface OfferMeta {
 	/** What the service calls it: its model id or endpoint. */
@@ -1294,6 +1294,15 @@ export interface Service {
 		access?: ServiceAccess[];
 		pricing?: { model?: string; free?: boolean; summary?: string; source: string; as_of: string };
 		links?: { label: string; url: string; type?: string }[];
+		authors?: { name: string; url?: string; role?: string }[];
+		licence?: string;
+		platforms?: ('windows' | 'macos' | 'linux')[];
+		backends?: ('cuda' | 'rocm' | 'metal' | 'mlx' | 'vulkan' | 'sycl' | 'webgpu' | 'cpu')[];
+		requirements?: string;
+		install?: string;
+		release?: { version: string; date?: string; url: string; prerelease?: boolean };
+		/** Files in /screenshots/<id>/; the featured one shows on the Apps page. */
+		screenshots?: { file: string; caption: string; source: string; featured?: boolean }[];
 		note?: string;
 		verified: string;
 	};
@@ -1340,12 +1349,19 @@ export const SERVICE_KIND: Record<ServiceKind, { label: string; tip: string }> =
 	platform: { label: 'Platform', tip: 'Hosts and runs models from many makers through one API' },
 	aggregator: { label: 'Aggregator', tip: 'One app or API in front of several makers’ models' },
 	app: { label: 'Creative app', tip: 'A creative app built on other makers’ models' },
-	local: { label: 'Local', tip: 'Software to run models on your own machine' }
+	local: { label: 'Local', tip: 'Software to run models on your own machine' },
+	hybrid: { label: 'Hybrid', tip: 'Software you install whose AI runs in the maker’s cloud' }
 };
-/** Software that runs on your own machine: listed under Apps, every other service under Providers. */
-export const isLocalService = (s: { meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => (s.meta?.kinds ?? s.kinds ?? []).includes('local');
+/** Software you install (local, or hybrid with its AI in the cloud): listed under Apps, every other service under Providers. */
+export const isLocalService = (s: { meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => (s.meta?.kinds ?? s.kinds ?? []).some((k) => k === 'local' || k === 'hybrid');
 /** A service's page: /apps/<id> for local software, /providers/<id> for the rest. */
 export const serviceHref = (s: { id: string; meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => `${isLocalService(s) ? '/apps' : '/providers'}/${s.id}`;
+/** How you use a program on your own machine (local: it runs there, which goes without saying on Apps). */
+export const LOCAL_ACCESS: Partial<Record<ServiceAccess, string>> = { desktop: 'Desktop app', web: 'Web UI', cli: 'Command line', api: 'HTTP API', mobile: 'Mobile' };
+export const PLATFORM_LABEL = { windows: 'Windows', macos: 'macOS', linux: 'Linux' } as const;
+export const BACKEND_LABEL = { cuda: 'NVIDIA CUDA', rocm: 'AMD ROCm', metal: 'Apple Metal', mlx: 'Apple MLX', vulkan: 'Vulkan', sycl: 'Intel SYCL', webgpu: 'WebGPU', cpu: 'CPU' } as const;
+/** A screenshot's address on the site. */
+export const screenshotSrc = (service: string, file: string) => `/screenshots/${service}/${file}`;
 export const SERVICE_ACCESS: Record<ServiceAccess, string> = {
 	web: 'Web',
 	desktop: 'Desktop',

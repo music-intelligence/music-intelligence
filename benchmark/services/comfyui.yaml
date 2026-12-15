@@ -6,9 +6,8 @@ logo: comfyui.png
 kinds:
   - local
 description: >-
-  Open-source, node-based software for running generative models on your own
-  machine (with an optional cloud). Official workflow templates load and run
-  open models; for audio, ACE-Step 1.5 is built in.
+  Open-source, node-based software for running generative models on your own machine (with an optional cloud).
+  Official workflow templates load and run open models; for audio, ACE-Step 1.5 is built in.
 access:
   - desktop
   - local
@@ -24,8 +23,31 @@ links:
     url: https://docs.comfy.org/tutorials/audio/ace-step/ace-step-v1-5
     type: docs
   - label: Source
-    url: https://github.com/comfyanonymous/ComfyUI
+    url: https://github.com/Comfy-Org/ComfyUI
     type: repo
+  - label: Download
+    url: https://www.comfy.org/download
+    type: download
+  - label: ACE-Step 1.5 files on Hugging Face
+    url: https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files
+    type: models
+  - label: Discord
+    url: https://comfy.org/discord
+    type: community
+authors:
+  - name: Comfy Org
+    url: https://github.com/Comfy-Org
+licence: GPL-3.0
+platforms:
+  - windows
+  - macos
+  - linux
+backends:
+  - cuda
+  - rocm
+  - metal
+requirements: For ACE-Step 1.5, under 4 GB of VRAM runs the diffusion model alone with the LM planner off.
+install: Comfy Desktop installer (Windows, macOS), a portable Windows package, comfy-cli, or git clone and pip.
 verified: "2026-12-15"
 offers:
   - model: ace-studio/ace-step-1.5-turbo

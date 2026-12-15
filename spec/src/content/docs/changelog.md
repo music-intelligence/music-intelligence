@@ -7,6 +7,17 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.131 · 15 December 2026
+
+**Apps**
+- Each app is a full-width row: its featured screenshot beside who makes it, how you use it, the systems it runs on, its licence, latest release, cost and what it needs, with its models across the bottom.
+- An app's own page has all its screenshots, which open large with arrow keys between them and credit where each comes from, plus its authors, install route, hardware and links by kind (code, docs, download, weights, community).
+- New: hybrid apps, installed on your computer but with their AI in the maker's cloud. The first are ACE Studio and the LALAL.AI desktop app. Apps now has two groups, Runs on your machine and Hybrid apps.
+- audio.cpp, audio.cpp WebUI, ComfyUI and Remiqora have their authors, platforms, GPU backends, install routes and releases; Remiqora and audio.cpp WebUI have screenshots.
+
+**Fixes**
+- The level-up card no longer gets stuck. It closed by itself only on paper: a check that never matched kept it on screen. And over a dialog, such as the judge profile, clicks couldn't reach it. Now it closes after a few seconds or at any click or key, and clicks pass through it to the form underneath.
+
 ## v0.130 · 15 December 2026
 
 **Providers and Apps**

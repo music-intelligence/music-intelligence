@@ -5,7 +5,8 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceText, type Service, type ServiceOffer } from '#lib/api.ts';
+	import ScreenshotGallery from '#lib/components/ScreenshotGallery.svelte';
+	import { BACKEND_LABEL, LOCAL_ACCESS, OFFER_LEVEL, PLATFORM_LABEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceText, type Service, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
@@ -22,10 +23,11 @@
 		}
 	};
 	const access = (o: ServiceOffer) => (o.meta.access ?? s.meta.access ?? []).map((a) => SERVICE_ACCESS[a]).join(', ');
+	const LINK_TYPE: Record<string, string> = { docs: 'Docs', pricing: 'Pricing', repo: 'Code', terms: 'Terms', download: 'Download', community: 'Community', models: 'Weights', video: 'Video' };
 	const yamlPath = $derived(`benchmark/services/${s.id}.yaml`);
 </script>
 
-<Seo title={`${s.name}: music AI models offered`} description={s.meta.description} />
+<Seo title={local ? `${s.name}: run music AI models on your own machine` : `${s.name}: music AI models offered`} description={s.meta.description} />
 
 <div class="wrap page">
 	<p class="eyebrow">{#if local}<a href="/apps">Apps</a>{:else}<a href="/providers">Providers</a>{/if}</p>
@@ -40,6 +42,12 @@
 		</div>
 	</div>
 	<p class="lede">{s.meta.description}</p>
+	{#if s.meta.screenshots?.length}
+		<section id="screenshots" aria-labelledby="shots-title">
+			<h2 id="shots-title">Screenshots</h2>
+			<ScreenshotGallery service={s.id} name={s.name} shots={s.meta.screenshots} />
+		</section>
+	{/if}
 
 	<dl class="facts">
 		<div>
@@ -48,13 +56,13 @@
 		</div>
 		{#if s.meta.access?.length}
 			<div>
-				<dt>Ways to use it</dt>
-				<dd>{s.meta.access.map((a) => SERVICE_ACCESS[a]).join(', ')}</dd>
+				<dt>{local ? 'How you use it' : 'Ways to use it'}</dt>
+				<dd>{s.meta.access.map((a) => (local ? LOCAL_ACCESS[a] : SERVICE_ACCESS[a])).filter(Boolean).join(', ')}</dd>
 			</div>
 		{/if}
 		{#if s.meta.pricing}
 			<div class="wide">
-				<dt>Pricing{s.meta.pricing.free ? ' · free tier' : ''}</dt>
+				<dt>{local ? 'Cost' : `Pricing${s.meta.pricing.free ? ' · free tier' : ''}`}</dt>
 				<dd>
 					{s.meta.pricing.summary ?? '—'}
 					<a class="src" href={s.meta.pricing.source} rel="external noopener">source, {when(s.meta.pricing.as_of)}</a>
@@ -65,6 +73,52 @@
 			<dt>Checked by MIB</dt>
 			<dd>{when(s.meta.verified)}</dd>
 		</div>
+		{#if s.meta.authors?.length}
+			<div>
+				<dt>Made by</dt>
+				<dd>
+					{#each s.meta.authors as a, i (a.name)}{i ? ', ' : ''}{#if a.url}<a href={a.url} rel="external noopener">{a.name}</a>{:else}{a.name}{/if}{#if a.role}{' '}<span class="muted small">({a.role})</span>{/if}{/each}
+				</dd>
+			</div>
+		{/if}
+		{#if s.meta.licence}
+			<div>
+				<dt>Licence</dt>
+				<dd class="mono">{s.meta.licence}</dd>
+			</div>
+		{/if}
+		{#if s.meta.release}
+			<div>
+				<dt>Latest release</dt>
+				<dd>
+					<a class="mono" href={s.meta.release.url} rel="external noopener">{s.meta.release.version}</a>{#if s.meta.release.prerelease}{' '}<span class="muted small">pre-release</span>{/if}{#if s.meta.release.date}{' '}<span class="muted small">· {when(s.meta.release.date)}</span>{/if}
+				</dd>
+			</div>
+		{/if}
+		{#if s.meta.platforms?.length}
+			<div>
+				<dt>Runs on</dt>
+				<dd>{s.meta.platforms.map((p) => PLATFORM_LABEL[p]).join(', ')}</dd>
+			</div>
+		{/if}
+		{#if s.meta.backends?.length}
+			<div>
+				<dt>Hardware</dt>
+				<dd>{s.meta.backends.map((b) => BACKEND_LABEL[b]).join(', ')}</dd>
+			</div>
+		{/if}
+		{#if s.meta.install}
+			<div class="wide">
+				<dt>Install</dt>
+				<dd>{s.meta.install}</dd>
+			</div>
+		{/if}
+		{#if s.meta.requirements}
+			<div class="wide">
+				<dt>Needs</dt>
+				<dd>{s.meta.requirements}</dd>
+			</div>
+		{/if}
 		{#if s.meta.vendor}
 			<div>
 				<dt>Maker</dt>
@@ -73,6 +127,7 @@
 		{/if}
 	</dl>
 	{#if s.meta.note}<p class="note">{s.meta.note}</p>{/if}
+
 
 	<section aria-labelledby="models-title">
 		<h2 id="models-title">Models offered</h2>
@@ -118,7 +173,10 @@
 		<section aria-labelledby="links-title">
 			<h2 id="links-title">Links</h2>
 			<ul class="links">
-				{#each s.meta.links as l (l.url)}<li><a href={l.url} rel="external noopener">{l.label}</a> <span class="muted small">{host(l.url)}</span></li>{/each}
+				{#each s.meta.links as l (l.url)}<li>
+						{#if l.type && l.type !== 'other'}<span class="ltype small">{LINK_TYPE[l.type] ?? l.type}</span>{/if}<a href={l.url} rel="external noopener">{l.label}</a>
+						<span class="muted small">{host(l.url)}</span>
+					</li>{/each}
 			</ul>
 		</section>
 	{/if}
@@ -131,6 +189,14 @@
 </div>
 
 <style>
+	.ltype {
+		display: inline-block;
+		min-width: 72px;
+		color: var(--muted);
+	}
+	#screenshots {
+		margin-top: 32px;
+	}
 	.page {
 		padding-top: 40px;
 		max-width: 1100px;

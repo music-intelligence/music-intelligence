@@ -47,15 +47,42 @@
           "platform",
           "aggregator",
           "app",
-          "local"
+          "local",
+          "hybrid"
         ]
       },
-      "description": "official: a model maker's own service; platform: hosts and runs models from many makers through an API; aggregator: one app or API in front of several makers' models; app: a creative app built on others' models; local: software to run models on your own machine"
+      "description": "official: a model maker's own service; platform: hosts and runs models from many makers through an API; aggregator: one app or API in front of several makers' models; app: a creative app built on others' models; local: software to run models on your own machine; hybrid: software you install whose AI runs (some or all of it) in the maker's cloud. local and hybrid services are listed under Apps."
     },
     "description": {
       "type": "string",
       "minLength": 1,
       "description": "What it is and who runs it, in a few sentences."
+    },
+    "authors": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Who makes it: people or organisations, as the service itself credits them.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "role": {
+            "type": "string",
+            "description": "For example maintainer, original author, upstream engine"
+          }
+        }
+      }
     },
     "access": {
       "type": "array",
@@ -131,8 +158,113 @@
               "pricing",
               "repo",
               "terms",
+              "download",
+              "community",
+              "models",
+              "video",
               "other"
             ]
+          }
+        }
+      }
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1,
+      "description": "For software: the code's licence, as an SPDX id (MIT, GPL-3.0) when it states one. Model weights keep their own licences."
+    },
+    "platforms": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "windows",
+          "macos",
+          "linux"
+        ]
+      },
+      "description": "For software: the operating systems it supports."
+    },
+    "backends": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "cuda",
+          "rocm",
+          "metal",
+          "mlx",
+          "vulkan",
+          "sycl",
+          "webgpu",
+          "cpu"
+        ]
+      },
+      "description": "For software: the hardware it runs models on."
+    },
+    "requirements": {
+      "type": "string",
+      "minLength": 1,
+      "description": "For software: memory and GPU it needs for music models, as its docs state them."
+    },
+    "install": {
+      "type": "string",
+      "minLength": 1,
+      "description": "For software: how to get it, in a line."
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "url"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "prerelease": {
+          "type": "boolean"
+        }
+      },
+      "description": "Its latest release when MIB checked."
+    },
+    "screenshots": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Pictures of it in use, files in web/static/screenshots/<id>/. The one marked featured shows on the Apps page; all show on its own page.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "caption",
+          "source"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^[a-z0-9._-]+\\.(png|webp|jpg)$"
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where the picture comes from"
+          },
+          "featured": {
+            "type": "boolean"
           }
         }
       }
