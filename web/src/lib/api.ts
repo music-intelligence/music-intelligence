@@ -444,8 +444,25 @@ export interface AdminBattle {
 	listenB: number | null;
 	/** What the web player played of each track, from the vote; null for older votes and AI judges. */
 	listening: Listening | null;
+	/** The battle preferences it was dealt under: {} the default, null unknown (dealt before v0.124). */
+	deal: BattleDeal | null;
+	/** A's expected win chance from settled ratings, when there were any. */
+	expectedA: number | null;
+	/** Whether the "Close match" label was shown before the vote. */
+	closeLabel: boolean | null;
+	/** The setup check the vote was made with. */
+	setupCheck: { device: string; stereo: boolean | null; headphones: boolean | null; compressionKbps: 32 | 64 | null; compression: boolean | null; bass: boolean | null } | null;
 	a: AdminSide;
 	b: AdminSide;
+}
+
+/** What a judge narrowed when the battle was dealt; keys are absent when left at the default. */
+export interface BattleDeal {
+	weights?: 'open';
+	tasks?: string[];
+	systems?: string[];
+	versus?: string[];
+	experiment?: string;
 }
 
 /** A stretch of a track, in seconds. */
@@ -455,10 +472,78 @@ export type PlayedSpan = [from: number, to: number, at: number];
 /** What a person played of each track in a battle: the merged stretches heard, and every stretch in play order. */
 export type Listening = Partial<Record<'a' | 'b' | 'mix', { heard?: Span[]; trail?: PlayedSpan[] }>>;
 
+export type BattleState = 'voted' | 'open' | 'put_back' | 'skipped' | 'abandoned';
+
+/** A page of the battle log (GET /admin/battles). */
 export interface AdminBattleLog {
-	counts: { experiment: string; total: number; voted: number; open: number; skipped: number; putBack: number; abandoned: number; voters: number }[];
 	battles: AdminBattle[];
-	next: string | null;
+	page: number;
+	per: number;
+	/** Battles matching every filter. */
+	total: number;
+	/** Battles in each state under the other filters, and all of them. */
+	states: Record<BattleState | 'all', number>;
+	/** Choices for the filters: experiments and systems that have battles. */
+	experiments: string[];
+	systems: { id: string; name: string }[];
+}
+
+/** Admin → Overview (GET /admin/overview). */
+export interface AdminOverview {
+	totals: {
+		votes: number;
+		votes24h: number;
+		votes7d: number;
+		votesPrev7d: number;
+		judges7d: number;
+		judgesPrev7d: number;
+		openNow: number;
+		people: number;
+		newPeople7d: number;
+		guests7d: number;
+		aiJudges: number;
+		takes: number;
+		/** Takes in no voted battle yet. */
+		unheard: number;
+		/** Takes with technical check flags. */
+		flagged: number;
+		/** Takes a judge marked unlistenable. */
+		unlistenable: number;
+		setupChecks7d: number;
+		comments7d: number;
+	};
+	/** The last 30 days (UTC): votes by kind of judge, and battles dealt. */
+	days: { day: string; person: number; service: number; guest: number; dealt: number }[];
+	/** Most votes in the last 30 days. */
+	judges: { user: string; kind: 'person' | 'service' | 'guest'; votes: number; lastAt: string | null }[];
+	experiments: { experiment: string; task: string; votes: number; votes7d: number; voters: number; takes: number }[];
+	comments: { battle: string; user: string; kind: 'person' | 'service' | 'guest'; brief: string; comment: string; at: string }[];
+}
+
+/** Admin → Setup checks (GET /admin/setup-checks). */
+export interface AdminSetupChecks {
+	checks: {
+		id: string;
+		user: string;
+		kind: 'person' | 'service' | 'guest';
+		createdAt: string;
+		validUntil: string;
+		device: 'wired' | 'wireless' | 'builtin' | 'speakers' | 'other';
+		stereo: boolean | null;
+		headphones: boolean | null;
+		compression: boolean | null;
+		compressionKbps: 32 | 64 | null;
+		bass: boolean | null;
+		votes: number;
+		lastVoteAt: string | null;
+		userAgent: string | null;
+	}[];
+	page: number;
+	per: number;
+	total: number;
+	/** Each part: checks that ran it, and passed. compression32 passes at 32 kbps or better, compression64 only at 64. */
+	rates: { part: 'stereo' | 'headphones' | 'compression32' | 'compression64' | 'bass'; ran: number; passed: number }[];
+	devices: Record<string, number>;
 }
 
 /** A provider people can sign in with (only those the server has keys for). */

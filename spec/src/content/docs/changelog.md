@@ -7,6 +7,15 @@ order: 51
 
 The specification is versioned as **v0.N** while it is a draft. Every published change raises the version by one step (v0.10 → v0.11 → v0.12) and gets an entry here. The full history of every edit is also available in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.125 · 15 December 2026
+
+**Admin**
+- The admin pages are redesigned: a sidebar groups them (Activity, Content, People), each page opens with a short summary and folds its longer explanation under "How this page works", and on phones the sidebar becomes a scrolling tab bar.
+- New Overview page: votes per day for the last 30 days split by people, AI judges and guests, the change against the week before, the most active judges, each experiment's takes and votes, the latest comments, and what needs a look (open battles, takes marked unlistenable or flagged, takes never heard), each a link to the rows behind it.
+- The battle log moves to Admin → Battles and pages through every battle (25 to 200 a page, with page numbers) instead of an "Older battles" button. New filters: search by judge or brief, system on either side, kind of judge, battle preferences (default, narrowed or not recorded) and with a comment; the state chips show how many battles each state holds under the other filters. Battles dealt under narrowed preferences are marked, and a battle's page shows the preferences, A's expected win chance, whether the Close match label was shown and the setup check the vote was made with. Old /admin links with filters still open the log.
+- New Setup checks page: every saved setup check with its device, each part's result, the votes made under it and its expiry, and the pass rate of every part, filtered by device.
+- Briefs, Takes and Users page their rows and keep filters, sort and page in the address, so a view can be linked to. Users splits into People, AI judges and Guests, with search.
+
 ## v0.124 · 15 December 2026
 
 **Battles**

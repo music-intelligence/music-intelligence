@@ -1,9 +1,13 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -50,8 +54,26 @@ type adminBattle struct {
 	Comment      *string `json:"comment"`
 	// What the web player played of each track, in order (battles.listening), or null.
 	Listening json.RawMessage `json:"listening"`
-	A         adminSide       `json:"a"`
-	B         adminSide       `json:"b"`
+	// The battle preferences it was dealt under (migration 0026): {} the
+	// default, null unknown (dealt before the column existed).
+	Deal json.RawMessage `json:"deal"`
+	// A's expected win chance from settled ratings, and whether the "Close
+	// match" label was shown (migration 0023).
+	ExpectedA  *float64          `json:"expectedA"`
+	CloseLabel *bool             `json:"closeLabel"`
+	SetupCheck *adminBattleSetup `json:"setupCheck"`
+	A          adminSide         `json:"a"`
+	B          adminSide         `json:"b"`
+}
+
+// adminBattleSetup: the setup check a vote was made with, as editors see it on one battle.
+type adminBattleSetup struct {
+	Device          string `json:"device"`
+	Stereo          *bool  `json:"stereo"`
+	Headphones      *bool  `json:"headphones"`
+	CompressionKbps *int   `json:"compressionKbps"`
+	Compression     *bool  `json:"compression"`
+	Bass            *bool  `json:"bass"`
 }
 
 type adminCount struct {
@@ -65,62 +87,99 @@ type adminCount struct {
 	Voters     int    `json:"voters"`
 }
 
+// battleStates are the log's states; only voted battles count.
+var battleStates = []string{"voted", "open", "put_back", "skipped", "abandoned"}
+
+// adminBattles (GET /api/admin/battles): the battle log, newest first, a page
+// at a time. Filters: experiment, state, kind (person, service, guest), q (a
+// judge's username, or a brief's id or title), system (on either side),
+// comment=1 (has a comment), deal (default, narrowed or unknown preferences).
+// states counts each state under the other filters, so the state chips show
+// what choosing them would give.
 func (s *Server) adminBattles(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	q := r.URL.Query()
-	experiment, state := q.Get("experiment"), q.Get("state")
-	if state != "voted" && state != "open" && state != "abandoned" && state != "skipped" && state != "put_back" {
+	cutoff := time.Now().Add(-pendingBattleTTL)
+	per, _ := strconv.Atoi(q.Get("per"))
+	if per != 25 && per != 50 && per != 100 && per != 200 {
+		per = 50
+	}
+	page, _ := strconv.Atoi(q.Get("page"))
+	if page < 1 {
+		page = 1
+	}
+	state := q.Get("state")
+	if !slices.Contains(battleStates, state) {
 		state = "all"
 	}
-	cutoff := time.Now().Add(-pendingBattleTTL)
-	limit, _ := strconv.Atoi(q.Get("limit"))
-	if limit <= 0 || limit > 500 {
-		limit = 200
-	}
-	var before *time.Time
-	if v := q.Get("before"); v != "" {
-		t, err := time.Parse(time.RFC3339Nano, v)
-		if err != nil {
-			writeErr(w, http.StatusBadRequest, "bad_before", "before must be an RFC 3339 time.")
-			return
-		}
-		before = &t
-	}
 
-	counts := []adminCount{}
-	crows, err := s.db.Query(ctx, `SELECT experiment_id, count(*), count(voted_at),
-			count(*) FILTER (WHERE voted_at IS NULL AND skipped_at IS NULL AND put_back_at IS NULL AND created_at > $1),
-			count(*) FILTER (WHERE skipped_at IS NOT NULL),
-			count(*) FILTER (WHERE put_back_at IS NOT NULL),
-			count(*) FILTER (WHERE voted_at IS NULL AND skipped_at IS NULL AND put_back_at IS NULL AND created_at <= $1),
-			count(DISTINCT user_id) FILTER (WHERE voted_at IS NOT NULL)
-		FROM battles GROUP BY experiment_id ORDER BY experiment_id`, cutoff)
+	// The filters other than state, as SQL over the joins of adminBattleSelect.
+	// $1 is the cutoff for open battles; typed here because a query without a
+	// state filter would otherwise not use it.
+	where := []string{"$1::timestamptz IS NOT NULL"}
+	args := []any{cutoff}
+	arg := func(v any) string {
+		args = append(args, v)
+		return fmt.Sprintf("$%d", len(args))
+	}
+	if v := q.Get("experiment"); v != "" {
+		where = append(where, "b.experiment_id = "+arg(v))
+	}
+	if v := q.Get("kind"); v == "person" || v == "service" || v == "guest" {
+		where = append(where, "u.kind = "+arg(v))
+	}
+	if v := strings.TrimSpace(q.Get("q")); v != "" {
+		p := arg("%" + strings.ToLower(v) + "%")
+		where = append(where, fmt.Sprintf("(lower(u.username) LIKE %[1]s OR lower(b.brief_id) LIKE %[1]s OR lower(br.title) LIKE %[1]s)", p))
+	}
+	if v := q.Get("system"); v != "" {
+		p := arg(v)
+		where = append(where, fmt.Sprintf("(oa.system_id = %[1]s OR ob.system_id = %[1]s)", p))
+	}
+	if q.Get("comment") == "1" {
+		where = append(where, "coalesce(b.comment, '') <> ''")
+	}
+	switch q.Get("deal") {
+	case "default":
+		where = append(where, "b.deal = '{}'::jsonb")
+	case "narrowed":
+		where = append(where, "b.deal IS NOT NULL AND b.deal <> '{}'::jsonb")
+	case "unknown":
+		where = append(where, "b.deal IS NULL")
+	}
+	cond := strings.Join(where, " AND ")
+	stateOf := `CASE WHEN b.voted_at IS NOT NULL THEN 'voted' WHEN b.skipped_at IS NOT NULL THEN 'skipped'
+		WHEN b.put_back_at IS NOT NULL THEN 'put_back' WHEN b.created_at > $1 THEN 'open' ELSE 'abandoned' END`
+
+	states := map[string]int{"all": 0}
+	for _, st := range battleStates {
+		states[st] = 0
+	}
+	srows, err := s.db.Query(ctx, `SELECT `+stateOf+`, count(*) FROM battles b
+		JOIN briefs br ON br.id = b.brief_id JOIN users u ON u.id = b.user_id
+		JOIN outputs oa ON oa.id = b.output_a JOIN outputs ob ON ob.id = b.output_b
+		WHERE `+cond+` GROUP BY 1`, args...)
 	if err != nil {
 		s.internal(w, err)
 		return
 	}
-	for crows.Next() {
-		var c adminCount
-		if err := crows.Scan(&c.Experiment, &c.Total, &c.Voted, &c.Open, &c.Skipped, &c.PutBack, &c.Abandoned, &c.Voters); err != nil {
-			crows.Close()
+	for srows.Next() {
+		var st string
+		var n int
+		if err := srows.Scan(&st, &n); err != nil {
+			srows.Close()
 			s.internal(w, err)
 			return
 		}
-		counts = append(counts, c)
+		states[st] = n
+		states["all"] += n
 	}
-	crows.Close()
+	srows.Close()
 
-	rows, err := s.db.Query(ctx, adminBattleSelect+`
-		WHERE ($1 = '' OR b.experiment_id = $1)
-		  AND ($2 = 'all'
-		    OR ($2 = 'voted' AND b.voted_at IS NOT NULL)
-		    OR ($2 = 'skipped' AND b.skipped_at IS NOT NULL)
-		    OR ($2 = 'put_back' AND b.put_back_at IS NOT NULL)
-		    OR ($2 = 'open' AND b.voted_at IS NULL AND b.skipped_at IS NULL AND b.put_back_at IS NULL AND b.created_at > $5)
-		    OR ($2 = 'abandoned' AND b.voted_at IS NULL AND b.skipped_at IS NULL AND b.put_back_at IS NULL AND b.created_at <= $5))
-		  AND ($3::timestamptz IS NULL OR b.created_at < $3)
-		ORDER BY b.created_at DESC
-		LIMIT $4`, experiment, state, before, limit+1, cutoff)
+	if state != "all" {
+		cond += " AND " + stateOf + " = " + arg(state)
+	}
+	rows, err := s.db.Query(ctx, adminBattleSelect+` WHERE `+cond+` ORDER BY b.created_at DESC LIMIT `+arg(per)+` OFFSET `+arg((page-1)*per), args...)
 	if err != nil {
 		s.internal(w, err)
 		return
@@ -139,17 +198,62 @@ func (s *Server) adminBattles(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
-	var next *time.Time
-	if len(out) > limit {
-		out = out[:limit]
-		next = &out[limit-1].CreatedAt
+
+	// The choices for the filters: experiments and systems that have battles.
+	experiments, err := s.queryStrings(ctx, `SELECT DISTINCT experiment_id FROM battles ORDER BY 1`)
+	if err != nil {
+		s.internal(w, err)
+		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"counts": counts, "battles": out, "next": next})
+	type option struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}
+	systems := []option{}
+	orows, err := s.db.Query(ctx, `SELECT s.id, s.name FROM systems s
+		WHERE EXISTS (SELECT 1 FROM battles b JOIN outputs o ON o.id IN (b.output_a, b.output_b) WHERE o.system_id = s.id)
+		ORDER BY lower(s.name), s.id`)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	defer orows.Close()
+	for orows.Next() {
+		var o option
+		if err := orows.Scan(&o.ID, &o.Name); err != nil {
+			s.internal(w, err)
+			return
+		}
+		systems = append(systems, o)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"battles": out, "page": page, "per": per, "total": states[state], "states": states,
+		"experiments": experiments, "systems": systems,
+	})
+}
+
+// queryStrings runs a query of one text column.
+func (s *Server) queryStrings(ctx context.Context, query string, args ...any) ([]string, error) {
+	rows, err := s.db.Query(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []string{}
+	for rows.Next() {
+		var v string
+		if err := rows.Scan(&v); err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	return out, rows.Err()
 }
 
 // adminBattleSelect and scanAdminBattle are shared by the log and the battle page.
 const adminBattleSelect = `SELECT b.id::text, b.experiment_id, b.brief_id, br.title, br.prompt, br.meta->>'lyrics',
 			u.username, u.kind, b.unlistenable, b.comment, b.created_at, b.voted_at, b.skipped_at, b.put_back_at, b.choice, b.adherence, coalesce(b.reasons, '{}'), b.listen_a_s, b.listen_b_s, coalesce(b.listening, 'null'),
+			coalesce(b.deal, 'null'), b.expected_a, b.close_label, sc.device, sc.stereo, sc.headphones, sc.compression_kbps, sc.compression, sc.bass,
 			oa.id::text, oa.system_id, coalesce(sa.name, oa.system_id), oa.take, oa.duration_s, oa.audio_key,
 			coalesce(oa.meta->>'model_version', ''), coalesce(oa.meta->'used', 'null'),
 			ob.id::text, ob.system_id, coalesce(sb.name, ob.system_id), ob.take, ob.duration_s, ob.audio_key,
@@ -160,19 +264,27 @@ const adminBattleSelect = `SELECT b.id::text, b.experiment_id, b.brief_id, br.ti
 		JOIN outputs oa ON oa.id = b.output_a
 		JOIN outputs ob ON ob.id = b.output_b
 		LEFT JOIN systems sa ON sa.id = oa.system_id
-		LEFT JOIN systems sb ON sb.id = ob.system_id`
+		LEFT JOIN systems sb ON sb.id = ob.system_id
+		LEFT JOIN setup_checks sc ON sc.id = b.setup_check`
 
 func scanAdminBattle(row interface{ Scan(...any) error }, cutoff time.Time) (adminBattle, error) {
 	var b adminBattle
 	var keyA, keyB string
 	var skipped, putBack *time.Time
+	var device *string
+	var sc adminBattleSetup
 	if err := row.Scan(&b.ID, &b.Experiment, &b.Brief, &b.BriefTitle, &b.Prompt, &b.Lyrics,
 		&b.User, &b.UserKind, &b.Unlistenable, &b.Comment, &b.CreatedAt, &b.VotedAt, &skipped, &putBack, &b.Choice, &b.Adherence, &b.Reasons, &b.ListenA, &b.ListenB, &b.Listening,
+		&b.Deal, &b.ExpectedA, &b.CloseLabel, &device, &sc.Stereo, &sc.Headphones, &sc.CompressionKbps, &sc.Compression, &sc.Bass,
 		&b.A.Output, &b.A.System, &b.A.Name, &b.A.Take, &b.A.DurationS, &keyA, &b.A.Model, &b.A.Used,
 		&b.B.Output, &b.B.System, &b.B.Name, &b.B.Take, &b.B.DurationS, &keyB, &b.B.Model, &b.B.Used); err != nil {
 		return b, err
 	}
 	b.A.AudioURL, b.B.AudioURL = mediaURL(keyA), mediaURL(keyB)
+	if device != nil {
+		sc.Device = *device
+		b.SetupCheck = &sc
+	}
 	switch {
 	case b.VotedAt != nil:
 		b.Status = "voted"

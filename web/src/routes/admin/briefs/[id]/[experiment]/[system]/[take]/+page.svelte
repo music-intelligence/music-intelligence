@@ -57,7 +57,7 @@
 
 <svelte:head><title>{label} t{data.take} · {data.brief.title} · MIB</title></svelte:head>
 
-<div class="wrap page">
+<div class="a-page">
 	<p class="crumbs mono">
 		<a href="/admin/briefs">Briefs</a> / <a href="/admin/briefs/{data.brief.id}">{data.brief.title}</a> / {data.experiment.id}
 	</p>
@@ -187,10 +187,6 @@
 	.out-lost {
 		color: var(--bad);
 		border-color: color-mix(in srgb, var(--bad) 40%, transparent);
-	}
-	.page {
-		padding-top: 20px;
-		max-width: 1000px;
 	}
 	.crumbs a {
 		color: inherit;

@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { ToggleGroup } from '@ark-ui/svelte/toggle-group';
 	import Select from '#lib/components/ui/Select.svelte';
+	import PageHead from '#lib/components/admin/PageHead.svelte';
+	import Pager from '#lib/components/admin/Pager.svelte';
+	import SearchBox from '#lib/components/admin/SearchBox.svelte';
+	import { pageOf } from '#lib/admin.ts';
 	import { page } from '$app/state';
 	import { goto, replaceState } from '$app/navigation';
 	import { untrack } from 'svelte';
@@ -102,6 +106,20 @@
 		)
 	);
 	const filtered = $derived(!!(language || genre || takesFilter || query.trim()));
+
+	// Paged in the browser; any change of filter or sort goes back to page 1.
+	let pageNo = $state(Number(param('page')) || 1);
+	let per = $state(50);
+	const pages = $derived(Math.max(1, Math.ceil(shown.length / per)));
+	let first = true;
+	$effect(() => {
+		[taskId, language, genre, takesFilter, query, sort, desc, per];
+		if (first) first = false;
+		else untrack(() => (pageNo = 1));
+	});
+	$effect(() => {
+		if (pageNo > pages) pageNo = pages;
+	});
 	function reset() {
 		language = genre = takesFilter = query = '';
 	}
@@ -113,6 +131,7 @@
 		if (genre) p.set('genre', genre);
 		if (takesFilter) p.set('takes', takesFilter);
 		if (query.trim()) p.set('q', query.trim());
+		if (pageNo > 1) p.set('page', String(pageNo));
 		const search = p.size ? `?${p}` : '';
 		untrack(() => {
 			if (search !== location.search) replaceState(location.pathname + search, {});
@@ -136,11 +155,10 @@
 	]);
 </script>
 
-<svelte:head><title>Briefs · MIB</title></svelte:head>
+<svelte:head><title>Admin · Briefs · MIB</title></svelte:head>
 
-<div class="wrap page">
-	<h1>Briefs</h1>
-	<p class="lede">Every prompt the systems are asked to answer, and how many of its takes are in. Click a row to open the brief.</p>
+<div class="a-page">
+	<PageHead title="Briefs" summary="Every prompt the systems are asked to answer, and how many of its takes are in." />
 
 	<ToggleGroup.Root class="chips" aria-label="Type of brief" value={[taskId || 'all']} onValueChange={(d) => d.value[0] && (taskId = d.value[0] === 'all' ? '' : d.value[0])}>
 		<ToggleGroup.Item value="all">All <span class="n">{data.briefs.length}</span></ToggleGroup.Item>
@@ -157,7 +175,7 @@
 		</p>
 	{/if}
 
-	<div class="filters">
+	<div class="filters a-toolbar">
 		<Select
 			label="Language"
 			value={language}
@@ -178,10 +196,7 @@
 			]}
 			onchange={(v) => (takesFilter = v)}
 		/>
-		<label class="search">
-			<span>Find</span>
-			<input type="text" bind:value={query} placeholder="Title, prompt, id…" />
-		</label>
+		<div class="find"><SearchBox bind:value={query} label="Find briefs" placeholder="Title, prompt, id…" /></div>
 		{#if filtered}<button type="button" class="reset" onclick={reset}>Clear filters</button>{/if}
 	</div>
 
@@ -190,7 +205,7 @@
 	</p>
 
 	<div class="table-wrap">
-		<table>
+		<table class="a-table">
 			<thead>
 				<tr>
 					{#each COLUMNS as c (c.key)}
@@ -203,7 +218,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each shown as b (b.id)}
+				{#each pageOf(shown, pageNo, per) as b (b.id)}
 					{@const t = takes(b)}
 					{@const href = `/admin/briefs/${b.id}`}
 					<tr class="row" onclick={() => goto(href)}>
@@ -232,23 +247,16 @@
 			</tbody>
 		</table>
 	</div>
+	<Pager total={shown.length} page={pageNo} {per} noun="briefs" onpage={(p) => (pageNo = p)} onper={(n) => (per = n)} />
 </div>
 
 <style>
-	.page {
-		padding-top: 20px;
-		max-width: 1200px;
-	}
-	.muted {
-		color: var(--muted);
-	}
-	.wrap :global(.chips) {
+	.a-page :global(.chips) {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
-		margin: 22px 0 10px;
 	}
-	.wrap :global(.chips [data-part='item']) {
+	.a-page :global(.chips [data-part='item']) {
 		font: inherit;
 		font-size: 0.9rem;
 		border: 1px solid var(--line);
@@ -258,10 +266,10 @@
 		padding: 6px 12px;
 		cursor: pointer;
 	}
-	.wrap :global(.chips [data-part='item']:hover) {
+	.a-page :global(.chips [data-part='item']:hover) {
 		border-color: var(--line-strong);
 	}
-	.wrap :global(.chips [data-part='item'][data-state='on']) {
+	.a-page :global(.chips [data-part='item'][data-state='on']) {
 		border-color: var(--ink);
 		background: var(--ink);
 		color: var(--bg);
@@ -273,7 +281,7 @@
 		margin-left: 4px;
 	}
 	.details {
-		margin: 0 0 10px;
+		margin: -8px 0 0;
 		font-size: 0.85rem;
 	}
 	.details .mono {
@@ -282,27 +290,9 @@
 	.draft {
 		color: var(--bad);
 	}
-	.filters {
-		display: flex;
-		gap: 16px;
-		align-items: end;
-		flex-wrap: wrap;
-		margin: 16px 0 10px;
-	}
-	.search {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		margin: 0;
-	}
-	.search span {
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		color: var(--muted);
-	}
-	.search input {
-		width: 220px;
-		padding: 7px 11px;
+	.find {
+		flex: 1 1 220px;
+		max-width: 360px;
 	}
 	.reset {
 		all: unset;
@@ -317,20 +307,10 @@
 	}
 	.summary {
 		font-size: 0.78rem;
-		margin: 0 0 8px;
+		margin: -8px 0 -8px;
 	}
 	.bad {
 		color: var(--bad);
-	}
-	table {
-		font-size: 0.88rem;
-	}
-	th,
-	td {
-		padding: 6px 10px;
-	}
-	th {
-		white-space: nowrap;
 	}
 	.sort {
 		all: unset;

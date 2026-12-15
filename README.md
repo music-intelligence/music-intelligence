@@ -153,14 +153,21 @@ recorded in the admin log and never count. The API updates
 the leaderboards as votes come in; `./mib ratings <experiment>` recomputes them
 by hand.
 
-### 6. Admin: battle log
+### 6. Admin pages
 
-Editors can open `/admin` on the site: every battle dealt, newest first, with
-the systems named, the listener, the vote and listening times, and whether it
-is voted, open (waiting for its listener) or abandoned (unanswered for over an
-hour). Expanding a battle plays both takes and shows what voters saw (the
-brief's own prompt and lyrics) next to what each service reports it actually
-used: Suno rewrites the style, and some systems write or change lyrics.
+Editors can open `/admin` on the site. The Overview shows votes per day by kind
+of judge, the most active judges, each experiment's votes and takes, the latest
+comments, and what needs a look (open battles, takes marked unlistenable or
+flagged by the technical checks). Battles (`/admin/battles`) is the battle log:
+every battle dealt, newest first, with the systems named, the judge, the vote
+and listening times, its state (voted, open, put back, skipped or abandoned)
+and the battle preferences it was dealt under. It pages through every battle
+and filters by state, experiment, system, kind of judge, preferences, comment
+and a search on judge or brief. Opening a battle plays both takes and shows
+what voters saw (the brief's own prompt and lyrics) next to what each service
+reports it actually used: Suno rewrites the style, and some systems write or
+change lyrics. Setup checks, Briefs, Takes, Planner and Users complete the
+section; every list pages and keeps its filters in the address.
 Battles never show those. Admin rights are granted only from the CLI:
 
 ```bash

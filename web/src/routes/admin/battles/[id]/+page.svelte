@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { CHOICE_LABEL, battleHref, takeHref } from '#lib/api.ts';
 	import ListeningTrail from '#lib/components/ListeningTrail.svelte';
+	import PageHead from '#lib/components/admin/PageHead.svelte';
+	import { when, KIND_LABEL } from '#lib/admin.ts';
+	import { DEVICES } from '#lib/setupCheck.ts';
 
 	let { data } = $props();
 	const b = $derived(data.battle);
 	const won = (side: 'a' | 'b') => b.choice === side;
-	const when = (t: string) => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 	const secs = (s: number | null) => (s == null ? '–' : `${Math.round(s)}s`);
 	const STATUS: Record<string, string> = {
 		voted: 'Voted',
@@ -14,30 +16,61 @@
 		put_back: 'Put back: the pair may come again',
 		abandoned: 'Abandoned: unanswered for over an hour'
 	};
+	const pct = (x: number) => `${Math.round(x * 100)}%`;
+	const yes = (v: boolean | null) => (v == null ? 'not run' : v ? 'passed' : 'failed');
+	/** The battle preferences it was dealt under, in words. */
+	const prefs = $derived.by(() => {
+		const d = b.deal;
+		if (!d) return 'Not recorded (dealt before v0.124)';
+		const parts: string[] = [];
+		if (d.weights) parts.push('open weights only');
+		if (d.tasks?.length) parts.push(`tasks: ${d.tasks.join(', ')}`);
+		if (d.systems?.length) parts.push(`only: ${d.systems.join(', ')}`);
+		if (d.versus?.length) parts.push(`versus: ${d.versus.join(', ')}`);
+		if (d.experiment) parts.push(`experiment: ${d.experiment}`);
+		return parts.length ? parts.join(' · ') : 'Default';
+	});
 </script>
 
 <svelte:head><title>Battle {b.id.slice(0, 8)} · Admin · MIB</title></svelte:head>
 
-<div class="wrap page">
-	<p class="crumbs mono"><a href="/admin">Battle log</a> / {b.id.replaceAll('-', '')}</p>
-	<div class="title">
-		<h1>{b.choice ? CHOICE_LABEL[b.choice] : STATUS[b.status]}</h1>
-		<a class="btn btn-sm" href={battleHref(b.id)}>Battle page →</a>
-	</div>
+<div class="a-page">
+	<PageHead
+		title={b.choice ? CHOICE_LABEL[b.choice] : STATUS[b.status]}
+		crumbs={[{ href: '/admin/battles', label: 'Battles' }, { href: `/admin/battles?experiment=${b.experiment}`, label: b.experiment }]}
+	>
+		{#snippet actions()}
+			<a class="btn btn-sm" href="/admin/battles?q={encodeURIComponent(b.user)}">More by {b.user}</a>
+			<a class="btn btn-sm" href={battleHref(b.id)}>Public battle page →</a>
+		{/snippet}
+	</PageHead>
+
 	<div class="badges">
 		<a class="badge" href="/u/{b.user}">@{b.user}</a>
-		{#if b.userKind === 'service'}<span class="badge">AI judge</span>{/if}{#if b.userKind === 'guest'}<span class="badge">Guest · not rated</span>{/if}
-		<span class="badge">{b.experiment}</span>
+		{#if b.userKind !== 'person'}<span class="badge">{KIND_LABEL[b.userKind]}{b.userKind === 'guest' ? ' · not rated' : ''}</span>{/if}
 		<a class="badge" href="/admin/briefs/{b.brief}">{b.brief} · {b.briefTitle}</a>
 	</div>
 
-	<dl class="facts card">
+	<dl class="facts a-panel">
 		<dt>Dealt</dt><dd>{when(b.createdAt)}</dd>
 		{#if b.votedAt}<dt>Voted</dt><dd>{when(b.votedAt)}</dd>{/if}
 		<dt>Listened</dt><dd class="mono">A {secs(b.listenA)} · B {secs(b.listenB)}</dd>
 		{#if b.unlistenable}<dt>Unlistenable</dt><dd>{b.unlistenable === 'both' ? 'both songs' : `song ${b.unlistenable.toUpperCase()}`}</dd>{/if}
 		{#if b.adherence}<dt>Follows the request</dt><dd>{b.adherence === 'tie' ? 'about the same' : b.adherence.toUpperCase()}</dd>{/if}
 		{#if b.reasons.length}<dt>Reasons</dt><dd>{b.reasons.join(', ')}</dd>{/if}
+		<dt>Preferences</dt><dd>{prefs}</dd>
+		{#if b.expectedA != null}
+			<dt>Expected</dt>
+			<dd>A wins {pct(b.expectedA)} of the time{#if b.closeLabel}{' · '}<span class="badge badge-signal">Close match</span> shown before the vote{/if}</dd>
+		{/if}
+		{#if b.setupCheck}
+			{@const c = b.setupCheck}
+			<dt>Setup check</dt>
+			<dd>
+				{DEVICES.find((d) => d.value === c.device)?.label ?? c.device} · stereo {yes(c.stereo)} · headphones {yes(c.headphones)} ·
+				compression {c.compressionKbps ? `hears ${c.compressionKbps} kbps` : yes(c.compression)} · bass {yes(c.bass)}
+			</dd>
+		{/if}
 	</dl>
 
 	{#if b.comment}
@@ -94,26 +127,9 @@
 </div>
 
 <style>
-	.page {
-		padding-top: 20px;
-		max-width: 1160px;
-	}
-	.crumbs a {
-		color: inherit;
-	}
-	h1 {
-		margin: 4px 0 8px;
-	}
-	.title {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		flex-wrap: wrap;
-	}
 	.listening {
 		padding: 12px 16px;
-		margin: 0 0 16px;
+		margin: 0;
 	}
 	.listening h3 {
 		margin: 0 0 4px;
@@ -122,7 +138,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
-		margin-bottom: 16px;
+		margin-top: -8px;
 	}
 	.badge {
 		text-transform: none;
@@ -136,7 +152,7 @@
 		grid-template-columns: max-content 1fr;
 		gap: 6px 16px;
 		padding: 12px 16px;
-		margin: 0 0 16px;
+		margin: 0;
 	}
 	.facts dt {
 		color: var(--muted);
@@ -145,7 +161,7 @@
 		margin: 0;
 	}
 	.comment {
-		margin: 0 0 16px;
+		margin: 0;
 		padding: 10px 14px;
 		border-left: 3px solid var(--line-strong);
 		background: var(--surface-2);

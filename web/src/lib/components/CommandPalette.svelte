@@ -45,7 +45,9 @@
 
 	// The shared index holds public pages only; the account adds its own.
 	const ADMIN: [string, string, string, string][] = [
-		['Battle log', '/admin', 'Every battle and how it was voted', 'admin battles votes log'],
+		['Admin overview', '/admin', 'Votes per day, active judges, what needs a look', 'admin dashboard overview stats'],
+		['Battle log', '/admin/battles', 'Every battle and how it was voted', 'admin battles votes log'],
+		['Setup checks', '/admin/setup-checks', 'Listening setup checks and their pass rates', 'admin setup check headphones compression'],
 		['Brief explorer', '/admin/briefs', 'Every brief and how many takes are in', 'admin briefs prompts'],
 		['Takes', '/admin/takes', 'Every take with its battle results', 'admin takes songs outputs samples'],
 		['Planner', '/admin/planner', 'What each experiment still needs generated', 'admin generation plan todo'],

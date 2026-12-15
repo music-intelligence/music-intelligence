@@ -1,17 +1,26 @@
 <script lang="ts">
 	import Select from '#lib/components/ui/Select.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import { goto } from '$app/navigation';
+	import PageHead from '#lib/components/admin/PageHead.svelte';
+	import Pager from '#lib/components/admin/Pager.svelte';
+	import SearchBox from '#lib/components/admin/SearchBox.svelte';
+	import Stat from '#lib/components/admin/Stat.svelte';
+	import { goto, replaceState } from '$app/navigation';
+	import { page } from '$app/state';
+	import { untrack } from 'svelte';
 	import { takeHref, type AdminTakeRow } from '#lib/api.ts';
 	import { CHECKS, CHECK_LABEL } from '#lib/checks.ts';
+	import { pageOf } from '#lib/admin.ts';
 
 	let { data } = $props();
 	const takes = $derived(data.takes);
 
-	let experiment = $state('');
-	let system = $state('');
-	let show = $state('all');
-	let query = $state('');
+	// Filters, sort and page live in the address, so a view can be linked to (Overview does).
+	const param = (k: string) => page.url.searchParams.get(k) ?? '';
+	let experiment = $state(param('experiment'));
+	let system = $state(param('system'));
+	let show = $state(param('show') || 'all');
+	let query = $state(param('q'));
 
 	const experiments = $derived([...new Set(takes.map((t) => t.experiment))]);
 	const systems = $derived([...new Map(takes.map((t) => [t.system, t.systemName])).entries()].sort((a, b) => a[1].localeCompare(b[1])));
@@ -21,8 +30,8 @@
 	const avgListen = (t: AdminTakeRow) => (t.listens ? t.listenedS / t.listens : -1);
 
 	type Key = 'brief' | 'system' | 'durationS' | 'listenedS' | 'avgListen' | 'votes' | 'wins' | 'losses' | 'ties' | 'bothBad' | 'unlistenable' | 'rate' | 'adherence';
-	let sort = $state<Key | ''>('');
-	let desc = $state(true);
+	let sort = $state<Key | ''>((param('sort') as Key) || '');
+	let desc = $state(param('dir') !== 'asc');
 	const value = (t: AdminTakeRow, k: Key): number | string =>
 		k === 'rate' ? winRate(t) : k === 'adherence' ? adherence(t) : k === 'avgListen' ? avgListen(t) : k === 'brief' ? t.brief : k === 'system' ? t.systemName : t[k];
 	function sortBy(k: Key) {
@@ -56,6 +65,33 @@
 			const y = value(b, k);
 			const c = typeof x === 'string' ? x.localeCompare(y as string) : x - (y as number);
 			return c * dir || b.votes - a.votes;
+		});
+	});
+
+	let pageNo = $state(Number(param('page')) || 1);
+	let per = $state(50);
+	const pages = $derived(Math.max(1, Math.ceil(shown.length / per)));
+	let first = true;
+	$effect(() => {
+		[experiment, system, show, query, sort, desc, per];
+		if (first) first = false;
+		else untrack(() => (pageNo = 1));
+	});
+	$effect(() => {
+		if (pageNo > pages) pageNo = pages;
+	});
+	$effect(() => {
+		const p = new URLSearchParams();
+		if (experiment) p.set('experiment', experiment);
+		if (system) p.set('system', system);
+		if (show !== 'all') p.set('show', show);
+		if (query.trim()) p.set('q', query.trim());
+		if (sort) p.set('sort', sort);
+		if (sort && !desc) p.set('dir', 'asc');
+		if (pageNo > 1) p.set('page', String(pageNo));
+		const search = p.size ? `?${p}` : '';
+		untrack(() => {
+			if (search !== location.search) replaceState(location.pathname + search, {});
 		});
 	});
 
@@ -95,23 +131,26 @@
 
 <svelte:head><title>Admin · Takes · MIB</title></svelte:head>
 
-<div class="wrap page">
-	<h1>Takes</h1>
-	<p class="lede">
-		Every imported take of every brief, with how it did in voted battles. Votes from guests count here, though not in
-		leaderboards. Marking a take unlistenable makes the other one win, so it also counts as a loss. Click a column to sort, a row to open the take.
-	</p>
+<div class="a-page">
+	<PageHead title="Takes" summary="Every imported take of every brief, and how it did in voted battles.">
+		{#snippet about()}
+			<p>
+				Votes from guests count here, though not in leaderboards. Marking a take unlistenable makes the other one win, so
+				it also counts as a loss. Click a column to sort, a row to open the take.
+			</p>
+		{/snippet}
+	</PageHead>
 
 	<div class="stats">
-		<div class="card stat"><span class="n">{shown.length}</span><span class="mono muted">takes</span></div>
-		<div class="card stat"><span class="n">{total}</span><span class="mono muted">battles</span></div>
-		<div class="card stat"><span class="n">{unvoted}</span><span class="mono muted">never in a battle</span></div>
-		<div class="card stat"><span class="n">{broken}</span><span class="mono muted">marked unlistenable</span></div>
-		{#if checked}<div class="card stat"><span class="n">{flagged}</span><span class="mono muted">with technical flags</span></div>{/if}
-		<div class="card stat"><span class="n">{span(listened)}</span><span class="mono muted">listened in total</span></div>
+		<Stat label="Takes" value={shown.length} note={shown.length < takes.length ? `of ${takes.length.toLocaleString('en-US')}` : undefined} />
+		<Stat label="Voted battles" value={total} />
+		<Stat label="Never in a battle" value={unvoted} />
+		<Stat label="Marked unlistenable" value={broken} tone={broken ? 'bad' : undefined} />
+		{#if checked}<Stat label="Technical flags" value={flagged} note="of {checked.toLocaleString('en-US')} checked" />{/if}
+		<Stat label="Listened in total" value={span(listened)} />
 	</div>
 
-	<div class="filters">
+	<div class="filters a-toolbar">
 		<Select
 			label="Experiment"
 			value={experiment}
@@ -132,17 +171,14 @@
 			]}
 			onchange={(v) => (show = v)}
 		/>
-		<label class="search">
-			<span>Find</span>
-			<input type="text" bind:value={query} placeholder="Brief or system…" />
-		</label>
+		<div class="find"><SearchBox bind:value={query} label="Find takes" placeholder="Brief or system…" /></div>
 	</div>
 
 	{#if shown.length === 0}
-		<div class="notice"><p>No takes{takes.length ? ' match these filters' : ' imported yet'}.</p></div>
+		<div class="a-panel a-empty">No takes{takes.length ? ' match these filters' : ' imported yet'}.</div>
 	{:else}
 		<div class="table-wrap">
-			<table>
+			<table class="a-table">
 				<thead>
 					<tr>
 						{#each COLUMNS as c (c.key)}
@@ -155,7 +191,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each shown as t (`${t.experiment}/${t.brief}/${t.system}/${t.take}`)}
+					{#each pageOf(shown, pageNo, per) as t (`${t.experiment}/${t.brief}/${t.system}/${t.take}`)}
 						{@const href = takeHref(t.brief, t.experiment, t.system, t.take)}
 						<tr class="row" onclick={() => goto(href)}>
 							<td>
@@ -186,6 +222,7 @@
 			</table>
 		</div>
 	{/if}
+	<Pager total={shown.length} page={pageNo} {per} noun="takes" onpage={(p) => (pageNo = p)} onper={(n) => (per = n)} />
 </div>
 
 <style>
@@ -199,58 +236,14 @@
 		border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent);
 		white-space: nowrap;
 	}
-	.page {
-		padding-top: 20px;
-		max-width: 1200px;
-	}
-	.muted {
-		color: var(--muted);
-	}
 	.stats {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 		gap: 10px;
-		margin: 22px 0;
 	}
-	.stat {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		padding: 12px 16px;
-		min-width: 110px;
-	}
-	.stat .n {
-		font-size: 1.6rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.filters {
-		display: flex;
-		gap: 16px;
-		align-items: end;
-		flex-wrap: wrap;
-		margin-bottom: 14px;
-	}
-	.search {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		margin: 0;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.search input {
-		width: 220px;
-		padding: 7px 11px;
-	}
-	table {
-		font-size: 0.88rem;
-	}
-	th,
-	td {
-		padding: 6px 10px;
-	}
-	th {
-		white-space: nowrap;
+	.find {
+		flex: 1 1 220px;
+		max-width: 360px;
 	}
 	.sort {
 		all: unset;

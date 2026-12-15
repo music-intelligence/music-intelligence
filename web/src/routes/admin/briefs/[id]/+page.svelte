@@ -32,7 +32,7 @@
 
 <svelte:head><title>{b.title} · Briefs · MIB</title></svelte:head>
 
-<div class="wrap page">
+<div class="a-page">
 	<p class="crumbs mono"><a href="/admin/briefs">Briefs</a> / <a href="/admin/briefs?pool={b.pool}">{data.pool?.title ?? b.pool}</a></p>
 	<h1>{b.title}</h1>
 	<div class="badges">
@@ -134,10 +134,6 @@
 		gap: 8px;
 		vertical-align: middle; /* in line with the weights tags beside it */
 		margin-right: 4px;
-	}
-	.page {
-		padding-top: 20px;
-		max-width: 1000px;
 	}
 	.muted {
 		color: var(--muted);

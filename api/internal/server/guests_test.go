@@ -136,6 +136,42 @@ func TestGuestFlow(t *testing.T) {
 	if len(voted.Achievements) != 1 || voted.Achievements[0].Code != "votes.1" {
 		t.Fatalf("first vote achievements: %+v", voted.Achievements)
 	}
+	// The admin battle log: filters narrow it, state counts follow the other
+	// filters, and the overview and setup checks open for editors only.
+	if code := c.do("GET", "/api/admin/overview", nil, nil); code != 403 {
+		t.Fatalf("overview for a non-editor: want 403, got %d", code)
+	}
+	if _, err := srv.db.Exec(ctx, `UPDATE users SET is_admin = true WHERE username = $1`, guestName); err != nil {
+		t.Fatal(err)
+	}
+	logOf := func(q string) adminLogResult {
+		var r adminLogResult
+		if code := c.do("GET", "/api/admin/battles?q="+guestName+"&experiment="+exp+q, nil, &r); code != 200 {
+			t.Fatalf("admin battles %s: %d", q, code)
+		}
+		return r
+	}
+	if r := logOf(""); r.Total != 1 || r.States["voted"] != 1 || r.States["all"] != 1 || len(r.Battles) != 1 || r.Battles[0].ID != bt.ID {
+		t.Fatalf("log: %+v", r)
+	}
+	for q, want := range map[string]int{"&state=voted": 1, "&state=open": 0, "&deal=narrowed": 1, "&deal=default": 0, "&kind=guest": 1, "&kind=person": 0, "&comment=1": 0} {
+		if r := logOf(q); r.Total != want || len(r.Battles) != want {
+			t.Errorf("log %s: total %d, %d rows, want %d", q, r.Total, len(r.Battles), want)
+		}
+	}
+	if r := logOf("&state=open"); r.States["voted"] != 1 {
+		t.Errorf("state counts must ignore the state filter: %+v", r.States)
+	}
+	if r := logOf("&per=25&page=2"); r.Page != 2 || r.Per != 25 || r.Total != 1 || len(r.Battles) != 0 {
+		t.Errorf("page 2: %+v", r)
+	}
+	for _, p := range []string{"/api/admin/overview", "/api/admin/setup-checks"} {
+		if code := c.do("GET", p, nil, nil); code != 200 {
+			t.Errorf("%s: %d", p, code)
+		}
+	}
+	_, _ = srv.db.Exec(ctx, `UPDATE users SET is_admin = false WHERE username = $1`, guestName)
+
 	rev := map[string]revealSide{"a": voted.A, "b": voted.B}
 	// XP: 10 for the vote, plus the listening bonus (the test songs are 20 s, so
 	// each counts up to 20 s heard, and the less-heard one sets the share), plus
@@ -325,4 +361,13 @@ func TestGuestFlow(t *testing.T) {
 	if left != 0 {
 		t.Fatal("removed guest still exists")
 	}
+}
+
+// adminLogResult is a page of the admin battle log, as the tests read it.
+type adminLogResult struct {
+	Battles []adminBattle  `json:"battles"`
+	Page    int            `json:"page"`
+	Per     int            `json:"per"`
+	Total   int            `json:"total"`
+	States  map[string]int `json:"states"`
 }

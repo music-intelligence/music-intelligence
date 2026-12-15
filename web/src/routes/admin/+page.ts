@@ -1,14 +1,13 @@
-import { error, redirect } from '@sveltejs/kit';
-import { api, type AdminBattleLog } from '#lib/api.ts';
+import { redirect } from '@sveltejs/kit';
+import { api, type AdminOverview } from '#lib/api.ts';
 
-export async function load({ fetch, parent, url }) {
-	const { me } = await parent();
-	if (!me) redirect(303, `/signin?next=${encodeURIComponent(url.pathname + url.search)}`);
-	if (!me.admin) error(403, 'Only editors can open the admin pages.');
-	const q = new URLSearchParams();
-	for (const k of ['experiment', 'state', 'before']) {
-		const v = url.searchParams.get(k);
-		if (v) q.set(k, v);
+export async function load({ fetch, url, parent }) {
+	await parent();
+	// The battle log lived here until v0.125: keep its old filtered links working.
+	if (['experiment', 'state', 'before'].some((k) => url.searchParams.has(k))) {
+		const q = new URLSearchParams(url.search);
+		q.delete('before');
+		redirect(308, `/admin/battles${q.size ? `?${q}` : ''}`);
 	}
-	return { log: await api<AdminBattleLog>(`/admin/battles?${q}`, {}, fetch) };
+	return { overview: await api<AdminOverview>('/admin/overview', {}, fetch) };
 }

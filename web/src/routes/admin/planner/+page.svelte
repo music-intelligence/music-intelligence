@@ -2,6 +2,7 @@
 	import Select from '#lib/components/ui/Select.svelte';
 	import Checkbox from '#lib/components/ui/Checkbox.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
+	import PageHead from '#lib/components/admin/PageHead.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { takeHref, type PlanStatus, type PlanSystem, type PlanTake } from '#lib/api.ts';
@@ -17,7 +18,7 @@
 	function choose(id: string) {
 		const q = new URLSearchParams(page.url.search);
 		q.set('experiment', id);
-		goto(`/admin/planner?${q}`, { replaceState: true });
+		goto(`/admin/planner?${q}`, { replace: true, reset: false });
 	}
 
 	const LABEL: Record<PlanStatus, string> = { imported: 'imported', generated: 'generated, not imported', failed: 'failed', todo: 'to do' };
@@ -51,13 +52,16 @@
 
 <svelte:head><title>Admin · Planner · MIB</title></svelte:head>
 
-<div class="wrap page">
-	<h1>Planner</h1>
-	<p class="lede">
-		What each experiment still needs: every brief of its collection, for every system in it, the takes it asks for. A take is
-		<b>imported</b> (dealt in battles), <b>generated</b> (made, waiting for <span class="mono">mib remote import</span>),
-		<b>failed</b>, or still <b>to do</b>. Generated takes appear here once <span class="mono">mib remote import</span> has uploaded the generation manifest.
-	</p>
+<div class="a-page">
+	<PageHead title="Planner" summary="What each experiment still needs: every brief, for every system in it, the takes it asks for.">
+		{#snippet about()}
+			<p>
+				A take is <b>imported</b> (dealt in battles), <b>generated</b> (made, waiting for <span class="mono">mib remote import</span>),
+				<b>failed</b>, or still <b>to do</b>. Generated takes appear here once <span class="mono">mib remote import</span> has
+				uploaded the generation manifest.
+			</p>
+		{/snippet}
+	</PageHead>
 
 	{#if !exp}
 		<div class="notice"><p>No experiments yet.</p></div>
@@ -186,10 +190,6 @@
 </div>
 
 <style>
-	.page {
-		padding-top: 20px;
-		max-width: 1300px;
-	}
 	h2 {
 		margin: 30px 0 12px;
 		font-size: 1.15rem;
@@ -205,7 +205,7 @@
 		gap: 20px;
 		align-items: end;
 		flex-wrap: wrap;
-		margin: 18px 0 14px;
+		margin: 0;
 	}
 	.summary {
 		padding: 14px 16px;
