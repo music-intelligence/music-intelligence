@@ -6,6 +6,15 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.151 · 16 December 2026
+
+**Speed**
+- Rankings, the catalogue, the sidebar counts and the lists of benchmarks, systems, makers and providers are the same for everyone, so the API now builds each once and serves it from memory for 10 to 60 seconds. A repeat answer takes under a millisecond instead of 10 to 80. Any change an admin makes clears them at once.
+- Building a leaderboard takes a quarter of the time: each system's series is gathered in one pass, and the experiments' rankings come in one query instead of one each.
+- The count of battles to judge is worked out per brief instead of pairing every song with every other: the same number, several times faster.
+- The list of experiments no longer asks for each one's benchmark separately.
+- Rating history's one-minute cache header now reaches the browser; it was being overwritten.
+
 ## v0.150 · 16 December 2026
 
 **Benchmarks**

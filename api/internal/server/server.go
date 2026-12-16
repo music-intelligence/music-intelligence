@@ -58,6 +58,8 @@ type Server struct {
 	links *linkFetcher
 	// mon: process and request metrics for the admin System page (system.go).
 	mon *monitor
+	// cache: public answers kept for a few seconds (shared.go).
+	cache *sharedCache
 	// stop ends the chat's helpers (link previews, the Discord bridge), so Close need not wait for the start context.
 	stop context.CancelFunc
 }
@@ -74,7 +76,7 @@ func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{cfg: cfg, db: db, wa: wa, log: log, chat: newChatHub(), mon: newMonitor()}
+	s := &Server{cfg: cfg, db: db, wa: wa, log: log, chat: newChatHub(), mon: newMonitor(), cache: newSharedCache()}
 	if s.discord, err = newDiscordBridge(s, cfg.DiscordToken, cfg.DiscordBridge); err != nil {
 		return nil, err
 	}
@@ -124,25 +126,25 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/health", s.health)
 
 	// Catalogue (declarations synced from benchmark/*.yaml).
-	mux.HandleFunc("GET /api/families", s.listFamilies)
-	mux.HandleFunc("GET /api/families/{slug}", s.getFamily)
-	mux.HandleFunc("GET /api/families/{slug}/leaderboard", s.getFamilyLeaderboard)
-	mux.HandleFunc("GET /api/families/{slug}/history", s.getFamilyHistory)
-	mux.HandleFunc("GET /api/leaderboards", s.listLeaderboards)
+	mux.HandleFunc("GET /api/families", s.shared(60*time.Second, s.listFamilies))
+	mux.HandleFunc("GET /api/families/{slug}", s.shared(30*time.Second, s.getFamily))
+	mux.HandleFunc("GET /api/families/{slug}/leaderboard", s.shared(10*time.Second, s.getFamilyLeaderboard))
+	mux.HandleFunc("GET /api/families/{slug}/history", s.shared(60*time.Second, s.getFamilyHistory))
+	mux.HandleFunc("GET /api/leaderboards", s.shared(10*time.Second, s.listLeaderboards))
 	mux.HandleFunc("GET /api/data", s.openData)
 	mux.HandleFunc("GET /api/data/systems.csv", s.openDataSystemsCSV)
 	mux.HandleFunc("GET /api/data/weeks.csv", s.openDataWeeksCSV)
 	mux.HandleFunc("GET /api/briefs", s.listBriefs)
 	mux.HandleFunc("GET /api/briefs/{id}", s.getBrief)
-	mux.HandleFunc("GET /api/systems", s.listSystems)
+	mux.HandleFunc("GET /api/systems", s.shared(30*time.Second, s.listSystems))
 	mux.HandleFunc("GET /api/systems/{provider}/{name}", s.getSystem)
-	mux.HandleFunc("GET /api/vendors", s.listVendors)
-	mux.HandleFunc("GET /api/services", s.listServices)
+	mux.HandleFunc("GET /api/vendors", s.shared(30*time.Second, s.listVendors))
+	mux.HandleFunc("GET /api/services", s.shared(30*time.Second, s.listServices))
 	mux.HandleFunc("GET /api/services/{id}", s.getService)
 	mux.HandleFunc("GET /api/vendors/{id}", s.getVendor)
 	mux.HandleFunc("GET /api/models/{vendor}/{name}", s.getModel)
-	mux.HandleFunc("GET /api/catalog", s.catalog)
-	mux.HandleFunc("GET /api/counts", s.counts)
+	mux.HandleFunc("GET /api/catalog", s.shared(30*time.Second, s.catalog))
+	mux.HandleFunc("GET /api/counts", s.shared(30*time.Second, s.counts))
 	mux.HandleFunc("GET /api/chat/channels", s.listChatChannels)
 	mux.HandleFunc("GET /api/chat/channels/{slug}/messages", s.chatMessages)
 	mux.HandleFunc("GET /api/chat/socket", s.chatSocket)
@@ -150,9 +152,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/capabilities", s.capabilities)
 	mux.HandleFunc("GET /api/speed", s.speed)
 	mux.HandleFunc("PUT /api/models/{vendor}/{name}/interest", s.requireUser(s.setInterest))
-	mux.HandleFunc("GET /api/experiments", s.listExperiments)
+	mux.HandleFunc("GET /api/experiments", s.shared(15*time.Second, s.listExperiments))
 	mux.HandleFunc("GET /api/experiments/{id}", s.getExperiment)
-	mux.HandleFunc("GET /api/experiments/{id}/leaderboard", s.getLeaderboard)
+	mux.HandleFunc("GET /api/experiments/{id}/leaderboard", s.shared(10*time.Second, s.getLeaderboard))
 
 	// Ideas: what to build next, with upvotes (ideas.go).
 	mux.HandleFunc("GET /api/ideas", s.listIdeas)
@@ -306,6 +308,10 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 			s.mon.record(sw.status, d)
 			s.mon.endpoint(*pattern, sw.status, d)
 		}
+		// An admin change (the catalogue, a benchmark's status) shows at once, not when kept answers expire.
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && sw.status < 300 && strings.HasPrefix(r.URL.Path, "/api/admin/") {
+			s.cache.forget()
+		}
 		if !strings.HasPrefix(r.URL.Path, "/api/media/") || sw.status >= 400 {
 			path := r.URL.Path
 			if isMCP(path) {
@@ -327,7 +333,9 @@ func cookieless(path string) bool {
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Cache-Control", "no-store")
+	if w.Header().Get("Cache-Control") == "" {
+		w.Header().Set("Cache-Control", "no-store")
+	}
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
 }

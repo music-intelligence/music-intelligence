@@ -121,12 +121,27 @@ func (s *Server) listExperiments(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, map[string]any{"experiment": e})
 	}
-	// Attach family codes.
+	// Attach each experiment's family (one query, not one per experiment).
+	titles := map[string]string{}
+	frows, err := s.db.Query(r.Context(), `SELECT code, title FROM families`)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	for frows.Next() {
+		var code, title string
+		if err := frows.Scan(&code, &title); err != nil {
+			frows.Close()
+			s.internal(w, err)
+			return
+		}
+		titles[code] = title
+	}
+	frows.Close()
 	for _, item := range out {
 		e := item["experiment"].(experimentSummary)
-		var code, slug, title string
-		if err := s.db.QueryRow(r.Context(), `SELECT f.code, f.slug, f.title FROM tasks t JOIN families f ON f.code = t.family_code WHERE t.id = $1`, e.TaskID).Scan(&code, &slug, &title); err == nil {
-			item["family"] = map[string]string{"code": code, "slug": slug, "title": title}
+		if title, ok := titles[e.Family]; ok {
+			item["family"] = map[string]string{"code": e.Family, "slug": e.FamilySlug, "title": title}
 		}
 	}
 	writeJSON(w, http.StatusOK, out)
@@ -170,8 +185,11 @@ type system struct {
 // systemSelect is followed by a WHERE on s.* (or nothing).
 const systemSelect = `SELECT s.id, s.name, s.provider, s.weights, s.meta, s.model_id, m.name, s.variant,
 	m.meta->>'released', coalesce(s.meta->>'logo', m.meta->>'logo', v.meta->>'logo'), coalesce(m.meta->>'color', v.meta->>'color'), m.meta->>'series',
-	(SELECT array_agg(DISTINCT f.weights ORDER BY f.weights) FROM models f WHERE f.meta->>'series' = m.meta->>'series')
-	FROM systems s LEFT JOIN models m ON m.id = s.model_id LEFT JOIN vendors v ON v.id = m.vendor_id`
+	sw.weights
+	FROM systems s LEFT JOIN models m ON m.id = s.model_id LEFT JOIN vendors v ON v.id = m.vendor_id
+	-- The weights of every model in a system's series, aggregated once (not once per system).
+	LEFT JOIN (SELECT meta->>'series' AS series, array_agg(DISTINCT weights ORDER BY weights) AS weights
+		FROM models WHERE meta ? 'series' GROUP BY 1) sw ON sw.series = m.meta->>'series'`
 
 func scanSystem(row interface{ Scan(...any) error }) (system, error) {
 	var x system

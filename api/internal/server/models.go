@@ -263,11 +263,13 @@ func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
 			coalesce(m.meta->>'status', CASE WHEN m.weights = 'announced' THEN 'announced' ELSE 'available' END),
 			coalesce(ARRAY(SELECT jsonb_array_elements_text(m.meta->'capabilities')), '{}'),
 			m.meta - 'capabilities' - 'kind' - 'status',
-			coalesce(ARRAY(SELECT DISTINCT t.family_code FROM systems s
-				JOIN experiments e ON s.id = ANY(e.systems) JOIN tasks t ON t.id = e.task_id
-				WHERE s.model_id = m.id ORDER BY 1), '{}'),
+			coalesce(b.families, '{}'),
 			coalesce(m.meta->>'logo', v.meta->>'logo')
 		FROM models m JOIN vendors v ON v.id = m.vendor_id
+		-- The families each model's variants were tested in, gathered once for all models.
+		LEFT JOIN (SELECT s.model_id, array_agg(DISTINCT t.family_code ORDER BY t.family_code) AS families
+			FROM systems s JOIN experiments e ON s.id = ANY(e.systems) JOIN tasks t ON t.id = e.task_id
+			WHERE s.model_id IS NOT NULL GROUP BY 1) b ON b.model_id = m.id
 		-- Upcoming first, soonest expected first; then newest released.
 		ORDER BY coalesce(m.meta->>'status', CASE WHEN m.weights = 'announced' THEN 'announced' ELSE 'available' END) <> 'announced',
 			m.meta->>'expected' NULLS LAST, m.meta->>'released' DESC NULLS LAST, lower(m.name)`)
@@ -345,10 +347,15 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 		(SELECT count(*) FROM vendors),
 		(SELECT count(*) FROM services WHERE NOT coalesce(meta->'kinds' ?| ARRAY['local','hybrid','installed'], false)),
 		(SELECT count(*) FROM services WHERE coalesce(meta->'kinds' ?| ARRAY['local','hybrid','installed'], false)),
-		(SELECT count(*) FROM outputs a
-			JOIN outputs b ON b.experiment_id = a.experiment_id AND b.brief_id = a.brief_id AND b.id > a.id AND b.system_id <> a.system_id
-			JOIN experiments e ON e.id = a.experiment_id
-			WHERE e.status = 'active' AND `+votable("e")+` AND a.system_id = ANY(e.systems) AND b.system_id = ANY(e.systems))`).
+		-- Pairs of outputs by different systems for one brief: counted per brief from how
+		-- many each system has, (n² − Σ nₛ²) / 2, instead of joining every pair.
+		(SELECT coalesce(sum(p), 0)::bigint FROM (
+			SELECT (sum(n) * sum(n) - sum(n * n)) / 2 AS p FROM (
+				SELECT a.experiment_id, a.brief_id, a.system_id, count(*) AS n FROM outputs a
+				JOIN experiments e ON e.id = a.experiment_id
+				WHERE e.status = 'active' AND `+votable("e")+` AND a.system_id = ANY(e.systems)
+				GROUP BY 1, 2, 3) per
+			GROUP BY experiment_id, brief_id) pairs)`).
 		Scan(&c.Models, &c.Makers, &c.Providers, &c.Apps, &c.Battles)
 	if err != nil {
 		s.internal(w, err)

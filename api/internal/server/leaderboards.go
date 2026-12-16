@@ -29,10 +29,15 @@ func (s *Server) latestFamilyBoard(ctx context.Context, code, judges string) (*b
 	} else if err != nil {
 		return nil, err
 	}
-	var ids []string
-	if err := s.db.QueryRow(ctx, `SELECT coalesce(array_agg(DISTINCT elem->>'system'), '{}')
-		FROM jsonb_array_elements($1::jsonb) elem`, b.Rows).Scan(&ids); err != nil {
+	var rows []struct {
+		System string `json:"system"`
+	}
+	if err := json.Unmarshal(b.Rows, &rows); err != nil {
 		return nil, err
+	}
+	ids := make([]string, 0, len(rows))
+	for _, r := range rows {
+		ids = append(ids, r.System)
 	}
 	b.Systems, err = s.systemsByID(ctx, ids)
 	return b, err
@@ -124,12 +129,32 @@ func (s *Server) getFamilyLeaderboard(w http.ResponseWriter, r *http.Request) {
 		exps = append(exps, expBoard{Experiment: e, Rows: json.RawMessage("[]")})
 	}
 	rows.Close()
+	// Each experiment's latest ranking, in one query.
+	ids := make([]string, len(exps))
 	for i := range exps {
-		err := s.db.QueryRow(ctx, `SELECT rows FROM leaderboards WHERE experiment_id = $1 AND judges = 'human'
-			ORDER BY computed_at DESC LIMIT 1`, exps[i].Experiment.ID).Scan(&exps[i].Rows)
-		if err != nil && !isNotFound(err) {
+		ids[i] = exps[i].Experiment.ID
+	}
+	lrows, err := s.db.Query(ctx, `SELECT DISTINCT ON (experiment_id) experiment_id, rows FROM leaderboards
+		WHERE experiment_id = ANY($1) AND judges = 'human' ORDER BY experiment_id, computed_at DESC`, ids)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	latest := map[string]json.RawMessage{}
+	for lrows.Next() {
+		var id string
+		var rows json.RawMessage
+		if err := lrows.Scan(&id, &rows); err != nil {
+			lrows.Close()
 			s.internal(w, err)
 			return
+		}
+		latest[id] = rows
+	}
+	lrows.Close()
+	for i := range exps {
+		if rows, ok := latest[exps[i].Experiment.ID]; ok {
+			exps[i].Rows = rows
 		}
 	}
 	// Systems entered since the board was computed are listed without a rating,
