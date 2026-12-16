@@ -222,55 +222,42 @@ svg {
 }
 
 /* The App button: the site's main action, as the app's Blind battle box. */
-.app-cta {
-  display: flex;
+/* The way out to the app, in the top bar: an outlined link, quieter than the app's own calls to action. */
+.to-app {
+  display: inline-flex;
   align-items: center;
-  gap: 11px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--signal) 28%, transparent);
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--signal) 9%, transparent);
+  gap: 6px;
+  height: 32px;
+  margin-right: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
   color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 550;
   text-decoration: none;
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
-.app-cta:hover {
-  background: color-mix(in srgb, var(--signal) 14%, transparent);
-  border-color: color-mix(in srgb, var(--signal) 45%, transparent);
+.to-app svg {
+  color: var(--signal);
+  transition: translate 0.15s ease;
 }
-.app-cta .ai {
-  flex: none;
+.to-app:hover {
+  border-color: var(--signal);
   color: var(--signal);
 }
-.app-cta .at {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  line-height: 1.2;
+.to-app:hover svg {
+  translate: 1px -1px;
 }
-.app-cta strong {
-  font-size: 0.95rem;
-  font-weight: 650;
-}
-.app-cta .at span {
-  font-size: 0.74rem;
-  color: var(--muted);
-}
-.app-cta .go {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--signal);
-  color: #fff;
-  transition: translate 0.2s var(--ease-out);
-}
-.app-cta:hover .go {
-  translate: 2px -2px;
+@media (max-width: 560px) {
+  .to-app span {
+    display: none;
+  }
+  .to-app {
+    padding: 0 10px;
+  }
 }
 
 /* The chapters: only this list scrolls. */

@@ -289,7 +289,7 @@
 								{#if long(i)}<button type="button" class="more-t" onclick={() => toggle(i.id)}>{expanded.has(i.id) ? 'Less' : 'More'}</button>{/if}
 							{/if}
 							{#if i.note}
-								<p class="note"><span class="nk mono">Music Intelligence team</span>{i.note}</p>
+								<p class="note"><span class="nk mono" title="A note from the Music Intelligence team">Team</span>{i.note}</p>
 							{/if}
 							<p class="meta">
 								<span class="st st-{i.status}">{IDEA_STATUS[i.status]}</span>

@@ -6,6 +6,21 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.148 · 16 December 2026
+
+**Link previews**
+- A benchmark page shared on X, Discord, Slack or anywhere else now shows its own preview image: the current top six of its leaderboard with ratings and 95% intervals, drawn like the share image. A benchmark without a ranking yet shows its code, area and status.
+
+**Rating history**
+- Each live benchmark page has a new Rating history section: how the ranking moved as the votes came in, from every recompute of the leaderboard. Every system is a quiet line and one is highlighted with its 95% interval: the leader, or any system picked from the list beside the chart. Switch between rating and rank; the crosshair reads every system at one moment. Also at `/api/1/families/{slug}/history`.
+
+**Community**
+- The online count in the header now counts registered people only, not guests or visitors without an account.
+- Team members are marked "Team" in the chat and on ideas, and their profiles say so: a Team badge beside the name and "Music Intelligence team" above it.
+
+**Admin**
+- A new System page (Admin › System) shows how the site is running, refreshed every 10 seconds: the API's CPU, memory, garbage collection and goroutines; the web app's Node process; the host's load, memory and disks; the database's pool, size, connections and largest tables; the job queue; requests per second, response times and errors; and the chat's sockets. Trends cover the last hour, and a line at the top says what needs a look.
+
 ## v0.147 · 16 December 2026
 
 **Sharing a leaderboard**

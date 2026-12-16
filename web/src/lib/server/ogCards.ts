@@ -1,8 +1,8 @@
 // What a model's, maker's or judge's preview image says, from the catalog: the same facts
 // its page leads with (what it is, open or closed, its best blind-battle result).
-import { api, ApiError, type CatalogEntry, type Family, type Me, type Vendor } from '#lib/api.ts';
+import { api, ApiError, AREA_LABEL, systemLabel, type CatalogEntry, type Family, type FamilyLeaderboard, type Me, type Vendor } from '#lib/api.ts';
 import { avatarHue, battlesJudged, judgeKind, listened } from '#lib/judge.ts';
-import { base64, type Card } from './og.ts';
+import { base64, type BoardCard, type Card } from './og.ts';
 
 type Fetch = typeof fetch;
 const KIND: Record<string, string> = { model: 'Model', app: 'App', plugin: 'Plugin', library: 'Library' };
@@ -87,5 +87,47 @@ export async function judgeCard(f: Fetch, username: string, host: string): Promi
 		highlight: !u.votes ? undefined : u.listenedS >= 60 ? `${battlesJudged(u).replace(/ judged$/, '')} · ${listened(u.listenedS)} listening` : battlesJudged(u),
 		note: 'Judges music AI in blind listening battles',
 		address: host
+	};
+}
+
+/** A benchmark's preview: its top systems with their intervals, as the share image draws them; a plain
+ * card while it has no ranking yet (in preparation, or too few votes). */
+export async function benchmarkCard(f: Fetch, slug: string, host: string): Promise<{ board: BoardCard } | { card: Card } | null> {
+	const lb = await api<FamilyLeaderboard>(`/families/${encodeURIComponent(slug)}/leaderboard`, {}, f).catch((e) => {
+		if (e instanceof ApiError && e.status === 404) return null;
+		throw e;
+	});
+	if (!lb) return null;
+	const fam = lb.family;
+	const area = AREA_LABEL[fam.area];
+	const rated = (lb.board?.rows ?? []).filter((r) => r.rating != null);
+	if (fam.status !== 'active' || rated.length < 2) {
+		return {
+			card: {
+				eyebrow: `Benchmark · ${fam.code} · ${area}`,
+				name: fam.title,
+				facts: [fam.status === 'active' ? 'Live' : 'In preparation', fam.phase].filter(Boolean),
+				note: fam.status === 'active' ? 'Open for blind voting: ranking soon' : 'Planned benchmark of the open specification',
+				address: host
+			}
+		};
+	}
+	const b = lb.board!;
+	const shown = rated.slice(0, 6);
+	const date = new Date(b.computedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+	return {
+		board: {
+			code: fam.code,
+			title: fam.title,
+			area: fam.area,
+			areaLabel: area,
+			meta: `${b.votesRated.toLocaleString('en')} blind votes · ${rated.length} systems rated · ${date}`,
+			rows: shown.map((r) => {
+				const s = b.systems[r.system];
+				return { rank: r.rank, name: systemLabel(s, r.system), logo: s?.logo ?? null, open: s?.weights === 'open', rating: r.rating!, lo: r.ci_low, hi: r.ci_high };
+			}),
+			more: rated.length - shown.length,
+			address: host
+		}
 	};
 }

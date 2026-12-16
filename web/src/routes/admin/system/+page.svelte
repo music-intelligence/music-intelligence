@@ -1,0 +1,362 @@
+<script lang="ts">
+	// The admin System page: the API and web processes, their host, the database,
+	// the job queue, requests and the chat. Refreshed every 10 s while the tab is
+	// in view; the API keeps an hour of readings for the trends.
+	import { onMount } from 'svelte';
+	import PageHead from '#lib/components/admin/PageHead.svelte';
+	import { api } from '#lib/api.ts';
+	import Trend from './Trend.svelte';
+	import type { ApiSystem, WebProcess } from './types.ts';
+
+	let { data } = $props();
+	// The loaded figures, replaced in place by each refresh.
+	let fresh = $state<{ sys: ApiSystem; web: WebProcess | null } | null>(null);
+	const sys = $derived(fresh?.sys ?? data.sys);
+	const web = $derived(fresh ? fresh.web : data.web);
+	let updated = $state(Date.now());
+	let failed = $state(false);
+
+	async function refresh() {
+		try {
+			const [s, w] = await Promise.all([
+				api<ApiSystem>('/admin/system'),
+				fetch('/admin/system/web.json').then((r) => (r.ok ? (r.json() as Promise<WebProcess>) : null)).catch(() => null)
+			]);
+			fresh = { sys: s, web: w };
+			updated = Date.now();
+			failed = false;
+		} catch {
+			failed = true;
+		}
+	}
+	onMount(() => {
+		const t = setInterval(() => document.visibilityState === 'visible' && refresh(), 10_000);
+		return () => clearInterval(t);
+	});
+
+	const p = $derived(sys.process);
+	const series = $derived(sys.series.map((s) => ({ ...s, t: Date.parse(s.at) })));
+	const pick = (k: 'cpu' | 'rss' | 'rps' | 'p95' | 'goroutines' | 'dbInUse') => series.map((s) => ({ t: s.t, v: s[k] }));
+
+	const bytes = (n: number) => {
+		if (!n) return '0 B';
+		const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+		const i = Math.min(u.length - 1, Math.floor(Math.log(n) / Math.log(1024)));
+		return `${(n / 1024 ** i).toFixed(i >= 2 ? 1 : 0)} ${u[i]}`;
+	};
+	const num = (n: number) => n.toLocaleString('en');
+	const pct = (n: number) => `${n.toFixed(n < 10 ? 1 : 0)}%`;
+	const ms = (n: number) => `${n < 10 ? n.toFixed(1) : Math.round(n)} ms`;
+	const dur = (s: number) => {
+		const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+		return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min ${Math.floor(s % 60)} s`;
+	};
+	const apiUp = $derived((Date.parse(sys.now) - Date.parse(p.started)) / 1000);
+	const memUsed = $derived(sys.host.memTotal ? sys.host.memTotal - sys.host.memAvailable : 0);
+	const errorsHour = $derived(series.reduce((a, s) => a + s.errors, 0));
+	const queued = $derived(sys.jobs.byStatus.queued ?? 0);
+	const running = $derived(sys.jobs.byStatus.running ?? 0);
+	const oldestMin = $derived(sys.jobs.oldestQueued ? (Date.now() - Date.parse(sys.jobs.oldestQueued)) / 60000 : 0);
+	const load = $derived(sys.host.load);
+
+	/** A short verdict per area: what needs a look. */
+	const issues = $derived(
+		[
+			sys.requests['5xx'] && errorsHour ? `${errorsHour} server error${errorsHour === 1 ? '' : 's'} in the last hour` : '',
+			oldestMin > 5 ? `a job has waited ${Math.round(oldestMin)} min` : '',
+			sys.jobs.failedDay ? `${sys.jobs.failedDay} job${sys.jobs.failedDay === 1 ? '' : 's'} failed today` : '',
+			sys.db.pool.inUse >= sys.db.pool.max ? 'the database pool is full' : '',
+			sys.host.memTotal && sys.host.memAvailable / sys.host.memTotal < 0.1 ? 'the host has under 10% memory free' : '',
+			...sys.host.disks.map((d) => (d.total && d.free / d.total < 0.1 ? `${d.path} has under 10% disk free` : '')),
+			load && load[0] > p.cpus ? `load ${load[0].toFixed(2)} is above the ${p.cpus} CPUs` : '',
+			!web ? 'the web process did not answer' : ''
+		].filter(Boolean)
+	);
+	let tick = $state(0);
+	onMount(() => {
+		const t = setInterval(() => tick++, 1000);
+		return () => clearInterval(t);
+	});
+	const since = $derived(tick >= 0 ? Math.max(0, Math.round((Date.now() - updated) / 1000)) : 0);
+</script>
+
+<svelte:head><title>Admin · System · Music Intelligence</title></svelte:head>
+
+<div class="a-page">
+	<PageHead title="System" summary="The API and web processes, their host, the database, jobs, requests and the chat.">
+		{#snippet actions()}
+			<span class="live mono" class:bad={failed}><i aria-hidden="true"></i>{failed ? 'Not updating' : `Updated ${since} s ago`}</span>
+			<button class="btn btn-sm" onclick={refresh}>Refresh</button>
+		{/snippet}
+	</PageHead>
+
+	<p class="verdict" class:ok={!issues.length}>
+		<i aria-hidden="true"></i>
+		{#if issues.length}<strong>Needs a look:</strong> {issues.join(' · ')}{:else}<strong>All healthy.</strong> API up {dur(apiUp)} on {sys.host.name || 'this host'}.{/if}
+	</p>
+
+	<div class="trends">
+		<Trend label="API CPU · % of one core" points={pick('cpu')} format={pct} />
+		<Trend label="API memory · resident" points={pick('rss')} format={bytes} />
+		<Trend label="Requests per second" points={pick('rps')} format={(v) => v.toFixed(v < 10 ? 2 : 0)} />
+		<Trend label="Response time · p95" points={pick('p95')} format={ms} />
+		<Trend label="Goroutines" points={pick('goroutines')} format={(v) => num(Math.round(v))} />
+		<Trend label="Database connections in use" points={pick('dbInUse')} format={(v) => num(Math.round(v))} max={sys.db.pool.max} />
+	</div>
+
+	<div class="cols">
+		<section class="sec">
+			<h2>API process</h2>
+			<dl>
+				<dt>Uptime</dt><dd>{dur(apiUp)} <span class="muted">· since {new Date(p.started).toLocaleString('en-GB')}</span></dd>
+				<dt>CPU</dt><dd>{pct(p.cpu)} <span class="muted">· {p.cpuUser.toFixed(0)} s user, {p.cpuSystem.toFixed(0)} s system in all</span></dd>
+				<dt>Memory</dt><dd>{bytes(p.rss)} resident{#if p.rssPeak}<span class="muted"> · peak {bytes(p.rssPeak)}</span>{/if}</dd>
+				<dt>Go heap</dt><dd>{bytes(p.heapAlloc)} of {bytes(p.heapSys)} <span class="muted">· {num(p.heapObjects)} objects · next GC at {bytes(p.nextGC)}</span></dd>
+				<dt>Garbage collection</dt><dd>{num(p.gcCount)} runs <span class="muted">· last pause {ms(p.gcLastPauseMs)} · {p.gcCPU.toFixed(2)}% of CPU</span></dd>
+				<dt>Goroutines</dt><dd>{num(p.goroutines)}{#if p.threads}<span class="muted"> · {p.threads} threads</span>{/if}</dd>
+				<dt>Runtime</dt><dd class="mono">{p.go} · {p.os} · {p.maxprocs}/{p.cpus} CPUs · pid {p.pid}</dd>
+			</dl>
+		</section>
+
+		<section class="sec">
+			<h2>Web process</h2>
+			{#if web}
+				<dl>
+					<dt>Uptime</dt><dd>{dur(web.uptime)}</dd>
+					<dt>CPU</dt><dd>{pct(web.cpu)} <span class="muted">· since the last refresh · {web.cpuUser.toFixed(0)} s user, {web.cpuSystem.toFixed(0)} s system in all</span></dd>
+					<dt>Memory</dt><dd>{bytes(web.rss)} resident</dd>
+					<dt>JS heap</dt><dd>{bytes(web.heapUsed)} of {bytes(web.heapTotal)} <span class="muted">· {bytes(web.external)} external</span></dd>
+					<dt>Runtime</dt><dd class="mono">Node {web.node} · {web.os} · pid {web.pid}</dd>
+				</dl>
+			{:else}
+				<p class="muted">The web process did not answer.</p>
+			{/if}
+		</section>
+
+		<section class="sec">
+			<h2>Host</h2>
+			<dl>
+				<dt>Name</dt><dd class="mono">{sys.host.name || '–'}</dd>
+				{#if load}<dt>Load</dt><dd class="mono">{load.map((l) => l.toFixed(2)).join(' · ')} <span class="muted">(1, 5, 15 min) on {p.cpus} CPUs</span></dd>{/if}
+				{#if sys.host.memTotal}
+					<dt>Memory</dt>
+					<dd>
+						<span class="meter" style:--v={memUsed / sys.host.memTotal}><i></i></span>
+						{bytes(memUsed)} of {bytes(sys.host.memTotal)} used <span class="muted">· {bytes(sys.host.memAvailable)} free</span>
+					</dd>
+				{/if}
+				{#each sys.host.disks as d (d.path)}
+					<dt>Disk <span class="mono">{d.path}</span></dt>
+					<dd>
+						<span class="meter" style:--v={(d.total - d.free) / d.total}><i></i></span>
+						{bytes(d.total - d.free)} of {bytes(d.total)} used <span class="muted">· {bytes(d.free)} free</span>
+					</dd>
+				{/each}
+			</dl>
+		</section>
+
+		<section class="sec">
+			<h2>Requests</h2>
+			<dl>
+				<dt>Since start</dt><dd>{num(sys.requests.total)}</dd>
+				<dt>Client errors</dt><dd>{num(sys.requests['4xx'])} <span class="muted">4xx since start</span></dd>
+				<dt>Server errors</dt><dd class:bad={errorsHour > 0}>{num(errorsHour)} in the last hour <span class="muted">· {num(sys.requests['5xx'])} 5xx since start</span></dd>
+				<dt>Now</dt><dd>{(series.at(-1)?.rps ?? 0).toFixed(2)}/s <span class="muted">· p95 {ms(series.at(-1)?.p95 ?? 0)}</span></dd>
+			</dl>
+		</section>
+
+		<section class="sec">
+			<h2>Database</h2>
+			<dl>
+				<dt>Postgres</dt><dd class="mono">{sys.db.version} · ping {ms(sys.db.pingMs)}</dd>
+				<dt>Size</dt><dd>{bytes(sys.db.size)}</dd>
+				<dt>Pool</dt><dd><span class="meter" style:--v={sys.db.pool.inUse / sys.db.pool.max}><i></i></span>{sys.db.pool.inUse} in use, {sys.db.pool.idle} idle of {sys.db.pool.max} <span class="muted">· {num(sys.db.pool.acquires)} acquires, {num(sys.db.pool.waited)} waited</span></dd>
+				<dt>Connections</dt><dd>{sys.db.connections} to this database <span class="muted">· {sys.db.active} active</span></dd>
+			</dl>
+			<table class="tbl">
+				<thead><tr><th>Largest tables</th><th class="r">Rows</th><th class="r">Size</th></tr></thead>
+				<tbody>
+					{#each sys.db.tables as t (t.name)}
+						<tr><td class="mono">{t.name}</td><td class="r mono">{num(t.rows)}</td><td class="r mono">{bytes(t.bytes)}</td></tr>
+					{/each}
+				</tbody>
+			</table>
+		</section>
+
+		<section class="sec">
+			<h2>Jobs</h2>
+			<dl>
+				<dt>Queued</dt><dd class:bad={oldestMin > 5}>{num(queued)}{#if sys.jobs.oldestQueued}<span class="muted"> · oldest waiting {oldestMin < 1 ? 'under a minute' : `${Math.round(oldestMin)} min`}</span>{/if}</dd>
+				<dt>Running</dt><dd>{num(running)}</dd>
+				<dt>Done</dt><dd>{num(sys.jobs.byStatus.done ?? 0)}</dd>
+				<dt>Failed</dt><dd class:bad={sys.jobs.failedDay > 0}>{num(sys.jobs.byStatus.failed ?? 0)} <span class="muted">· {sys.jobs.failedDay} today</span></dd>
+				{#if sys.jobs.lastError}<dt>Last error</dt><dd class="mono err">{sys.jobs.lastError}</dd>{/if}
+			</dl>
+			<h2 class="h2b">Chat</h2>
+			<dl>
+				<dt>Sockets</dt><dd>{num(sys.chat.sockets)} open</dd>
+				<dt>Here now</dt><dd>{sys.chat.people} registered · {sys.chat.guests} guests · {sys.chat.readers} without an account</dd>
+				<dt>Discord bridge</dt><dd>{sys.chat.discord ? 'On' : 'Off'}</dd>
+			</dl>
+		</section>
+	</div>
+</div>
+
+<style>
+	.live {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		margin-right: 6px;
+		font-size: 0.7rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.live i {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--ok);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent);
+	}
+	.live.bad i {
+		background: var(--bad, #e5484d);
+	}
+	.verdict {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		margin: 0;
+		padding: 12px 14px;
+		border-left: 2px solid var(--bad, #e5484d);
+		background: color-mix(in srgb, var(--bad, #e5484d) 8%, transparent);
+		font-size: 0.92rem;
+	}
+	.verdict.ok {
+		border-left-color: var(--ok);
+		background: color-mix(in srgb, var(--ok) 8%, transparent);
+	}
+	.verdict i {
+		flex: none;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: currentColor;
+		color: var(--bad, #e5484d);
+		translate: 0 -1px;
+	}
+	.verdict.ok i {
+		color: var(--ok);
+	}
+	.trends {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		gap: 8px 28px;
+	}
+	.cols {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+		gap: 8px 40px;
+	}
+	.sec {
+		padding-top: 14px;
+		border-top: 1px solid var(--line);
+		min-width: 0;
+	}
+	h2 {
+		margin: 0 0 10px;
+		font-size: 0.7rem;
+		font-family: var(--font-mono);
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.h2b {
+		margin-top: 20px;
+	}
+	dl {
+		display: grid;
+		grid-template-columns: 150px minmax(0, 1fr);
+		margin: 0;
+		font-size: 0.88rem;
+	}
+	dt,
+	dd {
+		margin: 0;
+		padding: 6px 0;
+		border-bottom: 1px solid var(--line);
+	}
+	dt {
+		color: var(--muted);
+	}
+	dd {
+		color: var(--ink);
+		font-variant-numeric: tabular-nums;
+	}
+	dd.mono {
+		font-size: 0.8rem;
+	}
+	.bad {
+		color: var(--bad, #e5484d);
+	}
+	.err {
+		max-height: 4.5em;
+		overflow: auto;
+		white-space: pre-wrap;
+		word-break: break-word;
+		color: var(--bad, #e5484d);
+	}
+	.meter {
+		display: inline-block;
+		position: relative;
+		width: 64px;
+		height: 6px;
+		margin-right: 8px;
+		border-radius: 3px;
+		background: var(--surface-2);
+		overflow: hidden;
+		vertical-align: 1px;
+	}
+	.meter i {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: calc(var(--v) * 100%);
+		border-radius: 3px;
+		background: var(--signal);
+	}
+	.tbl {
+		width: 100%;
+		margin-top: 14px;
+		border-collapse: collapse;
+		font-size: 0.84rem;
+	}
+	.tbl th {
+		padding: 5px 0;
+		border-bottom: 1px solid var(--line-strong);
+		text-align: left;
+		font: 500 0.66rem var(--font-mono);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.tbl td {
+		padding: 4px 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.r {
+		text-align: right;
+	}
+	.tbl th.r {
+		text-align: right;
+	}
+	@media (max-width: 560px) {
+		.cols {
+			grid-template-columns: 1fr;
+		}
+		dl {
+			grid-template-columns: 110px minmax(0, 1fr);
+		}
+	}
+</style>

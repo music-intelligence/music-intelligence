@@ -51,7 +51,8 @@
 		['Brief explorer', '/admin/briefs', 'Every brief and how many takes are in', 'admin briefs prompts'],
 		['Takes', '/admin/takes', 'Every take with its battle results', 'admin takes songs outputs samples'],
 		['Planner', '/admin/planner', 'What each experiment still needs generated', 'admin generation plan todo'],
-		['Users', '/admin/users', 'Accounts and judges', 'admin accounts people']
+		['Users', '/admin/users', 'Accounts and judges', 'admin accounts people'],
+		['System', '/admin/system', 'API and web processes: CPU, memory, database, jobs, requests', 'admin system server cpu memory ram database health metrics status uptime load disk']
 	];
 	const me = $derived(page.data.me as Me | null | undefined);
 	const signedIn = $derived(!!me && me.kind !== 'guest');

@@ -34,6 +34,8 @@ type publicUser struct {
 	Bio       string    `json:"bio"`
 	AvatarURL *string   `json:"avatarUrl"`
 	CreatedAt time.Time `json:"createdAt"`
+	// Team: on the Music Intelligence team (an editor), shown on the profile as in the chat.
+	Team bool `json:"team,omitempty"`
 	Votes     int       `json:"votes"`
 	// Seconds spent listening in battles they voted on (both songs, as the player measured).
 	ListenedS float64 `json:"listenedS"`
@@ -63,7 +65,7 @@ type publicUser struct {
 }
 
 func (s *Server) publicUser(r *http.Request, u *user) (publicUser, error) {
-	p := publicUser{Username: u.Username, Name: u.Name, Bio: u.Bio, CreatedAt: u.CreatedAt, Kind: u.Kind}
+	p := publicUser{Username: u.Username, Name: u.Name, Bio: u.Bio, CreatedAt: u.CreatedAt, Kind: u.Kind, Team: u.Admin}
 	if u.Kind == "service" {
 		p.Note = u.Note
 	}

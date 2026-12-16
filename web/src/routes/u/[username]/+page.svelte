@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '#lib/components/Seo.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import Logo from '#lib/components/Logo.svelte';
 	import Taste from '#lib/components/Taste.svelte';
 	import { describeLink } from '#lib/links.ts';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
@@ -82,10 +83,11 @@
 <div class="wrap d-page">
 	<header class="d-hero">
 		<div>
-			<p class="d-kicker"><a href="/judges">{kind}</a><span>Joined {joined}</span></p>
+			<p class="d-kicker">{#if u.team}<span class="k-team">Music Intelligence team</span>{/if}<a href="/judges">{kind}</a><span>Joined {joined}</span></p>
 			<div class="d-titled">
 				<Avatar username={u.username} url={u.avatarUrl} size={72} />
 				{#if u.name}<div class="pname"><h1>{u.name}</h1><p class="handle mono">@{u.username}</p></div>{:else}<h1>@{u.username}</h1>{/if}
+				{#if u.team}<span class="team-badge" title="On the Music Intelligence team: runs the benchmark and moderates the community"><Logo />Team</span>{/if}
 			</div>
 			{#if u.kind === 'service'}
 				<p class="d-desc">A model that judges battles through an agent{u.note ? `: ${u.note}` : ''}. Its votes rank systems on a separate AI-judges board, never on people's leaderboards.</p>
@@ -233,6 +235,30 @@
 </div>
 
 <style>
+	/* On the Music Intelligence team: a quiet signal pill beside the name, and first in the kicker. */
+	.team-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		align-self: center;
+		padding: 5px 11px 5px 8px;
+		border: 1px solid color-mix(in srgb, var(--signal) 40%, transparent);
+		border-radius: 999px;
+		background: var(--signal-soft);
+		color: var(--signal);
+		font: 600 0.74rem/1 var(--font-mono);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+	.team-badge :global(.logo) {
+		width: 16px;
+		height: 16px;
+		color: var(--ink);
+	}
+	.k-team {
+		color: var(--signal);
+	}
 	.d-desc.quiet {
 		color: var(--muted);
 	}

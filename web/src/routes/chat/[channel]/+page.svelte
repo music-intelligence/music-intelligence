@@ -429,7 +429,7 @@
 {#snippet who(a: ChatAuthor)}
 	{#if a.kind === 'discord'}<span class="name">{a.username}</span><span class="tag mono discord" title="Written on Discord, in #{channel.discord ?? 'the linked channel'}">Discord</span>
 	{:else}<a class="name" class:guest={a.kind === 'guest'} href="/u/{encodeURIComponent(a.username)}" title={a.name ? '@' + a.username : undefined}>{nameOf(a)}</a>
-		{#if a.admin}<span class="tag mono team">Music Intelligence team</span>{:else if a.kind === 'guest'}<span class="tag mono">Guest</span>{/if}
+		{#if a.admin}<span class="tag mono team" title="On the Music Intelligence team">Team</span>{:else if a.kind === 'guest'}<span class="tag mono">Guest</span>{/if}
 	{/if}
 {/snippet}
 

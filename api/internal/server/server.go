@@ -56,6 +56,8 @@ type Server struct {
 	discord *discordBridge
 	// links: fetches the chat's link previews, one at a time (linkpreview.go).
 	links *linkFetcher
+	// mon: process and request metrics for the admin System page (system.go).
+	mon *monitor
 	// stop ends the chat's helpers (link previews, the Discord bridge), so Close need not wait for the start context.
 	stop context.CancelFunc
 }
@@ -72,7 +74,7 @@ func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{cfg: cfg, db: db, wa: wa, log: log, chat: newChatHub()}
+	s := &Server{cfg: cfg, db: db, wa: wa, log: log, chat: newChatHub(), mon: newMonitor()}
 	if s.discord, err = newDiscordBridge(s, cfg.DiscordToken, cfg.DiscordBridge); err != nil {
 		return nil, err
 	}
@@ -83,6 +85,11 @@ func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
 	go func() {
 		defer s.bg.Done()
 		s.links.run(helpers)
+	}()
+	s.bg.Add(1)
+	go func() {
+		defer s.bg.Done()
+		s.sampleLoop(helpers)
 	}()
 	if s.discord != nil {
 		s.bg.Add(1)
@@ -120,6 +127,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/families", s.listFamilies)
 	mux.HandleFunc("GET /api/families/{slug}", s.getFamily)
 	mux.HandleFunc("GET /api/families/{slug}/leaderboard", s.getFamilyLeaderboard)
+	mux.HandleFunc("GET /api/families/{slug}/history", s.getFamilyHistory)
 	mux.HandleFunc("GET /api/leaderboards", s.listLeaderboards)
 	mux.HandleFunc("GET /api/data", s.openData)
 	mux.HandleFunc("GET /api/data/systems.csv", s.openDataSystemsCSV)
@@ -208,6 +216,7 @@ func (s *Server) Handler() http.Handler {
 
 	mux.HandleFunc("GET /api/admin/battles", s.requireAdmin(s.adminBattles))
 	mux.HandleFunc("GET /api/admin/overview", s.requireAdmin(s.adminOverview))
+	mux.HandleFunc("GET /api/admin/system", s.requireAdmin(s.adminSystem))
 	mux.HandleFunc("GET /api/admin/setup-checks", s.requireAdmin(s.adminSetupChecks))
 	mux.HandleFunc("GET /api/admin/take", s.requireAdmin(s.adminTake))
 	mux.HandleFunc("GET /api/admin/takes", s.requireAdmin(s.adminTakes))
@@ -290,6 +299,9 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 		start := time.Now()
 		sw := &statusWriter{ResponseWriter: w, status: 200}
 		next.ServeHTTP(sw, r)
+		if !strings.HasPrefix(r.URL.Path, "/api/chat/socket") { // a socket's lifetime is not a response time
+			s.mon.record(sw.status, time.Since(start))
+		}
 		if !strings.HasPrefix(r.URL.Path, "/api/media/") || sw.status >= 400 {
 			path := r.URL.Path
 			if isMCP(path) {

@@ -6,6 +6,7 @@
 	import { AREA_LABEL, type LeaderboardRow } from '#lib/api.ts';
 	import ProgressChart from '#lib/components/ProgressChart.svelte';
 	import Ranking from '#lib/components/Ranking.svelte';
+	import RatingHistory from '#lib/components/RatingHistory.svelte';
 	import { Tabs } from '@ark-ui/svelte/tabs';
 	import ReferenceTable from '#lib/components/ReferenceTable.svelte';
 	import ShareBoard from '#lib/components/ShareBoard.svelte';
@@ -76,11 +77,15 @@
 		if (!experiments.some((e) => e.id === task)) task = [...experiments].sort((a, b) => b.votes - a.votes)[0]?.id ?? '';
 	});
 
+	/** Enough boards over time to draw a history: at least two moments with a ranking. */
+	const hasHistory = $derived((data.history?.points.filter((p) => p.rows.length >= 2).length ?? 0) >= 2);
+
 	// The section bar: what this page holds, in order; the one in view is marked.
 	const sections = $derived(
 		(
 			[
 				['ranking', f.status === 'active' ? 'Ranking' : 'Pilot results', live && !!overall.length],
+				['history', 'History', live && hasHistory],
 				['tasks', 'By task', live && byTask],
 				['progress', 'Progress', live && progress],
 				['ai-judges', 'AI judges', live && !!aiBoard],
@@ -108,7 +113,7 @@
 	});
 </script>
 
-<Seo title="{f.title} benchmark ({f.code})" description="{f.summary} {f.status === 'active' ? 'Live rankings with a 95% interval on every rating.' : `In preparation: ${f.phase}.`}" jsonld={ld} />
+<Seo title="{f.title} benchmark ({f.code})" image="/og/benchmarks/{f.slug}.png" imageAlt="{f.title} leaderboard on Music Intelligence" description="{f.summary} {f.status === 'active' ? 'Live rankings with a 95% interval on every rating.' : `In preparation: ${f.phase}.`}" jsonld={ld} />
 
 <div class="wrap page tone-{f.area}" class:has-toc={sections.length > 1}>
 	<header class="head">
@@ -186,6 +191,16 @@
 			</section>
 		{:else}
 			<p class="muted empty">No task is collecting votes yet. The first one opens soon.</p>
+		{/if}
+
+		{#if hasHistory && data.history}
+			<section id="history" class="sec">
+				<div class="sec-head">
+					<h2>Rating history</h2>
+					<p>How the ranking moved as the votes came in. Pick a system to follow it.</p>
+				</div>
+				<RatingHistory history={data.history} />
+			</section>
 		{/if}
 
 		{#if byTask}

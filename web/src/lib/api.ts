@@ -237,6 +237,8 @@ export interface Me {
 	name?: string;
 	/** Only on /me: left off the who's-online lists. */
 	invisible?: boolean;
+	/** On the Music Intelligence team (an editor): marked on the profile and in the chat. */
+	team?: boolean;
 	bio: string;
 	avatarUrl: string | null;
 	createdAt: string;

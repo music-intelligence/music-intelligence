@@ -39,6 +39,7 @@
 	import TakesIcon from '~icons/iconoir/music-double-note';
 	import PlannerIcon from '~icons/iconoir/kanban-board';
 	import UsersIcon from '~icons/iconoir/group';
+	import SystemIcon from '~icons/iconoir/cpu';
 	import SidebarIcon from '~icons/iconoir/sidebar-collapse';
 	import UserIcon from '~icons/iconoir/user-circle';
 	import MoonIcon from '~icons/iconoir/half-moon';
@@ -120,7 +121,8 @@
 							{ href: '/admin/briefs', label: 'Briefs', icon: BriefsIcon },
 							{ href: '/admin/takes', label: 'Takes', icon: TakesIcon },
 							{ href: '/admin/planner', label: 'Planner', icon: PlannerIcon },
-							{ href: '/admin/users', label: 'Users', icon: UsersIcon }
+							{ href: '/admin/users', label: 'Users', icon: UsersIcon },
+							{ href: '/admin/system', label: 'System', icon: SystemIcon }
 						]
 					}
 				]
@@ -428,14 +430,15 @@
 				{#if page.data.source}<span class="src"><SourceLinks source={page.data.source} /></span><span class="sep src" aria-hidden="true"></span>{/if}
 				<!-- Held in place from the first paint while the live line connects, so nothing jumps when the count arrives. -->
 				{#if (data.me && data.me.kind !== 'service') || chat.status !== 'idle' || chat.present}
-					{@const here = chat.online.length + chat.readers}
+					<!-- Registered people only: guests and readers without an account are not counted. -->
+					{@const here = chat.online.filter((a) => a.kind === 'person').length}
 					{@const live = chat.status === 'open' && chat.present}
 					<a
 						class="online"
 						class:wait={!live}
 						href="/chat"
 						aria-busy={!live}
-						title={live ? `${here} ${here === 1 ? 'person' : 'people'} on Music Intelligence right now · open the chat` : chat.status === 'closed' ? 'Reconnecting… · open the chat' : 'Connecting… · open the chat'}
+						title={live ? `${here} registered ${here === 1 ? 'judge' : 'judges'} on Music Intelligence right now · open the chat` : chat.status === 'closed' ? 'Reconnecting… · open the chat' : 'Connecting… · open the chat'}
 						><i aria-hidden="true"></i><b>{chat.present ? here : '–'}</b><span class="olbl">online</span></a
 					>
 				{/if}
