@@ -24,7 +24,7 @@
 
 	const leader = $derived(input.rows.find((r) => r.rank === 1));
 	const text = $derived(
-		`${input.title} leaderboard on the Music Intelligence Benchmark${leader ? `: ${systemLabel(input.systems[leader.system], leader.system)} leads` : ''} after ${input.votesRated} blind votes. Listen and vote:`
+		`${input.title} leaderboard on Music Intelligence${leader ? `: ${systemLabel(input.systems[leader.system], leader.system)} leads` : ''} after ${input.votesRated} blind votes. Listen and vote:`
 	);
 	const fileName = $derived(`mib-${slug}-${format}.png`);
 	const canShareFiles = $derived(typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [new File([], 'x.png', { type: 'image/png' })] }));

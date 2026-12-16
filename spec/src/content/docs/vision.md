@@ -1,11 +1,11 @@
 ---
 title: Vision & growth
-description: What MIB is for, who it serves, how its community grows and the rules that keep growth from bending the evidence.
+description: What Music Intelligence is for, who it serves, how its community grows and the rules that keep growth from bending the evidence.
 part: overview
 order: 4
 ---
 
-MIB aims to be the **independent reference for music AI**: the place to find out what exists, how well it works and which systems suit a particular person. It brings together the people who listen to and make music, the researchers who study it, and the teams who build the systems.
+Music Intelligence aims to be the **independent reference for music AI**: the place to find out what exists, how well it works and which systems suit a particular person. It brings together the people who listen to and make music, the researchers who study it, and the teams who build the systems.
 
 Music generation is the entry point. The long-term scope is all [ten benchmark families](/spec/suite).
 
@@ -21,11 +21,11 @@ Music generation is the entry point. The long-term scope is all [ten benchmark f
 | **Community** | Judges with a musical identity: their genres, their experience and their own taste, built from blind votes | [Community](/spec/community), [genres](/spec/genres) |
 | **Lab** | Your own comparisons: your brief, the systems you pick, judged blind. Personal results, kept apart from the benchmark | [Lab & missions](/spec/lab) |
 
-The Catalog brings people in, the Benchmarks are why MIB matters, the Community produces the evidence, and the Lab gives judges something useful in return. Only the Benchmarks publish rankings.
+The Catalog brings people in, the Benchmarks are why Music Intelligence matters, the Community produces the evidence, and the Lab gives judges something useful in return. Only the Benchmarks publish rankings.
 
 ## Who it is for
 
-| Who | What they get | What MIB needs from them |
+| Who | What they get | What Music Intelligence needs from them |
 | --- | --- | --- |
 | **Listeners & musicians** | A map of what exists; which systems suit *their* taste, found blind rather than from marketing; a musical profile that grows with every vote | Honest, attentive votes |
 | **Developers** | Independent results on fixed briefs; specialist and genre-specific feedback; a public record of progress between versions | Access to their systems; reproducible releases for open weights |
@@ -33,7 +33,7 @@ The Catalog brings people in, the Benchmarks are why MIB matters, the Community 
 
 ## Taste is plural, so results are personal too
 
-Public leaderboards answer *which system do people prefer, on balance, for this task?* Most people also want *which system suits me?* MIB answers both, kept clearly apart:
+Public leaderboards answer *which system do people prefer, on balance, for this task?* Most people also want *which system suits me?* Music Intelligence answers both, kept clearly apart:
 
 - **Benchmark rankings** pool counted votes under fixed strata and [publication gates](/spec/evaluation#publication-gates).
 - **Personal rankings** come from one judge's own blind votes. They start as the public ranking and move towards the judge's own choices as their votes accumulate (shrinkage towards the pooled estimate), so a handful of votes cannot produce an extreme claim. They are labelled as personal and never published as results.
@@ -61,7 +61,7 @@ The Lab adds a fourth, smaller loop once the first three run: judges who contrib
 
 ## Developers and independence
 
-MIB works with developers without working *for* them. The rules are in [Openness & independence](/spec/governance#working-with-providers); in short:
+Music Intelligence works with developers without working *for* them. The rules are in [Openness & independence](/spec/governance#working-with-providers); in short:
 
 - Developers may **fund the process, never the outcome**: compute, API credits, generation for missions.
 - A system is included by the same criteria whether or not its maker takes part.
@@ -78,14 +78,14 @@ Growth is measured by evidence, not traffic.
 | **Registered judges active in each genre stratum** | Diversity of taste, not one crowd's preferences |
 | **Rankings that pass their publication gates**, and their interval widths | Whether the evidence is good enough to publish |
 | **Coverage**: votes per system pair and per brief | Gaps the dealer and missions should fill |
-| **Systems added within a week of release** | How current MIB is |
+| **Systems added within a week of release** | How current Music Intelligence is |
 | **External citations and independent re-runs** | Authority that cannot be bought |
 
 Page views, sign-ups and XP totals are watched but are not goals: each can rise while the evidence gets worse.
 
-## What MIB will not do
+## What Music Intelligence will not do
 
-- **Sell generation.** The Lab exists to compare systems, not to replace them. MIB never resells a provider's service (see [Lab](/spec/lab#which-systems)).
+- **Sell generation.** The Lab exists to compare systems, not to replace them. Music Intelligence never resells a provider's service (see [Lab](/spec/lab#which-systems)).
 - **Pay for votes.** Nothing a judge can spend is earned per vote; that would reward voting fast over voting honestly.
 - **Rank people's taste.** Judges are ranked by contribution (XP), never by how "right" their votes were.
 - **Let progression weigh votes.** Levels, achievements, reputation and Lab access never change a vote's weight.

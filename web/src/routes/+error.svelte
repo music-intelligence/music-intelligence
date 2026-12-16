@@ -8,11 +8,11 @@
 	const kinds: Record<number, Kind> = {
 		400: { title: 'That request didn’t make sense', text: 'Something in the address or the form wasn’t what this page expects.' },
 		401: { title: 'Sign in to see this', text: 'This page belongs to an account. Sign in, or join, and you’ll come straight back here.' },
-		403: { title: 'Not open to this account', text: 'You’re signed in, but this page is for someone else, or for the MIB team.' },
+		403: { title: 'Not open to this account', text: 'You’re signed in, but this page is for someone else, or for the Music Intelligence team.' },
 		404: { title: 'Nothing plays here', text: 'This page doesn’t exist, or it moved. The link may be old, or the address mistyped.' },
 		410: { title: 'This page is gone', text: 'It was here once and has been taken down on purpose.' },
 		429: { title: 'A little too fast', text: 'Too many requests in a short time. Wait a few seconds and try again.' },
-		503: { title: 'MIB is being updated', text: 'A new version is going live. It usually takes under a minute.' }
+		503: { title: 'Music Intelligence is being updated', text: 'A new version is going live. It usually takes under a minute.' }
 	};
 	const status = $derived(page.status);
 	const kind = $derived(kinds[status] ?? { title: 'Something went wrong', text: 'The page couldn’t be shown. It isn’t anything you did.' });

@@ -87,7 +87,7 @@ export async function drawShareImage(canvas: HTMLCanvasElement, input: ShareInpu
 	ctx.fillRect(0, 0, w, h);
 	ctx.textBaseline = 'alphabetic';
 
-	// ── Masthead: the MIB mark and name, the benchmark's code ──
+	// ── Masthead: the Music Intelligence mark and name, the benchmark's code ──
 	let y = pad;
 	const bars: [number, number, number][] = [
 		[2, 14, 12],

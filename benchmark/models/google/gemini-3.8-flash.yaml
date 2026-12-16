@@ -8,6 +8,6 @@ capabilities: [ U1 ]
 kind: model
 url: https://ai.google.dev/gemini-api/docs/models
 description: >-
-  Google's fast general multimodal model in the Gemini API. It takes audio input natively, so MIB
+  Google's fast general multimodal model in the Gemini API. It takes audio input natively, so Music Intelligence
   asks it musical questions as note events, as audio and as audio with toolkit output.
 access: [ api ]

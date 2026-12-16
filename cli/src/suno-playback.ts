@@ -16,7 +16,7 @@ type QueuedTake = { entry: ManifestEntry; id: string; url: string; stem: string;
 
 export async function setupSunoChrome() {
 	const context = await openMibChrome().catch(error =>
-		fail(`Could not open MIB's Suno Chrome profile: ${String(error).split('\n')[0]}`));
+		fail(`Could not open Music Intelligence's Suno Chrome profile: ${String(error).split('\n')[0]}`));
 	try {
 		const page = context.pages()[0] ?? await context.newPage();
 		await page.goto(library, { waitUntil: 'domcontentloaded' });
@@ -24,7 +24,7 @@ export async function setupSunoChrome() {
 		if (!await toolkit.waitFor({ timeout: 4_000 }).then(() => true, () => false)) {
 			const store = await context.newPage();
 			await store.goto(toolkitStore, { waitUntil: 'domcontentloaded' });
-			console.log('In the MIB Chrome window, install Suno Toolkit, sign in to Suno, then open or reload your Suno Library.');
+			console.log('In the Music Intelligence Chrome window, install Suno Toolkit, sign in to Suno, then open or reload your Suno Library.');
 			await toolkit.waitFor({ timeout: 10 * 60_000 }).catch(() =>
 				fail('Setup did not find the Toolkit button in Suno Library. Sign in, enable Toolkit’s Suno integration, and rerun setup.'));
 		}

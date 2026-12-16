@@ -8,8 +8,8 @@
 	import LicenceTerms from '#lib/components/LicenceTerms.svelte';
 	// A model's profile: what it is and how to get it (facts), what it can do
 	// (capabilities, with where each claim comes from), what it is (specs, and
-	// what MIB measured in the audio it received), how it did (ratings and
-	// head-to-head), how MIB runs it (variants), what judges say about using it
+	// what Music Intelligence measured in the audio it received), how it did (ratings and
+	// head-to-head), how Music Intelligence runs it (variants), what judges say about using it
 	// (counts, kept apart from the results), its history, its neighbours and its
 	// resources. Unknown stays unknown: nothing left out is shown as missing.
 	import Seo, { GITHUB_URL } from '#lib/components/Seo.svelte';
@@ -86,7 +86,7 @@
 						unknown.push(f);
 						continue;
 					}
-					const tip = [f.definition, st.note, st.mib ? `Verified by MIB: ${st.mib.join(', ')}.` : ''].filter(Boolean).join(' ');
+					const tip = [f.definition, st.note, st.mib ? `Verified by Music Intelligence: ${st.mib.join(', ')}.` : ''].filter(Boolean).join(' ');
 					rows.push({ ...f, ...st, tip });
 				}
 				return { ...g, rows, unknown };
@@ -104,7 +104,7 @@
 		}
 		return { known, total, mib };
 	});
-	const EVIDENCE: Record<string, string> = { mib: 'Verified by MIB', maker: 'Maker', community: 'Community' };
+	const EVIDENCE: Record<string, string> = { mib: 'Verified by Music Intelligence', maker: 'Maker', community: 'Community' };
 
 	// ── Specs ────────────────────────────────────────────────────
 	const specRows = $derived.by(() => {
@@ -265,7 +265,7 @@
 				['capabilities', 'Capabilities', capGroups.length > 0],
 				['services', 'Where to use it', data.services.length > 0],
 				['specs', 'Specs', specRows.length > 0 || prof.observed.length > 0],
-				['variants', many ? 'Variants' : 'How MIB runs it', m.variants.length > 0],
+				['variants', many ? 'Variants' : 'How Music Intelligence runs it', m.variants.length > 0],
 				['weights', 'Weights', (meta.downloads ?? []).length > 0],
 				['licence', 'Licence', !!meta.terms],
 				['around', 'Around it', true]
@@ -305,7 +305,7 @@
 		const out: { label: string; value: string; sub?: string; href: string; tone?: string }[] = [];
 		const best = [...data.families].filter((p) => p.row.rating != null).sort((a, b) => (b.row.rating ?? 0) - (a.row.rating ?? 0))[0];
 		if (best) out.push({ label: 'Best rating', value: String(rating(best.row.rating)), sub: `${best.row.rank ? `#${best.row.rank} in ` : ''}${best.title}`, href: '#benchmarks' });
-		else out.push({ label: 'Rating', value: m.variants.length ? 'Not yet' : 'Not benchmarked', sub: m.variants.length ? 'After its first counted battles' : 'Ask MIB to run it', href: m.variants.length ? '#benchmarks' : '#community' });
+		else out.push({ label: 'Rating', value: m.variants.length ? 'Not yet' : 'Not benchmarked', sub: m.variants.length ? 'After its first counted battles' : 'Ask Music Intelligence to run it', href: m.variants.length ? '#benchmarks' : '#community' });
 		const terms = meta.terms as ModelTerms | undefined;
 		const out_ = terms?.uses.find((u) => u.id === 'outputs-commercial');
 		const RIGHTS: Record<string, TermAnswer> = { yes: 'yes', 'paid-plans': 'conditions', no: 'no', unknown: 'unclear' };
@@ -366,7 +366,7 @@
 	description={meta.description ??
 		`${m.name}, a music AI ${(KIND[meta.kind ?? 'model'] ?? 'model').toLowerCase()} by ${data.vendor.name}: what it can do, its versions and its blind benchmark ratings.`}
 	image="/og/models/{m.id}.png"
-	imageAlt="{m.name} by {data.vendor.name} on the Music Intelligence Benchmark"
+	imageAlt="{m.name} by {data.vendor.name} on Music Intelligence"
 	jsonld={ld}
 />
 
@@ -409,7 +409,7 @@
 				<span class="d-v-k mono">{evaluation.text}</span>
 				<span class="d-v-none">Not rated</span>
 				<span class="d-v-sub">
-					{m.variants.length ? 'In MIB’s experiments: its rating appears after its first counted battles.' : `MIB has not run it yet.${comm.requests ? ` ${comm.requests} asked for it.` : ''}`}
+					{m.variants.length ? 'In Music Intelligence’s experiments: its rating appears after its first counted battles.' : `Music Intelligence has not run it yet.${comm.requests ? ` ${comm.requests} asked for it.` : ''}`}
 				</span>
 			{/if}
 		</a>
@@ -475,11 +475,11 @@
 		</header>
 		{#if m.variants.length === 0}
 			<p class="empty">
-				MIB has not benchmarked {m.name} yet.{#if comm.requests}{' '}{comm.requests} judge{comm.requests === 1 ? ' has' : 's have'} asked for it.{/if}
+				Music Intelligence has not benchmarked {m.name} yet.{#if comm.requests}{' '}{comm.requests} judge{comm.requests === 1 ? ' has' : 's have'} asked for it.{/if}
 				<a href="#community">Ask for it →</a>
 			</p>
 		{:else if data.families.length === 0 && data.placements.length === 0}
-			<p class="empty">In MIB’s experiments, but no ratings yet: they appear after its first counted battles.</p>
+			<p class="empty">In Music Intelligence’s experiments, but no ratings yet: they appear after its first counted battles.</p>
 		{:else}
 			{#each data.families as p (p.code + p.system)}
 				{@const sc = standingOf(p.code, p.row)}
@@ -573,7 +573,7 @@
 				<p class="n mono">{num('capabilities')}</p>
 				<h2>Capabilities</h2>
 				<p class="aside">
-					<b>{capCounts.known}</b> of {capCounts.total} known{#if capCounts.mib}{' · '}<span class="mib-dot" aria-hidden="true"></span><b>{capCounts.mib}</b> verified by MIB{/if}
+					<b>{capCounts.known}</b> of {capCounts.total} known{#if capCounts.mib}{' · '}<span class="mib-dot" aria-hidden="true"></span><b>{capCounts.mib}</b> verified by Music Intelligence{/if}
 				</p>
 			</header>
 			<p class="d-note lead">Claims come from the maker unless marked. A question mark means unknown, not missing.</p>
@@ -586,7 +586,7 @@
 								<li class="st-{r.status}">
 									<span class="mark" aria-label={SUPPORT_LABEL[r.status]}></span>
 									<span class="cl"><Tip text={r.tip}>{r.label}</Tip>{#if r.note}<span class="cnote">{r.note}</span>{/if}</span>
-									{#if r.evidence === 'mib'}<span class="mib-dot" title="Verified by MIB"></span>{:else if r.evidence !== 'maker'}<span class="ev">{EVIDENCE[r.evidence] ?? r.evidence}</span>{/if}
+									{#if r.evidence === 'mib'}<span class="mib-dot" title="Verified by Music Intelligence"></span>{:else if r.evidence !== 'maker'}<span class="ev">{EVIDENCE[r.evidence] ?? r.evidence}</span>{/if}
 								</li>
 							{/each}
 							{#each g.unknown as u (u.id)}
@@ -607,7 +607,7 @@
 				<h2>Where to use it</h2>
 				<p class="aside"><a href="/providers">All providers</a> · <a href="/apps">All apps</a></p>
 			</header>
-			<p class="d-note lead">Where MIB has checked that {m.name} is offered, with the price as stated. Others may offer it too.</p>
+			<p class="d-note lead">Where Music Intelligence has checked that {m.name} is offered, with the price as stated. Others may offer it too.</p>
 			{#each [{ h: 'Online', list: data.services.filter((x) => !isLocalService(x)) }, { h: 'Apps you install', list: data.services.filter(isLocalService) }].filter((g) => g.list.length) as g (g.h)}
 				<h3 class="mono d-grp">{g.h}</h3>
 				<ul class="offers">
@@ -622,7 +622,7 @@
 							<span class="svc-p">
 								{#if sv.offer.price}{priceText(sv.offer.price)}{#if sv.offer.price.note}<span class="svc-pn">{sv.offer.price.note}</span>{/if}{:else if sv.free}Free{:else if !sv.kinds.includes('official')}<span class="muted">Price not recorded</span>{/if}
 							</span>
-							<Tip text={st === 'tested' ? `MIB generates it here: ${sv.testedBy.join(', ')}` : OFFER_LEVEL[st].tip}><span class="lvl {st}">{OFFER_LEVEL[st].label}</span></Tip>
+							<Tip text={st === 'tested' ? `Music Intelligence generates it here: ${sv.testedBy.join(', ')}` : OFFER_LEVEL[st].tip}><span class="lvl {st}">{OFFER_LEVEL[st].label}</span></Tip>
 							<a class="go" href={sv.offer.url ?? sv.offer.source} rel="external noopener" title={sv.offer.name ?? 'Open'} aria-label="Open {sv.name}">↗</a>
 						</li>
 					{/each}
@@ -657,7 +657,7 @@
 				{/if}
 				{#each prof.observed as o (o.system)}
 					<div>
-						<h3 class="mono d-grp">Measured by MIB{#if many}{' · '}{byId[o.system] ? label(byId[o.system]) : o.system}{/if}</h3>
+						<h3 class="mono d-grp">Measured by Music Intelligence{#if many}{' · '}{byId[o.system] ? label(byId[o.system]) : o.system}{/if}</h3>
 						<dl class="kv">
 							<div><dt>Takes measured</dt><dd class="mono">{o.outputs}</dd></div>
 							<div><dt>Format</dt><dd>{formatLine(o.outputs, o.lossless, o.lossy, `Lossless (${o.lossless})`)}</dd></div>
@@ -695,12 +695,12 @@
 		</section>
 	{/if}
 
-	<!-- ── How MIB runs it ── -->
+	<!-- ── How Music Intelligence runs it ── -->
 	{#if m.variants.length}
 		<section class="d-sec" id="variants">
 			<header class="d-head">
 				<p class="n mono">{num('variants')}</p>
-				<h2>{many ? `Variants` : 'How MIB runs it'}</h2>
+				<h2>{many ? `Variants` : 'How Music Intelligence runs it'}</h2>
 				{#if many}<p class="aside">Each rated on its own: precision or setup can change the music.</p>{/if}
 			</header>
 			<div class="variants">
@@ -776,14 +776,14 @@
 							{#each INTEREST as i (i.id)}<ToggleGroup.Item value={i.id}>{i.label}</ToggleGroup.Item>{/each}
 						</ToggleGroup.Root>
 						<Toggle.Root class="req" pressed={!!comm.mine?.request} disabled={saving} onPressedChange={(p) => setInterest({ request: p })}
-							>{comm.mine?.request ? '✓ Benchmark requested' : m.variants.length ? 'Ask for more benchmarks' : 'Ask MIB to benchmark it'}</Toggle.Root
+							>{comm.mine?.request ? '✓ Benchmark requested' : m.variants.length ? 'Ask for more benchmarks' : 'Ask Music Intelligence to benchmark it'}</Toggle.Root
 						>
 					</div>
 					{#if commError}<p class="error small">{commError}</p>{/if}
 				{:else if page.data.me}
 					<p class="d-note">Only registered judges can add to these counts.</p>
 				{:else}
-					<p class="d-note"><a href="/signin?next={encodeURIComponent(page.url.pathname)}">Sign in</a> to say you use it or to ask MIB to benchmark it.</p>
+					<p class="d-note"><a href="/signin?next={encodeURIComponent(page.url.pathname)}">Sign in</a> to say you use it or to ask Music Intelligence to benchmark it.</p>
 				{/if}
 				<p class="d-note">Counts of judges, never part of a rating.</p>
 			</div>

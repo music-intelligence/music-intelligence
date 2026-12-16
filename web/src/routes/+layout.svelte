@@ -435,7 +435,7 @@
 						class:wait={!live}
 						href="/chat"
 						aria-busy={!live}
-						title={live ? `${here} ${here === 1 ? 'person' : 'people'} on MIB right now · open the chat` : chat.status === 'closed' ? 'Reconnecting… · open the chat' : 'Connecting… · open the chat'}
+						title={live ? `${here} ${here === 1 ? 'person' : 'people'} on Music Intelligence right now · open the chat` : chat.status === 'closed' ? 'Reconnecting… · open the chat' : 'Connecting… · open the chat'}
 						><i aria-hidden="true"></i><b>{chat.present ? here : '–'}</b><span class="olbl">online</span></a
 					>
 				{/if}
@@ -460,7 +460,7 @@
 		{#if !fullPage}<footer class="site-footer">
 			<div class="wrap foot">
 				<span class="fb">
-					Music Intelligence Benchmark
+					Music Intelligence
 					<a class="version mono" href="/changelog" title="What changed{__MIB_VERSION_DATE__ ? `, released ${__MIB_VERSION_DATE__}` : ''}"
 						>{__MIB_VERSION__}</a
 					>
@@ -478,7 +478,7 @@
 				</nav>
 				{#if hasAffiliates}
 					<p class="aff">
-						Some links to services are affiliate or referral links: MIB may earn a commission. It never changes what MIB lists, tests or scores.
+						Some links to services are affiliate or referral links: Music Intelligence may earn a commission. It never changes what Music Intelligence lists, tests or scores.
 					</p>
 				{/if}
 			</div>

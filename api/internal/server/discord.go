@@ -4,12 +4,12 @@ package server
 //
 // In: a bot account listens to the linked Discord channels over Discord's
 // gateway; a message posted, edited or deleted there is saved here (with the
-// Discord author's name and picture, no MIB account) and sent to every open
+// Discord author's name and picture, no Music Intelligence account) and sent to every open
 // chat socket.
 //
 // Out: a registered judge's message is posted to the Discord channel through
 // a webhook, under the judge's own name and picture; edits and deletes
-// follow. Guests' messages stay on MIB. Nothing sent can ping anyone on
+// follow. Guests' messages stay on Music Intelligence. Nothing sent can ping anyone on
 // Discord: every webhook message allows no mentions at all.
 //
 // Settings: DISCORD_BOT_TOKEN, and DISCORD_BRIDGE as "<our channel>:<theirs>"
@@ -30,7 +30,7 @@ import (
 )
 
 const (
-	discordWebhookName = "MIB chat"
+	discordWebhookName = "Music Intelligence chat"
 	discordMaxRunes    = 2000
 )
 
@@ -187,7 +187,7 @@ func (b *discordBridge) webhook(dg *discordgo.Session, l *discordLink) error {
 	return nil
 }
 
-// ── Discord → MIB ─────────────────────────────────────────────
+// ── Discord → Music Intelligence ─────────────────────────────────────────────
 
 var (
 	reDiscordUser    = regexp.MustCompile(`<@!?(\d+)>`)
@@ -365,7 +365,7 @@ func (b *discordBridge) onDelete(dg *discordgo.Session, e *discordgo.MessageDele
 	}
 }
 
-// ── MIB → Discord ─────────────────────────────────────────────
+// ── Music Intelligence → Discord ─────────────────────────────────────────────
 
 var reDiscordSyntax = regexp.MustCompile(`<([@#:]|a:|t:)`)
 
@@ -385,7 +385,7 @@ func discordContent(m *chatMessage) string {
 	return clip(body, discordMaxRunes, 1000)
 }
 
-// avatarURL: an MIB picture at its public address, which Discord fetches itself.
+// avatarURL: a Music Intelligence picture at its public address, which Discord fetches itself.
 func (b *discordBridge) avatarURL(a chatAuthor) string {
 	if a.AvatarURL == nil {
 		return ""
@@ -414,7 +414,7 @@ func (b *discordBridge) forward(m *chatMessage) {
 	b.enqueue(func() {
 		sent, err := b.dg.WebhookExecute(l.webhookID, l.webhookToken, true, &discordgo.WebhookParams{
 			Content:         discordContent(&msg),
-			Username:        clip(displayOf(msg.Author), 72, 1) + " · MIB",
+			Username:        clip(displayOf(msg.Author), 58, 1) + " · Music Intelligence",
 			AvatarURL:       b.avatarURL(msg.Author),
 			AllowedMentions: noMentions,
 		})

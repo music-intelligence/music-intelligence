@@ -1,7 +1,7 @@
 <script lang="ts">
 	// "Weights": the open weights people can download and run themselves, grouped by
 	// format (original files, GGUF, MLX), each set with its precisions, sizes and who
-	// it is for in its publisher's words. Precisions an MIB system runs are marked and
+	// it is for in its publisher's words. Precisions a Music Intelligence system runs are marked and
 	// link to that variant's results. A short guide explains formats and precisions in
 	// plain words; it is general advice, never a measurement of this model.
 	import { Collapsible } from '@ark-ui/svelte/collapsible';
@@ -45,7 +45,7 @@
 		}
 	};
 	const anyTested = $derived(tested.size > 0);
-	/** The tab to open on: the format MIB runs, else the first. */
+	/** The tab to open on: the format Music Intelligence runs, else the first. */
 	const firstTab = $derived(groups.find((g) => g.sets.some((d) => d.precisions.some((p) => tested.has(`${d.id}|${p.id}`))))?.key ?? groups[0]?.key);
 	let tab = $state<string | undefined>(undefined);
 	const current = $derived(tab ?? firstTab);
@@ -55,7 +55,7 @@
 </script>
 
 <p class="muted intro">
-	Files you can download and run yourself.{#if anyTested} <span class="tested-key">✓ MIB</span> marks what MIB runs.{/if}
+	Files you can download and run yourself.{#if anyTested} <span class="tested-key">✓ We run it</span> marks what Music Intelligence runs.{/if}
 </p>
 
 <Collapsible.Root class="choose">
@@ -114,7 +114,7 @@
 								<td class="pid"><span class="mono">{p.id}</span>{#if p.note}<Tip text={p.note}><span class="info" aria-label="More">i</span></Tip>{/if}</td>
 								<td class="size mono">{#if p.on_load}<Tip text={`No separate download: it uses the ${base(d)} files and converts them as it loads.`}><span class="muted">uses {base(d)}</span></Tip>{:else if p.size_gb != null}{gb(p.size_gb)}{:else}<span class="muted">–</span>{/if}</td>
 								<td class="for muted">{p.for ?? ''}</td>
-								<td class="mark">{#if sys}<a class="tested" href="#{variantAnchor(sys.id)}" title="MIB runs this as {sys.variant ?? sys.name}">✓ MIB</a>{/if}</td>
+								<td class="mark">{#if sys}<a class="tested" href="#{variantAnchor(sys.id)}" title="Music Intelligence runs this as {sys.variant ?? sys.name}">✓ We run it</a>{/if}</td>
 							</tr>
 						{/each}
 					</tbody>

@@ -1,6 +1,6 @@
-# Music Intelligence Benchmark — specification site
+# Music Intelligence — specification site
 
-The research specification for MIB, built with [Astro](https://astro.build) as a static site.
+The research specification for Music Intelligence, built with [Astro](https://astro.build) as a static site.
 
 ## Run it
 

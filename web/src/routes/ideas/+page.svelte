@@ -1,6 +1,6 @@
 <script lang="ts">
-	// Ideas: what people would like MIB to build next. Post one, upvote others;
-	// the MIB team marks what is planned, in progress or done (ideas.go).
+	// Ideas: what people would like Music Intelligence to build next. Post one, upvote others;
+	// the Music Intelligence team marks what is planned, in progress or done (ideas.go).
 	import { invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import Seo from '#lib/components/Seo.svelte';
@@ -176,14 +176,14 @@
 	const focus = (el: HTMLElement) => el.focus();
 </script>
 
-<Seo title="Ideas" description="What should Music Intelligence Benchmark build next? Share an idea, upvote the ones you want, and see what is planned, in progress and done." />
+<Seo title="Ideas" description="What should Music Intelligence build next? Share an idea, upvote the ones you want, and see what is planned, in progress and done." />
 
 <div class="wrap d-page">
 	<header class="d-hero">
 		<div>
 			<p class="d-kicker"><a href="/judges">Community</a><span>Ideas</span></p>
 			<h1 class="ih1">What should we build next?</h1>
-			<p class="d-desc">Vote for what you'd use, and share an idea if it isn't here yet. The most wanted rise to the top, and the MIB team marks what is planned, in progress and done.</p>
+			<p class="d-desc">Vote for what you'd use, and share an idea if it isn't here yet. The most wanted rise to the top, and the Music Intelligence team marks what is planned, in progress and done.</p>
 		</div>
 		<div class="d-verdict">
 			<span class="d-v-k">Most wanted</span>
@@ -204,7 +204,7 @@
 				<BulbIcon aria-hidden="true" />
 				<input
 					type="text"
-					placeholder="One line: what would you like MIB to do?"
+					placeholder="One line: what would you like Music Intelligence to do?"
 					bind:value={title}
 					onfocus={() => (open = true)}
 					maxlength="120"
@@ -289,7 +289,7 @@
 								{#if long(i)}<button type="button" class="more-t" onclick={() => toggle(i.id)}>{expanded.has(i.id) ? 'Less' : 'More'}</button>{/if}
 							{/if}
 							{#if i.note}
-								<p class="note"><span class="nk mono">MIB team</span>{i.note}</p>
+								<p class="note"><span class="nk mono">Music Intelligence team</span>{i.note}</p>
 							{/if}
 							<p class="meta">
 								<span class="st st-{i.status}">{IDEA_STATUS[i.status]}</span>

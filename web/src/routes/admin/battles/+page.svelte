@@ -42,7 +42,7 @@
 	}
 </script>
 
-<svelte:head><title>Admin · Battles · MIB</title></svelte:head>
+<svelte:head><title>Admin · Battles · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
 	<PageHead title="Battles" summary="Every battle dealt to a judge, newest first, with the systems named.">

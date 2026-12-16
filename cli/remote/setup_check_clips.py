@@ -2,7 +2,7 @@
 """Make the setup check's compression clips (web/static/setup-check/).
 
 Three short pieces written here as MIDI, rendered with FluidSynth and the free
-GeneralUser GS soundfont (the one U1 and score-to-music use), so MIB owns the
+GeneralUser GS soundfont (the one U1 and score-to-music use), so Music Intelligence owns the
 music outright. Each clip is saved three times, all as FLAC so the browser
 decodes them the same way:
 

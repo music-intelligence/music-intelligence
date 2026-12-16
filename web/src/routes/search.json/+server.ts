@@ -24,11 +24,11 @@ export async function GET({ fetch }) {
 	page('Compare', '/compare', 'Models side by side', 'versus vs');
 	page('Judges', '/judges', 'The judges leaderboard, XP, the Discord and how to take part', 'judges leaderboard xp discord people join');
 	page('Makers', '/vendors', 'Companies and labs behind the models', 'vendors companies');
-	page('Ideas', '/ideas', 'Ideas for what MIB should build next: share one, upvote others', 'feature request requests suggest suggestion vote roadmap feedback wishlist');
+	page('Ideas', '/ideas', 'Ideas for what Music Intelligence should build next: share one, upvote others', 'feature request requests suggest suggestion vote roadmap feedback wishlist');
 	page('Rules', '/rules', 'How voting works and what counts', 'guidelines');
 	page('Changelog', '/changelog', "What's new on the site, version by version", 'whats new updates release notes version');
 	page('Settings', '/settings', 'Your account and preferences', 'account profile');
-	page('Home', '/', 'Leaderboards, latest results and how MIB works', 'start front main');
+	page('Home', '/', 'Leaderboards, latest results and how Music Intelligence works', 'start front main');
 	page('Inference', '/inference', 'Running the open models: speed, hardware, GPU memory', 'speed fast time realtime gpu memory vram hardware open weights local inference performance');
 	page('Data', '/data', 'Open data: votes, results and downloads', 'statistics stats numbers csv json download open aggregates');
 	page('Your battles', '/battles', 'Every battle you voted in', 'history votes my');

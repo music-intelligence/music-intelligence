@@ -32,7 +32,7 @@ type offer struct {
 	Capabilities []string        `json:"capabilities"`
 	Logo         *string         `json:"logo"`
 	Meta         json.RawMessage `json:"meta"`
-	// MIB's systems that generate this model through this service: the offer is tested.
+	// Music Intelligence's systems that generate this model through this service: the offer is tested.
 	TestedBy []string `json:"testedBy"`
 }
 

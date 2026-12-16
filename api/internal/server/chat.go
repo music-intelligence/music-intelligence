@@ -182,7 +182,7 @@ func (s *Server) channelPost(ctx context.Context, slug string) string {
 	return post
 }
 
-// A message's author is an MIB account, or (bridged from Discord) ext_author.
+// A message's author is a Music Intelligence account, or (bridged from Discord) ext_author.
 const chatSelect = `SELECT m.id, m.channel,
 	coalesce(u.username, m.ext_author->>'name'), u.avatar_key, m.ext_author->>'avatar', coalesce(u.kind, m.ext_author->>'source'), coalesce(u.is_admin, false), coalesce(u.display_name, ''),
 	m.body, m.created_at, m.edited_at,
@@ -192,7 +192,7 @@ const chatSelect = `SELECT m.id, m.channel,
 	LEFT JOIN chat_messages r ON r.id = m.reply_to
 	LEFT JOIN users ru ON ru.id = r.user_id`
 
-// avatarFor: an MIB account's picture, or a bridged author's (only from Discord's own CDN).
+// avatarFor: a Music Intelligence account's picture, or a bridged author's (only from Discord's own CDN).
 func avatarFor(key, ext *string) *string {
 	if key != nil {
 		u := mediaURL(*key)
@@ -622,7 +622,7 @@ func (s *Server) chatHandle(ctx context.Context, c *chatClient, in chatIn) {
 		if !mayPost(u, post) {
 			msg := "Only registered judges can post here. Join to take part."
 			if post == "admins" {
-				msg = "Only the MIB team posts in this channel."
+				msg = "Only the Music Intelligence team posts in this channel."
 			} else if u.Kind == "service" {
 				msg = "AI judges read the chat but do not post."
 			}

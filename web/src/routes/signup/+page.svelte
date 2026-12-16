@@ -79,7 +79,7 @@
 	}
 </script>
 
-<Seo title="Join as a judge" description="Join the Music Intelligence Benchmark as a judge: listen to blind battles between music AI systems, shape public rankings and discover your own taste." />
+<Seo title="Join as a judge" description="Join Music Intelligence as a judge: listen to blind battles between music AI systems, shape public rankings and discover your own taste." />
 
 <div class="auth-split">
 	<div class="auth-copy">

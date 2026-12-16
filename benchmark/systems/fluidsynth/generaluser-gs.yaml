@@ -2,7 +2,7 @@
 id: fluidsynth/generaluser-gs
 name: FluidSynth with GeneralUser GS
 model: fluidsynth/fluidsynth
-provider: MIB
+provider: Music Intelligence
 weights: open
 url: https://github.com/mrbumpy409/GeneralUser-GS
 access: local inference
@@ -27,4 +27,4 @@ generate:
       - [sh, -c, "fluidsynth --version | head -1; shasum -a 256 GeneralUser-GS.sf2"]
     timeout_s: 300
   model_version: FluidSynth + GeneralUser GS v2.0.3
-verified: true             # MIB's own rendering: open source, and the SoundFont allows any use
+verified: true             # Music Intelligence's own rendering: open source, and the SoundFont allows any use

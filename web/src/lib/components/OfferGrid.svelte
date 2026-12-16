@@ -111,7 +111,7 @@
 			>{:else if free(c)}<Tip text="Free software: runs on your own machine"><span class="pr free">free</span></Tip
 			>{:else}<Tip text="Offered; no price recorded"><span class="lv none">—</span></Tip>{/if}
 	{:else}<Tip
-			text={[OFFER_LEVEL[l].label, c.svc ? o.meta.name : `offered by ${r.vendorName}`, o.meta.note ?? (l === 'tested' ? `MIB’s ${o.testedBy.join(', ')}` : OFFER_LEVEL[l].tip)]
+			text={[OFFER_LEVEL[l].label, c.svc ? o.meta.name : `offered by ${r.vendorName}`, o.meta.note ?? (l === 'tested' ? `Music Intelligence’s ${o.testedBy.join(', ')}` : OFFER_LEVEL[l].tip)]
 				.filter(Boolean)
 				.join(' · ')}><span class="lv {l}">{MARK[l]}</span></Tip
 		>{/if}

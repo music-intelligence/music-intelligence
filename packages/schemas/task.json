@@ -101,7 +101,7 @@
         "type": "string",
         "pattern": "^[a-z0-9][a-z0-9-]*$"
       },
-      "description": "Features (benchmark/capabilities.yaml) every system in this task must use to produce its outputs. A model whose variant has outputs in an experiment of this task shows these features as verified by MIB."
+      "description": "Features (benchmark/capabilities.yaml) every system in this task must use to produce its outputs. A model whose variant has outputs in an experiment of this task shows these features as verified by Music Intelligence."
     }
 ,
     "items": {

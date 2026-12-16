@@ -36,7 +36,7 @@
 	const updated = $derived(new Date(rep.updated).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }));
 </script>
 
-<Seo title="Open data" description="Aggregated results of the Music Intelligence Benchmark: votes, systems and slices, free to reuse under CC BY 4.0." />
+<Seo title="Open data" description="Aggregated results of Music Intelligence: votes, systems and slices, free to reuse under CC BY 4.0." />
 
 <div class="wrap d-page">
 	<header class="d-hero">
@@ -45,7 +45,7 @@
 			<h1 class="oh1">The benchmark in numbers</h1>
 			<p class="d-desc">
 				Everything here comes from counted votes: people's and AI judges' are kept apart, as in the rankings, and guests' are never included. Free to reuse under
-				<a href="https://creativecommons.org/licenses/by/4.0/" rel="external noopener">CC BY 4.0</a>; please credit “Music Intelligence Benchmark”. These are raw counts, not
+				<a href="https://creativecommons.org/licenses/by/4.0/" rel="external noopener">CC BY 4.0</a>; please credit “Music Intelligence”. These are raw counts, not
 				rankings: for those, see the <a href="/benchmarks">benchmarks</a>. Nothing here links a single song to its system, so battles stay blind.
 			</p>
 			<div class="d-actions">

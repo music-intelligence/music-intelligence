@@ -10,7 +10,7 @@
 	const me = $derived(data.me);
 </script>
 
-<Seo title="Community rules" description="The rules every MIB judge agrees to: listen honestly, one person one account, no coordinated voting, and open, anonymised vote data." />
+<Seo title="Community rules" description="The rules every Music Intelligence judge agrees to: listen honestly, one person one account, no coordinated voting, and open, anonymised vote data." />
 
 <div class="wrap d-page">
 	<header class="d-hero">

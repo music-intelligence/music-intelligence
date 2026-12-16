@@ -3,7 +3,7 @@ id: ab-score
 title: Blind A/B score battle
 kind: pairwise
 # Both sides render the same supplied score. The listener can hear the score
-# played plainly by MIB (the experiment's reference) and read its notation.
+# played plainly by Music Intelligence (the experiment's reference) and read its notation.
 # Two questions: which sounds better as music, and, rated on its own, which
 # plays the score more faithfully (kept in battles.adherence).
 question: Which performance of the score sounds better?
@@ -13,7 +13,7 @@ reasons: [Wrong notes, Timing, Instruments, Sound, Expression]
 guide:
   summary: >-
     Both versions play the same written score, the notes and rhythm you can
-    hear in MIB's plain rendering (the score card). Pick the one that sounds
+    hear in Music Intelligence's plain rendering (the score card). Pick the one that sounds
     better as music, then say separately which one sticks closer to what is written.
   good:
     - The tune, chords and bass line are the ones in the score, in the right order.

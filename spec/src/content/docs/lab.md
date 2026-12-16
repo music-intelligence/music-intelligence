@@ -6,7 +6,7 @@ order: 35
 phase: Missions in Phase 2 · Lab later, open weights first
 ---
 
-The benchmark answers questions MIB chose in advance. The **Lab** lets a judge ask their own: *for my brief, which of these systems do I prefer?* **Missions** turn questions worth answering for everyone into proper experiments the whole community works on.
+The benchmark answers questions Music Intelligence chose in advance. The **Lab** lets a judge ask their own: *for my brief, which of these systems do I prefer?* **Missions** turn questions worth answering for everyone into proper experiments the whole community works on.
 
 > [!PRINCIPLE] Lab results are personal
 > Lab battles **never enter a leaderboard**, a public vote count or any published ranking. Their briefs were not reviewed, their systems were picked by one person and the judge often knows what they asked for. A Lab result is that person's own finding, labelled as such.
@@ -25,10 +25,10 @@ Comparisons are **private by default**. Their owner can share one by link or inv
 
 | Systems | In the Lab |
 | --- | --- |
-| **Open weights MIB runs** | Yes, from the start: MIB pays only its own compute |
+| **Open weights Music Intelligence runs** | Yes, from the start: Music Intelligence pays only its own compute |
 | **Commercial services** | Only where the provider has agreed to Lab use or sponsors the capacity, under its terms |
 
-MIB never resells access to a commercial service. Most terms forbid it, and MIB is not a generation service.
+Music Intelligence never resells access to a commercial service. Most terms forbid it, and Music Intelligence is not a generation service.
 
 ### Briefs and rights
 

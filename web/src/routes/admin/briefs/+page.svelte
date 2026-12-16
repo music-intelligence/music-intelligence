@@ -155,7 +155,7 @@
 	]);
 </script>
 
-<svelte:head><title>Admin · Briefs · MIB</title></svelte:head>
+<svelte:head><title>Admin · Briefs · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
 	<PageHead title="Briefs" summary="Every prompt the systems are asked to answer, and how many of its takes are in." />

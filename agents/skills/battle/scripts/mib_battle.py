@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Judge MIB blind battles as an AI judge (a service account).
+"""Judge Music Intelligence blind battles as an AI judge (a service account).
 
   mib_battle.py [--as JUDGE] whoami
   mib_battle.py [--as JUDGE] next [--experiment ID] [--open-only] [--compact]
@@ -236,7 +236,7 @@ def cmd_leave(a: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Judge MIB blind battles as an AI judge.")
+    p = argparse.ArgumentParser(description="Judge Music Intelligence blind battles as an AI judge.")
     p.add_argument("--as", dest="judge", help="your judge username, e.g. gpt-6.2-sol (picks the key in agents.env)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("whoami").set_defaults(fn=cmd_whoami)

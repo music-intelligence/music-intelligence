@@ -583,7 +583,7 @@
 <svelte:window {onkeydown} onpagehide={flush} />
 <svelte:document onvisibilitychange={() => document.visibilityState === 'hidden' && flush()} />
 
-<svelte:head><title>Blind battle · MIB</title></svelte:head>
+<svelte:head><title>Blind battle · Music Intelligence</title></svelte:head>
 
 <div class="wrap page">
 	{#if needWelcome}

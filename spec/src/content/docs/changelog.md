@@ -11,6 +11,7 @@ MIB has one version number for the specification and the site: every published c
 
 **Specification**
 - [Suite overview](/spec/suite#codes): benchmark families are coded by area instead of numbered F1 to F10 across all of them: **C** for Create (C1 music generation, C2 symbolic composition, C3 voice, C4 sound), **M** for Manipulate (M1 stem separation, M2 editing, M3 production), **U** for Understand (U1 music understanding) and **I** for Interact (I1 agentic production, I2 real-time). A new *Codes* section explains the scheme and maps the old codes one to one. Every chapter, figure and table uses the new codes, and task and experiment ids follow them (`c1-lyrics-to-song`, `2026-12-m1-vocals`); frozen data keeps the names it was released with.
+- The project is called **Music Intelligence** (no longer *Music Intelligence Benchmark*, or *MIB*) throughout the specification: its title, every chapter and the site's name.
 - [Stem separation](/spec/separation): the M1 family, *Source separation* until now, is called **Stem separation**, the word musicians and producers use for it; the chapter notes that research calls it music source separation. Its address (`/spec/separation`) and the capability id `source-separation` stay.
 
 ## v0.132 · 15 December 2026

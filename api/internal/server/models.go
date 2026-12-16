@@ -229,7 +229,7 @@ func (s *Server) getModel(w http.ResponseWriter, r *http.Request) {
 // ── the catalog ───────────────────────────────────────────────
 
 // catalogEntry is one model, app, plugin or library, with what it does (the
-// benchmark families it covers) and where MIB has benchmarked it.
+// benchmark families it covers) and where Music Intelligence has benchmarked it.
 type catalogEntry struct {
 	ID           string          `json:"id"`
 	Name         string          `json:"name"`

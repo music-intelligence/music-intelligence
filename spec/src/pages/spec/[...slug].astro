@@ -24,7 +24,7 @@ const editUrl = doc.filePath ? `${REPO}/edit/main/${doc.filePath.replace(/^\.\//
 ---
 
 <Docs
-  title={`${doc.data.title} · Music Intelligence Benchmark`}
+  title={`${doc.data.title} · Music Intelligence`}
   description={doc.data.description}
   current={doc.id}
   toc={toc}
@@ -38,8 +38,8 @@ const editUrl = doc.filePath ? `${REPO}/edit/main/${doc.filePath.replace(/^\.\//
     inLanguage: 'en',
     version: VERSION,
     license: 'https://creativecommons.org/licenses/by/4.0/',
-    isPartOf: { '@type': 'CreativeWork', name: 'Music Intelligence Benchmark specification', url: new URL('/spec/introduction', Astro.site).href },
-    publisher: { '@type': 'Organization', name: 'Music Intelligence Benchmark', url: APP },
+    isPartOf: { '@type': 'CreativeWork', name: 'Music Intelligence specification', url: new URL('/spec/introduction', Astro.site).href },
+    publisher: { '@type': 'Organization', name: 'Music Intelligence', url: APP },
   }}
 >
   <header class="doc-head">

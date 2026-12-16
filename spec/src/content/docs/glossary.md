@@ -13,7 +13,7 @@ order: 50
 
 **Both bad**: An arena response meaning neither output is acceptable. An absolute-quality signal, not a vote for either side.
 
-**Bradley–Terry model**: A statistical model that turns pairwise comparisons into ratings with uncertainty. MIB uses tie-aware variants, fitted per task.
+**Bradley–Terry model**: A statistical model that turns pairwise comparisons into ratings with uncertainty. Music Intelligence uses tie-aware variants, fitted per task.
 
 **Cannot judge**: An abstention, for example when audio fails to play or the judge lacks the context.
 

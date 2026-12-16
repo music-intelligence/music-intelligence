@@ -21,7 +21,7 @@ func TestCatalog(t *testing.T) {
 		dbURL = "postgres://mib@localhost:54329/mib?sslmode=disable"
 	}
 	srv, err := New(context.Background(), Config{
-		DatabaseURL: dbURL, MediaDir: t.TempDir(), RPID: "localhost", RPName: "MIB test",
+		DatabaseURL: dbURL, MediaDir: t.TempDir(), RPID: "localhost", RPName: "Music Intelligence test",
 		Origins: []string{testOrigin}, SessionTTL: time.Hour,
 	}, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {

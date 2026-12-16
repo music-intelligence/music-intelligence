@@ -1,4 +1,4 @@
-# Music Intelligence Benchmark: development tasks.
+# Music Intelligence: development tasks.
 # Run `make help` for the list.
 
 PG_BIN    ?= $(shell ls -d /opt/homebrew/opt/postgresql@18/bin 2>/dev/null || dirname $$(command -v pg_ctl 2>/dev/null || echo /usr/bin/pg_ctl))

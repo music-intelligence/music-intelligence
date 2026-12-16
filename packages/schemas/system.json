@@ -34,7 +34,7 @@
         "id",
         "precision"
       ],
-      "description": "Which of its model's downloads (models' downloads[].id) this system runs, and at which of its precisions; the model page marks that precision as tested by MIB",
+      "description": "Which of its model's downloads (models' downloads[].id) this system runs, and at which of its precisions; the model page marks that precision as tested by Music Intelligence",
       "properties": {
         "id": {
           "type": "string"
@@ -71,7 +71,7 @@
     "service": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]*$",
-      "description": "The service in benchmark/services this system generates through (a maker's own API or app, a platform, a local runtime). That service must offer the system's model; MIB then shows the offer as tested."
+      "description": "The service in benchmark/services this system generates through (a maker's own API or app, a platform, a local runtime). That service must offer the system's model; Music Intelligence then shows the offer as tested."
     },
     "duration": {
       "enum": [
@@ -83,7 +83,7 @@
     "description": {
       "type": "string",
       "minLength": 1,
-      "description": "How MIB runs this variant (runtime, precision, settings). What the model itself is goes in its model file."
+      "description": "How Music Intelligence runs this variant (runtime, precision, settings). What the model itself is goes in its model file."
     },
     "configurations": {
       "type": "array",

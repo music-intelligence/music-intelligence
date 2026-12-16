@@ -41,7 +41,7 @@ output_policy:
   policy: all
   per_call: 1              # one song per run
 # Runs on a GPU machine reached over SSH: set MIB_WORKER=ssh://user@host:port
-# (a Vast.ai instance from the "audio.cpp CUDA (MIB)" template, image
+# (a Vast.ai instance from the "audio.cpp CUDA (Music Intelligence)" template, image
 # ghcr.io/0xshug0/audio.cpp:full-cuda12-<date>). ssh_worker.py sends the two
 # scripts, hf_fetch.py downloads the weights at the pinned commit on the first
 # take (~29 GB, a few minutes; afterwards it only checks them), audiocpp.py runs

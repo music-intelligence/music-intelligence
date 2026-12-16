@@ -7,14 +7,14 @@ order: 2
 
 import Flow from '../../components/fig/Flow.astro';
 
-MIB is organised as **ten benchmark families**. They share an experiment protocol, an evaluation engine and a contributor community. Each family defines its own task tracks, eligible configurations, datasets and scoring.
+Music Intelligence is organised as **ten benchmark families**. They share an experiment protocol, an evaluation engine and a contributor community. Each family defines its own task tracks, eligible configurations, datasets and scoring.
 
 Music generation is the **flagship**, launched first. It is not the parent category of the other families.
 
 <Flow
   title="How the suite fits together"
   rows={[
-    { boxes: [{ t: 'Music Intelligence Benchmark', s: 'Shared protocol · evaluation engine · listening community', style: 'hl' }] },
+    { boxes: [{ t: 'Music Intelligence', s: 'Shared protocol · evaluation engine · listening community', style: 'hl' }] },
     { label: 'Ten benchmark families in four areas', groups: [
       { label: 'Create', tone: 'create', boxes: [
         { code: 'C1', t: 'Music generation', s: 'Songs · instrumentals · vocals' },
@@ -70,7 +70,7 @@ Until v0.144 the families were numbered F1 to F10 across all areas. The old code
 
 ## How the families were chosen
 
-Music AI could be divided in many ways: by model architecture, by company, by modality, or by product. MIB divides it by **what a fair comparison needs**. Two tasks belong in the same family only if they can share inputs, evidence and listeners. Four rules follow from that:
+Music AI could be divided in many ways: by model architecture, by company, by modality, or by product. Music Intelligence divides it by **what a fair comparison needs**. Two tasks belong in the same family only if they can share inputs, evidence and listeners. Four rules follow from that:
 
 1. **Split where the evidence differs.** Separation has reference stems, understanding has annotated answers, generation has only human preference, and real-time has latency budgets. Each kind of evidence needs its own protocol, so it gets its own family.
 2. **Split where the input contract differs.** Systems are only compared on identical inputs. Writing a song from a brief and rendering a supplied score are different tasks, even when the same model does both.

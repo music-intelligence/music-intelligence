@@ -16,7 +16,7 @@ interface Props {
 }
 const {
   title,
-  description = 'The open specification of the Music Intelligence Benchmark, an independent benchmark of music AI built on blind listening.',
+  description = 'The open specification of Music Intelligence, an independent benchmark of music AI built on blind listening.',
   jsonld,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -37,7 +37,7 @@ const path = Astro.url.pathname.slice(BASE.length).replace(/\/$/, '') || '/';
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href={url('/sitemap.xml')} />
     <link rel="alternate" type="text/markdown" title="llms.txt" href={url('/llms.txt')} />
-    <meta property="og:site_name" content="Music Intelligence Benchmark" />
+    <meta property="og:site_name" content="Music Intelligence" />
     <meta property="og:type" content={jsonld ? 'article' : 'website'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -88,7 +88,7 @@ const path = Astro.url.pathname.slice(BASE.length).replace(/\/$/, '') || '/';
       <div class="footer-inner">
         <div class="footer-brand">
           <Logo />
-          <span>Music Intelligence Benchmark · {VERSION} draft · an open specification · <a href={url('/spec/governance#licences')}>text CC BY 4.0, code MIT</a></span>
+          <span>Music Intelligence · {VERSION} draft · an open specification · <a href={url('/spec/governance#licences')}>text CC BY 4.0, code MIT</a></span>
         </div>
         <ul class="footer-links">
           <li><a href={APP}>Vote &amp; leaderboards</a></li>

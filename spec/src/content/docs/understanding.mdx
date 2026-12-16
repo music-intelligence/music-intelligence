@@ -13,7 +13,7 @@ Evaluates how well systems **interpret existing music**. Understanding models ma
 
 Every other family needs to know what is in the music: tempo, key, chords, structure, lyrics. Understanding is the capability beneath all of them. It is also a product in its own right, used for transcription, tagging, recommendation, search, education and musicology.
 
-It is separate because its output is **information, not audio**, and most tasks have a reference answer, so results can be scored precisely and cheaply at scale. It also faces a new question. General multimodal models now claim to "listen" to music. MIB tests whether they actually perceive the audio or reason from text and metadata, by separating knowledge, symbolic reasoning and auditory perception.
+It is separate because its output is **information, not audio**, and most tasks have a reference answer, so results can be scored precisely and cheaply at scale. It also faces a new question. General multimodal models now claim to "listen" to music. Music Intelligence tests whether they actually perceive the audio or reason from text and metadata, by separating knowledge, symbolic reasoning and auditory perception.
 
 Finally, understanding models are candidates to become automated judges in other families. That makes this family a gate: a model serves as an evaluator only after its accuracy is measured here and [calibrated](/spec/integrity#ai-judges) against human listeners.
 
@@ -35,7 +35,7 @@ Finally, understanding models are candidates to become automated judges in other
 
 ## Generalist vs specialist
 
-Frontier generalist models are tested alongside dedicated music models. A powerful reasoner is not necessarily a capable listener. MIB separates **knowledge**, **perception** and **reasoning**, and records exactly how musical information reaches the system.
+Frontier generalist models are tested alongside dedicated music models. A powerful reasoner is not necessarily a capable listener. Music Intelligence separates **knowledge**, **perception** and **reasoning**, and records exactly how musical information reaches the system.
 
 | Track | Input & example | Evaluation |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ Controlled items cover intervals, inversions, meter, syncopation, polyrhythm, mo
 
 #### The first pilot (f8-pairs v1)
 
-The pilot is the first MIB task scored against an answer key rather than by votes. Once answers are in, its results are shown on the [benchmark page](/benchmarks/understanding) as accuracies with intervals, not ratings.
+The pilot is the first Music Intelligence task scored against an answer key rather than by votes. Once answers are in, its results are shown on the [benchmark page](/benchmarks/understanding) as accuracies with intervals, not ratings.
 
 | | |
 | --- | --- |
@@ -119,4 +119,4 @@ DSP/MIR toolchains plus a reasoning agent form the tool-assisted baseline ([Esse
 
 Versioned, held-out reference annotations, with ambiguous items reviewed by humans. Results are sliced by genre, language, instrumentation and recording conditions.
 
-External benchmarks such as [MMAU](https://sakshi113.github.io/mmau_homepage/), [MMAU-Pro](https://sonalkum.github.io/mmau-pro/), [MUSE](https://arxiv.org/abs/2510.19055), [MuChoMusic](https://mulab-mir.github.io/muchomusic/), [MARBLE](https://github.com/fengshi-cherish/MARBLE-Benchmark) and [MIREX](https://www.music-ir.org/mirex/wiki/MIREX_HOME) are reproduced with their original protocols; MIB-specific results remain distinct.
+External benchmarks such as [MMAU](https://sakshi113.github.io/mmau_homepage/), [MMAU-Pro](https://sonalkum.github.io/mmau-pro/), [MUSE](https://arxiv.org/abs/2510.19055), [MuChoMusic](https://mulab-mir.github.io/muchomusic/), [MARBLE](https://github.com/fengshi-cherish/MARBLE-Benchmark) and [MIREX](https://www.music-ir.org/mirex/wiki/MIREX_HOME) are reproduced with their original protocols; Music Intelligence-specific results remain distinct.

@@ -3,7 +3,7 @@
 	// platforms, aggregators and creative apps, each with the catalog models it
 	// offers, then a grid of which model is offered where and at what price.
 	// Software that runs on your own machine is under /apps. A model a service
-	// doesn't list is "not listed", never "unavailable": MIB only records what it
+	// doesn't list is "not listed", never "unavailable": Music Intelligence only records what it
 	// has checked.
 	import Seo from '#lib/components/Seo.svelte';
 	import SearchIcon from '~icons/iconoir/search';
@@ -151,10 +151,10 @@
 			{ value: providers.length, label: 'online services' },
 			{ value: models.length, label: 'catalog models offered' },
 			{ value: providers.filter((s) => s.meta.pricing?.free).length, label: 'with a free tier' },
-			{ value: providers.filter((s) => testedCount(s) > 0).length, label: 'tested by MIB' }
+			{ value: providers.filter((s) => testedCount(s) > 0).length, label: 'tested by Music Intelligence' }
 		]}
 	>
-		{#snippet lede()}Makers, platforms, aggregators and apps offering the <a href="/models">catalog models</a> online, with prices and the day MIB checked. To run them yourself, see <a href="/apps">Apps</a>.{/snippet}
+		{#snippet lede()}Makers, platforms, aggregators and apps offering the <a href="/models">catalog models</a> online, with prices and the day Music Intelligence checked. To run them yourself, see <a href="/apps">Apps</a>.{/snippet}
 		{#snippet aside()}
 			<p class="tag">Most catalog models</p>
 			<ul class="d-bars">
@@ -233,7 +233,7 @@
 		{:else}
 			<p class="nothing">No provider matches. <button class="clear" onclick={() => ((kind = 'all'), (ways = []), (model = ''), (q = ''))}>Clear filters</button></p>
 		{/if}
-		<p class="d-note">“From” is its cheapest stated dollar price for one song, generation or run. “Tested” counts the models MIB generates through it for its own benchmark.</p>
+		<p class="d-note">“From” is its cheapest stated dollar price for one song, generation or run. “Tested” counts the models Music Intelligence generates through it for its own benchmark.</p>
 	</section>
 
 	<section class="d-sec" id="grid">

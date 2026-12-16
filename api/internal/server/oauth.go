@@ -52,7 +52,7 @@ func (s *Server) protectedResource(w http.ResponseWriter, r *http.Request) {
 		"authorization_servers":    []string{s.publicURL()},
 		"scopes_supported":         []string{oauthScope},
 		"bearer_methods_supported": []string{"header"},
-		"resource_name":            "Music Intelligence Benchmark: battles",
+		"resource_name":            "Music Intelligence: battles",
 	})
 }
 

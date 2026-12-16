@@ -24,7 +24,7 @@ links:
     type: pricing
 note: >-
   Models as Vocuno's model picker shows them to a signed-in user (checked 15 December 2026). It also offers Suno
-  v6-pro (not a Suno version MIB knows), Udio, ACE-Step 1.5, Mozart AI, MiniMax and MusicGPT without saying which
+  v6-pro (not a Suno version Music Intelligence knows), Udio, ACE-Step 1.5, Mozart AI, MiniMax and MusicGPT without saying which
   version, so those are not matched to catalog models, and Vocuno's own premium model.
 verified: "2026-12-15"
 offers:

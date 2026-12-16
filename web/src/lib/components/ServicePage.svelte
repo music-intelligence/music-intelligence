@@ -61,8 +61,8 @@
 		<a class="d-verdict" href="#models">
 			<span class="d-v-k">Catalog models offered</span>
 			<span class="d-v-n">{live.length}</span>
-			<span class="d-v-place">{#if tested}<b>{tested}</b> of them tested by MIB{:else}None tested by MIB yet{/if}</span>
-			<span class="d-v-sub">Checked by MIB on {when(s.meta.verified)}</span>
+			<span class="d-v-place">{#if tested}<b>{tested}</b> of them tested by Music Intelligence{:else}None tested by Music Intelligence yet{/if}</span>
+			<span class="d-v-sub">Checked by Music Intelligence on {when(s.meta.verified)}</span>
 		</a>
 	</header>
 
@@ -116,7 +116,7 @@
 			<h2>Models offered</h2>
 			<p class="aside"><b>{live.length}</b> from the catalog{#if tested}{' · '}<b>{tested}</b> tested{/if}</p>
 		</header>
-		<p class="d-note lead">Prices as the service states them on the day shown; they change often. <i>Tested</i> means MIB generates the model here; <i>documented</i> and <i>advertised</i> rest on the service’s own pages.</p>
+		<p class="d-note lead">Prices as the service states them on the day shown; they change often. <i>Tested</i> means Music Intelligence generates the model here; <i>documented</i> and <i>advertised</i> rest on the service’s own pages.</p>
 		{#if offers.length}
 			<ul class="d-rows offers">
 				{#each offers as o (o.model)}
@@ -133,7 +133,7 @@
 							{#if o.meta.price}{priceText(o.meta.price)}{#if o.meta.price.note}<span class="pnote">{o.meta.price.note}</span>{/if}{:else if s.meta.pricing?.model === 'free'}Free{:else}<span class="nr">Not recorded</span>{/if}
 						</span>
 						<span class="ev">
-							<Tip text={o.meta.note ?? (level(o) === 'tested' ? `MIB generates it here: ${o.testedBy.join(', ')}` : OFFER_LEVEL[level(o)].tip)}><span class="lvl {level(o)}">{OFFER_LEVEL[level(o)].label}</span></Tip>
+							<Tip text={o.meta.note ?? (level(o) === 'tested' ? `Music Intelligence generates it here: ${o.testedBy.join(', ')}` : OFFER_LEVEL[level(o)].tip)}><span class="lvl {level(o)}">{OFFER_LEVEL[level(o)].label}</span></Tip>
 							<a class="src" href={o.meta.source} rel="external noopener">{host(o.meta.source)}</a>
 						</span>
 					</li>

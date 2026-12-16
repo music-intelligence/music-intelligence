@@ -54,7 +54,7 @@ features:
   own-length:
     status: yes
     evidence: mib
-    note: Ends songs itself in MIB experiments.
+    note: Ends songs itself in Music Intelligence experiments.
 events:
   - date: 2026-09-04
     title: Available in the Gemini app and Gemini API

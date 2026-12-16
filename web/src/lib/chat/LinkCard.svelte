@@ -1,7 +1,7 @@
 <script lang="ts">
 	// A link's preview under a chat message, as chat apps show them: the site,
 	// the page's title (the link), a few lines of description and its picture,
-	// large under the text or small beside it. The picture comes through MIB.
+	// large under the text or small beside it. The picture comes through Music Intelligence.
 	import type { LinkPreview } from './client.svelte.ts';
 
 	let { p }: { p: LinkPreview } = $props();

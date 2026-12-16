@@ -31,10 +31,10 @@ var communityRules = []rule{
 
 const rulesNote = "Votes that break these rules may be removed, and accounts that keep breaking them closed."
 
-// openData is agreed together with the rules: what of a judge's votes MIB
+// openData is agreed together with the rules: what of a judge's votes Music Intelligence
 // publishes. Keep the spec's Open data section (governance.md) in step.
 var openData = rule{"Your votes are open data",
-	"So anyone can check and reuse the results, MIB publishes every counted vote: the brief, the two systems, " +
+	"So anyone can check and reuse the results, Music Intelligence publishes every counted vote: the brief, the two systems, " +
 		"your choice and how long you listened, under a random number that changes with every release, never your " +
 		"name or profile answers. Releases are licensed CC BY 4.0, and votes already released stay in them."}
 

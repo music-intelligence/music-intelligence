@@ -12,9 +12,9 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-// Ideas (/ideas): what people would like MIB to build next. Anyone can read
+// Ideas (/ideas): what people would like Music Intelligence to build next. Anyone can read
 // them; anyone with an account (a guest one is enough) can post one and upvote
-// others; the MIB team sets each idea's status and may add a short note.
+// others; the Music Intelligence team sets each idea's status and may add a short note.
 
 const (
 	ideaTitleMin   = 4
@@ -254,7 +254,7 @@ func (s *Server) voteIdea(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, i)
 }
 
-// updateIdea: the MIB team sets an idea's status and its note.
+// updateIdea: the Music Intelligence team sets an idea's status and its note.
 func (s *Server) updateIdea(w http.ResponseWriter, r *http.Request) {
 	id, ok := ideaID(r)
 	if !ok {
@@ -325,7 +325,7 @@ func (s *Server) deleteIdea(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusForbidden, "forbidden", "Only its author can remove an idea.")
 		return
 	case others > 0:
-		writeErr(w, http.StatusConflict, "has_votes", "Others have voted for it, so it stays. Ask the MIB team if it should go.")
+		writeErr(w, http.StatusConflict, "has_votes", "Others have voted for it, so it stays. Ask the Music Intelligence team if it should go.")
 		return
 	}
 	if _, err := s.db.Exec(r.Context(), `DELETE FROM ideas WHERE id = $1`, id); err != nil {

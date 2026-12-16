@@ -146,14 +146,14 @@ func (s *Server) battleByID(r *http.Request, id string, pc protocolConfig) (*bat
 		case "title":
 			b.Brief["title"] = title
 		case "mix":
-			// The song the two sides were separated from, as MIB imported it: played
+			// The song the two sides were separated from, as Music Intelligence imported it: played
 			// as the reference beside them.
 			if mix, err := s.briefMix(r, m); err == nil && mix != nil {
 				b.Brief["mix"] = mix
 			}
 		case "score":
 			// The score both sides render: its ABC (shown as notation) and the
-			// experiment's reference rendering of it (MIB playing it plainly).
+			// experiment's reference rendering of it (Music Intelligence playing it plainly).
 			if sc, ok := m["score"].(map[string]any); ok {
 				out := map[string]any{"abc": sc["abc"]}
 				if ref, err := s.referenceTake(r, b.Experiment, id); err == nil && ref != nil {

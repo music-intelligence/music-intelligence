@@ -9,7 +9,7 @@ url: https://huggingface.co/RoyalCities/Foundation-1
 access: local inference
 licence: Stability AI Community License
 description: >-
-  Foundation-1 run by audio.cpp (Metal) on the Mac, from MIB's own F16 GGUF
+  Foundation-1 run by audio.cpp (Metal) on the Mac, from Music Intelligence's own F16 GGUF
   made with audio.cpp's converter (Foundation_1.safetensors with the T5-base
   text encoder; the VAE and conditioning kept at F32). It is trained on
   structured instrument tags; like every system it gets the brief's prompt
@@ -34,7 +34,7 @@ output_policy:
   policy: all
   per_call: 1              # local systems make one take at a time
 # audio.cpp as for HeartMuLa (GENERATING.md). No published GGUF matches
-# audio.cpp's layout: MIB converts the original weights itself (GENERATING.md,
+# audio.cpp's layout: Music Intelligence converts the original weights itself (GENERATING.md,
 # Sound on audio.cpp); Foundation-1-GGUF/SOURCE.txt records the sources and hashes.
 generate:
   kind: command
@@ -46,5 +46,5 @@ generate:
       - [sh, -c, "brew list --versions audio-cpp; ls -l $(command -v audiocpp_cli || echo /opt/homebrew/bin/audiocpp_cli)"]
       - [cat, Foundation-1-GGUF/SOURCE.txt]
     timeout_s: 1800
-  model_version: Foundation-1 v1.0 (RoyalCities/Foundation-1 @7b10fbbb, MIB F16 GGUF, audio.cpp Metal)
+  model_version: Foundation-1 v1.0 (RoyalCities/Foundation-1 @7b10fbbb, Music Intelligence F16 GGUF, audio.cpp Metal)
 verified: false            # set true once version, terms and output rights are checked

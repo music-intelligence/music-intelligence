@@ -12,7 +12,7 @@ task: c4-text-to-sound
 status: active
 systems:
   - stability/stable-audio-3-small-sfx-f16  # local, audio.cpp (Metal), F16 GGUF
-  - royalcities/foundation-1-f16            # local, audio.cpp (Metal), MIB's F16 GGUF
+  - royalcities/foundation-1-f16            # local, audio.cpp (Metal), Music Intelligence's F16 GGUF
   - elevenlabs/sound-effects-v3             # ElevenLabs' hosted MCP server, credits per take
 outputs_per_brief: 2       # two takes, one run each
 selection: all

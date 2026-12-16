@@ -1,4 +1,4 @@
-// llms.txt (https://llmstxt.org): what MIB is and where its knowledge lives, in
+// llms.txt (https://llmstxt.org): what Music Intelligence is and where its knowledge lives, in
 // Markdown for language models, with the current leaders of each live benchmark.
 // The full rankings and catalog are in /llms-full.txt.
 import { PROVISIONAL, SPEC_ROOT, SUMMARY, boardNote, rankingTable, siteData } from '#lib/server/site.ts';
@@ -10,7 +10,7 @@ export async function GET({ fetch, url }) {
 	const live = d.boards.filter((b) => b.family.status === 'active' && b.board?.rows.length);
 	const prep = d.families.filter((f) => f.status !== 'active');
 	const md = [
-		'# Music Intelligence Benchmark (MIB)',
+		'# Music Intelligence',
 		'',
 		`> ${SUMMARY}`,
 		'',
@@ -18,7 +18,7 @@ export async function GET({ fetch, url }) {
 		'',
 		'- Music AI is not one skill, so there is no overall "best music AI": each benchmark has its own ranking, pooled over its tasks with each task weighted equally.',
 		'- Ratings are Bradley–Terry (Elo-scale) estimates from blind A/B votes by people; AI judges vote on a separate board that is never pooled with people\'s.',
-		'- MIB is independent: developers may fund the process, never the outcome, and every result is published. The specification, rankings and anonymised vote data are open under CC BY 4.0 (attribute as "Music Intelligence Benchmark (musicintelligence.xyz), CC BY 4.0"); the code is MIT.',
+		'- Music Intelligence is independent: developers may fund the process, never the outcome, and every result is published. The specification, rankings and anonymised vote data are open under CC BY 4.0 (attribute as "Music Intelligence (musicintelligence.xyz), CC BY 4.0"); the code is MIT.',
 		`- ${d.families.length} benchmarks in four areas (create, manipulate, understand, interact); ${live.length} live now: ${live.map((b) => b.family.title).join(', ') || 'none yet'}.`,
 		'',
 		...live.flatMap((b) => [
@@ -48,7 +48,7 @@ export async function GET({ fetch, url }) {
 		'## Specification',
 		'',
 		`- [Specification](${SPEC_ROOT}/spec/introduction/): the full method, versioned`,
-		`- [Vision & growth](${SPEC_ROOT}/spec/vision/): what MIB is for and how it stays independent`,
+		`- [Vision & growth](${SPEC_ROOT}/spec/vision/): what Music Intelligence is for and how it stays independent`,
 		`- [Evaluation](${SPEC_ROOT}/spec/evaluation/): experiments, statistics and publication gates`,
 		`- [Arena](${SPEC_ROOT}/spec/arena/): how blind battles are dealt and judged`,
 		`- [Leaderboards](${SPEC_ROOT}/spec/leaderboards/): how rankings are computed and published`,
@@ -61,10 +61,10 @@ export async function GET({ fetch, url }) {
 		`- [Open data](${o}/data): counted votes in aggregate, per experiment, system and slice (CC BY 4.0); as JSON at ${o}/api/data, as CSV at ${o}/api/data/systems.csv and ${o}/api/data/weeks.csv`,
 		`- [Catalog as JSON](${o}/api/catalog): every catalogued model with its ratings, declared features, specs and ways to use it`,
 		`- [Capability registry as JSON](${o}/api/capabilities): the features and specs a model page can show, with definitions`,
-		`- One model as JSON: ${o}/api/models/{vendor}/{name}, with its ratings and its profile (features MIB verified, audio MIB measured, head-to-head record)`,
+		`- One model as JSON: ${o}/api/models/{vendor}/{name}, with its ratings and its profile (features Music Intelligence verified, audio Music Intelligence measured, head-to-head record)`,
 		`- [MCP server](${o}/api/mcp): for AI judges, with an API key or OAuth; tools to deal a battle, listen and vote`,
 		`- [Source code](https://github.com/music-intelligence/music-intelligence-benchmark): the web app, API, CLI and specification`,
-		`- [Discord](https://discord.gg/XmbGCnyQmA): the MIB community, for questions, ideas and news`,
+		`- [Discord](https://discord.gg/XmbGCnyQmA): the Music Intelligence community, for questions, ideas and news`,
 		'',
 		'## Optional',
 		'',

@@ -64,7 +64,7 @@ export default defineConfig({
 	// Icons are compiled into components at build time: `import X from '~icons/iconoir/<name>'`.
 	// `~icons/mib/<name>` are our own, drawn in Iconoir's style, in src/lib/icons/.
 	plugins: [
-		// A build's name is its MIB version and when it was built, so every deploy counts as new:
+		// A build's name is its Music Intelligence version and when it was built, so every deploy counts as new:
 		// open pages notice it (every two minutes, and when the tab comes back) and offer to update.
 		sveltekit({ adapter: adapter(), version: { name: `${spec.version}+${BUILT}`, pollInterval: 120_000 } }),
 		chatSocket(),

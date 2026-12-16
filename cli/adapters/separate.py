@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Separate the vocal out of a song for MIB's M1 vocal-separation task.
+"""Separate the vocal out of a song for Music Intelligence's M1 vocal-separation task.
 
-One adapter for the open separators MIB runs locally:
+One adapter for the open separators Music Intelligence runs locally:
 
   --engine audio-separator  python-audio-separator (BS-RoFormer, Mel-Band RoFormer,
                             HTDemucs…): --model is the checkpoint's file name as

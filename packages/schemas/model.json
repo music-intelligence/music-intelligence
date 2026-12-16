@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mib.dev/schemas/model.json",
-  "title": "Model: one entry of the catalog (a model, app, plugin or library) as its maker releases it; the systems MIB rates are variants of models",
+  "title": "Model: one entry of the catalog (a model, app, plugin or library) as its maker releases it; the systems Music Intelligence rates are variants of models",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -72,7 +72,7 @@
     "description": {
       "type": "string",
       "minLength": 1,
-      "description": "What the model is and can do. How MIB runs a variant belongs in that system's description."
+      "description": "What the model is and can do. How Music Intelligence runs a variant belongs in that system's description."
     },
     "links": {
       "type": "array",
@@ -131,7 +131,7 @@
     },
     "features": {
       "type": "object",
-      "description": "What it can do, by feature id from benchmark/capabilities.yaml. yes, partial, no or planned; give an object to add a note, a source or who established it. Leave a feature out when it is not known: it then shows as unknown. MIB marks the features its own experiments exercised as verified by itself.",
+      "description": "What it can do, by feature id from benchmark/capabilities.yaml. yes, partial, no or planned; give an object to add a note, a source or who established it. Leave a feature out when it is not known: it then shows as unknown. Music Intelligence marks the features its own experiments exercised as verified by itself.",
       "propertyNames": {
         "pattern": "^[a-z0-9][a-z0-9-]*$"
       },
@@ -175,7 +175,7 @@
                   "mib",
                   "community"
                 ],
-                "description": "Who established it. maker (default): stated by its maker; mib: checked by MIB itself; community: reported by users, not yet confirmed."
+                "description": "Who established it. maker (default): stated by its maker; mib: checked by Music Intelligence itself; community: reported by users, not yet confirmed."
               },
               "via": {
                 "type": "array",
@@ -261,7 +261,7 @@
                   "mib",
                   "community"
                 ],
-                "description": "Who established it. maker (default): stated by its maker; mib: checked by MIB itself; community: reported by users, not yet confirmed."
+                "description": "Who established it. maker (default): stated by its maker; mib: checked by Music Intelligence itself; community: reported by users, not yet confirmed."
               }
             }
           }
@@ -465,7 +465,7 @@
     "downloads": {
       "type": "array",
       "maxItems": 8,
-      "description": "The weights people can download to run it themselves, one entry per published set (a repository or folder), so a reader can pick one. List every set its maker publishes, every set an MIB system runs, and at most the two most used community sets per format; point to the rest with more_downloads. Each set lists its precisions with their full download size. MIB marks the precisions its systems run as tested.",
+      "description": "The weights people can download to run it themselves, one entry per published set (a repository or folder), so a reader can pick one. List every set its maker publishes, every set a Music Intelligence system runs, and at most the two most used community sets per format; point to the rest with more_downloads. Each set lists its precisions with their full download size. Music Intelligence marks the precisions its systems run as tested.",
       "items": {
         "type": "object",
         "additionalProperties": false,

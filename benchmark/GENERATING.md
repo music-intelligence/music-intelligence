@@ -40,7 +40,7 @@ Lyria 3.5 and Lyria 4 (Flow’s `--instrumental`), Suno v6 (simple mode with
 description after `[Musicality-very-high], [Pure-Music]`, and only the
 accompaniment decoded). HeartMuLa always sings, so it is not in it. YuE2 can
 make instrumentals only through its maker's separate workflow (plan a score,
-move the vocal melody to the instrument part, render without lyrics), which MIB
+move the vocal melody to the instrument part, render without lyrics), which Music Intelligence
 does not run yet.
 
 The task says which brief fields systems receive (`inputs.supplied`). `mib`
@@ -69,7 +69,7 @@ A system is a **variant** of a model: `model:` names its file in
 variants apart (`BF16`, `Q8_0`, `LM 0.6B`); leave it out when the model has only
 one. Each model belongs to a vendor in `benchmark/vendors/`. The site has one
 page per model, listing every variant with its ratings, and one per vendor.
-Write what the model is in the model file's `description`, and how MIB runs the
+Write what the model is in the model file's `description`, and how Music Intelligence runs the
 variant (runtime, precision, settings) in the system file's.
 
 Model files also make the site's **Catalog**, which lists apps, plugins and
@@ -209,7 +209,7 @@ The Suno systems (`suno/v6`, `suno/v6-mini`, `suno/v6-wild`, `suno/v6.1`,
 - **Text-to-song** uses Suno's simple mode: only the description, Suno writes
   the lyrics and style itself. **Lyrics-to-song** uses custom mode: the brief's
   lyrics, its prompt as the style.
-- **MIB queues the audio separately.** It waits until both songs are complete,
+- **Music Intelligence queues the audio separately.** It waits until both songs are complete,
   records them (the lyrics and style Suno wrote, ids, links), marks the takes
   `generated` and prints, per take, which song to save as which file:
   `generation/<experiment>/suno__v6/songs-0001-t1.mp3` (MP3 or WAV, keep the
@@ -230,14 +230,14 @@ to import the saved audio.
 
 Run `./mib systems browser suno` once for a dedicated Chrome profile. Install
 Toolkit and sign in to Suno in that window, then open or reload your Library.
-MIB remembers the profile once it sees the Toolkit control. Later Suno runs
+Music Intelligence remembers the profile once it sees the Toolkit control. Later Suno runs
 launch this profile without a Chrome connection prompt. The profile lives
 under `~/.config/mib/suno/` or `$XDG_CONFIG_HOME/mib/suno/`.
 
-Before that setup, or with `MIB_SUNO_CHROME=existing`, MIB connects to regular
+Before that setup, or with `MIB_SUNO_CHROME=existing`, Music Intelligence connects to regular
 Chrome using its approval flow at `chrome://inspect/#remote-debugging`.
-Avoid unrelated downloads in the same Chrome profile while MIB is saving files.
-MIB finds the queued song by ID in Toolkit Library and chooses M4A explicitly.
+Avoid unrelated downloads in the same Chrome profile while Music Intelligence is saving files.
+Music Intelligence finds the queued song by ID in Toolkit Library and chooses M4A explicitly.
 This keeps the audio Suno serves for playback without another encoding pass.
 [Suno Toolkit Library formats](https://chunks.md/docs/suno-toolkit/library#download-and-export)
 
@@ -475,7 +475,7 @@ its seed as a request option. Stable Audio Open 1.0 and AudioGen are not in
 audio.cpp.
 
 Foundation-1 (`royalcities/foundation-1-f16`) has no published GGUF in
-audio.cpp's layout, so MIB converts it once with audio.cpp's own script
+audio.cpp's layout, so Music Intelligence converts it once with audio.cpp's own script
 (`tools/gguf/foundation_1_convert.py` from the tag matching the installed
 audio.cpp, run with the `audiocpp_gguf` that Homebrew installs, CPU only):
 download `Foundation_1.safetensors`, `model_config.json` and `LICENSE.md` from
@@ -621,7 +621,7 @@ MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model yue/y
 ### Separating vocals (M1: BS-RoFormer, Mel-Band RoFormers, HTDemucs, Open-Unmix)
 
 Separation tasks give each system a finished song instead of a text brief. The
-`mixes` pool names, for each song, an output already imported into MIB (its
+`mixes` pool names, for each song, an output already imported into Music Intelligence (its
 experiment, system, brief and take) and pins the SHA-256 of its lossless file.
 `{{mix}}` in a command is the path to that FLAC in `generation/`; mib checks the
 hash before every run, so a separator never gets a different file. The song must
@@ -697,7 +697,7 @@ Rules that keep the benchmark fair:
 ### Treblo Melodia v3 through Chrome
 
 Install the CLI dependencies with `bun install` in `cli/` and have Google Chrome
-installed. If you have already set up the dedicated MIB Chrome profile for
+installed. If you have already set up the dedicated Music Intelligence Chrome profile for
 Suno, Treblo uses it automatically. Sign in to Treblo in that profile once,
 then run a brief:
 
@@ -720,10 +720,10 @@ web-app automation. [Treblo Terms of Service, sections 3 and 6](https://treblo.c
 To opt into an existing signed-in Chrome session, keep the Treblo creator open
 in Chrome 144 or later. Enable remote debugging at
 `chrome://inspect/#remote-debugging` and approve Chrome's connection prompt.
-This permission gives the client browser-wide debugging access. MIB opens and
+This permission gives the client browser-wide debugging access. Music Intelligence opens and
 closes its own Treblo tabs. During each WAV export it gives Chrome a temporary
 download destination, then restores Chrome's normal download behavior. Avoid
-starting unrelated downloads in that profile while MIB is exporting.
+starting unrelated downloads in that profile while Music Intelligence is exporting.
 [Chrome's existing-session documentation](https://developer.chrome.com/docs/devtools/agents/get-started/configuration/#connect-to-an-existing-browser-session)
 
 ```bash
@@ -731,7 +731,7 @@ MIB_TREBLO_CHROME=existing ./mib systems login treblo/melodia-v3
 MIB_TREBLO_CHROME=existing ./mib brief generate lyrics-0001 --model treblo/melodia-v3
 ```
 
-Chrome asks to approve each new debugging connection, so MIB connects only
+Chrome asks to approve each new debugging connection, so Music Intelligence connects only
 once. The first Treblo login or take starts a small background holder that
 keeps that one connection open; every later take in the next 30 minutes runs
 through it without another prompt. The holder stops after 30 idle minutes
@@ -742,9 +742,9 @@ Chrome closes the connection, or when you release it:
 bun cli/adapters/treblo.ts release
 ```
 
-If Treblo created a project but MIB stopped before it recorded the editor URL,
+If Treblo created a project but Music Intelligence stopped before it recorded the editor URL,
 copy the existing project's `https://treblo.com/editor/…` URL and rerun the
-same brief with `MIB_TREBLO_RESUME_PROJECT` set to that URL. MIB checks the
+same brief with `MIB_TREBLO_RESUME_PROJECT` set to that URL. Music Intelligence checks the
 project's prompt and any supplied lyrics against the brief before exporting.
 
 ## 5. Import

@@ -18,7 +18,7 @@ Each entry records:
 - System name and **exact version**: checkpoint ID or hash, or product version plus observation date.
 - Mode, voicebank, ensemble composition or agent stack where applicable.
 - Parameters, input contract, output format, budget and hardware.
-- Selection policy (for example "every output", "first output" or "best of 8 by declared rule"). Outputs chosen by people, or by an undocumented process, are not a configuration MIB can rank.
+- Selection policy (for example "every output", "first output" or "best of 8 by declared rule"). Outputs chosen by people, or by an undocumented process, are not a configuration Music Intelligence can rank.
 - The pipeline: every model and tool one generation uses (planner, decoder, separate transcriber, external LLM agent). A pipeline's result is not credited to each of its components.
 - **Weights availability and licence**, recorded separately. Open weights do not imply unrestricted use.
 
@@ -37,7 +37,7 @@ Best-of-N, quantised and accelerated variants are separate entries (for example 
 
 ### Access policy for commercial systems
 
-Many commercial music services expose official APIs or MCP servers, and most do not prohibit benchmarking. MIB still treats access as part of the experiment record:
+Many commercial music services expose official APIs or MCP servers, and most do not prohibit benchmarking. Music Intelligence still treats access as part of the experiment record:
 
 - **Use official interfaces**: public APIs, MCP servers or documented product features. No scraping, no circumventing rate limits or technical restrictions.
 - **Record the terms.** Archive the applicable terms of service and output licence on each test date.
@@ -51,7 +51,7 @@ Automated judges have their own registry: judge model or endpoint, modality, rub
 
 ## Efficiency & accessibility
 
-Quality is not the only thing creators care about. MIB reports two additional profiles: **efficiency** (what a successful result costs) and **practical accessibility** (who can actually use the system, and how). Both sit beside quality rankings and are never folded into them.
+Quality is not the only thing creators care about. Music Intelligence reports two additional profiles: **efficiency** (what a successful result costs) and **practical accessibility** (who can actually use the system, and how). Both sit beside quality rankings and are never folded into them.
 
 ### Efficiency & reliability
 
@@ -73,9 +73,9 @@ Per family:
 
 Local models are measured across NVIDIA, AMD, Apple Silicon and CPU configurations where supported. Commercial systems are compared through **observed** latency and pricing; internal compute is never estimated.
 
-The website's [Inference](https://musicintelligence.xyz/inference) page publishes these measurements for the open-weight models MIB runs, from every take generated for the benchmark: time per song against the song's own length, the machine and its memory (MIB's Mac mini M4 with 16 GB, or a rented GPU and its own memory), the engine, precision, peak memory and weight size. On a rented GPU only time on the GPU counts, not waiting for it.
+The website's [Inference](https://musicintelligence.xyz/inference) page publishes these measurements for the open-weight models Music Intelligence runs, from every take generated for the benchmark: time per song against the song's own length, the machine and its memory (Music Intelligence's Mac mini M4 with 16 GB, or a rented GPU and its own memory), the engine, precision, peak memory and weight size. On a rented GPU only time on the GPU counts, not waiting for it.
 
-Peak memory is the most a take used at one moment. On a rented GPU it is the card's own memory, read from `nvidia-smi` during the take. On a Mac, CPU and GPU share one pool of memory, and the GPU buffers MLX and Metal use are not part of a process's resident size. So MIB reads macOS's footprint (the Memory column of Activity Monitor) every 2 seconds for every process doing the work: a local service and the workers it starts, or a command and its children. The peak is the highest total at one moment. Weight size is what the engine loaded where it measures it; otherwise it is the published size of the set the system runs, from the model's Weights section. A precision converted as the model loads uses its set's full files. Systems are grouped by their job, each with its own scale: song generation apart from separation, whose models work on a song that already exists and run far faster. Hosted services are listed for reference with what can be measured from outside: how long a request took.
+Peak memory is the most a take used at one moment. On a rented GPU it is the card's own memory, read from `nvidia-smi` during the take. On a Mac, CPU and GPU share one pool of memory, and the GPU buffers MLX and Metal use are not part of a process's resident size. So Music Intelligence reads macOS's footprint (the Memory column of Activity Monitor) every 2 seconds for every process doing the work: a local service and the workers it starts, or a command and its children. The peak is the highest total at one moment. Weight size is what the engine loaded where it measures it; otherwise it is the published size of the set the system runs, from the model's Weights section. A precision converted as the model loads uses its set's full files. Systems are grouped by their job, each with its own scale: song generation apart from separation, whose models work on a song that already exists and run far faster. Hosted services are listed for reference with what can be measured from outside: how long a request took.
 
 ### Practical accessibility
 

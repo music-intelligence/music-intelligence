@@ -34,7 +34,7 @@ configurations:
       runtime's default guidance and steps, a fresh seed per take. Each record
       keeps the request, the seed and the engine setup Remiqora reports.
 # Generated through Remiqora's local API. Lyrics-to-song only for now: YuE2's
-# instrumentals need its maker's score-conversion workflow, which MIB does not run yet.
+# instrumentals need its maker's score-conversion workflow, which Music Intelligence does not run yet.
 # The app picks its port at start; mib finds it unless REMIQORA_URL is set.
 generate:
   kind: http
@@ -55,7 +55,7 @@ generate:
               precision: q8_0
               options: { style: "{{prompt}}", cot: full }
             takes: 1
-            save: { title: "MIB {{id}}", params: { precision: q8_0, cot: full, seed: "{{seed}}" } }
+            save: { title: "Music Intelligence {{id}}", params: { precision: q8_0, cot: full, seed: "{{seed}}" } }
   poll: { each: "result.jobs[].id", path: "/api/jobs/{{item}}", status: status, ready: done, failed: [failed, cancelled], interval_s: 10, timeout_s: 10800 }
   download: { each: "result[].tracks[]", path: "{{item.audio_url}}" }
   used: { each: "result[].tracks[]", lyrics: lyrics, title: title }

@@ -50,7 +50,7 @@
 	const ROUTE = { task: 'its generator is set up for this task', default: 'has a generator, not set up for this task', none: 'no generator yet' };
 </script>
 
-<svelte:head><title>Admin · Planner · MIB</title></svelte:head>
+<svelte:head><title>Admin · Planner · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
 	<PageHead title="Planner" summary="What each experiment still needs: every brief, for every system in it, the takes it asks for.">
@@ -176,7 +176,7 @@
 
 		{#if exp.candidates.length}
 			<h2>Not in this experiment</h2>
-			<p class="muted small">Systems MIB knows that this experiment doesn't include. Add one to the experiment file's <span class="mono">systems</span> to plan it.</p>
+			<p class="muted small">Systems Music Intelligence knows that this experiment doesn't include. Add one to the experiment file's <span class="mono">systems</span> to plan it.</p>
 			<ul class="candidates">
 				{#each exp.candidates as c (c.id)}
 					<li class:ready={c.route === 'task'}>

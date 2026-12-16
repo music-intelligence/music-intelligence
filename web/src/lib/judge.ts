@@ -21,7 +21,7 @@ export const indexable = (u: Me) => u.kind !== 'guest' && u.votes > 0;
 export function judgeSummary(u: Me): string {
 	const done = [`level ${u.xp.level} (${u.xp.title})`, ...(u.votes ? [battlesJudged(u)] : []), ...(u.listenedS >= 60 ? [`${listened(u.listenedS)} of listening`] : [])].join(', ');
 	const bio = u.bio.trim();
-	if (bio) return `${bio}${/[.!?…]$/.test(bio) ? '' : '.'} ${judgeKind(u)} on the Music Intelligence Benchmark: ${done}.`;
+	if (bio) return `${bio}${/[.!?…]$/.test(bio) ? '' : '.'} ${judgeKind(u)} on Music Intelligence: ${done}.`;
 	const what = u.kind === 'service' ? `an AI judge${u.note ? ` (${u.note})` : ''}` : u.kind === 'guest' ? 'a guest judge' : 'a judge';
-	return `@${u.username} is ${what} on the Music Intelligence Benchmark: ${done}.`;
+	return `@${u.username} is ${what} on Music Intelligence: ${done}.`;
 }

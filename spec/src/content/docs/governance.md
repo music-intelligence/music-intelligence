@@ -1,19 +1,19 @@
 ---
 title: Openness & independence
-description: How MIB treats open-weight models, what is published, how independence is protected and how the community contributes.
+description: How Music Intelligence treats open-weight models, what is published, how independence is protected and how the community contributes.
 part: delivery
 order: 43
 ---
 
-**Music Intelligence Benchmark** is a working title for independent research infrastructure. It is not a music generation service. Name and domain availability have not yet been verified.
+**Music Intelligence** is a working title for independent research infrastructure. It is not a music generation service. Name and domain availability have not yet been verified.
 
 ## Open weights
 
-MIB welcomes open-weight models. A result for an open model can be checked by anyone with the same checkpoint, settings and hardware, while a hosted product can change silently between two test dates. Open models can also run offline in a studio and be studied for questions about training data and memorisation.
+Music Intelligence welcomes open-weight models. A result for an open model can be checked by anyone with the same checkpoint, settings and hardware, while a hosted product can change silently between two test dates. Open models can also run offline in a studio and be studied for questions about training data and memorisation.
 
 In practice this means:
 
-- MIB runs open-weight models itself and publishes the checkpoint hash, settings, seeds and hardware, so anyone can rerun an entry.
+- Music Intelligence runs open-weight models itself and publishes the checkpoint hash, settings, seeds and hardware, so anyone can rerun an entry.
 - A new open-weight release can enter the queue as soon as its weights are downloadable.
 - Open-weight systems are marked wherever a system is named (a download icon beside its name, after its variant such as BF16 or Q8_0). Leaderboards can be filtered to them, judges can ask for battles between open-weight systems only, and the [gap between open and proprietary frontiers](/spec/leaderboards#historical-progress) is tracked over time.
 - Each row shows the weight licence. "Open weights" with a non-commercial licence is labelled as such.
@@ -29,7 +29,7 @@ The registry records the level of openness:
 
 Openness never changes how a system is scored. Proprietary and open systems are tested on the same tasks under the same rules.
 
-## What is open in MIB itself
+## What is open in Music Intelligence itself
 
 - Benchmark definitions and task contracts
 - Reference implementations of adapters, metrics and statistics
@@ -46,7 +46,7 @@ Openness never changes how a system is scored. Proprietary and open systems are 
 
 ## Working with providers
 
-Providers (commercial companies, labs and open-weight projects) can work with MIB in defined ways. Each is disclosed beside the results it touches.
+Providers (commercial companies, labs and open-weight projects) can work with Music Intelligence in defined ways. Each is disclosed beside the results it touches.
 
 | Provider may | Provider may not |
 | --- | --- |
@@ -83,10 +83,10 @@ Judges agree to this together with the [community rules](/spec/community#communi
 | **Benchmark declarations**: families, tasks, protocols, briefs and their lyrics, system and model descriptions | CC BY 4.0 |
 | **Data and results**: vote data releases, leaderboards, ratings | CC BY 4.0 |
 | **Code**: the web app, API, command line and schemas | [MIT](https://github.com/music-intelligence/music-intelligence-benchmark/blob/main/LICENSE) |
-| **Generated audio** | The output licence of the system that made it; MIB does not relicense it |
+| **Generated audio** | The output licence of the system that made it; Music Intelligence does not relicense it |
 | **Vendor and model logos** | Their owners; shown only to identify them |
 
-Attribute the CC BY material as *Music Intelligence Benchmark (musicintelligence.xyz), CC BY 4.0*, with a link where possible.
+Attribute the CC BY material as *Music Intelligence (musicintelligence.xyz), CC BY 4.0*, with a link where possible.
 
 ## Community contributions
 

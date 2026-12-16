@@ -24,7 +24,7 @@ export type LinkPreview = {
 	site: string;
 	title?: string;
 	description?: string;
-	/** Served by MIB, never by the linked site. */
+	/** Served by Music Intelligence, never by the linked site. */
 	image?: string;
 	imageW?: number;
 	imageH?: number;

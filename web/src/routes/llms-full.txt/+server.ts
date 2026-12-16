@@ -1,4 +1,4 @@
-// Everything a language model needs to answer questions about MIB's results:
+// Everything a language model needs to answer questions about Music Intelligence's results:
 // every benchmark with its full ranking, and the whole catalog, in Markdown.
 import { PROVISIONAL, SPEC_ROOT, SUMMARY, boardNote, rankingTable, siteData } from '#lib/server/site.ts';
 import { AREA_LABEL } from '#lib/api.ts';
@@ -9,11 +9,11 @@ export async function GET({ fetch, url }) {
 	const vendorName = new Map(d.vendors.map((v) => [v.id, v.name]));
 	const familyTitle = new Map(d.families.map((f) => [f.code, f.title]));
 	const md = [
-		'# Music Intelligence Benchmark (MIB): full rankings and catalog',
+		'# Music Intelligence: full rankings and catalog',
 		'',
 		`> ${SUMMARY}`,
 		'',
-		`Source: ${o} · Method: ${SPEC_ROOT}/spec/introduction/ · Licence: CC BY 4.0, attribute as "Music Intelligence Benchmark (musicintelligence.xyz), CC BY 4.0" · Generated ${new Date().toISOString().slice(0, 10)}`,
+		`Source: ${o} · Method: ${SPEC_ROOT}/spec/introduction/ · Licence: CC BY 4.0, attribute as "Music Intelligence (musicintelligence.xyz), CC BY 4.0" · Generated ${new Date().toISOString().slice(0, 10)}`,
 		'',
 		'Ratings are Bradley–Terry estimates on an Elo-like scale from blind pairwise votes by people. The 95% interval shows the uncertainty: systems whose intervals overlap are not clearly different. There is no overall score across benchmarks.',
 		'',

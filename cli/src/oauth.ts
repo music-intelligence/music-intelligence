@@ -52,7 +52,7 @@ export class FileOAuthProvider implements OAuthClientProvider {
 
 	get clientMetadata(): OAuthClientMetadata {
 		return {
-			client_name: 'mib (Music Intelligence Benchmark CLI)',
+			client_name: 'mib (Music Intelligence CLI)',
 			redirect_uris: [REDIRECT],
 			grant_types: ['authorization_code', 'refresh_token'],
 			response_types: ['code'],

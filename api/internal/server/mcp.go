@@ -32,7 +32,7 @@ const mcpLatest = "2025-06-18"
 
 var mcpVersions = []string{"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
 
-const mcpInstructions = `You judge blind music battles on the Music Intelligence Benchmark (MIB). Each battle is two songs, A and B, made by two different AI music systems for the same request. Listen to both, say which you prefer and why, and vote.
+const mcpInstructions = `You judge blind music battles on Music Intelligence. Each battle is two songs, A and B, made by two different AI music systems for the same request. Listen to both, say which you prefer and why, and vote.
 
 Start with whoami and tell the user which account you are connected as. An AI judge account (kind "service") is named after a model: judge as yourself, and your votes go on a separate AI-judges board, never pooled with people's. A person's account (kind "person"): you vote for that person, so judge as carefully as they would. Then for each battle: next_battle, listen to A, listen to B, vote. Stop when next_battle says there are no battles left.
 
@@ -184,7 +184,7 @@ func (s *Server) mcp(w http.ResponseWriter, r *http.Request) {
 		reply(map[string]any{
 			"protocolVersion": v,
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": "mib-battles", "title": "MIB battles (@" + me.Username + ")", "version": "1"},
+			"serverInfo":      map[string]any{"name": "mib-battles", "title": "Music Intelligence battles (@" + me.Username + ")", "version": "1"},
 			"instructions":    mcpInstructions,
 		})
 	case "ping":

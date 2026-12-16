@@ -1,4 +1,4 @@
-// Music terms MIB explains where they appear in a brief (the request both
+// Music terms Music Intelligence explains where they appear in a brief (the request both
 // systems were given): genres, instruments, forms, voices and rhythms, each
 // with a short explanation in plain words and a link for more. Keys ("D minor"),
 // time signatures ("7/8") and tempos ("124 BPM") are recognised by pattern.

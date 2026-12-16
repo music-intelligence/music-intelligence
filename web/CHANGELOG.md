@@ -65,6 +65,9 @@ One release, three parts: the whole site is rebuilt in a simpler design, communi
 - The API now has a versioned public address: `https://api.musicintelligence.xyz/1/…` (for example [`/1/leaderboards`](https://api.musicintelligence.xyz/1/leaderboards)), also reachable as `musicintelligence.xyz/api/1/…`. Both lead to the same data as before; the site keeps using its own `/api/…`, and existing `/api/…` links keep working. The API host's root says where things are.
 - The JSON buttons on every data page and the links on the Data page use the versioned address.
 
+**Music Intelligence**
+- The project is now called Music Intelligence, no longer Music Intelligence Benchmark or MIB: page titles read like "Music AI models · Music Intelligence", and the site, its messages, the chat's Discord names, the MCP server and the command line use the new name. Commands (`mib`), environment variables and addresses stay as they were. The weights table's mark is now "✓ We run it".
+
 ## v0.143 · 15 December 2026
 
 - YuE2 Studio is now called Ultimate Music Studio, its maker's new name for it from version 6.0.0. Its page stays at the same address, and searching for the old name still finds it.

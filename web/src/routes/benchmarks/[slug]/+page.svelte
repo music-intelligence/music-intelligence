@@ -45,12 +45,12 @@
 		{
 			'@context': 'https://schema.org',
 			'@type': 'Dataset',
-			name: `MIB ${f.title} benchmark`,
+			name: `Music Intelligence ${f.title} benchmark`,
 			description: f.summary,
 			url: page.url.origin + page.url.pathname,
 			license: 'https://creativecommons.org/licenses/by/4.0/',
 			isAccessibleForFree: true,
-			creator: { '@type': 'Organization', name: 'Music Intelligence Benchmark', url: page.url.origin + '/' },
+			creator: { '@type': 'Organization', name: 'Music Intelligence', url: page.url.origin + '/' },
 			keywords: ['music AI', 'benchmark', 'leaderboard', 'blind listening test', f.title],
 			...(board ? { dateModified: board.computedAt } : {})
 		},

@@ -7,7 +7,7 @@ package server
 // a security threat or a suspicious domain gets no preview.
 //
 // Pictures are served through /api/chat/link-image, never straight from the
-// linked site, so readers' browsers only talk to MIB. That endpoint serves
+// linked site, so readers' browsers only talk to Music Intelligence. That endpoint serves
 // only pictures of previews already kept (it is no open proxy), only PNG,
 // JPEG, GIF and WebP, and refuses addresses inside private networks.
 
@@ -276,7 +276,7 @@ func themeColor(s string) string {
 
 // ── attaching ─────────────────────────────────────────────────
 
-// outsideLinks: the links to preview, leaving out MIB's own pages (the chat shows those as chips).
+// outsideLinks: the links to preview, leaving out Music Intelligence's own pages (the chat shows those as chips).
 func (s *Server) outsideLinks(body string) []string {
 	own := map[string]bool{"musicintelligence.xyz": true, "www.musicintelligence.xyz": true}
 	for _, o := range append([]string{s.cfg.PublicURL}, s.cfg.Origins...) {

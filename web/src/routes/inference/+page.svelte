@@ -65,7 +65,7 @@
 		`${r.songsPerRun > 1 ? `, ${r.songsPerRun} songs per run` : ''}; median of ${r.takes} take${r.takes === 1 ? '' : 's'}`;
 </script>
 
-<Seo title="Inference" description="How the open-weights music models in MIB run, by job (generation, separation): time per song, speed against realtime, hardware, precision, GPU memory and download size, measured on every take." />
+<Seo title="Inference" description="How the open-weights music models in Music Intelligence run, by job (generation, separation): time per song, speed against realtime, hardware, precision, GPU memory and download size, measured on every take." />
 
 <div class="wrap page">
 	<p class="eyebrow mono">Inference · open weights</p>
@@ -146,7 +146,7 @@
 													Timed on the GPU alone{r.gpuTimed < r.takes ? ` (${r.gpuTimed} of ${r.takes} takes; the rest whole runs)` : ''}.
 												{:else}
 													<strong>{machine(r).split(' · ')[0]}</strong>, {machine(r).split(' · ')[1] ?? ''} of memory shared by CPU and GPU.<br />
-													MIB's own machine, one song at a time.<br />
+													Music Intelligence's own machine, one song at a time.<br />
 													Timed as the whole run, loading the model included.
 												{/if}
 												{#if r.engine}<br />Engine: {r.engine}{/if}

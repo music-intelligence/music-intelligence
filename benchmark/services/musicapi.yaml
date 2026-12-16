@@ -68,5 +68,5 @@ offers:
     name: Sonic (mv sonic-v5)
     status: advertised
     official: false
-    note: Described as Suno-compatible. Suno offers no developer API (only its apps and an MCP for AI assistants), so MIB cannot confirm which model this runs.
+    note: Described as Suno-compatible. Suno offers no developer API (only its apps and an MCP for AI assistants), so Music Intelligence cannot confirm which model this runs.
     source: https://musicapi.ai/docs

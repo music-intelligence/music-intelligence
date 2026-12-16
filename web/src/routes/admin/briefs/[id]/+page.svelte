@@ -30,7 +30,7 @@
 	}
 </script>
 
-<svelte:head><title>{b.title} · Briefs · MIB</title></svelte:head>
+<svelte:head><title>{b.title} · Briefs · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
 	<p class="crumbs mono"><a href="/admin/briefs">Briefs</a> / <a href="/admin/briefs?pool={b.pool}">{data.pool?.title ?? b.pool}</a></p>

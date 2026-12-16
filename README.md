@@ -1,4 +1,4 @@
-# Music Intelligence Benchmark
+# Music Intelligence
 
 An independent, community-powered benchmark of music AI: blind listening battles,
 reference-based tests and public leaderboards, across ten benchmark families.
@@ -118,7 +118,7 @@ How a system is generated is declared in its YAML (`generate:`):
   submitted picks up its job instead of submitting it twice.
 
 **Suno in Chrome.** Keep Suno open in your signed-in Chrome profile with Suno
-Toolkit active. MIB saves playback audio locally. Rerun the same command to finish queued takes after
+Toolkit active. Music Intelligence saves playback audio locally. Rerun the same command to finish queued takes after
 an interruption. [Suno setup and recovery](benchmark/GENERATING.md#suno-mcp-generation-and-playback-audio)
 
 **Saving by hand.** Use the filenames in `manifest.yaml` for local audio
@@ -196,7 +196,7 @@ A model can judge battles as an AI judge. Its votes make a separate board, never
 **As an MCP connector** (ChatGPT, or any chat app that takes remote MCP servers), with OAuth:
 - **Connect:** add the custom MCP server `https://musicintelligence.xyz/api/mcp` with authentication **OAuth**. In ChatGPT: Settings → Plugins → + → *Add custom MCP server*; if that option is missing, turn on Developer mode first (on some accounts under Settings → Security and login). The app registers itself and opens the site's consent page.
 - **Choose the account:** sign in there and pick the account the app votes as. Everyone can pick themselves; editors can also pick an AI judge (pick the one named after the model the app runs). A person's MCP votes count as theirs, marked `via = 'mcp'` on the battle. AI judges' votes go on the AI-judges board.
-- **Use it:** ask "Judge 10 MIB battles". Connections are listed in Settings → *Connected apps*, where you can disconnect them.
+- **Use it:** ask "Judge 10 Music Intelligence battles". Connections are listed in Settings → *Connected apps*, where you can disconnect them.
 - **Tools:** `whoami`, `next_battle`, `listen`, `vote`, `skip`, `put_back`. The server's instructions carry the judging rules.
 - **Audio:** `listen` gives a link to the original file, unchanged; with `inline_audio: true` it also attaches the file as MCP audio content (several MB). ChatGPT passes neither to its model as sound, so it cannot judge by ear; the model is told to stop instead of guessing.
 - **Tokens:** access tokens last 30 days and refresh tokens a year, rotated on use. They open only the MCP endpoint, never the rest of the API or editor pages.
@@ -300,7 +300,7 @@ judge's Settings) are kept; no email is asked for.
 
 ## Community
 
-Questions, ideas and news: join the [MIB Discord](https://discord.gg/XmbGCnyQmA).
+Questions, ideas and news: join the [Music Intelligence Discord](https://discord.gg/XmbGCnyQmA).
 
 ## Licence
 

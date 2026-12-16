@@ -38,7 +38,7 @@
 	};
 </script>
 
-<svelte:head><title>Admin · Setup checks · MIB</title></svelte:head>
+<svelte:head><title>Admin · Setup checks · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
 	<PageHead title="Setup checks" summary="Checks judges ran on their listening setup, and the votes made under them.">

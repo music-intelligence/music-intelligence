@@ -1,6 +1,6 @@
 {
-	"name": "Music Intelligence Benchmark",
-	"short_name": "MIB",
+	"name": "Music Intelligence",
+	"short_name": "Music Intelligence",
 	"description": "An independent, open benchmark of music AI built on blind listening battles.",
 	"start_url": "/",
 	"display": "standalone",

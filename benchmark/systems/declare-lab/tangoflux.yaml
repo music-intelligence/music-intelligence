@@ -12,7 +12,7 @@ description: >-
   tangoflux package: the 515M flow-matching transformer with the FLAN-T5 Large
   text encoder and the Stable Audio Open VAE, 44.1 kHz stereo. Told each
   brief's length (up to 30 s). Upstream's inference wrapper always uses seed 0;
-  MIB's adapter passes each take's seed to the model. Parked: runs on the
+  Music Intelligence's adapter passes each take's seed to the model. Parked: runs on the
   16 GB Mac mini brought the machine down (December 2026), so it is in no
   experiment until it is tried with less memory or on a rented GPU.
 duration: requested        # told the brief's length; the decoded audio is trimmed to it

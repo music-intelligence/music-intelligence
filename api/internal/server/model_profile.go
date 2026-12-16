@@ -6,17 +6,17 @@ import (
 	"net/http"
 )
 
-// Model profiles: what MIB knows about a catalog entry beyond its declaration.
-// Everything here is computed from MIB's own records, so it is evidence of a
+// Model profiles: what Music Intelligence knows about a catalog entry beyond its declaration.
+// Everything here is computed from Music Intelligence's own records, so it is evidence of a
 // different kind from what the maker declares:
 //
-//   - verified: features its variants actually used to make outputs in MIB's
+//   - verified: features its variants actually used to make outputs in Music Intelligence's
 //     experiments (each task declares the features it exercises);
-//   - observed: the audio MIB received from each variant, as measured on import;
+//   - observed: the audio Music Intelligence received from each variant, as measured on import;
 //   - headToHead: its counted battles against every other model;
 //   - relations: links declared on either side (a successor names its
 //     predecessor, and the predecessor's page shows it too);
-//   - community: how many judges use it, tried it or want to, and asked MIB to
+//   - community: how many judges use it, tried it or want to, and asked Music Intelligence to
 //     benchmark it. Counts only, never names, and never part of a result.
 
 type capabilityGroup struct {
@@ -95,7 +95,7 @@ type observedOutput struct {
 	Lossy     []string `json:"lossy"` // "mp3 320 kbps", one per codec and bit rate
 	Rates     []int    `json:"sampleRates"`
 	Channels  []int    `json:"channels"`
-	LUFS      *float64 `json:"lufs"` // median loudness as delivered, before MIB matched it
+	LUFS      *float64 `json:"lufs"` // median loudness as delivered, before Music Intelligence matched it
 	Requested bool     `json:"requested"`
 	// Technical checks (spec: music generation): how many of its takes were checked,
 	// with which version of the thresholds, and how many each check flagged.

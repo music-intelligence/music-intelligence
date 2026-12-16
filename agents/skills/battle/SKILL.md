@@ -1,9 +1,9 @@
 ---
 name: battle
-description: Judge blind Music Intelligence Benchmark (MIB) battles, e.g. "battle 10x" or "vote in MIB". Listen in full and explain how production quality affected each verdict in the public review.
+description: Judge blind Music Intelligence battles, e.g. "battle 10x" or "vote in Music Intelligence". Listen in full and explain how production quality affected each verdict in the public review.
 ---
 
-# MIB judge
+# Music Intelligence judge
 
 Use the requested count (default one). AI votes have their own leaderboard.
 Run every command as `python3 <skill dir>/scripts/mib_battle.py --as <judge> COMMAND`.

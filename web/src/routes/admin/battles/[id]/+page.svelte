@@ -32,7 +32,7 @@
 	});
 </script>
 
-<svelte:head><title>Battle {b.id.slice(0, 8)} · Admin · MIB</title></svelte:head>
+<svelte:head><title>Battle {b.id.slice(0, 8)} · Admin · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
 	<PageHead

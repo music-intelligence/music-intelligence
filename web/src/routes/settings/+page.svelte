@@ -391,7 +391,7 @@
 		</div>
 		{#if me.kind === 'person' && (data.identities.length || data.providers.length)}
 			<div class="f">
-				<div class="fl"><h3>Linked accounts</h3><p>Sign in with GitHub, Google or Spotify instead. MIB keeps only the account's id and name, never your email.</p></div>
+				<div class="fl"><h3>Linked accounts</h3><p>Sign in with GitHub, Google or Spotify instead. Music Intelligence keeps only the account's id and name, never your email.</p></div>
 				<div class="fc">
 					{#if data.identities.length}
 						<ul class="d-rows keys">

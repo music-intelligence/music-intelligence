@@ -55,7 +55,7 @@
 	const request = $derived(rec?.arguments ?? rec?.request ?? rec?.command ?? meta.settings ?? null);
 </script>
 
-<svelte:head><title>{label} t{data.take} · {data.brief.title} · MIB</title></svelte:head>
+<svelte:head><title>{label} t{data.take} · {data.brief.title} · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
 	<p class="crumbs mono">

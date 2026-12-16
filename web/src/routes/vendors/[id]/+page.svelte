@@ -137,7 +137,7 @@
 	title="{v.name}: music AI models"
 	description={meta.description ?? `${v.name}'s music AI models and tools, with their blind benchmark results.`}
 	image="/og/vendors/{v.id}.png"
-	imageAlt="{v.name}, a music AI maker, on the Music Intelligence Benchmark"
+	imageAlt="{v.name}, a music AI maker, on Music Intelligence"
 	jsonld={{
 		'@context': 'https://schema.org',
 		'@type': 'Organization',

@@ -74,7 +74,7 @@
 	path="/u/{u.username}"
 	description={judgeSummary(u)}
 	image="/og/u/{u.username}.png"
-	imageAlt="@{u.username}, {kind} on the Music Intelligence Benchmark: level {u.xp.level}, {u.votes} battle{u.votes === 1 ? '' : 's'} judged"
+	imageAlt="@{u.username}, {kind} on Music Intelligence: level {u.xp.level}, {u.votes} battle{u.votes === 1 ? '' : 's'} judged"
 	noindex={!indexable(u)}
 	jsonld={indexable(u) ? ld : undefined}
 />

@@ -99,7 +99,7 @@
 	const active = (u: AdminUser) => u.keys.filter((k) => !k.revokedAt);
 </script>
 
-<svelte:head><title>Admin · Users · MIB</title></svelte:head>
+<svelte:head><title>Admin · Users · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
 	<PageHead title="Users" summary="People, AI judges and guests, and how much each has judged.">

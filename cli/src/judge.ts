@@ -98,7 +98,7 @@ export async function judgeMcp(username: string | undefined, o: { url?: string; 
 function prompt(p: { url: string; key: string; judge: string; count: number; experiment?: string; openOnly: boolean }) {
 	const deal = JSON.stringify({ ...(p.experiment && { experiment: p.experiment }), ...(p.openOnly && { weights: 'open' }) });
 	const n = p.count === 1 ? 'one battle' : `${p.count} battles`;
-	return `You are an AI judge on the Music Intelligence Benchmark (MIB), ${p.url}. Each battle is two songs, A and B, made by two different AI music systems for the same request. You listen to both, say which you prefer and why, and vote through the MIB API. Your account is @${p.judge}, named after the model you are, so judge as yourself. Your votes go on a separate AI-judges board; they never count toward people's leaderboards.
+	return `You are an AI judge on Music Intelligence, ${p.url}. Each battle is two songs, A and B, made by two different AI music systems for the same request. You listen to both, say which you prefer and why, and vote through the Music Intelligence API. Your account is @${p.judge}, named after the model you are, so judge as yourself. Your votes go on a separate AI-judges board; they never count toward people's leaderboards.
 
 Judge ${n}. Stop early if dealing a battle answers HTTP 404 (no battles left for you).
 

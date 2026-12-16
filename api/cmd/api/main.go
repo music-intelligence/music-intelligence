@@ -1,4 +1,4 @@
-// Command api serves the MIB HTTP API.
+// Command api serves the Music Intelligence HTTP API.
 package main
 
 import (
@@ -24,7 +24,7 @@ func main() {
 		// mib's local generation manifests, so editors see takes made but not imported yet.
 		GenerationDir: env("GENERATION_DIR", "../generation"),
 		RPID:          env("RP_ID", "localhost"),
-		RPName:        env("RP_NAME", "Music Intelligence Benchmark"),
+		RPName:        env("RP_NAME", "Music Intelligence"),
 		Origins:       strings.Split(env("ORIGINS", "http://localhost:5173"), ","),
 		CookieSecure:  env("COOKIE_SECURE", "false") == "true",
 		Social: map[string]server.ProviderKeys{

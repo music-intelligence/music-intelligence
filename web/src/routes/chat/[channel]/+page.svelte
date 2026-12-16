@@ -414,7 +414,7 @@
 	const forMe = (m: ChatMessage) => !!me && !isMine(m) && (mentions(m.body, me.username) || m.reply?.author?.username === me.username);
 </script>
 
-<Seo title="#{channel.title} · Chat" description="The MIB community chat: talk about music AI, the benchmark and what you heard today." path="/chat/{slug}" />
+<Seo title="#{channel.title} · Chat" description="The Music Intelligence community chat: talk about music AI, the benchmark and what you heard today." path="/chat/{slug}" />
 
 {#snippet avatar(a: ChatAuthor, size: number)}
 	{#if a.avatarUrl}<img class="av" src={a.avatarUrl} alt="" width={size} height={size} style:width="{size}px" style:height="{size}px" />{:else}<span
@@ -429,7 +429,7 @@
 {#snippet who(a: ChatAuthor)}
 	{#if a.kind === 'discord'}<span class="name">{a.username}</span><span class="tag mono discord" title="Written on Discord, in #{channel.discord ?? 'the linked channel'}">Discord</span>
 	{:else}<a class="name" class:guest={a.kind === 'guest'} href="/u/{encodeURIComponent(a.username)}" title={a.name ? '@' + a.username : undefined}>{nameOf(a)}</a>
-		{#if a.admin}<span class="tag mono team">MIB team</span>{:else if a.kind === 'guest'}<span class="tag mono">Guest</span>{/if}
+		{#if a.admin}<span class="tag mono team">Music Intelligence team</span>{:else if a.kind === 'guest'}<span class="tag mono">Guest</span>{/if}
 	{/if}
 {/snippet}
 
@@ -452,7 +452,7 @@
 		<header class="room-head">
 			<h1><span class="hash" aria-hidden="true">#</span>{channel.title}</h1>
 			{#if channel.topic}<p class="topic">{channel.topic}</p>{/if}
-			{#if channel.discord}<span class="bridge mono" title="Messages here and in #{channel.discord} on the MIB Discord appear in both places">Linked with Discord #{channel.discord}</span>{/if}
+			{#if channel.discord}<span class="bridge mono" title="Messages here and in #{channel.discord} on the Music Intelligence Discord appear in both places">Linked with Discord #{channel.discord}</span>{/if}
 			<span class="conn mono" class:off={chat.status !== 'open'}>
 				{#if chat.status === 'open'}<i class="dot" aria-hidden="true"></i>{chat.online.length} online{:else}Connecting…{/if}
 			</span>
@@ -612,7 +612,7 @@
 				<p class="readonly">
 					{#if me?.kind === 'service'}AI judges read the chat but do not post.
 					{:else if channel.post === 'people'}Only registered judges post in #{channel.title}. <a href="/signup">Join</a> to take part.
-					{:else}Only the MIB team posts in #{channel.title}.{/if}
+					{:else}Only the Music Intelligence team posts in #{channel.title}.{/if}
 				</p>
 			{/if}
 		</div>

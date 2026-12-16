@@ -29,7 +29,7 @@
 	}
 </script>
 
-<Seo title="Changelog" description="What changed on Music Intelligence Benchmark, version by version: the site, the benchmarks, the catalog and the data." />
+<Seo title="Changelog" description="What changed on Music Intelligence, version by version: the site, the benchmarks, the catalog and the data." />
 
 <div class="wrap d-page">
 	<header class="d-hero">

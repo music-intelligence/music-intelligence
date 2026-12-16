@@ -19,7 +19,7 @@ This family evaluates the **process and the artefact together**:
 
 None of this is visible in an audio-only benchmark.
 
-It is separate because the system under test is a whole stack: model, harness, tools and environment. Results depend on all of it. MIB fixes the environment and requires the full stack to be disclosed, so results can be reproduced and compared.
+It is separate because the system under test is a whole stack: model, harness, tools and environment. Results depend on all of it. Music Intelligence fixes the environment and requires the full stack to be disclosed, so results can be reproduced and compared.
 
 ## Task tracks
 

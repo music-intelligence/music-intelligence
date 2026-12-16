@@ -8,7 +8,7 @@ kind: model
 url: https://github.com/sigsep/open-unmix-pytorch
 licence: MIT (code)
 description: The reference baseline for music separation, a recurrent network on spectrograms that
-  splits a mix into vocals, drums, bass and other. MIB uses it as the floor that stronger
+  splits a mix into vocals, drums, bass and other. Music Intelligence uses it as the floor that stronger
   separators should clearly beat.
 access: [ weights, source ]
 features:

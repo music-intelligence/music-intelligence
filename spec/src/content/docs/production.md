@@ -11,7 +11,7 @@ Evaluates systems operating on **existing material**: tasks with a known clean o
 
 Mixing, mastering and restoration are where AI already ships inside professional tools: online mastering services, noise reduction and plugin assistants. It often ships without independent evidence of how well it works. Users choose based on marketing and A/B demos played at unequal loudness.
 
-This family exists because the input is a recording or multitrack, and the job is to **improve the sound without changing the music**. Some tasks have a known answer, such as restoring audio that was deliberately degraded from a clean original. Others are judgment calls, such as a good mix. MIB keeps the two apart and controls the strongest bias in production listening: louder sounds better, so every preference test is loudness-matched.
+This family exists because the input is a recording or multitrack, and the job is to **improve the sound without changing the music**. Some tasks have a known answer, such as restoring audio that was deliberately degraded from a clean original. Others are judgment calls, such as a good mix. Music Intelligence keeps the two apart and controls the strongest bias in production listening: louder sounds better, so every preference test is loudness-matched.
 
 Effects and amp models are included because they are judged on the same two axes: fidelity to a reference, or a deliberate creative character.
 

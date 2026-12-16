@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// mib: the Music Intelligence Benchmark command line.
+// mib: Music Intelligence command line.
 import { parseArgs } from 'node:util';
 import { flacAll, generationDir, importOutputs, plan } from './audio.ts';
 import { release, sync, validate } from './catalog.ts';
@@ -16,7 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const HELP = `mib — Music Intelligence Benchmark tools
+const HELP = `mib — Music Intelligence tools
 
 Development
   server                           start the local stack: Postgres (if needed) and migrations,

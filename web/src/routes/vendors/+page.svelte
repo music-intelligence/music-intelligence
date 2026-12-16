@@ -43,7 +43,7 @@
 	type Show = 'all' | 'rated' | 'open';
 	const SHOWS: { id: Show; label: string; test: (v: Vendor) => boolean }[] = [
 		{ id: 'all', label: 'All', test: () => true },
-		{ id: 'rated', label: 'Rated by MIB', test: (v) => top(v) !== null },
+		{ id: 'rated', label: 'Rated by Music Intelligence', test: (v) => top(v) !== null },
 		{ id: 'open', label: 'With open weights', test: (v) => openCount(v) > 0 }
 	];
 	let show = $state<Show>('all');

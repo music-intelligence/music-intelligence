@@ -112,7 +112,7 @@
     "mix": {
       "type": "object",
       "additionalProperties": false,
-      "description": "For tasks that work on finished audio (separation): the song itself, as an output already imported into MIB, pinned by the SHA-256 of its lossless file.",
+      "description": "For tasks that work on finished audio (separation): the song itself, as an output already imported into Music Intelligence, pinned by the SHA-256 of its lossless file.",
       "properties": {
         "output": {
           "type": "object",
@@ -152,7 +152,7 @@
     "score": {
       "type": "object",
       "additionalProperties": false,
-      "description": "For score-to-music: the score systems render, written in ABC notation (the source), with the MIDI file MIB derives from it (`mib score midi`), pinned by its SHA-256. Systems get the MIDI ({{score_midi}}) or the ABC ({{score_abc}}); voters can read the notation and hear MIB's plain rendering.",
+      "description": "For score-to-music: the score systems render, written in ABC notation (the source), with the MIDI file Music Intelligence derives from it (`mib score midi`), pinned by its SHA-256. Systems get the MIDI ({{score_midi}}) or the ABC ({{score_abc}}); voters can read the notation and hear Music Intelligence's plain rendering.",
       "properties": {
         "abc": {
           "type": "string",

@@ -9,7 +9,7 @@ Every family in the suite follows the same method. It has three parts: **choose 
 
 ## Choosing the evidence
 
-A preference judgement, an objectively correct answer and the time needed to produce an output are **different kinds of evidence**. Each claim MIB makes must use the evidence that fits it.
+A preference judgement, an objectively correct answer and the time needed to produce an output are **different kinds of evidence**. Each claim Music Intelligence makes must use the evidence that fits it.
 
 ### Capability dimensions
 
@@ -28,7 +28,7 @@ A preference judgement, an objectively correct answer and the time needed to pro
 Not every dimension applies to every task. For transcription, note accuracy matters far more than aesthetics. For generative composition, where many outputs are valid, human judgement is essential.
 
 > [!PRINCIPLE] Publish dimensions separately
-> Individual metrics are published as they are. MIB never builds an arbitrary aggregate across families, and never mixes objective compliance with taste.
+> Individual metrics are published as they are. Music Intelligence never builds an arbitrary aggregate across families, and never mixes objective compliance with taste.
 
 ### Choosing an evaluation method
 
@@ -79,7 +79,7 @@ Every published result must be traceable to a **versioned task, system configura
 1. **Split the data.** Publish a development set; keep the test set private and frozen.
 2. **Rotate.** Retire test items on a schedule, then publish them with hashes.
 3. **Version everything.** Old results stay attached to the benchmark version they were measured on; they are never silently rewritten.
-4. **Label provenance.** Distinguish *verified* results (run by MIB), *submitted* results (run by others with MIB tooling) and *developer-reported* claims. Automatic scores and human preference are reported separately, and a best-of-N result picked by an automatic scorer is not compared with single outputs without saying so.
+4. **Label provenance.** Distinguish *verified* results (run by Music Intelligence), *submitted* results (run by others with Music Intelligence tooling) and *developer-reported* claims. Automatic scores and human preference are reported separately, and a best-of-N result picked by an automatic scorer is not compared with single outputs without saying so.
 5. **Preserve failures.** Every failed attempt and retry is kept in the record.
 
 > [!NOTE] Reproducibility of proprietary systems
@@ -87,7 +87,7 @@ Every published result must be traceable to a **versioned task, system configura
 
 ### Pre-registration
 
-Before a study starts, MIB publishes its task definitions, sampling plan, metrics, primary comparisons and exclusion rules. Deviations are logged and published with the results. See [statistical design](/spec/evaluation#statistics) and [integrity & robustness](/spec/integrity).
+Before a study starts, Music Intelligence publishes its task definitions, sampling plan, metrics, primary comparisons and exclusion rules. Deviations are logged and published with the results. See [statistical design](/spec/evaluation#statistics) and [integrity & robustness](/spec/integrity).
 
 ## Statistics
 
@@ -131,7 +131,7 @@ AI judges' votes are **never pooled with people's**. They form a separate AI-jud
 
 Anyone can try battles without an account, just for fun: a welcome explains battles in three steps and there is nothing to agree to. The first battle makes a **guest** account in that browser (named like `@guest-3f9a1c07e2`), kept by a cookie for up to a year. Guests are dealt the same blind battles under the same listening rules, and see their history and the systems they prefer, but **their votes never enter any leaderboard** or public vote count: one browser is not one judge, and nothing stops a script from starting many guests. Every page tells a guest so.
 
-Judges sign in with a passkey, or with a GitHub, Google or Spotify account; MIB keeps only that account's id and name, never an email. A guest who registers keeps the same account, with a username and a passkey (or a linked account) added: its history stays, and its votes count from then on, as anyone's would, once it agrees to the [community rules](/spec/community#community-rules). The votes it made as a guest are **trial votes**: they were not made under the rules, so they still don't count, unless the judge ticks *Also count my votes from trying it out* when agreeing (it starts unticked). Each battle records whether it is a trial. A guest can also remove its account, with every battle it took part in. Guests who never voted are removed after a week.
+Judges sign in with a passkey, or with a GitHub, Google or Spotify account; Music Intelligence keeps only that account's id and name, never an email. A guest who registers keeps the same account, with a username and a passkey (or a linked account) added: its history stays, and its votes count from then on, as anyone's would, once it agrees to the [community rules](/spec/community#community-rules). The votes it made as a guest are **trial votes**: they were not made under the rules, so they still don't count, unless the judge ticks *Also count my votes from trying it out* when agreeing (it starts unticked). Each battle records whether it is a trial. A guest can also remove its account, with every battle it took part in. Guests who never voted are removed after a week.
 
 ### Your own rankings
 

@@ -29,7 +29,7 @@ func (s *Server) versioned(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" {
 			writeJSON(w, http.StatusOK, map[string]any{
-				"name":    "Music Intelligence Benchmark API",
+				"name":    "Music Intelligence API",
 				"version": apiVersion,
 				"base":    "/" + apiVersion + "/",
 				"docs":    "https://musicintelligence.xyz/data",

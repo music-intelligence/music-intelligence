@@ -348,7 +348,7 @@ export interface CatalogEntry {
 		access?: Access[];
 		rights?: Rights;
 		pricing?: Pricing;
-		/** Open weights to download: maker's sets, the ones MIB runs, and the most used community conversions. */
+		/** Open weights to download: maker's sets, the ones Music Intelligence runs, and the most used community conversions. */
 		downloads?: ModelDownload[];
 		/** What its weights' licence allows, use by use. */
 		terms?: ModelTerms;
@@ -357,7 +357,7 @@ export interface CatalogEntry {
 		added?: string;
 		updated?: string;
 	};
-	/** Families where MIB has benchmarked one of its variants. */
+	/** Families where Music Intelligence has benchmarked one of its variants. */
 	benchmarked: string[];
 	/** By family code: its best-rated variant on that family's latest leaderboard. */
 	ratings: Record<string, { rating: number; rank: number | null; system: string }>;
@@ -612,7 +612,7 @@ export interface Battle {
 		genres?: string[];
 		/** Tasks on finished audio (separation): the song both sides were made from, to play beside them. */
 		mix?: { url: string; durationS: number; peaks?: number[] };
-		/** Score-to-music: the score both sides render, as ABC, and MIB's plain rendering of it (the experiment's reference). */
+		/** Score-to-music: the score both sides render, as ABC, and Music Intelligence's plain rendering of it (the experiment's reference). */
 		score?: { abc: string; reference?: { url: string; durationS: number; peaks?: number[] } };
 	};
 	a: { url: string; durationS: number; peaks?: number[] };
@@ -647,7 +647,7 @@ export interface Reveal {
 	achievements?: Achievement[];
 }
 
-/** An idea for what MIB should build next (GET /api/ideas). */
+/** An idea for what Music Intelligence should build next (GET /api/ideas). */
 export type IdeaArea = 'battles' | 'benchmarks' | 'catalog' | 'site' | 'data' | 'community';
 export type IdeaStatus = 'open' | 'planned' | 'building' | 'done' | 'declined';
 export type Idea = {
@@ -656,7 +656,7 @@ export type Idea = {
 	body: string;
 	area: IdeaArea;
 	status: IdeaStatus;
-	/** The MIB team's note on it, if any. */
+	/** The Music Intelligence team's note on it, if any. */
 	note?: string;
 	createdAt: string;
 	updatedAt: string;
@@ -1274,17 +1274,17 @@ export const STATUS_LABEL: Record<CatalogStatus, string> = {
 	discontinued: 'Discontinued'
 };
 
-/** MIB's own evidence by feature: the tasks whose outputs used it, plus what the received audio showed. */
+/** Music Intelligence's own evidence by feature: the tasks whose outputs used it, plus what the received audio showed. */
 export function mibEvidence(p: ModelProfile): Map<string, string[]> {
 	const out = new Map<string, string[]>();
 	const add = (f: string, why: string) => out.set(f, [...new Set([...(out.get(f) ?? []), why])]);
 	for (const v of p.verified) add(v.feature, v.task);
-	if (p.observed.some((o) => o.channels.includes(2))) add('stereo', 'the audio MIB received');
-	if (p.observed.some((o) => o.lossless > 0)) add('lossless', 'the audio MIB received');
+	if (p.observed.some((o) => o.channels.includes(2))) add('stereo', 'the audio Music Intelligence received');
+	if (p.observed.some((o) => o.lossless > 0)) add('lossless', 'the audio Music Intelligence received');
 	return out;
 }
 
-/** A feature as a profile shows it: the declared status (or yes, when MIB saw it used) and where that comes from; null when unknown. */
+/** A feature as a profile shows it: the declared status (or yes, when Music Intelligence saw it used) and where that comes from; null when unknown. */
 export function featureState(
 	features: Record<string, FeatureClaim> | undefined,
 	mib: Map<string, string[]>,
@@ -1333,7 +1333,7 @@ export interface ServiceOffer {
 	capabilities: string[];
 	logo: string | null;
 	meta: OfferMeta;
-	/** MIB's systems that generate this model through this service. */
+	/** Music Intelligence's systems that generate this model through this service. */
 	testedBy: string[];
 }
 export interface Service {
@@ -1392,14 +1392,14 @@ export interface ModelService {
 	/** Free software: no price to record. */
 	free: boolean;
 }
-/** How sure MIB is that a service runs a model, strongest first. */
+/** How sure Music Intelligence is that a service runs a model, strongest first. */
 export type OfferLevel = 'tested' | 'documented' | 'advertised' | 'removed';
 export const offerLevel = (meta: OfferMeta, testedBy: string[] = []): OfferLevel =>
 	meta.status === 'removed' ? 'removed' : testedBy.length ? 'tested' : (meta.status ?? 'documented');
 export const OFFER_LEVEL: Record<OfferLevel, { label: string; tip: string }> = {
-	tested: { label: 'Tested', tip: 'MIB generates this model through this service for its benchmarks' },
+	tested: { label: 'Tested', tip: 'Music Intelligence generates this model through this service for its benchmarks' },
 	documented: { label: 'Documented', tip: 'The service’s docs or model list name this exact model and version' },
-	advertised: { label: 'Advertised', tip: 'The service claims it, but gives no version MIB can match, or how it reaches the model is unclear' },
+	advertised: { label: 'Advertised', tip: 'The service claims it, but gives no version Music Intelligence can match, or how it reaches the model is unclear' },
 	removed: { label: 'Removed', tip: 'No longer offered' }
 };
 export const SERVICE_KIND: Record<ServiceKind, { label: string; tip: string }> = {

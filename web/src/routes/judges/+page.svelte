@@ -32,7 +32,7 @@
 
 <Seo
 	title="Judges"
-	description="The listeners who judge music AI on MIB, ranked by the XP they earn from careful blind listening: this week, this month and all time."
+	description="The listeners who judge music AI on Music Intelligence, ranked by the XP they earn from careful blind listening: this week, this month and all time."
 />
 
 {#snippet who(j: JudgeRow, size: number)}
@@ -188,7 +188,7 @@
 			</li>
 			<li>
 				<a class="d-row-link" href="/chat">Talk in the chat</a>
-				<span>Live with other judges and the editors, linked with the MIB Discord.</span>
+				<span>Live with other judges and the editors, linked with the Music Intelligence Discord.</span>
 			</li>
 			<li>
 				<a class="d-row-link" href={DISCORD_URL} rel="external noopener" target="_blank">Join the Discord ↗</a>

@@ -23,7 +23,7 @@
 	);
 </script>
 
-<svelte:head><title>Admin · Overview · MIB</title></svelte:head>
+<svelte:head><title>Admin · Overview · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
 	<PageHead title="Overview" summary="How the arena is doing: votes, judges, experiments and what needs a look.">

@@ -5,7 +5,7 @@ part: delivery
 order: 40.5
 ---
 
-The [vision](/spec/vision) names the **Catalog** as one of MIB's four pillars: every model, app, plugin and library in music AI, whether released, announced or research only. A catalog entry's page is its **profile**. A profile answers *what is it, what can it do, how do I use it, and how good is it?* in one place, and it says where each answer comes from.
+The [vision](/spec/vision) names the **Catalog** as one of Music Intelligence's four pillars: every model, app, plugin and library in music AI, whether released, announced or research only. A catalog entry's page is its **profile**. A profile answers *what is it, what can it do, how do I use it, and how good is it?* in one place, and it says where each answer comes from.
 
 The registry, described in [Systems & access](/spec/systems-and-access#the-registry), records exactly what was tested. The catalog describes the product. Each entry on a leaderboard is a system in the registry, and each system belongs to one catalog entry as a *variant*.
 
@@ -14,12 +14,12 @@ The registry, described in [Systems & access](/spec/systems-and-access#the-regis
 | Layer | What it holds | Who supplies it |
 | --- | --- | --- |
 | **Knowledge** | Maker, what it does (benchmark families), model family, lifecycle, licence, ways to use it, commercial rights, pricing, links, history, relations to other entries | Maker documentation, through the entry's declaration |
-| **Capabilities** | Features from a shared registry, each with a support status | The maker, verified by MIB where its experiments use the feature |
-| **Specifications** | Declared specs (longest result, sample rate, languages, size, …) and the properties MIB *measured* in the audio it received | The maker and MIB |
-| **Evaluation** | Ratings with 95% intervals per benchmark and per task, head-to-head records, the variants MIB runs | MIB only |
-| **Community** | How many judges use it, have tried it or want to, and how many asked MIB to benchmark it | Registered judges |
+| **Capabilities** | Features from a shared registry, each with a support status | The maker, verified by Music Intelligence where its experiments use the feature |
+| **Specifications** | Declared specs (longest result, sample rate, languages, size, …) and the properties Music Intelligence *measured* in the audio it received | The maker and Music Intelligence |
+| **Evaluation** | Ratings with 95% intervals per benchmark and per task, head-to-head records, the variants Music Intelligence runs | Music Intelligence only |
+| **Community** | How many judges use it, have tried it or want to, and how many asked Music Intelligence to benchmark it | Registered judges |
 
-On the page, a strip under the title answers the most common questions first: how it rated, whether its outputs may be used commercially, how to get it, and one key spec. The main column holds the evaluation and what it can do, how MIB runs it, its weights and its licence. A side column holds the facts, community counts, related entries, history and links.
+On the page, a strip under the title answers the most common questions first: how it rated, whether its outputs may be used commercially, how to get it, and one key spec. The main column holds the evaluation and what it can do, how Music Intelligence runs it, its weights and its licence. A side column holds the facts, community counts, related entries, history and links.
 
 The layers are shown separately and never merged. A community count does not change a rating, and a maker's claim does not count as a result.
 
@@ -39,12 +39,12 @@ Each set lists its precisions (BF16, Q8_0, 4-bit, …). Each precision has its d
 There can be dozens of conversions of a popular model, so the list is kept short. It holds:
 
 - every set the maker publishes;
-- every set an MIB variant runs;
+- every set a Music Intelligence variant runs;
 - at most two other community sets per format, chosen as the most used ones.
 
 A link at the end leads to the rest on Hugging Face.
 
-A precision that an MIB variant runs is marked **✓ MIB** and links to that variant's results. That is the only quality claim in the section. The *How to choose* guide is a general rule of thumb for formats and precisions (8-bit usually matches 16-bit closely; 4-bit is the most likely to lose detail), not a measurement of the model. Sizes and guidance are dated, because conversions change.
+A precision that a Music Intelligence variant runs is marked **✓ We run it** and links to that variant's results. That is the only quality claim in the section. The *How to choose* guide is a general rule of thumb for formats and precisions (8-bit usually matches 16-bit closely; 4-bit is the most likely to lose detail), not a measurement of the model. Sizes and guidance are dated, because conversions change.
 
 ## Licences
 
@@ -97,10 +97,10 @@ Specs have a type: a duration, a number with a unit, a list or text. This lets t
 Every capability claim records where it comes from:
 
 - **Maker:** the maker's documentation, model card, paper or announcement. This is the default, and the claim can link its source.
-- **Verified by MIB:** MIB saw the feature in use. Each [task](/spec/music-generation) declares the features its briefs exercise. For example, *lyrics to song* exercises custom lyrics, a text description and full songs. When a variant produces outputs for that task's experiments, the entry's profile marks those features as verified and names the tasks. Properties of the delivered audio, such as stereo or lossless output, are verified by measurement.
-- **Community:** reported by people, with a note. Community claims are labelled as such and are never upgraded to MIB-verified without MIB evidence.
+- **Verified by Music Intelligence:** Music Intelligence saw the feature in use. Each [task](/spec/music-generation) declares the features its briefs exercise. For example, *lyrics to song* exercises custom lyrics, a text description and full songs. When a variant produces outputs for that task's experiments, the entry's profile marks those features as verified and names the tasks. Properties of the delivered audio, such as stereo or lossless output, are verified by measurement.
+- **Community:** reported by people, with a note. Community claims are labelled as such and are never upgraded to verified without Music Intelligence evidence.
 
-### Measured by MIB
+### Measured by Music Intelligence
 
 For each variant, the profile reports what the imported audio actually was, measured on import before any [loudness matching](/spec/integrity):
 
@@ -123,7 +123,7 @@ A profile **does not play the benchmark's own outputs** while its experiments ar
 
 ## Community signals
 
-A registered judge can mark an entry as *I use it*, *I've tried it* or *I want to try it*, and can **ask MIB to benchmark it**. Profiles show counts only, never names. Benchmark requests are one input to choosing what MIB runs next, alongside the [roadmap](/spec/roadmap) and what access allows. Only registered judges can add to the counts. AI judges and guests cannot.
+A registered judge can mark an entry as *I use it*, *I've tried it* or *I want to try it*, and can **ask Music Intelligence to benchmark it**. Profiles show counts only, never names. Benchmark requests are one input to choosing what Music Intelligence runs next, alongside the [roadmap](/spec/roadmap) and what access allows. Only registered judges can add to the counts. AI judges and guests cannot.
 
 Comments, written reviews and following an entry are **deferred**. They need moderation, notifications and protection against brigading before they can be trusted, and a review that names a system must never feed back into blind voting.
 
@@ -146,7 +146,7 @@ Any two to four entries can be compared side by side. The comparison shows:
 - ratings with intervals on shared benchmarks, marking where intervals overlap and the order is not settled;
 - head-to-head records among the selected entries;
 - the capability matrix, with an *only differences* view;
-- declared and measured specs, including how long each took per song in MIB's runs, as the [Inference](/spec/systems-and-access) page measures it;
+- declared and measured specs, including how long each took per song in Music Intelligence's runs, as the [Inference](/spec/systems-and-access) page measures it;
 - ways to use each entry, licences and lifecycle;
 - community counts.
 

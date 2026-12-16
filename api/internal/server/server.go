@@ -1,4 +1,4 @@
-// Package server implements the MIB HTTP API: catalogue, listening battles,
+// Package server implements the Music Intelligence HTTP API: catalogue, listening battles,
 // passkey accounts and media. Ratings are computed off the request path by the
 // job loop in package ratings, started from New when Config.Jobs is set.
 package server

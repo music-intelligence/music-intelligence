@@ -1,31 +1,31 @@
 ---
 title: Related work & positioning
-description: Existing music and audio benchmarks MIB builds on, and what it adds.
+description: Existing music and audio benchmarks Music Intelligence builds on, and what it adds.
 part: overview
 order: 3
 ---
 
-MIB does not start from zero. Many tasks already have mature datasets, metrics and community challenges. MIB **reuses them where they fit**, keeps their protocols intact when reproducing their results, and labels MIB-specific results separately.
+Music Intelligence does not start from zero. Many tasks already have mature datasets, metrics and community challenges. Music Intelligence **reuses them where they fit**, keeps their protocols intact when reproducing their results, and labels Music Intelligence-specific results separately.
 
 ## What already exists
 
-| Area | Existing work | How MIB relates |
+| Area | Existing work | How Music Intelligence relates |
 | --- | --- | --- |
 | Music information retrieval | [MIREX](https://www.music-ir.org/mirex/wiki/MIREX_HOME): long-running community evaluation campaign | Source of task definitions and metrics for transcription, chords, beats and structure |
-| Music representation | [MARBLE](https://github.com/fengshi-cherish/MARBLE-Benchmark): universal evaluation of music audio representations | Informs understanding tasks; MIB adds generalist and tool-assisted tracks |
+| Music representation | [MARBLE](https://github.com/fengshi-cherish/MARBLE-Benchmark): universal evaluation of music audio representations | Informs understanding tasks; Music Intelligence adds generalist and tool-assisted tracks |
 | Stem separation | [MUSDB18-HQ](https://sigsep.github.io/datasets/musdb.html), [MoisesDB](https://github.com/moises-ai/moises-db), Sound Demixing Challenge | Reference datasets and scoring for [M1](/spec/separation) |
-| Audio-language understanding | [MMAU](https://sakshi113.github.io/mmau_homepage/), [MMAU-Pro](https://sonalkum.github.io/mmau-pro/), [MuChoMusic](https://mulab-mir.github.io/muchomusic/), [MUSE](https://arxiv.org/abs/2510.19055) | Question-answering and perception benchmarks; MIB adds paired symbolic/audio items |
+| Audio-language understanding | [MMAU](https://sakshi113.github.io/mmau_homepage/), [MMAU-Pro](https://sonalkum.github.io/mmau-pro/), [MuChoMusic](https://mulab-mir.github.io/muchomusic/), [MUSE](https://arxiv.org/abs/2510.19055) | Question-answering and perception benchmarks; Music Intelligence adds paired symbolic/audio items |
 | Sound generation | [TTA-Bench](https://nku-hlt.github.io/tta-bench/), [NSynth](https://magenta.withgoogle.com/datasets/nsynth) | Starting points for [C4](/spec/sound) |
 | Song aesthetics | Song-level aesthetic datasets and learned scorers (e.g. SongEval) | Candidates for the [judge benchmark](/spec/integrity#ai-judges), not ground truth |
-| Generation preference | Public text-to-music preference arenas, such as the [Artificial Analysis](https://artificialanalysis.ai/) music arenas (separate vocal and instrumental leaderboards) | Closest neighbour of the flagship arena, and the source of the [C1 starting candidate list](/spec/music-generation#candidate-systems). MIB adds systems the arenas do not include, component and genre-level results, and reproducible runs |
+| Generation preference | Public text-to-music preference arenas, such as the [Artificial Analysis](https://artificialanalysis.ai/) music arenas (separate vocal and instrumental leaderboards) | Closest neighbour of the flagship arena, and the source of the [C1 starting candidate list](/spec/music-generation#candidate-systems). Music Intelligence adds systems the arenas do not include, component and genre-level results, and reproducible runs |
 | Listening tests | [ITU-R BS.1534 (MUSHRA)](https://www.itu.int/rec/R-REC-BS.1534/en) | Formal protocol for fidelity listening tests |
 
 > [!NOTE]
 > Verify each dataset's licence, version and suitability before reuse. This table is a starting map, not a complete literature review.
 
-## What MIB adds
+## What Music Intelligence adds
 
-Most existing work covers **one task** or **one modality**. MIB's contribution is the combination:
+Most existing work covers **one task** or **one modality**. Music Intelligence's contribution is the combination:
 
 1. **One protocol across ten families.** Generation, editing, separation, production, understanding, agents and real-time systems share provenance, failure tracking and statistical rules, while keeping separate scores.
 2. **Component-level music evaluation.** Vocals, accompaniment, native instrumentals and vocal–instrumental integration are rated as distinct capabilities, not folded into "overall preference".

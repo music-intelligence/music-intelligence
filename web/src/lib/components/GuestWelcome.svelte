@@ -10,7 +10,7 @@
 </script>
 
 <section class="welcome" aria-labelledby="welcome-title">
-	<p class="eyebrow">Welcome to MIB</p>
+	<p class="eyebrow">Welcome to Music Intelligence</p>
 	<h1 id="welcome-title">Which song is better? <em>You decide.</em></h1>
 	<p class="lede">Two AIs got the same request and made a song each. Listen blind, pick your favourite, then find out who made what.</p>
 	<HowItWorks trial />

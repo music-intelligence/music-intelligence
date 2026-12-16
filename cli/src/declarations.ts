@@ -216,7 +216,7 @@ class Loader {
 			}
 		}
 
-		// Vendors → models → systems (the variants MIB rates).
+		// Vendors → models → systems (the variants Music Intelligence rates).
 		for (const x of [...b.vendors.values(), ...b.models.values(), ...b.systems.values(), ...b.services.values()])
 			if (x.logo && !existsSync(join(repoRoot(), 'web/static/logos', x.logo))) err(`${x._path}: logo ${x.logo} is not in web/static/logos`);
 		// Screenshots: files beside the site's static assets, at most one featured on the Apps page.
@@ -268,10 +268,10 @@ class Loader {
 			const labels = list.map((s) => s.variant).filter(Boolean);
 			if (new Set(labels).size < labels.length) err(`${b.models.get(model)?._path ?? model}: two variants share a label`);
 		}
-		// A model without variants is fine: the catalog lists what MIB has not benchmarked (yet) too.
+		// A model without variants is fine: the catalog lists what Music Intelligence has not benchmarked (yet) too.
 
 		// Downloads: what people can run themselves. Every set its maker publishes and every
-		// set a system runs belong; community sets are capped (two per format, plus any MIB
+		// set a system runs belong; community sets are capped (two per format, plus any Music Intelligence
 		// runs) so the list stays a guide, with more_downloads pointing to the rest.
 		for (const m of b.models.values()) {
 			const list: Data[] = m.downloads ?? [];
@@ -288,7 +288,7 @@ class Loader {
 			const community = new Map<string, number>();
 			for (const d of list) if (d.by === 'community' && !runs.has(d.id)) community.set(d.format, (community.get(d.format) ?? 0) + 1);
 			for (const [format, n] of community)
-				if (n > 2) err(`${m._path}: ${n} community ${format} downloads that MIB does not run; keep the two most used and link the rest in more_downloads`);
+				if (n > 2) err(`${m._path}: ${n} community ${format} downloads that Music Intelligence does not run; keep the two most used and link the rest in more_downloads`);
 		}
 		for (const s of b.systems.values()) {
 			if (!s.download) continue;

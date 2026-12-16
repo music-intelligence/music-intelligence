@@ -129,7 +129,7 @@
 	];
 </script>
 
-<svelte:head><title>Admin · Takes · MIB</title></svelte:head>
+<svelte:head><title>Admin · Takes · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
 	<PageHead title="Takes" summary="Every imported take of every brief, and how it did in voted battles.">

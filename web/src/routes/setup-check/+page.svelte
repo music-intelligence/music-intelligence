@@ -459,7 +459,7 @@
 			<p class="d-kicker"><a href="/rules">Judging</a><span>Optional</span><span>Run all or one at a time</span></p>
 			<h1 class="sh1">Check your listening setup</h1>
 			<p class="d-desc">
-				Hear how your headphones or speakers play music before you judge. Votes count the same whatever your setup; MIB records which setup each vote was made
+				Hear how your headphones or speakers play music before you judge. Votes count the same whatever your setup; Music Intelligence records which setup each vote was made
 				on, to check that rankings hold on every kind of setup.
 			</p>
 		</div>

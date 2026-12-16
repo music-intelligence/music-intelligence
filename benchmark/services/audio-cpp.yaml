@@ -59,7 +59,7 @@ release:
   date: 2026-12-13
   url: https://github.com/0xShug0/audio.cpp/releases
 note: It also runs ACE-Step 1.5 Base, Magenta RealTime 3, Foundation-1, MiDashengLM-Gen, MiniMax-H3 and Vevo2,
-  which are not catalog models yet. MIB runs YuE2, YuE2 RS-FTW, HeartMuLa and MiniMax Music 3 through it.
+  which are not catalog models yet. Music Intelligence runs YuE2, YuE2 RS-FTW, HeartMuLa and MiniMax Music 3 through it.
 verified: 2026-12-15
 offers:
   - model: m-a-p/yue2

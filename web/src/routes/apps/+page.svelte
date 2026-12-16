@@ -86,7 +86,7 @@
 			{ value: apps.length, label: 'apps' },
 			{ value: apps.filter(local).length, label: 'fully local' },
 			{ value: apps.filter(hybrid).length, label: 'hybrid' },
-			{ value: apps.filter((s) => tested(s) > 0).length, label: 'used by MIB' }
+			{ value: apps.filter((s) => tested(s) > 0).length, label: 'used by Music Intelligence' }
 		]}
 	>
 		{#snippet lede()}Software you install to run the <a href="/models">catalog models</a> yourself, offline or rendering in the maker’s cloud. To use them online instead, see <a href="/providers">Providers</a>.{/snippet}
@@ -162,7 +162,7 @@
 								<span class="plat">{(s.meta.platforms ?? []).map((x) => PLATFORM_LABEL[x] ?? x).join(', ') || '–'}</span>
 								<span class="mods">
 									<span class="stack" title={offers.map((o) => o.modelName).join(', ')}>{#each offers.slice(0, 4) as o (o.model)}<MakerLogo logo={o.logo} name={o.vendorName} size={20} />{/each}</span>
-									<b>{offers.length}</b>{#if tested(s)}<Tip text="MIB generates {tested(s)} of its benchmark entries’ models with {s.name}"><span class="ok">✓ {tested(s)} by MIB</span></Tip>{/if}
+									<b>{offers.length}</b>{#if tested(s)}<Tip text="Music Intelligence generates {tested(s)} of its benchmark entries’ models with {s.name}"><span class="ok">✓ {tested(s)} by Music Intelligence</span></Tip>{/if}
 								</span>
 								<span class="ver">{#if s.meta.release}{s.meta.release.version}{#if s.meta.release.prerelease}<span class="pre">pre-release</span>{/if}{:else}<span class="none">–</span>{/if}</span>
 							</li>

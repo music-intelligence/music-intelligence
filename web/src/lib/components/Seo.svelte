@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	export const SITE_NAME = 'Music Intelligence Benchmark';
+	export const SITE_NAME = 'Music Intelligence';
 	export const GITHUB_URL = 'https://github.com/music-intelligence/music-intelligence-benchmark';
 	/** The community: questions, ideas and news. */
 	export const DISCORD_URL = 'https://discord.gg/XmbGCnyQmA';
@@ -23,13 +23,13 @@
 		full = false,
 		path,
 		image = '/og.png',
-		imageAlt = 'Music Intelligence Benchmark: how good is music AI, really?',
+		imageAlt = 'Music Intelligence: how good is music AI, really?',
 		type = 'website',
 		username,
 		noindex = false,
 		jsonld
 	}: {
-		/** The page's own title; " · MIB" is added unless full. */
+		/** The page's own title; " · Music Intelligence" is added unless full. */
 		title: string;
 		description?: string;
 		/** Use the title as it is. */
@@ -47,7 +47,7 @@
 	} = $props();
 
 	const origin = $derived(page.url.origin);
-	const fullTitle = $derived(full ? title : `${title} · MIB`);
+	const fullTitle = $derived(full ? title : `${title} · Music Intelligence`);
 	const url = $derived(origin + (path ?? page.url.pathname));
 	const imageUrl = $derived(image.startsWith('http') ? image : origin + image);
 	const desc = $derived(description ? snippet(description) : undefined);

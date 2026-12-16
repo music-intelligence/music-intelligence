@@ -27,7 +27,7 @@ func TestGuestFlow(t *testing.T) {
 	}
 	ctx := context.Background()
 	srv, err := New(ctx, Config{
-		DatabaseURL: dbURL, MediaDir: t.TempDir(), RPID: "localhost", RPName: "MIB test",
+		DatabaseURL: dbURL, MediaDir: t.TempDir(), RPID: "localhost", RPName: "Music Intelligence test",
 		Origins: []string{testOrigin}, SessionTTL: time.Hour,
 	}, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {

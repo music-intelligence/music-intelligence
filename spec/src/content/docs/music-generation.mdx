@@ -19,7 +19,7 @@ Song generation is what most people mean by "music AI", and it is the area chang
 
 It is the **flagship** for two reasons. The gap is largest here, and anyone can judge whether a song works, so a listening community forms easily. It also uses the whole stack: briefs, configurations, the listening arena, genre experts and the statistics. Building it first builds most of what the other families need.
 
-Generation has no correct answer, which is what makes it hard to benchmark. MIB therefore never reduces it to a single number: preference, adherence to the brief, structure, diversity and novelty are measured separately. Music written as notation (MIDI, scores) is a separate family, [symbolic composition](/spec/composition).
+Generation has no correct answer, which is what makes it hard to benchmark. Music Intelligence therefore never reduces it to a single number: preference, adherence to the brief, structure, diversity and novelty are measured separately. Music written as notation (MIDI, scores) is a separate family, [symbolic composition](/spec/composition).
 
 ## Task tracks
 
@@ -40,7 +40,7 @@ The track follows from what is **supplied from outside**, not from how a system 
 
 Each brief in the `scores` pool carries a short score written in [ABC notation](https://abcnotation.com/): its melody, harmony, bass line, tempo, key and the General MIDI instrument of every part, plus a one-line description of how it should sound. The ABC is the source. `mib score midi` turns it into a Standard MIDI File with [abcjs](https://www.abcjs.net/) and pins that file in the brief by its SHA-256 and length. A released brief never changes, so every system gets the same bytes. Systems get the MIDI file, the ABC, or both (`{{score_midi}}`, `{{score_abc}}`), and the description as `{{prompt}}`. The first release, `scores@v1`, has five originals for instrumental music: a piano waltz, a string chorale, a jazz blues with repeats and endings, a reel for fiddle and guitar, and a synth piece.
 
-Every score-to-music experiment names a **reference**: MIB's own plain rendering of each score (FluidSynth with the free GeneralUser GS soundfont). The reference is made and imported like any output but is never battled or ranked. Judges can play it as **Score**, switching between it, A and B while they play, and read the notation. The battle asks two questions ([`ab-score`](/spec/evaluation#vote-semantics)): which performance sounds better as music, and, on its own, which plays the score more faithfully. Reasons are wrong notes, timing, instruments, sound and expression. Agent judges get the ABC as part of the request.
+Every score-to-music experiment names a **reference**: Music Intelligence's own plain rendering of each score (FluidSynth with the free GeneralUser GS soundfont). The reference is made and imported like any output but is never battled or ranked. Judges can play it as **Score**, switching between it, A and B while they play, and read the notation. The battle asks two questions ([`ab-score`](/spec/evaluation#vote-semantics)): which performance sounds better as music, and, on its own, which plays the score more faithfully. Reasons are wrong notes, timing, instruments, sound and expression. Agent judges get the ABC as part of the request.
 
 Outputs are instrumental, at most three minutes, and loudness-matched to −16 LUFS before listening like every other track.
 
@@ -81,11 +81,11 @@ The starting list covers every system on the public [Artificial Analysis](https:
 
 *Weights*: **Open** means downloadable weights; **Announced** means a release is announced but weights are not yet available, so the system is not ranked until they are; **Pending** means weight availability is still being confirmed.
 
-Each configuration is a separate entry, for example Suno v6 Max mode, or YuE2 best-of-8 and Q4 quantised. ACE-Step 1.5 also enters [editing](/spec/editing), and Stable Audio Open [sound generation](/spec/sound). Listing a system is not an enrolment: each one is verified (version, interface, terms, output rights) before its first run. Open-weight systems are run by MIB on published hardware and settings (see [openness](/spec/governance)).
+Each configuration is a separate entry, for example Suno v6 Max mode, or YuE2 best-of-8 and Q4 quantised. ACE-Step 1.5 also enters [editing](/spec/editing), and Stable Audio Open [sound generation](/spec/sound). Listing a system is not an enrolment: each one is verified (version, interface, terms, output rights) before its first run. Open-weight systems are run by Music Intelligence on published hardware and settings (see [openness](/spec/governance)).
 
 ## Component evaluation
 
-Musical quality is not one capability. A model can produce excellent accompaniment with weak vocals, or convincing singers over repetitive backing. MIB evaluates four views independently:
+Musical quality is not one capability. A model can produce excellent accompaniment with weak vocals, or convincing singers over repetitive backing. Music Intelligence evaluates four views independently:
 
 | View | What is rated |
 | --- | --- |
@@ -250,7 +250,7 @@ Challenges cover tempo, rhythm, harmony, instrumentation, structure, lyrics, voc
 
 ## Parameter effectiveness
 
-Models expose controls (for example Suno's *Weirdness*, *Variety* and *Style influence*, or YuE2's sampling parameters). MIB sweeps each control and measures its effect on **novelty**, **quality** and **adherence**. This shows whether a feature works predictably, how strongly it acts and what it trades off. Controls with the same name across models are not assumed to be equivalent.
+Models expose controls (for example Suno's *Weirdness*, *Variety* and *Style influence*, or YuE2's sampling parameters). Music Intelligence sweeps each control and measures its effect on **novelty**, **quality** and **adherence**. This shows whether a feature works predictably, how strongly it acts and what it trades off. Controls with the same name across models are not assumed to be equivalent.
 
 <ParamChart param="Weirdness" />
 

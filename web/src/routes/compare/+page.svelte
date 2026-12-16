@@ -3,7 +3,7 @@
 	import { CHECKS, rateText } from '#lib/checks.ts';
 	// Compare up to four catalog entries side by side: their ratings on shared
 	// benchmarks, their blind battles against each other, what each can do (with
-	// where each claim comes from), their specs as declared and as MIB measured
+	// where each claim comes from), their specs as declared and as Music Intelligence measured
 	// them, and how to get them. The choice lives in the address (?m=a,b), so a
 	// comparison can be shared.
 	import { formatLine } from '#lib/audioFormat.ts';
@@ -171,7 +171,7 @@
 			.filter((r) => r.cells.some((x) => x))
 	);
 	const hz = (r: number) => `${+(r / 1000).toFixed(1)} kHz`;
-	/** What MIB measured, across all of a model's variants. */
+	/** What Music Intelligence measured, across all of a model's variants. */
 	const measured = $derived(
 		picked.map((p) => {
 			const o = p.profile.observed;
@@ -229,7 +229,7 @@
 			<h1 class="ch1">{n >= 2 ? names(ids) : 'Compare models'}</h1>
 			<p class="d-desc">
 				Up to {data.max} models: how they rank in blind listening tests, how they did against each other, and what each can do. Claims come from the makers
-				unless MIB saw them in its own experiments.
+				unless Music Intelligence saw them in its own experiments.
 			</p>
 		</div>
 	</header>
@@ -403,9 +403,9 @@
 							<tr>
 								<th scope="row" title={r.definition}>{r.label}</th>
 								{#each r.cells as c, i (ids[i])}
-									<td title={c ? [c.note, c.mib ? `Verified by MIB: ${c.mib.join(', ')}` : ''].filter(Boolean).join(' · ') : 'Unknown'}>
+									<td title={c ? [c.note, c.mib ? `Verified by Music Intelligence: ${c.mib.join(', ')}` : ''].filter(Boolean).join(' · ') : 'Unknown'}>
 										{#if c}
-											<span class="st st-{c.status}">{SUPPORT_LABEL[c.status]}</span>{#if c.evidence === 'mib'}<span class="mib" aria-label="verified by MIB"></span>{/if}
+											<span class="st st-{c.status}">{SUPPORT_LABEL[c.status]}</span>{#if c.evidence === 'mib'}<span class="mib" aria-label="verified by Music Intelligence"></span>{/if}
 										{:else}<span class="muted small">unknown</span>{/if}
 									</td>
 								{/each}
@@ -426,7 +426,7 @@
 							</tr>
 						{/each}
 						{#if measured.some((x) => x) || speedOf.some((x) => x)}
-							<tr class="sub"><th colspan={n + 1} scope="colgroup">Measured by MIB <span class="muted">in the audio it received</span></th></tr>
+							<tr class="sub"><th colspan={n + 1} scope="colgroup">Measured by Music Intelligence <span class="muted">in the audio it received</span></th></tr>
 							<tr>
 								<th scope="row">Format</th>
 								{#each measured as x, i (ids[i])}<td>{x?.format ?? '–'}</td>{/each}
@@ -498,7 +498,7 @@
 			</table>
 		</div>
 		<p class="muted small foot">
-			<span class="st st-yes">Yes</span> <span class="mib" aria-hidden="true"></span> verified in MIB’s experiments ·
+			<span class="st st-yes">Yes</span> <span class="mib" aria-hidden="true"></span> verified in Music Intelligence’s experiments ·
 			unknown means nobody has documented it yet, not that it is missing.
 		</p>
 	{/if}

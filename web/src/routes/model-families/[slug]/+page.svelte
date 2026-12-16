@@ -486,7 +486,7 @@
 				<h2>Capabilities and specs</h2>
 				{#if members.length > 1}<div class="aside"><Switch bind:checked={onlyDiff} label="Only differences" /></div>{/if}
 			</header>
-			<p class="d-note lead">As each maker documents it; <span class="mib-dot" aria-hidden="true"></span> marks what MIB saw in its own experiments. A question mark means unknown.</p>
+			<p class="d-note lead">As each maker documents it; <span class="mib-dot" aria-hidden="true"></span> marks what Music Intelligence saw in its own experiments. A question mark means unknown.</p>
 			<div class="scroll">
 				<table class="matrix caps">
 					<thead>
@@ -500,7 +500,7 @@
 									<th scope="row"><Tip text={r.definition}>{r.label}</Tip></th>
 									{#each r.cells as c, i (ids[i])}
 										<td>
-											{#if c}<span class="mark st-{c.status}" title={SUPPORT_LABEL[c.status]} aria-label={SUPPORT_LABEL[c.status]}></span>{#if c.evidence === 'mib'}<span class="mib-dot" title="Verified by MIB"></span>{/if}{:else}<span class="mark unknown" aria-label="Unknown"></span>{/if}
+											{#if c}<span class="mark st-{c.status}" title={SUPPORT_LABEL[c.status]} aria-label={SUPPORT_LABEL[c.status]}></span>{#if c.evidence === 'mib'}<span class="mib-dot" title="Verified by Music Intelligence"></span>{/if}{:else}<span class="mark unknown" aria-label="Unknown"></span>{/if}
 										</td>
 									{/each}
 								</tr>
@@ -518,11 +518,11 @@
 							{/each}
 							{#if measured.some((x) => x)}
 								<tr>
-									<th scope="row"><Tip text="Measured by MIB in the audio each model delivered for its experiments">Delivered format</Tip></th>
+									<th scope="row"><Tip text="Measured by Music Intelligence in the audio each model delivered for its experiments">Delivered format</Tip></th>
 									{#each measured as x, i (ids[i])}<td>{x?.format ?? '–'}{#if x}<span class="sub">{x.rate}</span>{/if}</td>{/each}
 								</tr>
 								<tr>
-									<th scope="row"><Tip text="Measured by MIB: shortest to longest, and the median">Song length</Tip></th>
+									<th scope="row"><Tip text="Measured by Music Intelligence: shortest to longest, and the median">Song length</Tip></th>
 									{#each measured as x, i (ids[i])}<td>{#if x}<span class="mono">{x.range}</span><span class="sub">median {x.median}</span>{:else}–{/if}</td>{/each}
 								</tr>
 							{/if}

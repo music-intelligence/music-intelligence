@@ -31,7 +31,7 @@ func TestOAuthMCP(t *testing.T) {
 	ctx := context.Background()
 	media := t.TempDir()
 	srv, err := New(ctx, Config{
-		DatabaseURL: dbURL, MediaDir: media, RPID: "localhost", RPName: "MIB test",
+		DatabaseURL: dbURL, MediaDir: media, RPID: "localhost", RPName: "Music Intelligence test",
 		Origins: []string{testOrigin}, SessionTTL: time.Hour,
 	}, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {

@@ -48,7 +48,7 @@ configurations:
       brief's prompt goes in as the style line unchanged; section tags are written
       the way YuE2 learned them ("[verse]" → "[Verse]").
 # Runs on a GPU machine reached over SSH: set MIB_WORKER=ssh://user@host:port
-# (a Vast.ai instance from the "audio.cpp CUDA (MIB)" template: any NVIDIA CUDA
+# (a Vast.ai instance from the "audio.cpp CUDA (Music Intelligence)" template: any NVIDIA CUDA
 # 12.8+ Ubuntu image with NVIDIA's apt repository). On the first take
 # build_yue2cpp.sh installs the CUDA compiler and builds yue-synth at the pinned
 # Ruach Studio commit (~10 min) while hf_fetch.py downloads the model (9.2 GB)

@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../packages/schemas/task.json
 # Score-to-music (spec: music generation, task tracks): render a supplied score
-# as audio. Each brief carries a score in ABC and the MIDI file MIB made from
+# as audio. Each brief carries a score in ABC and the MIDI file Music Intelligence made from
 # it; systems get the MIDI ({{score_midi}}) or the ABC ({{score_abc}}) and a
 # short description of the instruments and style. Judged on the music and,
 # separately, on fidelity to the score.

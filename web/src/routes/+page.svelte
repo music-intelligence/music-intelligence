@@ -15,7 +15,7 @@
 	const areas: Area[] = ['create', 'manipulate', 'understand', 'interact'];
 
 	const votes = $derived(data.experiments.reduce((n, x) => n + x.experiment.votes, 0));
-	/** Every take MIB has imported for listening, across all experiments. */
+	/** Every take Music Intelligence has imported for listening, across all experiments. */
 	const takes = $derived(data.experiments.reduce((n, x) => n + x.experiment.outputs, 0));
 	const ranked = $derived(data.catalog.filter((e) => e.benchmarked.length).length);
 	const fmt = (n: number) => n.toLocaleString('en');
@@ -85,7 +85,7 @@
 
 <Seo
 	full
-	title="Music Intelligence Benchmark: how good is music AI, really?"
+	title="Music Intelligence: how good is music AI, really?"
 	description="An independent, open benchmark of music AI. Judge blind listening battles between AI music generators and see public rankings with honest uncertainty, for open-weight and proprietary systems alike."
 	jsonld={siteLd}
 />
@@ -137,7 +137,7 @@
 	</section>
 
 	<!-- The numbers, as one ruled line. -->
-	<dl class="stats" aria-label="MIB in numbers">
+	<dl class="stats" aria-label="Music Intelligence in numbers">
 		{#each stats as s (s.label)}
 			<div><dd>{fmt(s.value)}</dd><dt>{s.label}</dt></div>
 		{/each}
@@ -212,7 +212,7 @@
 		</ol>
 		<p class="principles">
 			{#each principles as p (p)}<span>{p}</span>{/each}
-			<a href={PUBLIC_SPEC_URL + '/governance'} rel="external">Why MIB is independent</a>
+			<a href={PUBLIC_SPEC_URL + '/governance'} rel="external">Why Music Intelligence is independent</a>
 		</p>
 	</section>
 

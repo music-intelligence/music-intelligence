@@ -3,7 +3,7 @@
   "license": "MIT",
   "private": true,
   "type": "module",
-  "description": "mib: the Music Intelligence Benchmark command line",
+  "description": "mib: Music Intelligence command line",
   "bin": {
     "mib": "src/main.ts"
   },

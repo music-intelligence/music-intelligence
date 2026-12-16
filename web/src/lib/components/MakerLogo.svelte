@@ -1,6 +1,6 @@
 <script lang="ts">
 	// A maker's logo: an app icon (PNG) as it is, a vector mark on a light tile
-	// (most are drawn for light backgrounds), or its initial when MIB has no logo.
+	// (most are drawn for light backgrounds), or its initial when Music Intelligence has no logo.
 	let { logo, name, size = 22 }: { logo?: string | null; name: string; size?: number } = $props();
 	let broken = $state(false);
 	// App icons (PNG) fill the tile; vector marks get a margin.
