@@ -1,35 +1,37 @@
 ---
-title: Vision & growth
-description: What Music Intelligence is for, who it serves, how its community grows and the rules that keep growth from bending the evidence.
+title: Vision & ecosystem
+description: What Music Intelligence is for, how its parts fit together around the benchmark, who it serves, how its community grows and the rules that keep growth from bending the evidence.
 part: overview
 order: 4
 ---
 
-Music Intelligence aims to be the **independent reference for music AI**: the place to find out what exists, how well it works and which systems suit a particular person. It brings together the people who listen to and make music, the researchers who study it, and the teams who build the systems.
+Music Intelligence aims to be an **independent ecosystem for exploring and advancing musical intelligence**: the place to find out what exists, how well it works and which systems suit a particular person, and to push that knowledge forward in the open. It brings together the people who listen to and make music, the researchers who study it, and the teams who build the systems.
 
-Music generation is the entry point. The long-term scope is all [ten benchmark families](/spec/suite).
+The benchmark is the flagship and the core. Music generation is its entry point, and its long-term scope is all [ten benchmark families](/spec/suite). Everything else in the ecosystem either explores what the benchmark measures, brings it more and better evidence, or gives that evidence back to the people who made it.
 
 > [!PRINCIPLE] Growth serves the evidence
-> Every community and product feature is judged by one test: does it bring more, better or more diverse **evidence**, without changing what that evidence says? Features that would reward voting a particular way, let anyone pay for an outcome, or mix personal experiments into benchmark results are not built, however much they might help growth.
+> Every part of the ecosystem, and every community and product feature, is judged by one test: does it bring more, better or more diverse **evidence**, or put that evidence to good use, without changing what it says? Features that would reward voting a particular way, let anyone pay for an outcome, or mix personal experiments into benchmark results are not built, however much they might help growth.
 
-## Four pillars
+## The ecosystem
 
-| Pillar | What it is | Where it lives |
+| Part | What it is | Where it lives |
 | --- | --- | --- |
-| **Catalog** | Every model, app, plugin and library in music and audio AI: released, announced or research only, grouped into model families, with each one's capabilities, specs and openness, and a side-by-side compare | The site's *Models* page and model profiles ([Catalog profiles](/spec/catalog)), the [registry](/spec/systems-and-access#the-registry) |
-| **Benchmarks** | Controlled experiments and blind listening that produce rankings with honest uncertainty, and a record of progress over time | [Evaluation](/spec/evaluation), [leaderboards](/spec/leaderboards) |
-| **Community** | Judges with a musical identity: their genres, their experience and their own taste, built from blind votes | [Community](/spec/community), [genres](/spec/genres) |
+| **Benchmarks** · flagship | Controlled experiments and blind listening that produce rankings with honest uncertainty, and a record of progress over time | [Suite](/spec/suite), [evaluation](/spec/evaluation), [leaderboards](/spec/leaderboards) |
+| **Catalog** | Every model, app, plugin and library in music and audio AI: released, announced or research only, grouped into model families, with each one's capabilities, specs, openness, the providers that offer it and the apps that run it locally, and a side-by-side compare | The app's *Models*, *Providers* and *Apps* pages and their profiles ([Catalog profiles](/spec/catalog)), the [registry](/spec/systems-and-access#the-registry) |
+| **Community** | Judges with a musical identity: their genres, their experience and their own taste, built from blind votes. A chat bridged with Discord, and a public board of ideas for what to build next | [Community](/spec/community), [genres](/spec/genres) |
 | **Lab** | Your own comparisons: your brief, the systems you pick, judged blind. Personal results, kept apart from the benchmark | [Lab & missions](/spec/lab) |
+| **Open data & tools** | Vote data and results under CC BY 4.0, a versioned public API, an MCP server through which AI judges take part, a command line, and all the code under MIT | [Open data](/spec/governance#open-data), [architecture](/spec/architecture) |
+| **Research** | Findings when there is something real to say, perception and understanding studies, human reference performances, and music as a lens on what general-purpose AI can and cannot do | [Music understanding](/spec/understanding), [human references](/spec/human-references), [music as a lens](/spec/introduction#music-as-a-lens-on-general-intelligence) |
 
-The Catalog brings people in, the Benchmarks are why Music Intelligence matters, the Community produces the evidence, and the Lab gives judges something useful in return. Only the Benchmarks publish rankings.
+The Catalog and the Research bring people in, the Benchmarks are why Music Intelligence matters, the Community produces the evidence, the Lab gives judges something useful in return, and Open data & tools let anyone check the work and build on it. Only the Benchmarks publish rankings.
 
 ## Who it is for
 
 | Who | What they get | What Music Intelligence needs from them |
 | --- | --- | --- |
-| **Listeners & musicians** | A map of what exists; which systems suit *their* taste, found blind rather than from marketing; a musical profile that grows with every vote | Honest, attentive votes |
-| **Developers** | Independent results on fixed briefs; specialist and genre-specific feedback; a public record of progress between versions | Access to their systems; reproducible releases for open weights |
-| **Researchers** | Versioned experiments, anonymised preference data with listener cohorts, and a longitudinal record of the field | Methods, critique and replication |
+| **Listeners & musicians** | A map of what exists; which systems suit *their* taste, found blind rather than from marketing; a musical profile that grows with every vote; a place to talk and to shape what is built next | Honest, attentive votes, and their ideas |
+| **Developers** | Independent results on fixed briefs; specialist and genre-specific feedback; a public record of progress between versions; an open API and data to build on | Access to their systems; reproducible releases for open weights |
+| **Researchers** | Versioned experiments, anonymised preference data with listener cohorts, open tools, and a longitudinal record of the field | Methods, critique, replication and new questions |
 
 ## Taste is plural, so results are personal too
 

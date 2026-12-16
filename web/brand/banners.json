@@ -1,0 +1,5 @@
+[
+	{ "id": "x", "title": "X header", "width": 1500, "height": 500 },
+	{ "id": "discord-profile", "title": "Discord profile", "width": 1360, "height": 480 },
+	{ "id": "discord-server", "title": "Discord server", "width": 1920, "height": 1080 }
+]

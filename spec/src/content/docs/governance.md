@@ -5,7 +5,7 @@ part: delivery
 order: 43
 ---
 
-**Music Intelligence** is a working title for independent research infrastructure. It is not a music generation service. Name and domain availability have not yet been verified.
+**Music Intelligence** is an independent ecosystem for exploring and advancing musical intelligence, run as open research infrastructure at [musicintelligence.xyz](https://musicintelligence.xyz). It is not a music generation service.
 
 ## Open weights
 
@@ -97,4 +97,4 @@ The community meets on [Discord](https://discord.gg/XmbGCnyQmA): ask questions, 
 ## Core proposition
 
 > [!NOTE] Summary
-> An independent, community-powered benchmark suite for musical AI. It compares open-weight and proprietary systems through task-specific evaluation, calibrated automated metrics and human listening, and measures how effectively AI helps people create, understand and shape music.
+> An independent, community-powered ecosystem for exploring and advancing musical intelligence. Its flagship benchmark compares open-weight and proprietary systems through task-specific evaluation, calibrated automated metrics and human listening, and measures how effectively AI helps people create, understand and shape music. Around it, an open catalog, community, data and research make that evidence useful and keep it honest.

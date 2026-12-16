@@ -3,6 +3,7 @@
 	import SectionBar from '#lib/components/SectionBar.svelte';
 	import DownloadIcon from '~icons/iconoir/download';
 	import CopyIcon from '~icons/iconoir/copy';
+	import banners from '../../../brand/banners.json';
 	import palette from '../../../brand/palette.json';
 
 	const themes = ['light', 'dark'] as const;
@@ -12,6 +13,7 @@
 	];
 	const sections: [string, string][] = [
 		...logos.map(({ id, title }): [string, string] => [id, title]),
+		['banners', 'Social banners'],
 		['colors', 'Colors'],
 		['typography', 'Typography'],
 		['name', 'Name & description']
@@ -37,7 +39,7 @@
 	}
 </script>
 
-<Seo title="Brand" description="Download Music Intelligence logos for light and dark backgrounds, copy brand colors and find our typefaces and short description." />
+<Seo title="Brand" description="Download Music Intelligence logos and social banners for X and Discord, copy brand colors and find our typefaces and short description." />
 
 {#snippet copyButton(value: string, label: string)}
 	<button type="button" class="btn btn-ghost btn-sm" aria-label="Copy {label}" title="Copy {label}" onclick={() => copy(value)}>
@@ -102,9 +104,38 @@
 		</section>
 	{/each}
 
-	<section class="d-sec" id="colors">
+	<section class="d-sec" id="banners">
 		<header class="d-head">
 			<p class="n">03</p>
+			<h2>Social banners</h2>
+			<p class="aside">PNG</p>
+		</header>
+		<p class="d-note lead">Profile banners leave room for your avatar. The server banner leaves the title to Discord.</p>
+		{#each banners as banner}
+			<div class="banner">
+				<h3>{banner.title} <span class="mono">{banner.width} × {banner.height} px</span></h3>
+				<div class="themes">
+					{#each themes as theme}
+						{@const src = `/branding/music-intelligence-${banner.id}-${theme}.png`}
+						<figure>
+							<img src={src} width={banner.width} height={banner.height} loading="lazy"
+								alt="{banner.title} banner with a blue waveform on a {theme} background" />
+							<figcaption>
+								{theme === 'light' ? 'Light' : 'Dark'}
+								<a class="d-link" href={src} download aria-label="Download {theme} {banner.title} PNG">
+									<DownloadIcon aria-hidden="true" />PNG
+								</a>
+							</figcaption>
+						</figure>
+					{/each}
+				</div>
+			</div>
+		{/each}
+	</section>
+
+	<section class="d-sec" id="colors">
+		<header class="d-head">
+			<p class="n">04</p>
 			<h2>Colors</h2>
 		</header>
 		<div class="themes">
@@ -127,7 +158,7 @@
 
 	<section class="d-sec" id="typography">
 		<header class="d-head">
-			<p class="n">04</p>
+			<p class="n">05</p>
 			<h2>Typography</h2>
 		</header>
 		<div class="themes">
@@ -144,7 +175,7 @@
 
 	<section class="d-sec" id="name">
 		<header class="d-head">
-			<p class="n">05</p>
+			<p class="n">06</p>
 			<h2>Name &amp; description</h2>
 		</header>
 		<div class="copy">
@@ -192,6 +223,15 @@
 	h3 {
 		margin-bottom: 14px;
 	}
+	.banner + .banner {
+		margin-top: 24px;
+	}
+	.banner h3 span {
+		margin-left: 8px;
+		color: var(--muted);
+		font-weight: 400;
+		white-space: nowrap;
+	}
 	figure, dl, dd, .copy h3, .copy p {
 		margin: 0;
 	}
@@ -216,12 +256,12 @@
 		display: block;
 		margin-top: 10px;
 	}
-	.formats, .formats a, dt, dd {
+	.formats, figcaption a, dt, dd {
 		display: flex;
 		align-items: center;
 		gap: 14px;
 	}
-	.formats a {
+	figcaption a {
 		gap: 5px;
 		min-height: 36px;
 		font-size: 0.88rem;

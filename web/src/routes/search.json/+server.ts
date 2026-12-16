@@ -26,6 +26,8 @@ export async function GET({ fetch }) {
 	page('Makers', '/vendors', 'Companies and labs behind the models', 'vendors companies');
 	page('Ideas', '/ideas', 'Ideas for what Music Intelligence should build next: share one, upvote others', 'feature request requests suggest suggestion vote roadmap feedback wishlist');
 	page('Rules', '/rules', 'How voting works and what counts', 'guidelines');
+	page('Chat', '/chat', 'Talk with other judges, bridged with the Discord', 'chat talk messages channel public discord community conversation');
+	page('Brand', '/brand', 'The logo, its colours and the files to download', 'brand logo logos mark press kit media assets colours colors download banner');
 	page('Changelog', '/changelog', "What's new on the site, version by version", 'whats new updates release notes version');
 	page('Settings', '/settings', 'Your account and preferences', 'account profile');
 	page('Home', '/', 'Leaderboards, latest results and how Music Intelligence works', 'start front main');
@@ -36,6 +38,7 @@ export async function GET({ fetch }) {
 	page('Sign in', '/signin', 'With a passkey or a linked account', 'log in login');
 	page('Join', '/signup', 'Create an account so your votes count', 'sign up register account');
 	// Personal and admin pages are added in the browser, from the signed-in account.
+	items.push({ kind: 'page', title: 'Specification', href: PUBLIC_SPEC_URL.replace(/\/spec\/?$/, '') || PUBLIC_SPEC_URL, sub: 'The open specification: methods, benchmarks and rules', terms: 'specification spec methodology method docs documentation', external: true });
 	items.push({ kind: 'page', title: 'Source code', href: 'https://github.com/music-intelligence/music-intelligence-benchmark', sub: 'On GitHub, MIT licence', terms: 'github code repository open source', external: true });
 	items.push({ kind: 'page', title: 'Discord', href: DISCORD_URL, sub: 'Talk to the editors and other judges', terms: 'chat community help', external: true });
 

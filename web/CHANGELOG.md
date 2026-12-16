@@ -6,6 +6,18 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.147 · 16 December 2026
+
+**Sharing a leaderboard**
+- The share image is redrawn in the site's design: the Legato mark, bold sans titles, mono labels, hairlines, the benchmark's code in its area colour and a soft wash of that colour. Rows are more compact, so it shows up to 10 systems in the wide shape and up to 16 in the square one, with column heads, ratings drawn as on the page (the leader's dot filled in blue) and "+ N more rated" when not all fit.
+- The share dialog is wider: the preview on the left; on the right the shape and colours, Download and Copy image, the post text with Copy text and Copy link, and the networks to open a post on.
+
+**Brand**
+- [/brand](https://musicintelligence.xyz/brand) adds social banners for X and Discord (profile and server), light and dark, as PNG.
+
+**Search**
+- Search now finds every public page, including Brand, Chat and the Specification.
+
 ## v0.145 · 16 December 2026
 
 **Brand**

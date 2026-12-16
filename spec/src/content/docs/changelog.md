@@ -7,6 +7,13 @@ order: 51
 
 MIB has one version number for the specification and the site: every published change, to either, raises it by one step (v0.10 → v0.11 → v0.12). This page lists the changes to the **specification**; the site, its benchmarks and data have [their own changelog](https://musicintelligence.xyz/changelog), so some numbers are skipped here. The full history of every edit is in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.147 · 16 December 2026
+
+**Specification**
+- Music Intelligence is now described as **an independent ecosystem for exploring and advancing musical intelligence**, with the benchmark as its flagship and core. The [home page](/) and [Introduction](/spec/introduction) present six parts: Benchmarks, Catalog, Community, Lab, Open data & tools, and Research, and say how each one serves the benchmark's evidence. Only the benchmark publishes rankings.
+- [Vision & ecosystem](/spec/vision) (until now *Vision & growth*): the four pillars become six parts, adding Open data & tools (data, the public API, the MCP server for AI judges, the code) and Research; who it is for includes what each gets from the wider ecosystem.
+- [Suite](/spec/suite), [Roadmap](/spec/roadmap), [Community](/spec/community) (now with the chat and the board of ideas) and [Openness](/spec/governance) are framed the same way. The front page's status says which benchmarks are already open for voting; Openness no longer calls the name a working title.
+
 ## v0.146 · 16 December 2026
 
 **Specification site**

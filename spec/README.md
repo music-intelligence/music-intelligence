@@ -1,6 +1,6 @@
 # Music Intelligence — specification site
 
-The research specification for Music Intelligence, built with [Astro](https://astro.build) as a static site.
+The specification of Music Intelligence, an independent ecosystem for exploring and advancing musical intelligence, built with [Astro](https://astro.build) as a static site.
 
 ## Run it
 

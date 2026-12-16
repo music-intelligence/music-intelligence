@@ -1,6 +1,6 @@
 ---
 title: Related work & positioning
-description: Existing music and audio benchmarks Music Intelligence builds on, and what it adds.
+description: Existing music and audio benchmarks, catalogs and research Music Intelligence builds on, and what it adds.
 part: overview
 order: 3
 ---

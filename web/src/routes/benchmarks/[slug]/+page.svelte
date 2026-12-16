@@ -126,7 +126,7 @@
 						{#if board && f.status === 'active' && ratedOverall >= 2}
 							<ShareBoard
 								slug={f.slug}
-								input={{ code: f.code, title: f.title, url: page.url.origin + page.url.pathname, votesRated: board.votesRated, computedAt: board.computedAt, rows: board.rows, systems }}
+								input={{ code: f.code, title: f.title, area: f.area, url: page.url.origin + page.url.pathname, votesRated: board.votesRated, computedAt: board.computedAt, rows: board.rows, systems }}
 							/>
 						{/if}
 					</div>

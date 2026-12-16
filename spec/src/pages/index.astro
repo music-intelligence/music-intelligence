@@ -21,6 +21,7 @@ const area: Record<string, string> = {
 };
 
 const toc = [
+  { depth: 2, slug: 'the-ecosystem', text: 'The ecosystem' },
   { depth: 2, slug: 'where-to-start', text: 'Where to start' },
   { depth: 2, slug: 'benchmark-families', text: 'Benchmark families' },
   { depth: 2, slug: 'status', text: 'Status' },
@@ -32,24 +33,47 @@ const toc = [
     <p class="kicker"><span>Open specification</span><span>{VERSION} draft</span></p>
     <h1>Music Intelligence Specification</h1>
     <p class="lede">
-      A specification for an independent benchmark of music AI. It covers generation, composition, editing,
-      separation, production, understanding, agents and real-time systems, and is evaluated with
-      reference data, blind listening tests and validated metrics.
+      An independent ecosystem for exploring and advancing musical intelligence. Its flagship is an open
+      benchmark of music AI, built on blind listening; around it grow a catalog of what exists, a community
+      of listeners and makers, open data and tools, and research.
     </p>
   </header>
 
   <div class="prose numbered">
     <p>
-      The benchmark compares proprietary and open-weight systems on the same tasks under declared
-      conditions. Each task has its own leaderboard. There is no overall "best music AI" score,
-      because composing a song, separating stems and transcribing a melody are different skills.
+      Music Intelligence asks what music AI can do, how well, and for whom, and answers in the open. The
+      benchmark compares proprietary and open-weight systems on the same tasks under declared conditions,
+      with a leaderboard per task and no overall "best music AI" score, because composing a song,
+      separating stems and transcribing a melody are different skills. Everything else in the ecosystem
+      explores what the benchmark measures, brings it better evidence, or gives that evidence back.
     </p>
+
+    <h2 id="the-ecosystem">The ecosystem</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Part</th><th>What it is</th><th>Read more</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Benchmarks</strong> · flagship</td><td>Controlled experiments and blind listening across ten families, with rankings that show their uncertainty</td><td><a href={link('suite')}>Suite overview</a>, <a href={link('evaluation')}>Evaluation</a></td></tr>
+          <tr><td><strong>Catalog</strong></td><td>Every model, family, provider and app in music and audio AI: what it can do, how to use or run it, how open it is</td><td><a href={link('catalog')}>Catalog profiles</a>, <a href={link('systems-and-access')}>Systems & access</a></td></tr>
+          <tr><td><strong>Community</strong></td><td>Judges with a musical identity, a chat bridged with Discord, and a board of ideas for what to build next</td><td><a href={link('community')}>Community & progression</a></td></tr>
+          <tr><td><strong>Lab</strong></td><td>Your own blind comparisons, on your own briefs, kept apart from the benchmark</td><td><a href={link('lab')}>Lab & missions</a></td></tr>
+          <tr><td><strong>Open data & tools</strong></td><td>Vote data and results under CC BY 4.0, a public API, an MCP server for AI judges, and the code under MIT</td><td><a href={link('governance')}>Openness & independence</a></td></tr>
+          <tr><td><strong>Research</strong></td><td>Findings, perception studies, and music as a lens on what general-purpose AI can and cannot do</td><td><a href={link('understanding')}>Music understanding</a>, <a href={link('vision')}>Vision & ecosystem</a></td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2 id="where-to-start">Where to start</h2>
     <ul>
       <li>
-        <a href={link('introduction')}>Introduction</a>: what the benchmark measures and the rules
-        it follows.
+        <a href={link('introduction')}>Introduction</a>: what Music Intelligence is, and the rules
+        every part of it follows.
+      </li>
+      <li>
+        <a href={link('vision')}>Vision & ecosystem</a>: how the parts fit together, who they serve
+        and how the community grows.
       </li>
       <li>
         <a href={link('suite')}>Suite overview</a>: how the ten families are organised and what
@@ -104,9 +128,12 @@ const toc = [
 
     <h2 id="status">Status</h2>
     <p>
-      This is a draft ({VERSION}, {VERSION_DATE}). Nothing has been measured yet. Model names, example
-      scores and interface sketches in these pages are illustrative. Feedback on the methodology is
-      welcome before the first pilot runs.
+      This is a draft ({VERSION}, {VERSION_DATE}) that changes in public. The ecosystem is being built in
+      parts: the first benchmarks (music generation, sound generation and stem separation) are open for
+      blind voting in <a href="https://musicintelligence.xyz">the app</a>, next to the catalog, the
+      community and open data. Example numbers, model names and interface sketches in these pages are
+      illustrative; measured results live only in the app. Feedback on any part is welcome on
+      <a href="https://discord.gg/XmbGCnyQmA">Discord</a> or as an idea in the app.
     </p>
   </div>
 </Docs>

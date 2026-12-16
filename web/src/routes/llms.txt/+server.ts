@@ -48,7 +48,7 @@ export async function GET({ fetch, url }) {
 		'## Specification',
 		'',
 		`- [Specification](${SPEC_ROOT}/spec/introduction/): the full method, versioned`,
-		`- [Vision & growth](${SPEC_ROOT}/spec/vision/): what Music Intelligence is for and how it stays independent`,
+		`- [Vision & ecosystem](${SPEC_ROOT}/spec/vision/): what Music Intelligence is for, how its parts fit together and how it stays independent`,
 		`- [Evaluation](${SPEC_ROOT}/spec/evaluation/): experiments, statistics and publication gates`,
 		`- [Arena](${SPEC_ROOT}/spec/arena/): how blind battles are dealt and judged`,
 		`- [Leaderboards](${SPEC_ROOT}/spec/leaderboards/): how rankings are computed and published`,

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Renders the brand images into web/static: the link-preview image, the app icons and the logo kit.
+# Render the link preview, app icons, logo kit and social banners into web/static.
 set -euo pipefail
 cd "$(dirname "$0")"
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
@@ -8,4 +8,5 @@ CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 for s in 180 192 512; do rsvg-convert -w $s -h $s icon.svg -o "../static/icon-$s.png"; done
 mv ../static/icon-180.png ../static/apple-touch-icon.png
 uv run --script logos.py
+python3 banners.py
 echo "rendered og.png, apple-touch-icon.png, icon-192.png, icon-512.png and branding/"
