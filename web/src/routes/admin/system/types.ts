@@ -28,10 +28,23 @@ export interface ApiSystem {
 	};
 	jobs: { byStatus: Record<string, number>; oldestQueued: string | null; failedDay: number; lastError: string | null };
 	requests: { total: number; '4xx': number; '5xx': number };
+	endpoints: Endpoint[];
 	chat: { sockets: number; people: number; guests: number; readers: number; discord: boolean };
 	series: Sample[];
 }
 export interface WebProcess {
 	pid: number; node: string; os: string; uptime: number; cpu: number; cpuUser: number; cpuSystem: number;
 	rss: number; heapTotal: number; heapUsed: number; external: number; arrayBuffers: number;
+}
+export interface Endpoint {
+	pattern: string;
+	count: number;
+	'4xx': number;
+	'5xx': number;
+	avgMs: number;
+	p50: number;
+	p95: number;
+	maxMs: number;
+	totalMs: number;
+	last: string;
 }

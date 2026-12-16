@@ -243,7 +243,7 @@ func (s *Server) Handler() http.Handler {
 
 	s.routes = mux
 
-	return s.versioned(s.logRequests(s.securityHeaders(s.checkOrigin(mux))))
+	return s.versioned(s.logRequests(s.securityHeaders(s.checkOrigin(tapPattern(mux)))))
 }
 
 // securityHeaders: the API only ever answers with JSON or media, never a page,
@@ -298,9 +298,13 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		sw := &statusWriter{ResponseWriter: w, status: 200}
+		pattern := new(string)
+		r = r.WithContext(context.WithValue(r.Context(), patternKey{}, pattern))
 		next.ServeHTTP(sw, r)
 		if !strings.HasPrefix(r.URL.Path, "/api/chat/socket") { // a socket's lifetime is not a response time
-			s.mon.record(sw.status, time.Since(start))
+			d := time.Since(start)
+			s.mon.record(sw.status, d)
+			s.mon.endpoint(*pattern, sw.status, d)
 		}
 		if !strings.HasPrefix(r.URL.Path, "/api/media/") || sw.status >= 400 {
 			path := r.URL.Path

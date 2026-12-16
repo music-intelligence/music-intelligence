@@ -6,6 +6,14 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.150 · 16 December 2026
+
+**Benchmarks**
+- On a benchmark page, Progress over time now comes before Rating history.
+
+**Admin**
+- The System page shows response times by API endpoint: for each route, its calls, average, p50, p95 and longest time, 4xx and 5xx answers, and the time spent on it in all, costliest first, with a filter. Versioned calls (`/api/1/…`) count with their route.
+
 ## v0.149 · 16 December 2026
 
 **Rating history**

@@ -35,8 +35,8 @@ type publicUser struct {
 	AvatarURL *string   `json:"avatarUrl"`
 	CreatedAt time.Time `json:"createdAt"`
 	// Team: on the Music Intelligence team (an editor), shown on the profile as in the chat.
-	Team bool `json:"team,omitempty"`
-	Votes     int       `json:"votes"`
+	Team  bool `json:"team,omitempty"`
+	Votes int  `json:"votes"`
 	// Seconds spent listening in battles they voted on (both songs, as the player measured).
 	ListenedS float64 `json:"listenedS"`
 	Kind      string  `json:"kind"` // person, service (an AI judge) or guest (votes never rated)

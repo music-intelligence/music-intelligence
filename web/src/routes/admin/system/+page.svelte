@@ -59,6 +59,19 @@
 	const oldestMin = $derived(sys.jobs.oldestQueued ? (Date.now() - Date.parse(sys.jobs.oldestQueued)) / 60000 : 0);
 	const load = $derived(sys.host.load);
 
+	// Response times per endpoint: the costliest (most total time) first; a filter narrows them.
+	let epQuery = $state('');
+	let epAll = $state(false);
+	const endpoints = $derived(
+		(sys.endpoints ?? []).filter((e) => !epQuery || e.pattern.toLowerCase().includes(epQuery.trim().toLowerCase()))
+	);
+	const epShown = $derived(epAll || epQuery ? endpoints : endpoints.slice(0, 15));
+	const slowMs = 500;
+	const splitPattern = (pt: string) => {
+		const m = pt.match(/^([A-Z]+) (.*)$/);
+		return m ? { method: m[1], path: m[2] } : { method: '', path: pt === '(no route)' ? 'No route (unknown paths)' : pt };
+	};
+
 	/** A short verdict per area: what needs a look. */
 	const issues = $derived(
 		[
@@ -103,6 +116,46 @@
 		<Trend label="Goroutines" points={pick('goroutines')} format={(v) => num(Math.round(v))} />
 		<Trend label="Database connections in use" points={pick('dbInUse')} format={(v) => num(Math.round(v))} max={sys.db.pool.max} />
 	</div>
+
+	<section class="sec eps">
+		<div class="eps-head">
+			<h2>Response times by endpoint</h2>
+			<input class="eps-q" type="search" placeholder="Filter endpoints" bind:value={epQuery} aria-label="Filter endpoints" />
+		</div>
+		{#if endpoints.length}
+			<div class="eps-wrap">
+				<table class="tbl ep">
+					<thead>
+						<tr>
+							<th>Endpoint</th><th class="r">Calls</th><th class="r">Avg</th><th class="r">p50</th><th class="r">p95</th><th class="r">Max</th><th class="r">4xx</th><th class="r">5xx</th><th class="r">Time in all</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each epShown as e (e.pattern)}
+							{@const pt = splitPattern(e.pattern)}
+							<tr>
+								<td class="mono pat"><span class="m m-{pt.method.toLowerCase()}">{pt.method}</span>{pt.path}</td>
+								<td class="r mono">{num(e.count)}</td>
+								<td class="r mono">{ms(e.avgMs)}</td>
+								<td class="r mono">{ms(e.p50)}</td>
+								<td class="r mono" class:bad={e.p95 >= slowMs}>{ms(e.p95)}</td>
+								<td class="r mono muted">{ms(e.maxMs)}</td>
+								<td class="r mono" class:muted={!e['4xx']}>{num(e['4xx'])}</td>
+								<td class="r mono" class:bad={e['5xx'] > 0} class:muted={!e['5xx']}>{num(e['5xx'])}</td>
+								<td class="r mono"><span class="meter sm" style:--v={e.totalMs / endpoints[0].totalMs}><i></i></span>{e.totalMs >= 60_000 ? `${(e.totalMs / 60_000).toFixed(1)} min` : e.totalMs >= 1000 ? `${(e.totalMs / 1000).toFixed(1)} s` : ms(e.totalMs)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+			<p class="eps-foot muted">
+				Since the API started {dur(apiUp)} ago · p50 and p95 over each endpoint's last 500 calls · p95 of {slowMs} ms or more in red.
+				{#if !epQuery && endpoints.length > 15}<button class="linkish" onclick={() => (epAll = !epAll)}>{epAll ? 'Show the top 15' : `Show all ${endpoints.length}`}</button>{/if}
+			</p>
+		{:else}
+			<p class="muted">{epQuery ? 'No endpoint matches.' : 'No requests yet since the API started.'}</p>
+		{/if}
+	</section>
 
 	<div class="cols">
 		<section class="sec">
@@ -350,6 +403,73 @@
 	}
 	.tbl th.r {
 		text-align: right;
+	}
+.eps-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 4px;
+	}
+	.eps-head h2 {
+		margin: 0;
+	}
+	.eps-q {
+		width: 220px;
+		padding: 6px 10px;
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		background: var(--bg);
+		color: var(--ink);
+		font: 0.84rem var(--font-sans);
+	}
+	.eps-wrap {
+		overflow-x: auto;
+	}
+	.tbl.ep {
+		min-width: 860px;
+		margin-top: 6px;
+	}
+	.tbl.ep th:not(:first-child),
+	.tbl.ep td:not(:first-child) {
+		padding-left: 14px;
+	}
+	.pat {
+		font-size: 0.78rem;
+		white-space: nowrap;
+	}
+	.m {
+		display: inline-block;
+		width: 52px;
+		font-size: 0.66rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		color: var(--muted);
+	}
+	.m-post,
+	.m-put,
+	.m-patch {
+		color: var(--signal);
+	}
+	.m-delete {
+		color: var(--bad);
+	}
+	.meter.sm {
+		width: 44px;
+		height: 4px;
+	}
+	.eps-foot {
+		margin: 8px 0 0;
+		font-size: 0.78rem;
+	}
+	.linkish {
+		margin-left: 8px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--signal);
+		font: inherit;
+		cursor: pointer;
 	}
 	@media (max-width: 560px) {
 		.cols {

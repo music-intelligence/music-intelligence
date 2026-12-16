@@ -45,6 +45,10 @@ type sample struct {
 type monitor struct {
 	requests, status4xx, status5xx atomic.Int64
 
+	// endpoints: per route pattern ("GET /api/families/{slug}"), since start.
+	epMu      sync.Mutex
+	endpoints map[string]*endpointStat
+
 	mu      sync.Mutex
 	window  []float64 // request durations (ms) since the last sample
 	samples []sample
@@ -54,7 +58,103 @@ type monitor struct {
 	last5xx int64
 }
 
-func newMonitor() *monitor { return &monitor{lastAt: time.Now(), lastCPU: cpuTime()} }
+func newMonitor() *monitor {
+	return &monitor{lastAt: time.Now(), lastCPU: cpuTime(), endpoints: map[string]*endpointStat{}}
+}
+
+// endpointRecent: how many of an endpoint's latest durations are kept for its percentiles.
+const endpointRecent = 500
+
+type endpointStat struct {
+	count, c4xx, c5xx int64
+	totalMs, maxMs    float64
+	last              time.Time
+	recent            []float64 // a ring of the latest durations
+	next              int
+}
+
+// patternKey: where the router leaves the matched route, for logRequests to read
+// (middleware between them may hand the router a copy of the request).
+type patternKey struct{}
+
+// tapPattern copies the route the router matched into the request's context slot.
+func tapPattern(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		next.ServeHTTP(w, r)
+		if p, ok := r.Context().Value(patternKey{}).(*string); ok {
+			*p = r.Pattern
+		}
+	})
+}
+
+// endpoint counts one request against its route.
+func (m *monitor) endpoint(pattern string, status int, d time.Duration) {
+	if pattern == "" {
+		pattern = "(no route)"
+	}
+	ms := float64(d.Microseconds()) / 1000
+	m.epMu.Lock()
+	defer m.epMu.Unlock()
+	e := m.endpoints[pattern]
+	if e == nil {
+		if len(m.endpoints) >= 400 { // patterns are finite; this only guards against surprises
+			return
+		}
+		e = &endpointStat{}
+		m.endpoints[pattern] = e
+	}
+	e.count++
+	switch {
+	case status >= 500:
+		e.c5xx++
+	case status >= 400:
+		e.c4xx++
+	}
+	e.totalMs += ms
+	e.maxMs = max(e.maxMs, ms)
+	e.last = time.Now()
+	if len(e.recent) < endpointRecent {
+		e.recent = append(e.recent, ms)
+	} else {
+		e.recent[e.next] = ms
+		e.next = (e.next + 1) % endpointRecent
+	}
+}
+
+type endpointRow struct {
+	Pattern string    `json:"pattern"`
+	Count   int64     `json:"count"`
+	C4xx    int64     `json:"4xx"`
+	C5xx    int64     `json:"5xx"`
+	AvgMs   float64   `json:"avgMs"`
+	P50     float64   `json:"p50"`
+	P95     float64   `json:"p95"`
+	MaxMs   float64   `json:"maxMs"`
+	TotalMs float64   `json:"totalMs"`
+	Last    time.Time `json:"last"`
+}
+
+func (m *monitor) endpointRows() []endpointRow {
+	m.epMu.Lock()
+	defer m.epMu.Unlock()
+	out := make([]endpointRow, 0, len(m.endpoints))
+	for p, e := range m.endpoints {
+		out = append(out, endpointRow{Pattern: p, Count: e.count, C4xx: e.c4xx, C5xx: e.c5xx, AvgMs: e.totalMs / float64(e.count),
+			P50: percentile(e.recent, 0.5), P95: percentile(e.recent, 0.95), MaxMs: e.maxMs, TotalMs: e.totalMs, Last: e.last})
+	}
+	slices.SortFunc(out, func(a, b endpointRow) int { return cmpFloat(b.TotalMs, a.TotalMs) })
+	return out
+}
+
+func cmpFloat(a, b float64) int {
+	switch {
+	case a < b:
+		return -1
+	case a > b:
+		return 1
+	}
+	return 0
+}
 
 // record counts one request (from logRequests).
 func (m *monitor) record(status int, d time.Duration) {
@@ -339,9 +439,10 @@ func (s *Server) adminSystem(w http.ResponseWriter, r *http.Request) {
 		"requests": map[string]any{
 			"total": s.mon.requests.Load(), "4xx": s.mon.status4xx.Load(), "5xx": s.mon.status5xx.Load(),
 		},
-		"chat":   map[string]any{"sockets": now.Sockets, "people": people, "guests": guests, "readers": p.Readers, "discord": s.discord != nil},
-		"series": series,
-		"every":  sampleEvery.Seconds(),
+		"endpoints": s.mon.endpointRows(),
+		"chat":      map[string]any{"sockets": now.Sockets, "people": people, "guests": guests, "readers": p.Readers, "discord": s.discord != nil},
+		"series":    series,
+		"every":     sampleEvery.Seconds(),
 	})
 }
 

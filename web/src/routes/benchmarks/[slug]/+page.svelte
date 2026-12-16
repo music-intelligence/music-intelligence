@@ -85,9 +85,9 @@
 		(
 			[
 				['ranking', f.status === 'active' ? 'Ranking' : 'Pilot results', live && !!overall.length],
-				['history', 'History', live && hasHistory],
 				['tasks', 'By task', live && byTask],
 				['progress', 'Progress', live && progress],
+				['history', 'History', live && hasHistory],
 				['ai-judges', 'AI judges', live && !!aiBoard],
 				['scored', 'Scored pilot', scoredBoards.length > 0],
 				['method', 'How it works', true]
@@ -193,16 +193,6 @@
 			<p class="muted empty">No task is collecting votes yet. The first one opens soon.</p>
 		{/if}
 
-		{#if hasHistory && data.history}
-			<section id="history" class="sec">
-				<div class="sec-head">
-					<h2>Rating history</h2>
-					<p>How the ranking moved as the votes came in. Pick a system to follow it.</p>
-				</div>
-				<RatingHistory history={data.history} />
-			</section>
-		{/if}
-
 		{#if byTask}
 			<section id="tasks" class="sec">
 				<div class="sec-head">
@@ -241,6 +231,16 @@
 					<p>Each rated model at its release date; dashed lines follow the best open and closed ratings so far.</p>
 				</div>
 				<ProgressChart rows={overall} {systems} />
+			</section>
+		{/if}
+
+		{#if hasHistory && data.history}
+			<section id="history" class="sec">
+				<div class="sec-head">
+					<h2>Rating history</h2>
+					<p>How the ranking moved as the votes came in. Pick a system to follow it.</p>
+				</div>
+				<RatingHistory history={data.history} />
 			</section>
 		{/if}
 
