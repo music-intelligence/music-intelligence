@@ -23,6 +23,7 @@
 	import { systemLabel } from '#lib/api.ts';
 
 	let { history }: { history: History } = $props();
+	const uid = Math.random().toString(36).slice(2, 8);
 
 	/** Ratings from a handful of votes swing wildly: start where the board rests on this many. */
 	const MIN_VOTES = 20;
@@ -45,8 +46,12 @@
 
 	let mode = $state<'rating' | 'rank'>('rating');
 	let picked = $state<string | null>(null);
+	/** Hovering a name in the list previews it; hovering a line only thickens it, so the chart never moves under the pointer. */
 	let peek = $state<string | null>(null);
+	let near = $state<string | null>(null);
 	const focus = $derived(peek ?? picked ?? order[0]);
+	/** A system's brand colour (its model's, else its maker's); grey without one. */
+	const color = (id: string) => history.systems[id]?.color ?? '#8a919e';
 
 	let width = $state(720);
 	const height = 320;
@@ -61,11 +66,10 @@
 	const maxRank = $derived(Math.max(2, ...pts.flatMap((p) => p.rows.map((r) => r.rank ?? 0))));
 	const yDomain = $derived.by((): [number, number] => {
 		if (mode === 'rank') return [maxRank + 0.5, 0.5];
+		// From the ratings alone, never the highlighted system's interval: picking another must not rescale the chart.
 		const vals = pts.flatMap((p) => p.rows.map((r) => r.rating));
-		const f = pts.flatMap((p) => p.rows.filter((r) => r.system === focus).flatMap((r) => [r.ci_low ?? r.rating, r.ci_high ?? r.rating]));
-		const all = [...vals, ...f];
 		const step = 50;
-		return [Math.floor(Math.min(...all) / step) * step, Math.ceil(Math.max(...all) / step) * step];
+		return [Math.floor(Math.min(...vals) / step) * step, Math.ceil(Math.max(...vals) / step) * step];
 	});
 	const y = (v: number) => m.top + ih - ((v - yDomain[0]) / (yDomain[1] - yDomain[0] || 1)) * ih;
 	const val = (r: HistoryRow) => (mode === 'rank' ? (r.rank ?? maxRank) : r.rating);
@@ -157,9 +161,9 @@
 				<SegmentGroup.Item value="rank"><SegmentGroup.ItemText>Rank</SegmentGroup.ItemText><SegmentGroup.ItemHiddenInput /></SegmentGroup.Item>
 			</SegmentGroup.Root>
 			<span class="key mono" aria-hidden="true">
-				<svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" class="k-focus" /></svg>{label(focus)}
-				{#if mode === 'rating'}<svg width="16" height="10"><rect x="1" y="1" width="14" height="8" class="k-band" /></svg>95% interval{/if}
-				<svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" class="k-rest" /></svg>Others
+				<svg width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" class="k-focus" style:--c={color(focus)} /></svg><span class="kname">{label(focus)}</span>
+				{#if mode === 'rating'}<svg width="16" height="10"><rect x="1" y="1" width="14" height="8" class="k-band" style:--c={color(focus)} /></svg>95% interval{/if}
+				<span class="kmuted">Lines in each model's colour</span>
 			</span>
 		</div>
 
@@ -182,20 +186,25 @@
 					{/each}
 					<line class="axis" x1={m.left} x2={m.left + iw} y1={m.top + ih} y2={m.top + ih} />
 
-					{#if band}<path class="band" d={band} />{/if}
+					<defs><clipPath id="hist-clip-{uid}"><rect x={m.left} y={m.top} width={iw} height={ih} /></clipPath></defs>
+					{#if band}<path class="band" d={band} clip-path="url(#hist-clip-{uid})" style:--c={color(focus)} />{/if}
 					{#each order as id (id)}
 						{#if id !== focus}
-							<path class="rest" d={line(id)} />
-							<path class="hit" d={line(id)} role="presentation" onpointerenter={() => (peek = id)} onpointerleave={() => (peek = null)} onclick={() => (picked = id)} />
+							<path class="rest" class:near={near === id} d={line(id)} style:--c={color(id)} />
 						{/if}
 					{/each}
-					<path class="focus" d={line(focus)} />
-					{#if focusEnd}<circle class="end" cx={focusEnd.x} cy={focusEnd.y} r="5" />{/if}
+					<path class="focus" d={line(focus)} style:--c={color(focus)} />
+					{#if focusEnd}<circle class="end" cx={focusEnd.x} cy={focusEnd.y} r="5" style:--c={color(focus)} />{/if}
+					{#each order as id (id)}
+						{#if id !== focus}
+							<path class="hit" d={line(id)} role="presentation" onpointerenter={() => (near = id)} onpointerleave={() => (near = null)} onclick={() => (picked = id)} />
+						{/if}
+					{/each}
 
 					{#if atPoint}
 						<line class="cross" x1={x(atPoint.t)} x2={x(atPoint.t)} y1={m.top} y2={m.top + ih} />
 						{#each atPoint.rows as r (r.system)}
-							<circle class="pt" class:on={r.system === focus} cx={x(atPoint.t)} cy={y(val(r))} r={r.system === focus ? 5 : 3} />
+							<circle class="pt" class:on={r.system === focus} cx={x(atPoint.t)} cy={y(val(r))} r={r.system === focus ? 5 : 3} style:--c={color(r.system)} />
 						{/each}
 					{/if}
 				</svg>
@@ -205,7 +214,7 @@
 						<ol>
 							{#each atRows.slice(0, 12) as r (r.system)}
 								<li class:on={r.system === focus}>
-									<span class="rk mono">{r.rank ?? '–'}</span><span class="nm">{label(r.system)}</span><span class="rt mono">{fmt(r.rating)}</span>
+									<span class="rk mono">{r.rank ?? '–'}</span><span class="nm"><i class="sw" style:--c={color(r.system)}></i>{label(r.system)}</span><span class="rt mono">{fmt(r.rating)}</span>
 								</li>
 							{/each}
 						</ol>
@@ -226,6 +235,7 @@
 							onpointerleave={() => (peek = null)}
 						>
 							<span class="rk mono">{r?.rank ?? '–'}</span>
+							<i class="sw" style:--c={color(id)} aria-hidden="true"></i>
 							<MakerLogo logo={history.systems[id]?.logo} name={label(id)} size={18} />
 							<span class="nm">{label(id)}</span>
 							<span class="rt mono">{r ? fmt(r.rating) : ''}</span>
@@ -282,16 +292,37 @@
 	.key svg:not(:first-child) {
 		margin-left: 10px;
 	}
+	/* Brand colours, nudged toward the text colour so dark ones still show on a dark page (and light ones on a light page). */
+	.hist {
+		--mix: 82%;
+	}
 	.k-focus {
-		stroke: var(--signal);
+		stroke: color-mix(in srgb, var(--c) var(--mix), var(--ink));
 		stroke-width: 2.5;
 	}
 	.k-band {
-		fill: color-mix(in srgb, var(--signal) 16%, transparent);
+		fill: color-mix(in srgb, var(--c) 22%, transparent);
 	}
-	.k-rest {
-		stroke: color-mix(in srgb, var(--ink) 25%, transparent);
-		stroke-width: 1.5;
+	.kname {
+		max-width: 200px;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+	.kmuted {
+		margin-left: 10px;
+	}
+	.sw {
+		display: inline-block;
+		flex: none;
+		width: 10px;
+		height: 3px;
+		border-radius: 2px;
+		background: color-mix(in srgb, var(--c) var(--mix), var(--ink));
+	}
+	.tip .sw {
+		margin-right: 7px;
+		vertical-align: 3px;
 	}
 	:global(.hist .seg) {
 		position: relative;
@@ -357,9 +388,18 @@
 	}
 	.rest {
 		fill: none;
-		stroke: color-mix(in srgb, var(--ink) 22%, transparent);
+		stroke: color-mix(in srgb, var(--c) var(--mix), var(--ink));
 		stroke-width: 1.5;
 		stroke-linejoin: round;
+		opacity: 0.6;
+		transition:
+			opacity var(--dur-1) ease,
+			stroke-width var(--dur-1) ease;
+		pointer-events: none;
+	}
+	.rest.near {
+		opacity: 0.95;
+		stroke-width: 2.25;
 	}
 	.hit {
 		fill: none;
@@ -369,18 +409,18 @@
 	}
 	.focus {
 		fill: none;
-		stroke: var(--signal);
+		stroke: color-mix(in srgb, var(--c) var(--mix), var(--ink));
 		stroke-width: 2.5;
 		stroke-linejoin: round;
 		stroke-linecap: round;
 		pointer-events: none;
 	}
 	.band {
-		fill: color-mix(in srgb, var(--signal) 14%, transparent);
+		fill: color-mix(in srgb, var(--c) 16%, transparent);
 		pointer-events: none;
 	}
 	.end {
-		fill: var(--signal);
+		fill: color-mix(in srgb, var(--c) var(--mix), var(--ink));
 		stroke: var(--bg);
 		stroke-width: 2;
 	}
@@ -391,12 +431,12 @@
 	}
 	.pt {
 		fill: var(--bg);
-		stroke: color-mix(in srgb, var(--ink) 45%, transparent);
+		stroke: color-mix(in srgb, var(--c) var(--mix), var(--ink));
 		stroke-width: 1.5;
 		pointer-events: none;
 	}
 	.pt.on {
-		fill: var(--signal);
+		fill: color-mix(in srgb, var(--c) var(--mix), var(--ink));
 		stroke: var(--bg);
 		stroke-width: 2;
 	}
@@ -437,7 +477,7 @@
 	.tip li,
 	.who button {
 		display: grid;
-		grid-template-columns: 22px auto minmax(0, 1fr) auto;
+		grid-template-columns: 22px 10px auto minmax(0, 1fr) auto;
 		align-items: center;
 		gap: 8px;
 		color: var(--ink-2);
@@ -446,7 +486,7 @@
 		grid-template-columns: 22px minmax(0, 1fr) auto;
 	}
 	.tip li.on {
-		color: var(--signal);
+		color: var(--ink);
 		font-weight: 600;
 	}
 	.rk {

@@ -6,6 +6,12 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.149 · 16 December 2026
+
+**Rating history**
+- Each line is drawn in its model's colour (its maker's when the model has none), with a matching swatch in the list and the tooltip; the highlighted system and its 95% interval take its colour too.
+- The chart no longer jumps under the pointer: its scale comes from the ratings alone, and hovering a line only brings it forward (click it to follow it).
+
 ## v0.148 · 16 December 2026
 
 **Link previews**
