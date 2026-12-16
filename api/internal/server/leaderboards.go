@@ -198,7 +198,7 @@ type expBoard struct {
 	Rows       json.RawMessage   `json:"rows"`
 }
 
-// referenceBoard is a reference-scored experiment's results (F8): accuracy against an
+// referenceBoard is a reference-scored experiment's results (U1): accuracy against an
 // answer key per system and condition, written by `mib score`. Not a rating.
 type referenceBoard struct {
 	Experiment string            `json:"experiment"`

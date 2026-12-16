@@ -4,7 +4,7 @@ vendor: tencent
 name: SongBloom
 weights: open
 capabilities:
-  - F1
+  - C1
 url: https://cypress-yang.github.io/SongBloom_demo/
 description: >-
   A full-length song generator from Tencent AI Lab (NeurIPS 2025) that interleaves autoregressive

@@ -3,7 +3,7 @@ id: landr/mastering
 vendor: landr
 name: LANDR Mastering
 weights: closed
-capabilities: [ F7 ]
+capabilities: [ M3 ]
 url: https://www.landr.com/online-audio-mastering
 description: AI mastering for tracks and albums, with intensity and loudness choices and an option to master
   against a reference track. The web service exports MP3, 16-bit WAV and 24-bit WAV.

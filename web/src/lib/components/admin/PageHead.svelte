@@ -21,11 +21,9 @@
 
 <header class="head">
 	<div class="titles">
-		{#if crumbs?.length}
-			<p class="crumbs mono">
-				{#each crumbs as c, i (c.href)}{#if i}<span aria-hidden="true">/</span>{/if}<a href={c.href}>{c.label}</a>{/each}
-			</p>
-		{/if}
+		<p class="d-kicker crumbs">
+			<a href="/admin">Admin</a>{#each crumbs ?? [] as c (c.href)}<a href={c.href}>{c.label}</a>{/each}
+		</p>
 		<h1>{title}</h1>
 		{#if summary}<p class="summary">{summary}</p>{/if}
 	</div>
@@ -46,26 +44,22 @@
 </header>
 
 <style>
+	/* Like every other page's head: a kicker, a large title, a short summary; actions as plain links. */
 	.head {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
-		gap: 6px 20px;
+		gap: 6px 24px;
 		align-items: end;
+		padding: 12px 0 20px;
+		border-bottom: 1px solid var(--line);
 	}
 	h1 {
-		font-size: clamp(1.9rem, 3vw, 2.5rem);
+		font-size: clamp(2.2rem, 4vw, 3.2rem);
 		margin: 0;
-		line-height: 1.05;
+		line-height: 1.02;
 	}
 	.crumbs {
-		margin: 0 0 6px;
-		color: var(--muted);
-		display: flex;
-		gap: 6px;
-		flex-wrap: wrap;
-	}
-	.crumbs a {
-		color: var(--muted);
+		margin: 0 0 12px;
 	}
 	.summary {
 		margin: 8px 0 0;
@@ -74,7 +68,7 @@
 	}
 	.actions {
 		display: flex;
-		gap: 8px;
+		gap: 8px 18px;
 		flex-wrap: wrap;
 		justify-content: end;
 	}

@@ -5,7 +5,7 @@ name: MERT v2 FullSong
 series: MERT2
 weights: open
 capabilities:
-  - F8
+  - U1
 url: https://huggingface.co/m-a-p/MERT-v2-FullSong
 description: The full-song MERT2 encoder for extracting time-aligned music representations. It is
   the backbone of SheetSage2 and can supply embeddings to downstream music-understanding tasks.

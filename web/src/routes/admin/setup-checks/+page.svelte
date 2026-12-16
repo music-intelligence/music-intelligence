@@ -131,10 +131,10 @@
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-		padding: 14px 16px;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: var(--surface);
+		padding: 14px 0;
+		border-top: 1px solid var(--line);
+		border-radius: 0;
+		background: none;
 		height: 100%;
 	}
 	.rate .label {

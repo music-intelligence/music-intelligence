@@ -3,7 +3,7 @@ id: izotope/ozone
 vendor: izotope
 name: Ozone
 weights: closed
-capabilities: [ F7 ]
+capabilities: [ M3 ]
 url: https://izotope.com/products/ozone-advanced
 description: iZotope’s mastering suite. In Ozone 12, Master Assistant analyses a mix or reference to suggest a
   chain, which the user can adjust module by module.

@@ -639,14 +639,14 @@
 	{:else if battle}
 		<!-- Rebuilt per battle: the separated mix's player and the lyrics' scroll start fresh. -->
 		{#key battle.id}
-		<div class="brief card">
+		<div class="brief">
 			<div class="ask">
 				<p class="eyebrow">
 					{battle.brief.mix
-						? 'The song · both systems took the vocal out of it'
+						? 'The song · vocal taken out by both'
 						: battle.brief.score
-							? 'The score · both systems were given it, played here plainly by MIB'
-							: 'The request · exactly what both systems were given'}
+							? 'The score · given to both'
+							: 'The request · given to both'}
 				</p>
 				{#if source}
 					<div class="mix">
@@ -684,7 +684,7 @@
 			{#if battle.brief.lyrics}
 				<div class="lyrics">
 					<div class="lyrics-head">
-						<p class="eyebrow">Lyrics · both systems were given these</p>
+						<p class="eyebrow">Lyrics · given to both</p>
 						<button class="link" onclick={() => (lyricsOpen = !lyricsOpen)} aria-expanded={lyricsOpen}>
 							{lyricsOpen ? 'Collapse' : 'Show all'}
 						</button>
@@ -846,7 +846,7 @@
 			</p>
 			{#if battle.protocol.guide}<JudgeGuide guide={battle.protocol.guide} kind={battle.task} />{/if}
 		{:else}
-			<div class="after card">
+			<div class="after">
 				<p>
 					You voted <strong>{choiceLabel[choice ?? '']}</strong>{#if unlistenable}
 						({unlistenable === 'both' ? 'both' : unlistenable.toUpperCase()} marked unlistenable){/if}. Thank you!
@@ -855,7 +855,7 @@
 				<button class="btn btn-signal" onclick={next} disabled={loading}>Next battle →</button>
 			</div>
 			{#if taste?.length}
-				<div class="taste card">
+				<div class="taste">
 					<div class="taste-head">
 						<h2>Models you like the most so far</h2>
 						<a href="/battles">All your battles →</a>
@@ -903,8 +903,8 @@
 		flex-wrap: wrap;
 	}
 	.page {
-		padding-top: 40px;
-		max-width: 940px;
+		padding-top: 32px;
+		max-width: 1040px;
 	}
 	.top {
 		display: flex;
@@ -915,7 +915,9 @@
 		margin-bottom: 18px;
 	}
 	h1 {
-		font-size: clamp(2rem, 4vw, 2.8rem);
+		font-size: clamp(2rem, 4.2vw, 3rem);
+		line-height: 1.02;
+		letter-spacing: -0.045em;
 		margin: 0;
 	}
 	.sep {
@@ -934,13 +936,10 @@
 	.close-tag {
 		flex: none;
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		letter-spacing: 0.08em;
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		color: var(--signal-ink);
-		background: var(--signal-soft);
-		border-radius: 999px;
-		padding: 3px 10px;
+		color: var(--signal);
 	}
 	/* Leaderboard and Rules: quiet links in the eyebrow, so only the battle's own actions are buttons. */
 	.eyebrow-link {
@@ -958,14 +957,27 @@
 		gap: 8px;
 		align-items: center;
 	}
+	/* The brief: what both systems were given, set off by a blue rule rather than a box. */
 	.brief {
-		margin-bottom: 16px;
+		margin: 28px 0 40px;
+		padding: 2px 0 2px 22px;
+		border-left: 2px solid var(--signal);
+	}
+	.brief .eyebrow {
+		margin-bottom: 8px;
 	}
 	.prompt {
-		font-family: var(--font-serif);
-		font-size: 1.5rem;
-		line-height: 1.3;
+		margin: 0 0 12px;
+		font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+		font-weight: 500;
+		line-height: 1.35;
+		letter-spacing: -0.02em;
 		overflow-wrap: anywhere; /* tag lists like "Pop,Rock,Country" have no spaces */
+	}
+	.brief .chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
 	}
 	.lyrics {
 		border-top: 1px solid var(--line);
@@ -1016,21 +1028,19 @@
 	.duel {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 14px;
+		gap: 48px;
 	}
 	.reveal {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
 		gap: 8px;
-		padding: 12px 16px;
-		border-radius: 12px;
-		border: 1px dashed var(--line-strong);
+		padding: 12px 0 0;
+		border-top: 1px dashed var(--line-strong);
 		animation: pop 0.25s ease-out;
 	}
-	.reveal.win {
-		border: 1px solid var(--signal);
-		background: var(--signal-soft);
+	.reveal.win .who {
+		color: var(--signal-ink);
 	}
 	@keyframes pop {
 		from {
@@ -1038,19 +1048,38 @@
 			transform: translateY(-4px);
 		}
 	}
+	/* After the vote: a ruled line with the next step, not a box. */
 	.after {
-		margin-top: 16px;
+		display: flex;
+		align-items: center;
+		gap: 12px 24px;
+		flex-wrap: wrap;
+		margin-top: 36px;
+		padding: 18px 0;
+		border-top: 1px solid var(--rule);
+		border-bottom: 1px solid var(--line);
+	}
+	.after p {
+		margin: 0;
+	}
+	.after .btn {
+		margin-left: auto;
+		font-weight: 600;
+	}
+	.taste {
+		margin-top: 40px !important;
 	}
 	.others {
 		display: flex;
 		justify-content: center;
 		gap: 8px;
-		margin-top: 14px;
+		margin-top: 24px;
 	}
 	.others :global(.alt) {
 		font: inherit;
+		font-size: 0.92rem;
 		padding: 9px 18px;
-		border-radius: 999px;
+		border-radius: 10px;
 		border: 1px solid var(--line-strong);
 		background: transparent;
 		color: var(--ink-2);
@@ -1066,7 +1095,10 @@
 		color: var(--bg);
 	}
 	.reasons {
-		margin-top: 18px;
+		margin-top: 32px;
+	}
+	.reasons .hint {
+		margin: 0 0 10px;
 	}
 	.comment {
 		margin-top: 16px;
@@ -1094,15 +1126,30 @@
 		color: var(--ink);
 		resize: vertical;
 	}
+	/* The submit bar stays at the bottom of the screen, so the vote can be sent
+	   (and its state read) without scrolling past the reasons and the comment. */
 	.bar {
+		position: sticky;
+		bottom: 0;
+		z-index: 5;
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
 		gap: 12px;
-		flex-wrap: wrap;
-		margin-top: 18px;
-		padding-top: 16px;
-		border-top: 1px solid var(--line);
+		margin-top: 24px;
+		padding: 14px 0 calc(14px + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--rule);
+		background: color-mix(in srgb, var(--bg) 92%, transparent);
+		backdrop-filter: blur(10px);
+	}
+	.bar .btn {
+		min-width: 140px;
+		font-weight: 600;
+	}
+	.bar .btn:not(:disabled) {
+		background: var(--signal);
+		border-color: var(--signal);
+		color: #fff;
 	}
 	.state {
 		margin: 0;
@@ -1127,14 +1174,10 @@
 	   (and its state read) without scrolling down past the reasons and the comment. */
 	@media (max-width: 640px) {
 		.bar {
-			position: sticky;
-			bottom: 0;
-			z-index: 5;
-			margin-inline: -24px; /* the page's gutter, so the bar spans the screen */
-			padding: 10px 24px calc(10px + env(safe-area-inset-bottom));
-			background: color-mix(in srgb, var(--bg) 92%, transparent);
-			backdrop-filter: blur(10px);
-			flex-wrap: nowrap;
+			padding-block: 10px calc(10px + env(safe-area-inset-bottom));
+		}
+		.bar .btn {
+			min-width: 0;
 		}
 		.state {
 			font-size: 0.85rem;
@@ -1157,7 +1200,7 @@
 	/* Song · A · B: one switch for the three tracks playing in step; it stays in view while scrolling. */
 	.switch {
 		position: sticky;
-		top: 71px; /* under the site's header (62 px) */
+		top: 72px; /* under the top bar (60 px) */
 		z-index: 4; /* below the phone's submit bar where they meet */
 		display: flex;
 		align-items: center;
@@ -1165,7 +1208,7 @@
 		margin: 14px 0;
 		padding: 7px 16px 7px 7px;
 		border: 1px solid var(--line-strong);
-		border-radius: 999px;
+		border-radius: 14px;
 		background: color-mix(in srgb, var(--surface) 92%, transparent);
 		backdrop-filter: blur(10px);
 	}
@@ -1270,7 +1313,7 @@
 		font: inherit;
 		font-size: 0.85rem;
 		padding: 6px 12px;
-		border-radius: 999px;
+		border-radius: 8px;
 		border: 1px solid var(--line-strong);
 		background: transparent;
 		color: var(--ink-2);
@@ -1290,6 +1333,7 @@
 	@media (max-width: 720px) {
 		.duel {
 			grid-template-columns: 1fr;
+			gap: 32px;
 		}
 	}
 	.mix {

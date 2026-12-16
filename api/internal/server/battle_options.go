@@ -35,7 +35,7 @@ func focusSet(ids []string) map[string]bool {
 type optionCategory struct {
 	ID          string `json:"id"`     // the task
 	Title       string `json:"title"`  // "Text to song"
-	Family      string `json:"family"` // "F1"
+	Family      string `json:"family"` // "C1"
 	FamilyTitle string `json:"familyTitle"`
 	// Open: collecting votes. A category being prepared is listed, never dealt.
 	Open  bool `json:"open"`

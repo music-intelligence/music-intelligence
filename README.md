@@ -5,7 +5,7 @@ reference-based tests and public leaderboards, across ten benchmark families.
 
 - **Specification:** https://spec.musicintelligence.xyz/
 - **Community:** [Discord](https://discord.gg/XmbGCnyQmA)
-- **Status:** Phase 1. Two music generation experiments are being generated, both in draft: text-to-song (`2026-12-f1-text-to-song`, the 10 editors' briefs in `songs@v1`) and lyrics-to-song (`2026-12-f1-lyrics-to-song`, 10 basic songs with original lyrics in `lyrics@v1`, for comparing YuE2, ACE-Step and Suno). Native instrumental (`instrumentals`, 4 draft briefs) has a task but no experiment yet.
+- **Status:** Phase 1. Two music generation experiments are being generated, both in draft: text-to-song (`2026-12-c1-text-to-song`, the 10 editors' briefs in `songs@v1`) and lyrics-to-song (`2026-12-c1-lyrics-to-song`, 10 basic songs with original lyrics in `lyrics@v1`, for comparing YuE2, ACE-Step and Suno). Native instrumental (`instrumentals`, 4 draft briefs) has a task but no experiment yet.
 
 ## Repository
 
@@ -74,7 +74,7 @@ An experiment (`benchmark/experiments/`) lists the systems and how many takes
 each gets per brief.
 
 ```bash
-./mib plan 2026-12-f1-text-to-song
+./mib plan 2026-12-c1-text-to-song
 ```
 
 This writes `generation/<experiment>/` (not in git): `manifest.yaml`, with one
@@ -98,7 +98,7 @@ How a system is generated is declared in its YAML (`generate:`):
 ./mib brief generate songs-0001 --model suno/v6 --dry-run   # show the exact request, spend nothing
 ./mib brief generate songs-0001 --model suno/v6             # one brief
 ./mib brief generate --all --model ace-step/1.5-turbo-lm0.6b                  # every experiment it is in
-./mib brief generate --all --model ace-step/1.5-turbo-lm0.6b --experiment 2026-12-f1-text-to-song --limit 3
+./mib brief generate --all --model ace-step/1.5-turbo-lm0.6b --experiment 2026-12-c1-text-to-song --limit 3
 ```
 
 - `--all` takes every brief that still needs a take from that system, in every
@@ -129,7 +129,7 @@ Record a failed generation as `failed` with a note.
 ### 4. Import
 
 ```bash
-./mib import 2026-12-f1-text-to-song
+./mib import 2026-12-c1-text-to-song
 ```
 
 Import hashes each file, matches loudness (−16 LUFS, peaks below −1 dBFS), makes
@@ -234,7 +234,8 @@ Everything lives in one folder on the server, `/corn/music-intelligence-benchmar
   first prints a one-time sign-in link for it. Votes cast there are real.
 
 `./mib remote` and `./mib deploy` read the server address from `remote.env`
-(see [`remote.env.example`](remote.env.example)). Caddy maps the domain to the two ports:
+(see [`remote.env.example`](remote.env.example)). Caddy maps the domain to the two ports,
+and the API host to the API alone:
 
 ```
 musicintelligence.xyz {
@@ -245,7 +246,18 @@ musicintelligence.xyz {
 		reverse_proxy 127.0.0.1:3787
 	}
 }
+
+api.musicintelligence.xyz {
+	reverse_proxy 127.0.0.1:8787
+}
 ```
+
+Caddy passes WebSockets on by itself, so the chat's socket (`/api/chat/socket`)
+needs nothing more. The site itself calls the unversioned `/api/…`; the public,
+versioned API is `musicintelligence.xyz/api/1/…`, mirrored at
+`api.musicintelligence.xyz/1/…` (the API maps both to the same handlers). The
+MCP server stays at `musicintelligence.xyz/api/mcp`, the address its OAuth
+sign-in is bound to.
 
 ## Common tasks
 

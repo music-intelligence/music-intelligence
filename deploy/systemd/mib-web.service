@@ -5,7 +5,8 @@ After=mib-api.service
 [Service]
 EnvironmentFile=@APP@/mib.env
 WorkingDirectory=@APP@/repo/web
-ExecStart=/usr/bin/node build/index.js
+# server.js: the app plus the chat's WebSocket, passed on to the API.
+ExecStart=/usr/bin/node server.js
 Restart=always
 RestartSec=3
 

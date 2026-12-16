@@ -3,7 +3,7 @@ id: kimberley-jensen/mel-band-roformer-vocals
 vendor: kimberley-jensen
 name: Mel-Band RoFormer Vocals
 weights: open
-capabilities: [ F5 ]
+capabilities: [ M1 ]
 kind: model
 url: https://github.com/KimberleyJensen/Mel-Band-Roformer-Vocal-Model
 description: A Mel-Band RoFormer trained by Kimberley Jensen to separate vocals, a band-split

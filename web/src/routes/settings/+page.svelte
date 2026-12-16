@@ -11,6 +11,8 @@
 	import JudgeQuestionField from '#lib/components/JudgeQuestionField.svelte';
 	import { addPasskey, passkeyError } from '#lib/passkeys.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import SectionBar from '#lib/components/SectionBar.svelte';
+	import { chat } from '#lib/chat/client.svelte.ts';
 
 	let { data } = $props();
 	const me = $derived(data.me!);
@@ -26,6 +28,8 @@
 			links = data.me.links.length ? [...data.me.links] : [''];
 			answers = { ...(data.profile?.answers ?? {}) };
 			answersPublic = data.profile?.public ?? false;
+			name = data.me.name ?? '';
+			invisible = data.me.invisible ?? false;
 			bioInit = true;
 		}
 	});
@@ -47,6 +51,42 @@
 			linksMsg = { ok: false, text: err instanceof ApiError ? err.message : 'Could not save.' };
 		} finally {
 			savingLinks = false;
+		}
+	}
+
+	// ── name ──
+	let name = $state('');
+	let savingName = $state(false);
+	let nameMsg = $state<{ ok: boolean; text: string } | null>(null);
+	async function saveName(e: SubmitEvent) {
+		e.preventDefault();
+		savingName = true;
+		nameMsg = null;
+		try {
+			const saved = await api<Me>('/me', { method: 'PATCH', json: { name } });
+			name = saved.name ?? '';
+			await invalidate('app:me');
+			nameMsg = { ok: true, text: 'Saved.' };
+		} catch (err) {
+			nameMsg = { ok: false, text: err instanceof ApiError ? err.message : 'Could not save.' };
+		} finally {
+			savingName = false;
+		}
+	}
+
+	// ── online status ──
+	let invisible = $state(false);
+	let invMsg = $state<string | null>(null);
+	async function setInvisible(v: boolean) {
+		invMsg = null;
+		invisible = v;
+		try {
+			await api<Me>('/me', { method: 'PATCH', json: { invisible: v } });
+			chat.invisible = v;
+			await invalidate('app:me');
+		} catch (err) {
+			invisible = !v;
+			invMsg = err instanceof ApiError ? err.message : 'Could not save.';
 		}
 	}
 
@@ -201,245 +241,352 @@
 		goto('/');
 	}
 
-	const date = (s: string | null) => (s ? new Date(s).toLocaleDateString(undefined, { dateStyle: 'medium' }) : 'never');
+	const date = (s: string | null) => (s ? new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'never');
+
+	const sections = $derived(
+		(
+			[
+				['profile', 'Profile', true],
+				['privacy', 'Privacy', true],
+				['judge', 'Judge profile', !!data.profile],
+				['signin', 'Signing in', true],
+				['apps', 'Connected apps', true]
+			] as [string, string, boolean][]
+		).filter((x) => x[2])
+	);
+	const num = (id: string) => String(sections.findIndex(([x]) => x === id) + 1).padStart(2, '0');
 </script>
 
 <Seo title="Settings" noindex />
 
-<div class="wrap page">
-	<p class="eyebrow">Settings</p>
-	<h1>@{me.username}</h1>
-	<p class="muted">Your username is permanent. Everything else here can be changed. <a href="/u/{me.username}">View public profile</a></p>
-
-	<section class="card">
-		<h3>Avatar</h3>
-		<div class="avatar-row">
-			<Avatar username={me.username} url={me.avatarUrl} size={88} />
-			<div class="col">
-				<div class="row">
-					<button class="btn btn-sm" onclick={() => fileInput?.click()} disabled={avatarBusy}>
-						{avatarBusy ? 'Uploading…' : me.avatarUrl ? 'Change image' : 'Upload image'}
-					</button>
-					{#if me.avatarUrl}<button class="btn btn-sm btn-ghost" onclick={removeAvatar} disabled={avatarBusy}>Remove</button>{/if}
-				</div>
-				<p class="hint">PNG, JPEG, WebP or GIF. It is cropped to a square and resized to 256 px in your browser.</p>
-				{#if avatarMsg}<p class="error">{avatarMsg}</p>{/if}
+<div class="wrap d-page set">
+	<header class="d-hero one">
+		<div>
+			<p class="d-kicker"><a href="/u/{me.username}">@{me.username}</a><span>Settings</span></p>
+			<div class="d-titled">
+				<Avatar username={me.username} url={me.avatarUrl} size={72} />
+				<h1>@{me.username}</h1>
 			</div>
-			<input bind:this={fileInput} class="visually-hidden" type="file" accept={AVATAR_TYPES} onchange={onFile} />
+			<p class="d-desc">Your username is permanent. Everything else here can be changed.</p>
+			<div class="d-actions">
+				<a class="d-link" href="/u/{me.username}">View your public profile →</a>
+				<a class="d-link" href="/xp">XP &amp; achievements →</a>
+			</div>
+		</div>
+	</header>
+
+	<SectionBar {sections} />
+
+	<section class="d-sec" id="profile">
+		<header class="d-head"><p class="n">{num('profile')}</p><h2>Profile</h2></header>
+		<div class="f">
+			<div class="fl"><h3><label for="name">Name</label></h3><p>What people see first, with your @{me.username} under it. Your username stays your handle for links and @mentions.</p></div>
+			<form class="fc" onsubmit={saveName}>
+				<input id="name" type="text" maxlength="32" autocomplete="name" bind:value={name} placeholder={me.username} />
+				<div class="save"><span class="hint">{name.length}/32 · leave empty to show {me.username}</span>{#if nameMsg}<span class={nameMsg.ok ? 'success' : 'error'}>{nameMsg.text}</span>{/if}<button class="btn btn-sm btn-primary" disabled={savingName || name.trim() === (me.name ?? '')}>{savingName ? 'Saving…' : 'Save'}</button></div>
+			</form>
+		</div>
+		<div class="f">
+			<div class="fl"><h3>Avatar</h3><p>PNG, JPEG, WebP or GIF, cropped to a square and resized to 256 px in your browser.</p></div>
+			<div class="fc">
+				<div class="avatar-row">
+					<Avatar username={me.username} url={me.avatarUrl} size={64} />
+					<button class="btn btn-sm" onclick={() => fileInput?.click()} disabled={avatarBusy}>{avatarBusy ? 'Uploading…' : me.avatarUrl ? 'Change image' : 'Upload image'}</button>
+					{#if me.avatarUrl}<button class="txt-btn" onclick={removeAvatar} disabled={avatarBusy}>Remove</button>{/if}
+				</div>
+				{#if avatarMsg}<p class="error">{avatarMsg}</p>{/if}
+				<input bind:this={fileInput} class="visually-hidden" type="file" accept={AVATAR_TYPES} onchange={onFile} />
+			</div>
+		</div>
+		<div class="f">
+			<div class="fl"><h3><label for="bio">Description</label></h3><p>A few words on what you listen to or play. Plain text, shown on your profile.</p></div>
+			<form class="fc" onsubmit={saveBio}>
+				<textarea id="bio" rows="4" maxlength="500" bind:value={bio} placeholder="What do you listen to? What do you play?"></textarea>
+				<div class="save"><span class="hint">{bio.length}/500</span>{#if bioMsg}<span class={bioMsg.ok ? 'success' : 'error'}>{bioMsg.text}</span>{/if}<button class="btn btn-sm btn-primary" disabled={savingBio || bio === me.bio}>{savingBio ? 'Saving…' : 'Save'}</button></div>
+			</form>
+		</div>
+		<div class="f">
+			<div class="fl"><h3>Links</h3><p>Your website or accounts elsewhere: X, Spotify, RateYourMusic, Bandcamp, SoundCloud…</p></div>
+			<form class="fc" onsubmit={saveLinks}>
+				<LinksField bind:links />
+				<div class="save"><span></span>{#if linksMsg}<span class={linksMsg.ok ? 'success' : 'error'}>{linksMsg.text}</span>{/if}<button class="btn btn-sm btn-primary" disabled={savingLinks || !linksChanged}>{savingLinks ? 'Saving…' : 'Save'}</button></div>
+			</form>
 		</div>
 	</section>
 
-	<section class="card">
-		<h3>Profile description</h3>
-		<form onsubmit={saveBio}>
-			<label class="visually-hidden" for="bio">Description</label>
-			<textarea id="bio" rows="4" maxlength="500" bind:value={bio} placeholder="What do you listen to? What do you play?"></textarea>
-			<div class="row between">
-				<span class="hint">{bio.length}/500 · plain text</span>
-				<button class="btn btn-sm btn-primary" disabled={savingBio || bio === me.bio}>{savingBio ? 'Saving…' : 'Save'}</button>
+	<section class="d-sec" id="privacy">
+		<header class="d-head"><p class="n">{num('privacy')}</p><h2>Privacy</h2></header>
+		<div class="f">
+			<div class="fl"><h3>Favourite models</h3><p>Who can see which systems you prefer on your profile. You always see all of it yourself.</p></div>
+			<div class="fc">
+				<ChoiceCards
+					label="Favourite models on your profile"
+					name="vis"
+					value={me.tasteVisibility}
+					options={visibilities.map((v) => ({ value: v.id, label: v.label, hint: v.hint }))}
+					onchange={(v) => setVisibility(v as TasteVisibility)}
+				/>
+				{#if visMsg}<p class="error">{visMsg}</p>{/if}
 			</div>
-			{#if bioMsg}<p class={bioMsg.ok ? 'success' : 'error'}>{bioMsg.text}</p>{/if}
-		</form>
-	</section>
-
-	<section class="card">
-		<h3>Links</h3>
-		<p class="muted small">Your website or accounts elsewhere: X, Spotify, RateYourMusic, Bandcamp, SoundCloud… Shown on your profile.</p>
-		<form onsubmit={saveLinks}>
-			<LinksField bind:links />
-			<div class="row between">
-				<span></span>
-				<button class="btn btn-sm btn-primary" disabled={savingLinks || !linksChanged}>{savingLinks ? 'Saving…' : 'Save'}</button>
+		</div>
+		<div class="f">
+			<div class="fl"><h3>Online status</h3><p>Whether you show in the chat's list of who is here and in the online count. Messages you write still show your name.</p></div>
+			<div class="fc">
+				<Checkbox
+					label="Appear invisible"
+					hint="Nobody sees you as online, wherever you are on the site."
+					checked={invisible}
+					onchange={setInvisible}
+				/>
+				{#if invMsg}<p class="error">{invMsg}</p>{/if}
 			</div>
-			{#if linksMsg}<p class={linksMsg.ok ? 'success' : 'error'}>{linksMsg.text}</p>{/if}
-		</form>
-	</section>
-
-	<section class="card">
-		<h3>Favourite models on your profile</h3>
-		<p class="muted small">Who can see which systems you prefer. You always see all of it yourself.</p>
-		<ChoiceCards
-			label="Favourite models on your profile"
-			name="vis"
-			value={me.tasteVisibility}
-			options={visibilities.map((v) => ({ value: v.id, label: v.label, hint: v.hint }))}
-			onchange={(v) => setVisibility(v as TasteVisibility)}
-		/>
-		{#if visMsg}<p class="error">{visMsg}</p>{/if}
+		</div>
 	</section>
 
 	{#if data.profile}
-		<section class="card">
-			<h3>Judge profile</h3>
-			<p class="muted small">
-				They help compare how different listeners hear music AI, used for that only in aggregate. Each first answer earns 25 XP.
-			</p>
-			<form onsubmit={saveProfile} class="questions">
+		<section class="d-sec" id="judge">
+			<header class="d-head">
+				<p class="n">{num('judge')}</p>
+				<h2>Judge profile</h2>
+				<p class="aside">+25 XP for each first answer</p>
+			</header>
+			<p class="d-note lead">They help compare how different listeners hear music AI, used for that only in aggregate.</p>
+			<form onsubmit={saveProfile}>
 				{#each data.profile.questions as q (q.id)}
-					<div class="q">
-						<JudgeQuestionField question={q} bind:value={answers[q.id]} />
-						<p class="hint">{earned(q.achievement) ? '✓ Achievement earned' : '+25 XP'}</p>
+					<div class="f q">
+						<div class="fl"><p class="qstate" class:ok={earned(q.achievement)}>{earned(q.achievement) ? '✓ Answered' : '+25 XP'}</p></div>
+						<div class="fc"><JudgeQuestionField question={q} bind:value={answers[q.id]} /></div>
 					</div>
 				{/each}
-				<Checkbox
-					card
-					bind:checked={answersPublic}
-					label="Show my answers on my profile"
-					hint={answersPublic ? 'Anyone can see them on your public profile.' : 'Off: only you see them.'}
-				/>
-				<div class="row between">
-					<span></span>
-					<button class="btn btn-sm btn-primary" disabled={savingProfile || !profileChanged}>{savingProfile ? 'Saving…' : 'Save answers'}</button>
+				<div class="f">
+					<div class="fl"><h3>Show on profile</h3><p>{answersPublic ? 'Anyone can see your answers on your public profile.' : 'Off: only you see them.'}</p></div>
+					<div class="fc">
+						<Checkbox bind:checked={answersPublic} label="Show my answers on my profile" />
+						<div class="save"><span></span>{#if profileMsg}<span class={profileMsg.ok ? 'success' : 'error'}>{profileMsg.text}</span>{/if}<button class="btn btn-sm btn-primary" disabled={savingProfile || !profileChanged}>{savingProfile ? 'Saving…' : 'Save answers'}</button></div>
+					</div>
 				</div>
-				{#if profileMsg}<p class={profileMsg.ok ? 'success' : 'error'}>{profileMsg.text}</p>{/if}
 			</form>
 		</section>
 	{/if}
 
-	<section class="card">
-		<h3>Passkeys</h3>
+	<section class="d-sec" id="signin">
+		<header class="d-head"><p class="n">{num('signin')}</p><h2>Signing in</h2></header>
 		{#if page.url.searchParams.has('link')}
-			<p class="notice">You signed in with a one-time link. Add a passkey for this site now: the link works only once.</p>
+			<p class="d-note lead notice-line">You signed in with a one-time link. Add a passkey for this site now: the link works only once.</p>
 		{/if}
-		<p class="muted small">Add a passkey on another device so you can still sign in if you lose this one.</p>
-		<ul class="keys">
-			{#each data.passkeys as k (k.id)}
-				<li>
-					<div>
-						<strong>{k.name}</strong>
-						<p class="hint">Added {date(k.createdAt)} · last used {date(k.lastUsedAt)}</p>
-					</div>
-					{#if signIns > 1}
-						<button class="btn btn-sm btn-ghost" onclick={() => removePasskey(k.id)}>Remove</button>
-					{/if}
-				</li>
-			{/each}
-		</ul>
-		<button class="btn btn-sm" onclick={newPasskey}>Add a passkey</button>
-		{#if keyMsg}<p class={keyMsg.ok ? 'success' : 'error'}>{keyMsg.text}</p>{/if}
-	</section>
-
-	{#if me.kind === 'person' && (data.identities.length || data.providers.length)}
-		<section class="card">
-			<h3>Linked accounts</h3>
-			<p class="muted small">Sign in with your GitHub, Google or Spotify account instead of a passkey. MIB keeps only the account's id and name, never your email.</p>
-			{#if data.identities.length}
-				<ul class="keys">
-					{#each data.identities as i (i.provider)}
+		<div class="f">
+			<div class="fl"><h3>Passkeys</h3><p>Add one on another device so you can still sign in if you lose this one.</p></div>
+			<div class="fc">
+				<ul class="d-rows keys">
+					{#each data.passkeys as k (k.id)}
 						<li>
-							<div>
-								<strong>{i.name}</strong>{#if i.account}<span class="muted"> · {i.account}</span>{/if}
-								<p class="hint">Linked {date(i.createdAt)} · last used {date(i.lastUsedAt)}</p>
-							</div>
-							{#if signIns > 1}
-								<button class="btn btn-sm btn-ghost" onclick={() => unlink(i.provider)}>Unlink</button>
-							{/if}
+							<span class="kn"><b>{k.name}</b><span class="hint">Added {date(k.createdAt)} · last used {date(k.lastUsedAt)}</span></span>
+							{#if signIns > 1}<button class="txt-btn" onclick={() => removePasskey(k.id)}>Remove</button>{/if}
 						</li>
 					{/each}
 				</ul>
-			{/if}
-			{#if linkable.length}
-				<div class="link-row">
-					{#each linkable as p (p.id)}
-						<a class="btn btn-sm" href="/api/auth/social/{p.id}/start?link=1" data-sveltekit-reload>Link {p.name}</a>
-					{/each}
-				</div>
-			{/if}
-			{#if idMsg}<p class={idMsg.ok ? 'success' : 'error'}>{idMsg.text}</p>{/if}
-		</section>
-	{/if}
-
-	<section class="card">
-		<h3>Connected apps</h3>
-		<p class="muted small">
-			Chat apps such as ChatGPT can judge battles through MCP once you approve them. Add <code>{page.url.origin}/api/mcp</code> as a
-			custom MCP server with OAuth.
-		</p>
-		{#if data.connections.length}
-			<ul class="keys">
-				{#each data.connections as c (c.id)}
-					<li>
-						<div>
-							<strong>{c.app}</strong> as @{c.account}{c.kind === 'service' ? ' (AI judge)' : ''}
-							<p class="hint">Connected {date(c.createdAt)} · last used {date(c.lastUsedAt)}</p>
+				<button class="btn btn-sm" onclick={newPasskey}>Add a passkey</button>
+				{#if keyMsg}<p class={keyMsg.ok ? 'success' : 'error'}>{keyMsg.text}</p>{/if}
+			</div>
+		</div>
+		{#if me.kind === 'person' && (data.identities.length || data.providers.length)}
+			<div class="f">
+				<div class="fl"><h3>Linked accounts</h3><p>Sign in with GitHub, Google or Spotify instead. MIB keeps only the account's id and name, never your email.</p></div>
+				<div class="fc">
+					{#if data.identities.length}
+						<ul class="d-rows keys">
+							{#each data.identities as i (i.provider)}
+								<li>
+									<span class="kn"><b>{i.name}</b>{#if i.account}<span class="muted"> · {i.account}</span>{/if}<span class="hint">Linked {date(i.createdAt)} · last used {date(i.lastUsedAt)}</span></span>
+									{#if signIns > 1}<button class="txt-btn" onclick={() => unlink(i.provider)}>Unlink</button>{/if}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+					{#if linkable.length}
+						<div class="link-row">
+							{#each linkable as p (p.id)}<a class="btn btn-sm" href="/api/auth/social/{p.id}/start?link=1" data-sveltekit-reload>Link {p.name}</a>{/each}
 						</div>
-						<button class="btn btn-sm btn-ghost" onclick={() => disconnect(c.id)}>Disconnect</button>
-					</li>
-				{/each}
-			</ul>
-		{:else}
-			<p class="hint">No apps connected.</p>
+					{/if}
+					{#if idMsg}<p class={idMsg.ok ? 'success' : 'error'}>{idMsg.text}</p>{/if}
+				</div>
+			</div>
 		{/if}
-		{#if connMsg}<p class="error">{connMsg}</p>{/if}
 	</section>
 
-	<button class="btn" onclick={signOut}>Sign out</button>
+	<section class="d-sec" id="apps">
+		<header class="d-head"><p class="n">{num('apps')}</p><h2>Connected apps</h2></header>
+		<div class="f">
+			<div class="fl"><h3>Through MCP</h3><p>Chat apps such as ChatGPT can judge battles once you approve them. Add <code>{page.url.origin}/api/mcp</code> as a custom MCP server with OAuth.</p></div>
+			<div class="fc">
+				{#if data.connections.length}
+					<ul class="d-rows keys">
+						{#each data.connections as c (c.id)}
+							<li>
+								<span class="kn"><b>{c.app}</b> <span class="muted">as @{c.account}{c.kind === 'service' ? ' (AI judge)' : ''}</span><span class="hint">Connected {date(c.createdAt)} · last used {date(c.lastUsedAt)}</span></span>
+								<button class="txt-btn" onclick={() => disconnect(c.id)}>Disconnect</button>
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="none">No apps connected.</p>
+				{/if}
+				{#if connMsg}<p class="error">{connMsg}</p>{/if}
+			</div>
+		</div>
+	</section>
+
+	<div class="out"><button class="btn" onclick={signOut}>Sign out</button></div>
 </div>
 
 <style>
-	.page {
-		padding-top: 40px;
-		max-width: 680px;
+	.d-hero.one {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	/* One setting per row: what it is on the left, the control on the right, under a hairline. */
+	.f {
 		display: grid;
-		gap: 14px;
+		grid-template-columns: minmax(180px, 280px) minmax(0, 1fr);
+		gap: 12px 48px;
+		padding: 22px 0;
+		border-top: 1px solid var(--line);
 	}
-	.page > h1,
-	.page > p {
+	.d-head + .f,
+	.d-note + form > .f:first-child {
+		border-top: 0;
+	}
+	.fl h3 {
+		margin: 0 0 6px;
+		font-size: 0.98rem;
+		font-weight: 650;
+	}
+	.fl p {
 		margin: 0;
-	}
-	.page > button {
-		justify-self: start;
-		margin-top: 8px;
-	}
-	h3 {
-		margin-top: 0;
-	}
-	.muted {
+		font-size: 0.86rem;
+		line-height: 1.5;
 		color: var(--muted);
 	}
-	.small {
-		font-size: 0.92rem;
+	.fc {
+		display: grid;
+		gap: 12px;
+		align-content: start;
+		max-width: 620px;
+		min-width: 0;
+	}
+	.fc > .btn {
+		justify-self: start;
 	}
 	.avatar-row {
 		display: flex;
-		gap: 18px;
 		align-items: center;
+		gap: 16px;
 	}
-	.row {
+	.save {
 		display: flex;
-		gap: 8px;
 		align-items: center;
-	}
-	.between {
 		justify-content: space-between;
-		margin-top: 8px;
+		gap: 12px;
 	}
-	.questions {
-		display: grid;
-		gap: 22px;
-		margin-top: 16px;
+	.save > :nth-child(2):not(button) {
+		margin-left: auto;
+		font-size: 0.86rem;
 	}
-	.q .hint {
-		margin: 8px 0 0;
+	.hint {
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	.muted,
+	.none {
+		color: var(--muted);
+	}
+	.none {
+		margin: 0;
+	}
+	.txt-btn {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--signal-ink);
+		font: inherit;
+		font-size: 0.88rem;
+		cursor: pointer;
+	}
+	.txt-btn:hover {
+		text-decoration: underline;
+	}
+	.qstate {
+		font-family: var(--font-mono);
+		font-size: 0.72rem !important;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.qstate.ok {
+		color: var(--ok) !important;
+	}
+	.notice-line {
+		color: var(--signal-ink);
 	}
 	.keys {
-		list-style: none;
-		padding: 0;
-		margin: 0 0 12px;
+		margin: 0;
 	}
-	.keys li {
+	.keys > li {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
 		padding: 10px 0;
-		border-bottom: 1px solid var(--line);
 	}
-	.keys .hint {
-		margin: 2px 0 0;
+	.keys > li:first-child {
+		border-top: 0;
+	}
+	.keys > li:hover {
+		background: none;
+	}
+	.kn {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 4px;
+		min-width: 0;
+	}
+	.kn .hint {
+		flex-basis: 100%;
 	}
 	.link-row {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
+	}
+	.out {
+		margin-top: 56px;
+		padding-top: 22px;
+		border-top: 1px solid var(--line);
+	}
+
+	/* The privacy choice as a ruled list of options, not boxes. */
+	.set :global(.choice-cards) {
+		display: grid;
+		gap: 0;
+	}
+	.set :global(.choice-card) {
+		padding: 12px 0;
+		border: 0;
+		border-top: 1px solid var(--line);
+		border-radius: 0;
+		background: none;
+	}
+	.set :global(.choice-card:first-child) {
+		border-top: 0;
+		padding-top: 0;
+	}
+	.set :global(.choice-card[data-state='checked']) {
+		background: none;
+		box-shadow: none;
+	}
+
+	@media (max-width: 760px) {
+		.f {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 </style>

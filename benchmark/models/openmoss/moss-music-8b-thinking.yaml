@@ -5,7 +5,7 @@ name: MOSS-Music 8B Thinking
 series: MOSS-Music
 weights: open
 capabilities:
-  - F8
+  - U1
 released: "2026-05-01" # OpenMOSS repository release log
 url: https://huggingface.co/OpenMOSS-Team/MOSS-Music-8B-Thinking
 description: An audio-language model for music understanding from MOSS AI, OpenMOSS and the Shanghai

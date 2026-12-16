@@ -4,7 +4,7 @@ vendor: tencent
 name: LeVo 2 Medium
 series: LeVo 2
 weights: open
-capabilities: [ F1 ] # what it does: benchmark family codes
+capabilities: [ C1 ] # what it does: benchmark family codes
 released: "2026-03-17" # Hugging Face lglg666/SongGeneration-v2-medium created
 url: https://github.com/levo-demo/LeVo
 licence: LeVo licence (Tencent)

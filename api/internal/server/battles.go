@@ -202,7 +202,7 @@ func (s *Server) briefMix(r *http.Request, meta map[string]any) (map[string]any,
 	var peaks []byte
 	err := s.db.QueryRow(r.Context(), `SELECT audio_key, duration_s, coalesce(meta->'peaks', 'null') FROM outputs
 		WHERE experiment_id = $1 AND system_id = $2 AND brief_id = $3 AND take = $4`,
-		o["experiment"], o["system"], o["brief"], int(take)).Scan(&key, &dur, &peaks)
+		currentExperiment(fmt.Sprint(o["experiment"])), o["system"], o["brief"], int(take)).Scan(&key, &dur, &peaks)
 	if err != nil {
 		return nil, err
 	}
@@ -943,7 +943,7 @@ func (s *Server) getBattle(w http.ResponseWriter, r *http.Request) {
 }
 
 // votable is a SQL condition that keeps an experiment (table alias e) only when its
-// protocol is decided by votes. Reference-scored experiments (F8: answers checked
+// protocol is decided by votes. Reference-scored experiments (U1: answers checked
 // against a key) are never dealt as battles.
 func votable(e string) string {
 	return `(SELECT p.config->>'kind' FROM tasks vt JOIN protocols p ON p.id = vt.protocol WHERE vt.id = ` + e + `.task_id) IS DISTINCT FROM 'reference'`

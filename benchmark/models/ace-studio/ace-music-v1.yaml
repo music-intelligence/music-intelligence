@@ -5,7 +5,7 @@ name: ACE Music v1
 series: ACE Music v1
 weights: closed
 capabilities:
-  - F1
+  - C1
 released: "2026-11-11" # launched on acemusic.ai; debuted on Artificial Analysis AA-Music-Vocal
 url: https://acemusic.ai/acemusic-v1/
 description: ACE Music’s hosted song model for descriptions and supplied lyrics. The website and MCP

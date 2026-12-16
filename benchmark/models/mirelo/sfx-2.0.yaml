@@ -4,7 +4,7 @@ vendor: mirelo
 name: Mirelo SFX 2.0
 weights: closed
 capabilities:
-  - F4
+  - C4
 series: Mirelo SFX
 url: https://mirelo.ai/
 description: Mirelo's sound-effects model for video-to-audio and text-to-audio. The text-to-audio

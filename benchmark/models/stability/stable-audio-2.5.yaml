@@ -3,7 +3,7 @@ id: stability/stable-audio-2.5
 vendor: stability
 name: Stable Audio 2.5
 weights: closed
-capabilities: [ F1, F4, F6 ]
+capabilities: [ C1, C4, M2 ]
 released: "2025-09-10" # Stability AI announcement
 url: https://stability.ai/news-updates/stability-ai-introduces-stable-audio-25-the-first-audio-model-built-for-enterprise-sound-production-at-scale
 description: >-

@@ -5,7 +5,7 @@ name: InspireMusic 1.5B Long
 series: InspireMusic
 weights: open
 capabilities:
-  - F1
+  - C1
 released: "2025-01-21" # ModelScope: iic/InspireMusic-1.5B-Long created 2025-01-21 (README: open-sourced 2025/01)
 url: https://github.com/FunAudioLLM/InspireMusic
 description: >-

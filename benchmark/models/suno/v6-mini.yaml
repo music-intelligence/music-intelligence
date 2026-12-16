@@ -5,8 +5,8 @@ name: Suno v6 mini
 series: Suno v6
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2026-09-09" # Suno blog: Introducing v6 (v6, v6-wild, v6-mini)
 url: https://suno.com
 description: >-

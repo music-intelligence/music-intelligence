@@ -219,10 +219,10 @@
 	.chart {
 		--open: #00b894;
 		--closed: #6a4ce2;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: var(--surface);
-		padding: 16px 16px 12px;
+		border-top: 1px solid var(--line);
+		border-radius: 0;
+		background: none;
+		padding: 16px 0 12px;
 	}
 	:global(:root[data-theme='dark']) .chart {
 		--open: #00a888;

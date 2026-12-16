@@ -2,80 +2,65 @@
 	import Seo, { SITE_NAME, GITHUB_URL, DISCORD_URL } from '#lib/components/Seo.svelte';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { page } from '$app/state';
-	import { AREA_LABEL, type Area } from '#lib/api.ts';
-	import GithubStars from '#lib/components/GithubStars.svelte';
-	import TopFamilies from '#lib/components/TopFamilies.svelte';
+	import { AREA_LABEL, seriesHref, systemHref, systemName, type Area } from '#lib/api.ts';
+	import { groupRows } from '#lib/boardGroups.ts';
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
+	import Ranking from '#lib/components/Ranking.svelte';
+	import BattleIcon from '~icons/iconoir/headset';
+	import ArrowIcon from '~icons/iconoir/arrow-right';
 
 	let { data } = $props();
 	const live = $derived(data.experiments.some((x) => x.experiment.status === 'active'));
 	const judge = $derived(data.me && data.me.kind !== 'guest' ? data.me : null);
 	const areas: Area[] = ['create', 'manipulate', 'understand', 'interact'];
-	const AREA_NOTE: Record<Area, string> = {
-		create: 'Making music and sound from a brief',
-		manipulate: 'Changing audio that already exists',
-		understand: 'Hearing, describing and judging music',
-		interact: 'Playing along, live and in tools'
-	};
 
-	// The flagship benchmark's votes, for the hero's leading families; all votes for the numbers.
-	const f1Votes = $derived(data.experiments.filter((x) => x.family?.code === 'F1').reduce((n, x) => n + x.experiment.votes, 0));
 	const votes = $derived(data.experiments.reduce((n, x) => n + x.experiment.votes, 0));
-	/** Every take MIB has imported for listening, across all experiments: songs, stems and the rest. */
+	/** Every take MIB has imported for listening, across all experiments. */
 	const takes = $derived(data.experiments.reduce((n, x) => n + x.experiment.outputs, 0));
 	const ranked = $derived(data.catalog.filter((e) => e.benchmarked.length).length);
 	const fmt = (n: number) => n.toLocaleString('en');
 
-	// A decorative waveform for the battle illustration: fixed, so it never jumps between renders.
-	const wave = (seed: number) =>
-		Array.from({ length: 44 }, (_, i) => {
-			const v = Math.abs(Math.sin(i * 0.55 + seed) * 0.6 + Math.sin(i * 1.7 + seed * 2) * 0.3 + Math.sin(i * 0.13) * 0.25);
-			return Math.round(18 + Math.min(1, v) * 82);
-		});
-	const waveA = wave(1.3);
-	const waveB = wave(4.1);
-
-	const benefits = [
-		{
-			icon: 'taste',
-			title: 'Discover your own taste',
-			text: 'Your blind votes build a musical profile: the systems you really prefer, found without logos, hype or price tags. It gets sharper with every vote.'
-		},
-		{
-			icon: 'ear',
-			title: 'Hear the frontier first',
-			text: 'New systems join the arena soon after release, open-weight ones often on the day the weights appear. Hear them side by side on the same brief.'
-		},
-		{
-			icon: 'scale',
-			title: 'Shape an independent reference',
-			text: 'Your votes become rankings that musicians, developers and researchers rely on. Nobody can pay for a result, and every result is published.'
-		},
-		{
-			icon: 'badge',
-			title: 'Earn your standing',
-			text: 'XP, levels and achievements for careful listening, and a public profile with your genres. Progress is recognition: it never changes what a vote counts.'
-		}
-	];
-
-	const pillars = $derived([
-		{ name: 'Models', href: '/models', text: 'Every model, app, plugin and library in music AI, released or announced, grouped into families.', stat: `${data.catalog.length} entries` },
-		{ name: 'Benchmarks', href: '/benchmarks', text: 'Controlled experiments and blind listening, with honest uncertainty and a record of progress.', stat: '10 benchmarks' },
-		{ name: 'Community', href: '/community', text: 'Judges with a musical identity: their genres, their experience and their own taste.', stat: 'Founding jury open' },
-		{ name: 'Lab', href: PUBLIC_SPEC_URL + '/lab', text: 'Your brief, the systems you pick, judged blind. Personal results, kept apart from the rankings.', stat: 'Coming later' }
+	const stats = $derived([
+		{ label: 'blind votes', value: votes },
+		{ label: 'models catalogued', value: data.catalog.length },
+		{ label: 'ranked by ear', value: ranked },
+		{ label: 'takes in the pool', value: takes }
 	]);
 
-	const audiences = [
-		{ who: 'Listeners & musicians', get: 'A map of what exists, which systems suit your taste, and a musical profile that grows with every vote.' },
-		{ who: 'Developers', get: 'Independent results on fixed briefs, genre-specific feedback and a public record of progress between versions.' },
-		{ who: 'Researchers', get: 'Versioned experiments, open preference data with listener cohorts and a long-term record of the field.' }
-	];
+	// The flagship ranking in full, one row per model (its best variant), drawn on one rating scale.
+	const board = $derived(data.board?.board ?? null);
+	const systems = $derived(board?.systems ?? {});
+	const groups = $derived(board ? groupRows(board.rows, board.systems, 'model') : []);
+	const rows = $derived(groups.filter((g) => g.best.rating != null));
 
-	const principles = [
-		{ title: 'Blind', text: 'Names stay hidden until you vote. Order is random and loudness is matched.' },
-		{ title: 'Open', text: 'The method and anonymised vote data are public under CC BY 4.0, and the code under MIT.' },
-		{ title: 'Not for sale', text: 'Developers may fund the process, never the outcome. Every result is published.' },
-		{ title: 'Honest', text: 'Ratings carry confidence intervals and appear only once they pass their gates.' }
+	// The hero's side column: which model family leads now (shown by its best-rated member;
+	// ratings are never pooled), and what is open for judging.
+	const families = $derived(board ? groupRows(board.rows, board.systems, 'family').filter((g) => g.best.rating != null) : []);
+	const lead = $derived(families[0] ?? null);
+	const second = $derived(families[1] ?? null);
+	/** A family's name, or the system's own when it belongs to none. */
+	const famName = (g: (typeof families)[number]) => systems[g.best.system]?.series ?? systemName(systems[g.best.system], g.best.system);
+	const famHref = (g: (typeof families)[number]) => {
+		const sys = systems[g.best.system];
+		return sys?.series ? seriesHref(sys.series) : systemHref(sys, g.best.system);
+	};
+	/** The leader is clear only when its interval no longer overlaps the runner-up's. */
+	const clear = $derived(lead && second ? (lead.best.ci_low ?? lead.best.rating!) > (second.best.ci_high ?? second.best.rating!) : false);
+	const open = $derived(
+		data.experiments
+			.map((x) => x.experiment)
+			.filter((e) => e.status === 'active' && e.kind === 'pairwise')
+			.sort((a, b) => b.votes - a.votes)
+			.slice(0, 4)
+	);
+	const maxVotes = $derived(Math.max(1, ...open.map((e) => e.votes)));
+
+	const steps = [
+		{ title: 'Same brief', text: 'Two tracks answer one prompt, made under the same rules. No hand-picking.' },
+		{ title: 'Listen blind', text: 'Random order, matched loudness, no names. Only your ears decide.' },
+		{ title: 'Vote, then reveal', text: 'The names appear, the ranking moves and your taste profile grows.' }
 	];
+	const principles = ['Blind', 'Open data', 'Not for sale', 'Honest intervals'];
 
 	const siteLd = [
 		{
@@ -105,753 +90,578 @@
 	jsonld={siteLd}
 />
 
-<section class="hero">
-	<div class="wrap split">
+<div class="wrap page">
+	<!-- Hero: the question, and the thing you do about it. -->
+	<section class="hero">
 		<div class="intro">
-			<p class="eyebrow">Open benchmark for music AI · Phase 1</p>
-			<h1>How good is music AI, <em>really?</em></h1>
-			<p class="lede">
-				MIB is an independent benchmark built by listeners. Hear two tracks made from the same brief, without knowing who made them, and pick the one you
-				prefer. Every vote sharpens a public ranking and teaches you something about your own taste.
-			</p>
-			<div class="cta">
-				{#if live}
-					<a class="btn btn-signal" href="/battle">{judge ? 'Continue judging' : 'Start judging'} →</a>
-				{/if}
-				<a class="btn" href="/benchmarks">See the rankings</a>
-				<GithubStars large url={data.github?.url ?? 'https://github.com/music-intelligence/music-intelligence-benchmark'} stars={data.github?.stars ?? null} />
+			<p class="kicker mono"><span class="pulse" aria-hidden="true"></span>Blind listening benchmark</p>
+			<h1>How good is music&nbsp;AI, <span class="hl">really?</span></h1>
+			<p class="sub">Two tracks, one brief, no names. You pick the better one, and {fmt(votes)} votes like yours make an independent ranking.</p>
+			<div class="actions">
+				{#if live}<a class="btn btn-signal" href="/battle"><BattleIcon aria-hidden="true" />{judge ? 'Continue judging' : 'Start a battle'}</a>{/if}
+				<a class="text-link" href="#ranking">See the ranking <ArrowIcon aria-hidden="true" /></a>
 			</div>
-			<p class="trust">
-				<span>Free</span><span>Try it without an account</span><span>Open source (MIT) &amp; open data (CC BY 4.0)</span>
-			</p>
 		</div>
-		<TopFamilies entries={data.catalog} code="F1" slug="music-generation" title="Music generation" votes={f1Votes} />
-	</div>
-</section>
 
-<section class="numbers" aria-label="MIB in numbers">
-	<div class="wrap">
-		<dl>
-			<div><dt>Blind votes counted</dt><dd>{fmt(votes)}</dd></div>
-			<div><dt>Models &amp; tools catalogued</dt><dd>{fmt(data.catalog.length)}</dd></div>
-			<div><dt>Models ranked blind</dt><dd>{fmt(ranked)}</dd></div>
-			<div><dt>Takes in the pool</dt><dd>{fmt(takes)}</dd></div>
-		</dl>
-	</div>
-</section>
-
-<section class="wrap block">
-	<p class="eyebrow">Why judge</p>
-	<h2>Your ears are the benchmark</h2>
-	<p class="lede">
-		Automatic metrics can't tell whether a song works. Listeners can. Lend MIB yours for a few minutes, and here is what you get back.
-	</p>
-	<div class="benefits">
-		{#each benefits as b, i (b.title)}
-			<article class="benefit">
-				<span class="ico" aria-hidden="true">
-					{#if b.icon === 'taste'}
-						<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z" /></svg>
-					{:else if b.icon === 'ear'}
-						<svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10" /></svg>
-					{:else if b.icon === 'scale'}
-						<svg viewBox="0 0 24 24"><path d="M12 4v16M6 20h12M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0L5 8zM19 8l-2.5 6a3 3 0 0 0 5 0L19 8z" /></svg>
-					{:else}
-						<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5" /><path d="M8.5 13 7 21l5-3 5 3-1.5-8" /></svg>
+		{#if lead || open.length}
+			<aside class="now" aria-label="The benchmark right now">
+				{#if lead}
+					{@const sys = systems[lead.best.system]}
+					<p class="tag mono">Leading model family · music generation</p>
+					<a class="leader" href={famHref(lead)}>
+						<MakerLogo logo={sys?.logo} name={sys?.provider ?? lead.best.system} size={40} />
+						<span class="ln">{famName(lead)}</span>
+						<span class="lr mono">{Math.round(lead.best.rating!)}</span>
+					</a>
+					{#if sys?.series}<p class="best-of">Best rated: <a href={systemHref(sys, lead.best.system)}>{systemName(sys, lead.best.system)}</a>{lead.members.length > 1 ? `, of ${lead.members.length} rated in the family` : ''}</p>{/if}
+					{#if second}
+						<p class="margin">
+							<strong>+{Math.round(lead.best.rating! - second.best.rating!)}</strong> over {famName(second)}, the next family{clear ? ': a clear lead.' : ', but their intervals still overlap: not settled yet.'}
+						</p>
 					{/if}
-				</span>
-				<span class="num mono">0{i + 1}</span>
-				<h3>{b.title}</h3>
-				<p>{b.text}</p>
-			</article>
-		{/each}
-	</div>
-</section>
-
-<section class="how">
-	<div class="wrap split how-split">
-		<div>
-			<p class="eyebrow">How a vote works</p>
-			<h2>Two tracks, one brief, no names</h2>
-			<ol class="steps">
-				<li>
-					<span class="n mono">1</span>
-					<div><strong>Same brief.</strong> Both tracks answer the same prompt, generated under the same rules, with no hand-picking.</div>
-				</li>
-				<li>
-					<span class="n mono">2</span>
-					<div><strong>Listen blind.</strong> Order is random and loudness is matched. You choose by ear alone.</div>
-				</li>
-				<li>
-					<span class="n mono">3</span>
-					<div><strong>See the reveal.</strong> After your vote, the names appear, the rankings update and your taste profile moves.</div>
-				</li>
-			</ol>
-			<p class="muted">The full method is in the <a href={PUBLIC_SPEC_URL + '/arena'}>specification</a>.</p>
-		</div>
-		<div class="mock" aria-hidden="true">
-			<p class="brief"><span class="eyebrow">Brief</span>Melancholic synth-pop, airy female vocal, 100 BPM, about a city at night</p>
-			{#each [['A', waveA, 0.62], ['B', waveB, 0.34]] as [side, bars, played] (side)}
-				<div class="track">
-					<span class="side mono">{side}</span>
-					<span class="wave">
-						{#each bars as number[] as h, i (i)}
-							<i style:height="{h}%" class:on={i / (bars as number[]).length < (played as number)}></i>
+				{/if}
+				{#if open.length}
+					<p class="tag mono open-tag">Open for judging</p>
+					<ul class="tasks">
+						{#each open as e (e.id)}
+							<li>
+								<span class="tn">{e.task}</span>
+								<span class="tv mono">{fmt(e.votes)} votes</span>
+								<span class="tb" aria-hidden="true"><i style:width="{(e.votes / maxVotes) * 100}%"></i></span>
+							</li>
 						{/each}
-					</span>
-				</div>
-			{/each}
-			<div class="choose">
-				<span>A is better</span><span>About the same</span><span>B is better</span>
-			</div>
-		</div>
-	</div>
-</section>
-
-<section class="wrap block">
-	<p class="eyebrow">What MIB is</p>
-	<h2>One place to understand music AI</h2>
-	<p class="lede">What exists, how well it works, and which systems suit you. Only the benchmarks publish rankings; everything else helps you find your way.</p>
-	<div class="pillars">
-		{#each pillars as p (p.name)}
-			<a class="pillar" href={p.href} rel={p.href.startsWith('http') ? 'external' : undefined}>
-				<h3>{p.name}</h3>
-				<p>{p.text}</p>
-				<span class="stat mono">{p.stat} →</span>
-			</a>
-		{/each}
-	</div>
-</section>
-
-<section class="wrap block" id="benchmarks">
-	<p class="eyebrow">The suite</p>
-	<h2>Ten benchmarks, four areas</h2>
-	<p class="lede">
-		Music generation is where we start. Each benchmark covers one family of abilities with its own tasks and leaderboard, and a system that does several things gets a
-		separate result in each, never one combined score.
-	</p>
-	<div class="areas">
-		{#each areas as area (area)}
-			{@const fams = data.families.filter((f) => f.area === area)}
-			<div class="area tone-{area}">
-				<h3>{AREA_LABEL[area]}</h3>
-				<p class="note">{AREA_NOTE[area]}</p>
-				<ul>
-					{#each fams as f (f.code)}
-						<li class:live={f.status === 'active'}>
-							<a href="/benchmarks/{f.slug}">
-								<span class="code mono">{f.code}</span>
-								<span class="t">{f.title}</span>
-								{#if f.status === 'active'}<span class="badge badge-signal dot">Live</span>{/if}
-							</a>
-						</li>
-					{/each}
-				</ul>
-			</div>
-		{/each}
-	</div>
-	<p class="more"><a href="/benchmarks">All benchmarks and their rankings →</a></p>
-</section>
-
-<section class="wrap block">
-	<p class="eyebrow">Who it's for</p>
-	<h2>Built for the people who care how music AI sounds</h2>
-	<div class="audiences">
-		{#each audiences as a (a.who)}
-			<div class="aud">
-				<h3>{a.who}</h3>
-				<p>{a.get}</p>
-			</div>
-		{/each}
-	</div>
-</section>
-
-<section class="principles">
-	<div class="wrap">
-		<p class="eyebrow">Independent by design</p>
-		<h2>Growth serves the evidence</h2>
-		<div class="plist">
-			{#each principles as p (p.title)}
-				<div>
-					<h3>{p.title}</h3>
-					<p>{p.text}</p>
-				</div>
-			{/each}
-		</div>
-		<p class="muted">How MIB works with developers, and what it will never do: <a href={PUBLIC_SPEC_URL + '/vision'}>Vision &amp; growth</a>.</p>
-	</div>
-</section>
-
-<section class="wrap final">
-	<div class="band">
-		{#if judge}
-			<div>
-				<p class="eyebrow">Thanks for judging</p>
-				<h2>Every vote moves the rankings</h2>
-				<p>
-					You have cast {fmt(judge.votes)} vote{judge.votes === 1 ? '' : 's'}. The rankings need many careful listeners in every genre before they can be published, so
-					a few more today helps them get there.
-				</p>
-			</div>
-			<div class="cta">
-				{#if live}<a class="btn btn-signal" href="/battle">Continue judging →</a>{/if}
-				<a class="btn" href="/u/{judge.username}">Your profile</a>
-			</div>
-		{:else}
-			<div>
-				<p class="eyebrow">Early days</p>
-				<h2>Join the founding jury</h2>
-				<p>
-					MIB is just starting. The first judges shape the rules, the briefs and the genres we cover, and are recognised as founding judges. All it takes is a pair of
-					ears and a few minutes.
-				</p>
-			</div>
-			<div class="cta">
-				<a class="btn btn-signal" href="/signup?next=%2Fbattle">Join as a judge →</a>
-				{#if live}<a class="btn" href="/battle">Try a battle first</a>{/if}
-			</div>
+					</ul>
+				{/if}
+			</aside>
 		{/if}
-	</div>
-</section>
+	</section>
+
+	<!-- The numbers, as one ruled line. -->
+	<dl class="stats" aria-label="MIB in numbers">
+		{#each stats as s (s.label)}
+			<div><dd>{fmt(s.value)}</dd><dt>{s.label}</dt></div>
+		{/each}
+	</dl>
+
+	<!-- Each live benchmark's ranking, drawn on one rating scale so the overlap of intervals shows. -->
+	{#each data.boards as b, i (b.family.slug)}
+		{@const bs = b.board}
+		{@const rated = bs ? bs.rows.filter((r) => r.rating != null).length : 0}
+		{@const fv = data.experiments.filter((x) => x.experiment.familySlug === b.family.slug).reduce((n, x) => n + x.experiment.votes, 0)}
+		{@const nsys = bs?.rows.length ?? Math.max(0, ...b.experiments.map((e) => e.rows.length))}
+		<section class="sec board tone-{b.family.area}" id={i ? b.family.slug : 'ranking'}>
+			<header class="sec-head">
+				<p class="num mono">{String(i + 1).padStart(2, '0')}</p>
+				<h2><span class="bcode mono">{b.family.code}</span>{b.family.title} <span class="muted">ranking</span></h2>
+				<a class="text-link" href="/benchmarks/{b.family.slug}">Tasks, variants &amp; details <ArrowIcon aria-hidden="true" /></a>
+			</header>
+			{#if bs && rated}
+				<Ranking rows={bs.rows} systems={bs.systems} views={false} winRate={false} label="{b.family.title} ranking" />
+				{#if i === 0}<p class="note">Dot: rating. Line: 95% interval. Where lines overlap, the order is not settled yet.</p>{/if}
+			{:else}
+				<p class="unranked">
+					Not ranked yet: {fmt(fv)} vote{fv === 1 ? '' : 's'} so far{nsys ? ` across ${nsys} system${nsys === 1 ? '' : 's'}` : ''}. The ranking appears once enough battles are judged.
+					<a class="text-link" href="/battle">Judge a battle <ArrowIcon aria-hidden="true" /></a>
+				</p>
+			{/if}
+		</section>
+	{/each}
+
+	<!-- The suite, as an index. -->
+	<section class="sec">
+		<header class="sec-head">
+			<p class="num mono">{String(data.boards.length + 1).padStart(2, '0')}</p>
+			<h2>Ten benchmarks <span class="muted">in four areas</span></h2>
+			<a class="text-link" href="/benchmarks">All benchmarks <ArrowIcon aria-hidden="true" /></a>
+		</header>
+		<div class="index">
+			{#each areas as area (area)}
+				<div class="area tone-{area}">
+					<p class="atitle">{AREA_LABEL[area]}</p>
+					<ul>
+						{#each data.families.filter((f) => f.area === area) as f (f.code)}
+							<li>
+								<a href="/benchmarks/{f.slug}" class:live={f.status === 'active'}>
+									<span class="fcode mono">{f.code}</span>
+									<span class="t">{f.title}</span>
+									{#if f.status === 'active'}<span class="livetag mono">Live</span>{/if}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/each}
+		</div>
+	</section>
+
+	<!-- How a vote works. -->
+	<section class="sec">
+		<header class="sec-head">
+			<p class="num mono">{String(data.boards.length + 2).padStart(2, '0')}</p>
+			<h2>How a vote works</h2>
+			<a class="text-link" href={PUBLIC_SPEC_URL + '/arena'} rel="external">Full method <ArrowIcon aria-hidden="true" /></a>
+		</header>
+		<ol class="steps">
+			{#each steps as s, i (s.title)}
+				<li>
+					<span class="step mono">Step {i + 1}</span>
+					<strong>{s.title}</strong>
+					<span>{s.text}</span>
+				</li>
+			{/each}
+		</ol>
+		<p class="principles">
+			{#each principles as p (p)}<span>{p}</span>{/each}
+			<a href={PUBLIC_SPEC_URL + '/governance'} rel="external">Why MIB is independent</a>
+		</p>
+	</section>
+
+	{#if !judge}
+		<section class="join">
+			<h2>Your ears are the benchmark.</h2>
+			<div class="join-cta">
+				<a class="btn btn-signal" href="/signup?next=%2Fbattle">Join the founding jury</a>
+				{#if live}<a class="text-link" href="/battle">or try a battle first <ArrowIcon aria-hidden="true" /></a>{/if}
+			</div>
+		</section>
+	{/if}
+</div>
 
 <style>
-	/* Hero */
-	.hero {
-		padding: 72px 0 64px;
-		border-bottom: 1px solid var(--line);
-		background:
-			radial-gradient(1200px 340px at 80% -10%, color-mix(in srgb, var(--signal) 11%, transparent), transparent),
-			var(--bg);
+	.page {
+		padding-top: 56px;
 	}
-	.hero h1 em {
+	.text-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
 		color: var(--signal-ink);
+		font-size: 0.92rem;
+		font-weight: 550;
+		text-decoration: none;
+		white-space: nowrap;
 	}
-	.split {
-		display: grid;
-		grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
-		gap: 56px;
-		align-items: center;
+	.text-link :global(svg) {
+		width: 16px;
+		height: 16px;
+		transition: transform 0.15s;
 	}
-	@media (max-width: 960px) {
-		.split {
-			grid-template-columns: 1fr;
-			gap: 32px;
-		}
-	}
-	.cta {
-		display: flex;
-		gap: 10px;
-		flex-wrap: wrap;
-		align-items: center;
-	}
-	.intro .cta {
-		margin: 28px 0 18px;
-	}
-	.trust {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px 18px;
-		margin: 0;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.trust span::before {
-		content: '✓';
-		color: var(--ok);
-		margin-right: 6px;
+	.text-link:hover :global(svg) {
+		transform: translateX(3px);
 	}
 	.muted {
 		color: var(--muted);
 	}
-	.block {
-		padding: 88px 0 0;
-	}
-	.block h2,
-	.how h2,
-	.principles h2 {
-		margin-top: 0;
-		font-size: clamp(2rem, 4vw, 2.8rem);
-	}
 
-	/* Numbers */
-	.numbers {
-		border-bottom: 1px solid var(--line);
-		background: var(--surface);
-	}
-	.numbers dl {
+	/* ── Hero ─────────────────────────── */
+	.hero {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		margin: 0;
+		grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr);
+		gap: 64px;
+		align-items: center;
 	}
-	.numbers dl > div {
-		padding: 26px 24px;
+	/* The side column: the leader and the open tasks, as plain ruled text. */
+	.now {
+		padding: 4px 0 4px 32px;
 		border-left: 1px solid var(--line);
 	}
-	.numbers dl > div:first-child {
+	.tag {
+		margin: 0 0 10px;
+		font-size: 0.68rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.best-of {
+		margin: 10px 0 0;
+		font-size: 0.88rem;
+		color: var(--muted);
+	}
+	.best-of a {
+		color: var(--ink-2);
+	}
+	.leader {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.ln {
+		flex: 1;
+		min-width: 0;
+		font-size: 1.6rem;
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+	}
+	.leader:hover .ln {
+		color: var(--signal-ink);
+	}
+	.lr {
+		font-size: 1.6rem;
+		font-weight: 600;
+		color: var(--signal-ink);
+	}
+	.margin {
+		margin: 10px 0 0;
+		font-size: 0.9rem;
+		color: var(--ink-2);
+	}
+	.open-tag {
+		margin-top: 28px;
+	}
+	.tasks {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.tasks li {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 6px 12px;
+		padding: 10px 0;
+		border-top: 1px solid var(--line);
+		font-size: 0.92rem;
+	}
+	.tv {
+		font-size: 0.76rem;
+		color: var(--muted);
+	}
+	.tb {
+		grid-column: 1 / -1;
+		height: 3px;
+		background: var(--surface-2);
+	}
+	.tb i {
+		display: block;
+		height: 100%;
+		background: var(--signal);
+	}
+	@media (max-width: 960px) {
+		.hero {
+			grid-template-columns: 1fr;
+			gap: 40px;
+		}
+		.now {
+			padding-left: 20px;
+		}
+	}
+	.kicker {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin: 0 0 18px;
+		font-size: 0.72rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.pulse {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--ok);
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 50%, transparent);
+		animation: pulse 2s infinite;
+	}
+	@keyframes pulse {
+		70% {
+			box-shadow: 0 0 0 8px transparent;
+		}
+	}
+	h1 {
+		font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+		line-height: 0.98;
+		letter-spacing: -0.045em;
+		margin: 0 0 22px;
+	}
+	.hl {
+		color: var(--signal);
+	}
+	.sub {
+		max-width: 44ch;
+		margin: 0;
+		font-size: 1.08rem;
+		color: var(--ink-2);
+	}
+	.actions {
+		display: flex;
+		align-items: center;
+		gap: 22px;
+		flex-wrap: wrap;
+		margin-top: 30px;
+	}
+	.actions .btn {
+		font-weight: 600;
+		padding: 13px 20px;
+	}
+	.actions .btn :global(svg) {
+		width: 18px;
+		height: 18px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pulse {
+			animation: none;
+		}
+	}
+
+	/* ── Numbers: one ruled line ─────────── */
+	.stats {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		margin: 72px 0 0;
+		border-top: 1px solid var(--rule);
+		border-bottom: 1px solid var(--line);
+	}
+	.stats > div {
+		padding: 18px 20px 20px;
+		border-left: 1px solid var(--line);
+	}
+	.stats > div:first-child {
 		border-left: 0;
 		padding-left: 0;
 	}
-	.numbers dd {
+	.stats dd {
 		margin: 0;
-		font-family: var(--font-serif);
-		font-size: clamp(2.2rem, 4vw, 3rem);
-		line-height: 1;
-		color: var(--ink);
+		font-size: clamp(1.8rem, 3vw, 2.4rem);
+		font-weight: 650;
+		letter-spacing: -0.04em;
+		line-height: 1.1;
+		font-variant-numeric: tabular-nums;
 	}
-	.numbers dt {
-		order: 2;
-		font-family: var(--font-mono);
-		font-size: 0.7rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
+	.stats dt {
+		font-size: 0.85rem;
 		color: var(--muted);
-		margin-top: 10px;
-	}
-	.numbers dl > div {
-		display: flex;
-		flex-direction: column-reverse;
-		justify-content: flex-end;
 	}
 	@media (max-width: 720px) {
-		.numbers dl {
+		.stats {
 			grid-template-columns: 1fr 1fr;
 		}
-		.numbers dl > div {
-			padding: 20px 16px;
-		}
-		.numbers dl > div:nth-child(odd) {
+		.stats > div:nth-child(odd) {
 			border-left: 0;
 			padding-left: 0;
 		}
-		.numbers dl > div:nth-child(n + 3) {
+		.stats > div:nth-child(n + 3) {
 			border-top: 1px solid var(--line);
 		}
 	}
 
-	/* Benefits */
-	.benefits {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 14px;
-		margin-top: 32px;
-	}
-	@media (max-width: 720px) {
-		.benefits {
-			grid-template-columns: 1fr;
-		}
-	}
-	.benefit {
-		position: relative;
-		padding: 28px 28px 26px;
-		border: 1px solid var(--line);
-		border-radius: 16px;
-		background: var(--surface);
-		overflow: hidden;
-	}
-	.benefit::after {
-		content: '';
-		position: absolute;
-		inset: auto -40px -60px auto;
-		width: 180px;
-		height: 180px;
-		border-radius: 50%;
-		background: radial-gradient(closest-side, color-mix(in srgb, var(--signal) 12%, transparent), transparent);
-		pointer-events: none;
-	}
-	.ico {
-		display: inline-grid;
-		place-items: center;
-		width: 44px;
-		height: 44px;
-		border-radius: 12px;
-		background: var(--signal-soft);
-		color: var(--signal-ink);
-	}
-	.ico svg {
-		width: 22px;
-		height: 22px;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.7;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-	.benefit .num {
-		position: absolute;
-		top: 28px;
-		right: 28px;
-		font-size: 0.75rem;
-		color: var(--muted);
-	}
-	.benefit h3 {
-		margin: 18px 0 8px;
-		font-size: 1.6rem;
-	}
-	.benefit p {
-		margin: 0;
-		color: var(--ink-2);
-		max-width: 46ch;
-	}
-
-	/* How a vote works */
-	.how {
+	/* ── Sections ─────────────────────── */
+	.sec {
 		margin-top: 88px;
-		padding: 80px 0;
-		border-block: 1px solid var(--line);
-		background:
-			radial-gradient(900px 300px at 100% 100%, color-mix(in srgb, var(--signal) 8%, transparent), transparent),
-			var(--surface);
-	}
-	.how-split {
-		align-items: center;
-	}
-	.steps {
-		list-style: none;
-		padding: 0;
-		margin: 24px 0 18px;
-		display: grid;
-		gap: 18px;
-	}
-	.steps li {
-		display: grid;
-		grid-template-columns: 36px 1fr;
-		gap: 14px;
-		color: var(--ink-2);
-	}
-	.steps strong {
-		color: var(--ink);
-	}
-	.steps .n {
-		display: grid;
-		place-items: center;
-		width: 36px;
-		height: 36px;
-		border-radius: 50%;
-		border: 1px solid var(--line-strong);
-		color: var(--signal-ink);
-		font-size: 0.85rem;
-	}
-	.mock {
-		padding: 22px;
-		border-radius: 18px;
-		border: 1px solid var(--line);
-		background: var(--bg);
-		box-shadow: var(--shadow);
-		display: grid;
-		gap: 12px;
-	}
-	.brief {
-		margin: 0 0 4px;
-		font-family: var(--font-serif);
-		font-size: 1.25rem;
-		line-height: 1.3;
-	}
-	.brief .eyebrow {
-		display: block;
-		margin-bottom: 6px;
-	}
-	.track {
-		display: grid;
-		grid-template-columns: 34px 1fr;
-		gap: 12px;
-		align-items: center;
-		padding: 12px 14px;
-		border: 1px solid var(--line);
-		border-radius: 12px;
-		background: var(--surface);
-	}
-	.side {
-		display: grid;
-		place-items: center;
-		width: 34px;
-		height: 34px;
-		border-radius: 50%;
-		background: var(--ink);
-		color: var(--bg);
-		font-weight: 600;
-	}
-	.wave {
-		display: flex;
-		align-items: center;
-		gap: 2px;
-		height: 38px;
-	}
-	.wave i {
-		flex: 1;
-		border-radius: 2px;
-		background: var(--line-strong);
-	}
-	.wave i.on {
-		background: var(--signal);
-	}
-	.choose {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
-		gap: 8px;
-		margin-top: 4px;
-	}
-	.choose span {
-		text-align: center;
-		padding: 10px 14px;
-		border-radius: 999px;
-		border: 1px solid var(--line-strong);
-		font-size: 0.85rem;
-		font-weight: 500;
-	}
-	@media (max-width: 520px) {
-		.mock {
-			padding: 16px;
-		}
-		.choose {
-			grid-template-columns: auto 1fr auto;
-			gap: 6px;
-		}
-		.choose span {
-			padding: 9px 10px;
-			font-size: 0.76rem;
-			white-space: nowrap;
-		}
-	}
-	.choose span:first-child {
-		background: var(--signal);
-		border-color: var(--signal);
-		color: #fff;
-	}
-
-	/* Pillars */
-	.pillars {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 12px;
-		margin-top: 32px;
-	}
-	@media (max-width: 960px) {
-		.pillars {
-			grid-template-columns: repeat(2, 1fr);
-		}
-	}
-	@media (max-width: 560px) {
-		.pillars {
-			grid-template-columns: 1fr;
-		}
-	}
-	.pillar {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		padding: 22px;
-		border: 1px solid var(--line);
-		border-radius: 16px;
-		background: var(--surface);
-		text-decoration: none;
-		color: inherit;
-		transition:
-			border-color 0.15s,
-			transform 0.15s;
-	}
-	.pillar:hover {
-		border-color: var(--signal);
-		transform: translateY(-2px);
-	}
-	.pillar h3 {
-		margin: 0;
-		font-size: 1.7rem;
-	}
-	.pillar p {
-		margin: 0;
-		flex: 1;
-		color: var(--ink-2);
-		font-size: 0.93rem;
-	}
-	.pillar .stat {
-		margin-top: 10px;
-		font-size: 0.72rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--signal-ink);
-	}
-
-	/* Suite */
-	#benchmarks {
 		scroll-margin-top: 80px;
 	}
-	.areas {
+	.sec-head {
+		display: grid;
+		grid-template-columns: 48px 1fr auto;
+		align-items: baseline;
+		gap: 12px;
+		margin-bottom: 22px;
+	}
+	.sec-head .num {
+		margin: 0;
+		font-size: 0.78rem;
+		color: var(--signal);
+	}
+	h2 {
+		margin: 0;
+		font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+		letter-spacing: -0.035em;
+	}
+	@media (max-width: 720px) {
+		.sec {
+			margin-top: 64px;
+		}
+		.sec-head {
+			grid-template-columns: 1fr;
+			gap: 4px;
+		}
+	}
+
+	.bcode {
+		margin-right: 12px;
+		font-size: 0.8rem;
+		letter-spacing: 0.04em;
+		color: var(--c, var(--muted));
+		vertical-align: 0.3em;
+	}
+	/* The rankings follow each other closely: one subject, three boards. */
+	.board + .board {
+		margin-top: 72px;
+	}
+	.unranked {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 6px 18px;
+		margin: 0;
+		padding: 18px 0;
+		border-top: 1px solid var(--line);
+		border-bottom: 1px solid var(--line);
+		color: var(--ink-2);
+	}
+	.note {
+		margin: 12px 0 0;
+		font-size: 0.82rem;
+		color: var(--muted);
+	}
+
+	/* ── The benchmark index ──────────── */
+	.index {
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
-		gap: 12px;
-		margin-top: 32px;
+		gap: 32px;
 	}
-	@media (max-width: 960px) {
-		.areas {
-			grid-template-columns: repeat(2, 1fr);
-		}
-	}
-	@media (max-width: 560px) {
-		.areas {
-			grid-template-columns: 1fr;
-		}
-	}
-	.area {
-		padding: 20px 18px 14px;
-		border: 1px solid var(--line);
-		border-top: 3px solid var(--c);
-		border-radius: 14px;
-		background: linear-gradient(180deg, color-mix(in srgb, var(--c) 7%, var(--surface)), var(--surface) 55%);
-	}
-	.area h3 {
-		margin: 0;
+	.atitle {
+		margin: 0 0 6px;
+		padding-top: 12px;
+		border-top: 2px solid var(--c);
+		font-size: 0.82rem;
+		font-weight: 650;
 		color: var(--c);
-		font-size: 1.6rem;
-	}
-	.area .note {
-		margin: 2px 0 12px;
-		font-size: 0.85rem;
-		color: var(--muted);
 	}
 	.area ul {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
-	.area li a {
+	.area li {
+		border-bottom: 1px solid var(--line);
+	}
+	.area a {
 		display: flex;
-		align-items: center;
+		align-items: baseline;
 		gap: 10px;
 		padding: 10px 0;
-		border-top: 1px solid var(--line);
-		text-decoration: none;
+		font-size: 0.93rem;
 		color: var(--ink-2);
+		text-decoration: none;
+		transition: color 0.12s, padding 0.15s;
 	}
-	.area li a:hover .t {
+	.area a:hover {
 		color: var(--ink);
-		text-decoration: underline;
+		padding-left: 4px;
 	}
-	.area li.live .t {
+	.area a.live {
 		color: var(--ink);
 		font-weight: 600;
 	}
-	.area .code {
-		font-size: 0.72rem;
-		color: var(--c);
-		min-width: 24px;
+	.fcode {
+		width: 22px;
+		font-size: 0.7rem;
+		color: var(--muted);
+		flex-shrink: 0;
 	}
-	.area .t {
-		flex: 1;
-		font-size: 0.93rem;
+	.livetag {
+		margin-left: auto;
+		font-size: 0.66rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ok);
 	}
-
-	.more {
-		margin: 18px 0 0;
-	}
-	.more a {
-		color: var(--ink-2);
-		text-decoration: none;
-	}
-	.more a:hover {
-		color: var(--signal-ink);
-	}
-
-	/* Audiences */
-	.audiences {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 0;
-		margin-top: 28px;
-		border-top: 1px solid var(--line);
-	}
-	@media (max-width: 760px) {
-		.audiences {
-			grid-template-columns: 1fr;
-		}
-	}
-	.aud {
-		padding: 24px 24px 0 0;
-	}
-	.aud h3 {
-		margin: 0 0 8px;
-		font-size: 1.5rem;
-	}
-	.aud p {
-		margin: 0;
-		color: var(--ink-2);
-	}
-
-	/* Principles */
-	.principles {
-		margin-top: 88px;
-		padding: 80px 0;
-		background:
-			radial-gradient(700px 260px at 0% 0%, rgba(255, 106, 61, 0.16), transparent),
-			radial-gradient(600px 240px at 100% 100%, rgba(255, 106, 61, 0.08), transparent),
-			#111014;
-		border-block: 1px solid #2b2b30;
-		color: #edebe5;
-		--ink: #edebe5;
-		--ink-2: #c9c6be;
-		--muted: #96938a;
-		--line: #2b2b30;
-	}
-	.principles h2 {
-		color: var(--ink);
-	}
-	.principles a {
-		color: #ff8a64;
-	}
-	.plist {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 28px;
-		margin: 32px 0 28px;
-	}
-	@media (max-width: 860px) {
-		.plist {
+	@media (max-width: 960px) {
+		.index {
 			grid-template-columns: 1fr 1fr;
 		}
 	}
-	.plist div {
-		padding-top: 16px;
-		border-top: 2px solid #ff6a3d;
-	}
-	.plist h3 {
-		margin: 0 0 6px;
-		font-size: 1.6rem;
-		color: var(--ink);
-	}
-	.plist p {
-		margin: 0;
-		color: var(--ink-2);
-		font-size: 0.95rem;
+	@media (max-width: 520px) {
+		.index {
+			grid-template-columns: 1fr;
+		}
 	}
 
-	/* Final call */
-	.final {
-		padding: 88px 0 24px;
-	}
-	.band {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		gap: 32px;
-		align-items: center;
-		padding: 44px;
-		border-radius: 22px;
-		border: 1px solid color-mix(in srgb, var(--signal) 30%, var(--line));
-		background:
-			radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--signal) 16%, transparent), transparent 70%),
-			var(--surface);
-	}
-	.band h2 {
-		margin: 0 0 10px;
-		font-size: clamp(2rem, 4vw, 2.8rem);
-	}
-	.band p:not(.eyebrow) {
+	/* ── Steps ────────────────────────── */
+	.steps {
+		list-style: none;
 		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		border-top: 1px solid var(--rule);
+	}
+	.steps li {
+		display: grid;
+		align-content: start;
+		gap: 6px;
+		padding: 18px 28px 22px 0;
+	}
+	.steps li + li {
+		padding-left: 28px;
+		border-left: 1px solid var(--line);
+	}
+	.step {
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--signal);
+	}
+	.steps strong {
+		font-size: 1.15rem;
+		font-weight: 650;
+		letter-spacing: -0.02em;
+	}
+	.steps li > span:last-child {
 		color: var(--ink-2);
-		max-width: 56ch;
+		font-size: 0.93rem;
+	}
+	.principles {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 22px;
+		margin: 8px 0 0;
+		padding-top: 16px;
+		border-top: 1px solid var(--line);
+		font-size: 0.88rem;
+		color: var(--muted);
+	}
+	.principles span::before {
+		content: '✓';
+		margin-right: 7px;
+		color: var(--ok);
+	}
+	.principles a {
+		margin-left: auto;
+		color: var(--ink-2);
 	}
 	@media (max-width: 760px) {
-		.band {
+		.steps {
 			grid-template-columns: 1fr;
-			padding: 28px 22px;
 		}
+		.steps li,
+		.steps li + li {
+			padding: 16px 0;
+			border-left: 0;
+		}
+		.steps li + li {
+			border-top: 1px solid var(--line);
+		}
+	}
+
+	/* ── Join ─────────────────────────── */
+	.join {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		flex-wrap: wrap;
+		margin-top: 96px;
+		padding-top: 28px;
+		border-top: 1px solid var(--rule);
+	}
+	.join h2 {
+		font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+		letter-spacing: -0.04em;
+	}
+	.join-cta {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		flex-wrap: wrap;
+	}
+	.join .btn {
+		font-weight: 600;
 	}
 </style>

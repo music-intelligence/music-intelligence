@@ -4,7 +4,7 @@ vendor: google
 name: Lyria 3.5
 series: Lyria 3.5
 weights: closed
-capabilities: [ F1 ] # what it does: benchmark family codes
+capabilities: [ C1 ] # what it does: benchmark family codes
 released: "2026-07-29" # first in Google Flow Music; Gemini app and API on 2026-09-04
 url: https://deepmind.google/models/lyria/
 description: Google DeepMind’s model for full songs and instrumentals from text or images. Google

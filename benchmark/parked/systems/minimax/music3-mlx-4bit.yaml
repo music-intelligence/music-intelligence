@@ -48,7 +48,7 @@ generate:
       - [sh, -c, "ls -l ~/.cache/huggingface/hub/models--mlx-community--MiniMax-Music3-4bit/snapshots/*/ 2>&1"]   # the weights' snapshot
     timeout_s: 10800
   by_task:
-    f1-native-instrumental:   # its own instrumental switch
+    c1-native-instrumental:   # its own instrumental switch
       run:
         cwd: ${MINIMAX_MUSIC3_DIR:-/Volumes/RemiqoraData/minimax-music3}
         command: [.venv/bin/python, -m, mlx_audio.music.generate, --model, mlx-community/MiniMax-Music3-4bit, --caption, "{{prompt}}", --lyrics, "[instrumental]", --duration, "{{max_duration_s}}", --steps, "30", --seed, "{{seed}}", --output, "{{out}}"]

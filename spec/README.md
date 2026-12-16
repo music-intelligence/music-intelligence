@@ -28,11 +28,11 @@ Every chapter is a Markdown file in `src/content/docs/`. Frontmatter controls wh
 
 ```yaml
 ---
-title: Source separation
+title: Stem separation
 description: One-sentence summary shown under the title and on the home page.
 part: families        # overview | method | families | human | delivery | appendix
 order: 23             # position in the navigation
-code: F5              # optional family code (F1–F10), drives colour coding
+code: M1              # optional family code (C1–I2), drives colour coding
 phase: Phase 3        # optional roadmap phase chip
 ---
 ```

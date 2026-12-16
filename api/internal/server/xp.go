@@ -63,6 +63,7 @@ func (s *Server) awardBattleXP(ctx context.Context, battleID string) (int, error
 type judgeRow struct {
 	Rank      int     `json:"rank"`
 	Username  string  `json:"username"`
+	Name      string  `json:"name,omitempty"`
 	AvatarURL *string `json:"avatarUrl"`
 	Note      string  `json:"note,omitempty"`
 	XP        int     `json:"xp"`      // in the period
@@ -83,7 +84,7 @@ func (s *Server) judges(w http.ResponseWriter, r *http.Request) {
 		period = "all"
 	}
 	board := func(kind string, limit int) ([]judgeRow, error) {
-		rows, err := s.db.Query(r.Context(), `SELECT u.username, u.avatar_key, coalesce(u.note, ''), u.xp,
+		rows, err := s.db.Query(r.Context(), `SELECT u.username, u.display_name, u.avatar_key, coalesce(u.note, ''), u.xp,
 				sum(e.amount)::int AS gained, count(*) FILTER (WHERE e.kind = 'battle.judged')::int AS battles
 			FROM xp_events e JOIN users u ON u.id = e.user_id
 			WHERE u.kind = $1 AND e.created_at >= $2
@@ -98,7 +99,7 @@ func (s *Server) judges(w http.ResponseWriter, r *http.Request) {
 			var j judgeRow
 			var avatar *string
 			var total int
-			if err := rows.Scan(&j.Username, &avatar, &j.Note, &total, &j.XP, &j.Battles); err != nil {
+			if err := rows.Scan(&j.Username, &j.Name, &avatar, &j.Note, &total, &j.XP, &j.Battles); err != nil {
 				return nil, err
 			}
 			if avatar != nil {
@@ -124,11 +125,19 @@ func (s *Server) judges(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	// The whole period, not only the rows listed: how many people judged, and how many battles.
+	var judgesN, battlesN int
+	if err := s.db.QueryRow(r.Context(), `SELECT count(DISTINCT e.user_id), count(*) FILTER (WHERE e.kind = 'battle.judged')
+		FROM xp_events e JOIN users u ON u.id = e.user_id WHERE u.kind = 'person' AND e.created_at >= $1`, since).Scan(&judgesN, &battlesN); err != nil {
+		s.internal(w, err)
+		return
+	}
 	levelList := make([]map[string]any, len(levels))
 	for i, l := range levels {
 		levelList[i] = map[string]any{"level": i + 1, "title": l.Title, "xp": l.XP}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"period": period, "people": people, "ai": ai, "levels": levelList})
+	writeJSON(w, http.StatusOK, map[string]any{"period": period, "people": people, "ai": ai, "levels": levelList,
+		"totals": map[string]int{"judges": judgesN, "battles": battlesN}})
 }
 
 // ── one judge's own XP page ──────────────────────────────────

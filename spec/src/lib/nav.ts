@@ -13,21 +13,21 @@ export const PARTS = [
 
 /** Capability area of each family code, used for colour coding. */
 export const AREA: Record<string, 'create' | 'manipulate' | 'understand' | 'interact'> = {
-  F1: 'create',
-  F2: 'create',
-  F3: 'create',
-  F4: 'create',
-  F5: 'manipulate',
-  F6: 'manipulate',
-  F7: 'manipulate',
-  F8: 'understand',
-  F9: 'interact',
-  F10: 'interact',
+  C1: 'create',
+  C2: 'create',
+  C3: 'create',
+  C4: 'create',
+  M1: 'manipulate',
+  M2: 'manipulate',
+  M3: 'manipulate',
+  U1: 'understand',
+  I1: 'interact',
+  I2: 'interact',
 };
 
 /** Current specification version. Bump the patch number and add a changelog entry with every change. */
-export const VERSION = 'v0.143';
-export const VERSION_DATE = '15 December 2026';
+export const VERSION = 'v0.144';
+export const VERSION_DATE = '16 December 2026';
 export const REPO = 'https://github.com/music-intelligence/music-intelligence-benchmark';
 /** The community on Discord. */
 export const DISCORD = 'https://discord.gg/XmbGCnyQmA';

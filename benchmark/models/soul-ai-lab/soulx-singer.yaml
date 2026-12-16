@@ -4,7 +4,7 @@ vendor: soul-ai-lab
 name: SoulX-Singer
 series: SoulX-Singer
 weights: open
-capabilities: [ F3 ]
+capabilities: [ C3 ]
 released: "2026-02-06" # README news: code and models released
 url: https://github.com/Soul-AILab/SoulX-Singer
 licence: Apache-2.0

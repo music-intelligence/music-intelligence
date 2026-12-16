@@ -4,7 +4,7 @@ vendor: minimax
 name: MiniMax Music 2.5
 series: MiniMax Music 2
 weights: closed
-capabilities: [ F1 ]
+capabilities: [ C1 ]
 status: discontinued
 released: "2026-01-16" # MiniMax API release log: Music-2.5
 url: https://platform.minimax.io/docs/release-notes/models

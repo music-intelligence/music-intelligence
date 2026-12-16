@@ -61,11 +61,11 @@ generate:
       - { path: /api/service/config, at: bits, equals: "4" }
       - { path: /api/service/config, at: loop-depth, equals: "2" }
   by_task:
-    f1-lyrics-to-song:
+    c1-lyrics-to-song:
       submit:
         path: /api/sessions
         json: { caption: "{{prompt}}", lyrics: "{{lyrics}}", seed: "{{seed}}", concurrency: 1 }
-    f1-native-instrumental:   # empty lyrics: the model's own instrumental
+    c1-native-instrumental:   # empty lyrics: the model's own instrumental
       submit:
         path: /api/sessions
         json: { caption: "{{prompt}}", lyrics: "", seed: "{{seed}}", concurrency: 1 }

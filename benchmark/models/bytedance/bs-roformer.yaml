@@ -5,7 +5,7 @@ name: BS-RoFormer
 status: research
 weights: closed
 capabilities:
-  - F5
+  - M1
 url: https://arxiv.org/abs/2309.02612
 description: ByteDance AI Lab’s Band-Split RoPE Transformer for separating musical sources. It
   estimates spectrogram masks using attention within and between frequency bands. The linked

@@ -4,7 +4,7 @@ vendor: sonilo
 name: Sonilo Sound Effects 1.1
 weights: closed
 capabilities:
-  - F4
+  - C4
 series: Sonilo Sound Effects
 url: https://fal.ai/models/sonilo/v1.1/text-to-sound-effects
 description: Sonilo's sound-effects model, launched with fal in July 2026 for text-to-sound and

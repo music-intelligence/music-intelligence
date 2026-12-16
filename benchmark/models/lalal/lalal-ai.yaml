@@ -3,7 +3,7 @@ id: lalal/lalal-ai
 vendor: lalal
 name: LALAL.AI
 weights: closed
-capabilities: [ F5 ]
+capabilities: [ M1 ]
 url: https://www.lalal.ai
 description: >-
   A web and desktop service that splits songs into stems such as vocals, drums, bass and other instruments.

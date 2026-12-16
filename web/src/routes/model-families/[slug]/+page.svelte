@@ -11,6 +11,7 @@
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import Switch from '#lib/components/ui/Switch.svelte';
+	import SectionBar from '#lib/components/SectionBar.svelte';
 	import {
 		ACCESS_LABEL,
 		STATUS_LABEL,
@@ -104,19 +105,31 @@
 	const seriesOf = $derived(new Map(data.catalog.map((e: CatalogEntry) => [e.id, e.meta.series])));
 	/** The family against everyone else, by opponent family (or model, if it has none). */
 	const outside = $derived.by(() => {
-		const by = new Map<string, { key: string; name: string; href: string; logo: string | null; wins: number; losses: number; ties: number }>();
+		// An opponent's rating: its best on a benchmark this family's models are rated on.
+		const codes = new Set(members.flatMap((m) => Object.keys(m.entry.ratings ?? {})));
+		const byId = new Map(data.catalog.map((e: CatalogEntry) => [e.id, e]));
+		const ratingOf = (id: string) => {
+			const r = Object.entries(byId.get(id)?.ratings ?? {}).filter(([c]) => codes.has(c)).map(([, v]) => v.rating);
+			return r.length ? Math.max(...r) : null;
+		};
+		const by = new Map<string, { key: string; name: string; href: string; logo: string | null; wins: number; losses: number; ties: number; rating: number | null }>();
 		for (const m of members)
 			for (const o of m.profile.headToHead) {
 				if (ids.includes(o.id)) continue;
 				const s = o.model ? seriesOf.get(o.id) : undefined;
 				const key = s ? `s:${s}` : o.id;
-				const cur = by.get(key) ?? { key, name: s ?? o.name, href: s ? seriesHref(s) : o.model ? `/models/${o.id}` : `/systems/${o.id}`, logo: o.logo, wins: 0, losses: 0, ties: 0 };
+				const cur = by.get(key) ?? { key, name: s ?? o.name, href: s ? seriesHref(s) : o.model ? `/models/${o.id}` : `/systems/${o.id}`, logo: o.logo, wins: 0, losses: 0, ties: 0, rating: null as number | null };
 				cur.wins += o.wins;
 				cur.losses += o.losses;
 				cur.ties += o.ties;
+				const r = ratingOf(o.id);
+				if (r != null && (cur.rating == null || r > cur.rating)) cur.rating = r;
 				by.set(key, cur);
 			}
-		return [...by.values()].filter((x) => x.wins + x.losses + x.ties > 0).sort((a, b) => b.wins + b.losses + b.ties - (a.wins + a.losses + a.ties));
+		// Strongest rated first; those without a rating follow, most battles first.
+		return [...by.values()]
+			.filter((x) => x.wins + x.losses + x.ties > 0)
+			.sort((a, b) => (b.rating ?? -Infinity) - (a.rating ?? -Infinity) || b.wins + b.losses + b.ties - (a.wins + a.losses + a.ties));
 	});
 	const total = $derived(outside.reduce((a, o) => ({ w: a.w + o.wins, l: a.l + o.losses, t: a.t + o.ties }), { w: 0, l: 0, t: 0 }));
 	const pct = (n: number, o: { wins: number; losses: number; ties: number }) => (100 * n) / (o.wins + o.losses + o.ties);
@@ -207,6 +220,39 @@
 		return [...by.values()].sort((a, b) => b.rating - a.rating).slice(0, 6);
 	});
 
+	// ── The verdict: the family's best, among every rated model ──
+	const lead = $derived(leaders.find((x) => x.top));
+	const field = $derived.by(() => {
+		const l = lead;
+		if (!l?.top) return null;
+		const rated = (data.catalog as CatalogEntry[]).filter((e) => e.ratings[l.code]);
+		const vals = [...rated.map((e) => e.ratings[l.code].rating), l.top.row!.rating!];
+		const lo = Math.floor((Math.min(...vals) - 10) / 100) * 100;
+		const hi = Math.ceil((Math.max(...vals) + 10) / 100) * 100;
+		const x = (r: number) => ((r - lo) / (hi - lo || 1)) * 100;
+		return {
+			count: rated.length,
+			others: rated.filter((e) => !ids.includes(e.id)).map((e) => x(e.ratings[l.code].rating)),
+			ours: l.rows.filter((r) => r !== l.top).map((r) => x(r.row!.rating!)),
+			me: x(l.top.row!.rating!)
+		};
+	});
+	const h2hMax = $derived(Math.max(1, ...outside.map((o) => Math.max(o.wins, o.losses))));
+
+	const sections = $derived(
+		(
+			[
+				['models', 'Models', true],
+				['ratings', 'Performance', leaders.some((l) => l.rows.length)],
+				['battles', 'Battles', anyInside || outside.length > 0],
+				['capabilities', 'Capabilities', capGroups.length > 0 || specRows.length > 0 || measured.some((x) => x)],
+				['history', 'History', history.length > 0],
+				['related', 'Related', rivals.length > 0 || links.length > 0]
+			] as [string, string, boolean][]
+		).filter((x) => x[2])
+	);
+	const num = (id: string) => String(sections.findIndex(([x]) => x === id) + 1).padStart(2, '0');
+
 	const compareIds = $derived(members.filter((m) => m.entry.status !== 'announced').slice(0, 4).map((m) => m.model.id));
 
 	const ld = $derived([
@@ -238,130 +284,158 @@
 
 <Seo title="{name} model family" description={summary} jsonld={ld} />
 
-<div class="wrap page">
-	<p class="eyebrow">
-		<a href="/models">Models</a> · Model family · {#each makers as v, i (v.id)}{i ? ' & ' : ''}<a href="/vendors/{v.id}">{v.name}</a>{/each}
-	</p>
-	<div class="titled">
-		<MakerLogo logo={makers[0]?.logo} name={makers[0]?.name ?? name} size={52} />
-		<h1>{name}</h1>
-	</div>
-	<div class="badges">
-		<span class="badge">{members.length} model{members.length === 1 ? '' : 's'}</span>
-		<WeightsBadge weights={familyWeights(memberWeights)} members={memberWeights} full />
-		{#if upcoming.length}<span class="badge st-announced">{upcoming.length} announced</span>{/if}
-	</div>
-	<p class="lede">{summary}</p>
-	<div class="actions">
-		{#if compareIds.length >= 2}<a class="btn btn-sm" href="/compare?m={compareIds.join(',')}">{compareIds.length === 2 && members.length === 2 ? 'Compare both side by side' : `Compare ${compareIds.length === members.length ? 'all' : 'the top'} ${compareIds.length} side by side`}</a>{/if}
-		<a class="btn btn-sm btn-ghost" href="/models?series={encodeURIComponent(name)}">Show in the model list</a>
-	</div>
+<div class="wrap d-page">
+	<header class="d-hero">
+		<div>
+			<p class="d-kicker">
+				<a href="/models">Model family</a><span>{#each makers as v, i (v.id)}{i ? ' & ' : ''}<a href="/vendors/{v.id}">{v.name}</a>{/each}</span><span>{members.length} model{members.length === 1 ? '' : 's'}</span>
+			</p>
+			<div class="d-titled">
+				<MakerLogo logo={makers[0]?.logo} name={makers[0]?.name ?? name} size={64} />
+				<h1>{name}</h1>
+			</div>
+			<div class="d-flags">
+				<WeightsBadge weights={familyWeights(memberWeights)} members={memberWeights} full />
+				{#if upcoming.length}<span class="d-flag hi">{upcoming.length} announced</span>{/if}
+			</div>
+			<p class="d-desc">{summary}</p>
+			<div class="d-actions">
+				{#if compareIds.length >= 2}<a class="btn btn-primary" href="/compare?m={compareIds.join(',')}">{compareIds.length === 2 && members.length === 2 ? 'Compare both' : `Compare ${compareIds.length === members.length ? 'all' : 'the top'} ${compareIds.length}`}</a>{/if}
+				<a class="d-link" href="/models?series={encodeURIComponent(name)}">Show in the model list →</a>
+			</div>
+		</div>
 
-	<dl class="facts card">
-		<dt>{makers.length > 1 ? 'Makers' : 'Maker'}</dt>
-		<dd>{#each makers as v, i (v.id)}{i ? ', ' : ''}<a href="/vendors/{v.id}">{v.name}</a>{/each}</dd>
+		{#if lead?.top && field}
+			{@const r = lead.top.row!}
+			<a class="d-verdict tone-{lead.family?.area ?? 'create'}" href="#ratings">
+				<span class="d-v-k">Best · {lead.code} {lead.family?.title ?? ''}</span>
+				<span class="d-v-n">{Math.round(r.rating!)}</span>
+				<span class="d-v-place">{#if r.rank}<b>#{r.rank}</b> of {field.count} with {lead.top.m.model.name}{:else}{lead.top.m.model.name}{/if}</span>
+				<span class="d-strip small" aria-hidden="true">
+					{#each field.others as x, k (k)}<i class="o" style:left="{x}%"></i>{/each}
+					{#each field.ours as x, k (k)}<i class="me alt" style:left="{x}%"></i>{/each}
+					<i class="me" style:left="{field.me}%"></i>
+				</span>
+				<span class="d-v-sub">Coloured dots: the family’s rated models. Grey: everyone else’s.</span>
+			</a>
+		{:else}
+			<div class="d-verdict quiet">
+				<span class="d-v-k">Benchmarks</span>
+				<span class="d-v-none">Not rated yet</span>
+				<span class="d-v-sub">None of its models has a rating from blind battles yet.</span>
+			</div>
+		{/if}
+	</header>
+
+	<dl class="d-sheet">
+		<div>
+			<dt>{makers.length > 1 ? 'Makers' : 'Maker'}</dt>
+			<dd>{#each makers as v, i (v.id)}{i ? ', ' : ''}<a href="/vendors/{v.id}">{v.name}</a>{/each}</dd>
+		</div>
 		{#if does.length}
-			<dt>What it does</dt>
-			<dd class="chips">{#each does as f (f!.code)}<FamilyChip family={f!} />{/each}</dd>
+			<div><dt>What it does</dt><dd class="does">{#each does as f (f!.code)}<FamilyChip family={f!} />{/each}</dd></div>
 		{/if}
 		{#if released.length}
-			<dt>Released</dt>
-			<dd>{released[0] !== released.at(-1) ? `${when(released[0])} – ${when(released.at(-1)!)}` : when(released[0])}{released.length > 1 && released[0] === released.at(-1) ? ', all on the same day' : ''}</dd>
+			<div>
+				<dt>Released</dt>
+				<dd>{released[0] !== released.at(-1) ? `${monthYear(released[0])} – ${monthYear(released.at(-1)!)}` : when(released[0])}{#if released.length > 1 && released[0] === released.at(-1)}<span class="sub">All on the same day</span>{/if}</dd>
+			</div>
 		{/if}
 		{#if access.length}
-			<dt>Ways to use it</dt>
-			<dd class="chips">{#each access as a (a)}<span class="pill">{ACCESS_LABEL[a] ?? a}</span>{/each}</dd>
+			<div><dt>Ways to use it</dt><dd>{access.map((a) => ACCESS_LABEL[a] ?? a).join(', ')}</dd></div>
 		{/if}
 		{#each leaders.filter((l) => l.top) as l (l.code)}
-			<dt>Best in {l.family?.title ?? l.code}</dt>
-			<dd>
-				<a href="/models/{l.top!.m.model.id}">{l.top!.m.model.name}</a>
-				<span class="mono">{' '}{Math.round(l.top!.row!.rating!)}</span>{#if l.top!.row!.rank}<span class="muted mono">{' · '}#{l.top!.row!.rank}</span>{/if}
-			</dd>
+			<div>
+				<dt>Best in {l.family?.title ?? l.code}</dt>
+				<dd>
+					<a href="/models/{l.top!.m.model.id}">{l.top!.m.model.name}</a>
+					<span class="sub">Rating {Math.round(l.top!.row!.rating!)}{l.top!.row!.rank ? ` · #${l.top!.row!.rank}` : ''}</span>
+				</dd>
+			</div>
 		{/each}
 	</dl>
 
-	<nav class="toc" aria-label="On this page">
-		<a href="#models">Models</a>
-		{#if leaders.some((l) => l.rows.length)}<a href="#ratings">Ratings</a>{/if}
-		{#if anyInside || outside.length}<a href="#battles">Battles</a>{/if}
-		{#if capGroups.length || specRows.length}<a href="#capabilities">Capabilities</a>{/if}
-		{#if history.length}<a href="#history">History</a>{/if}
-		{#if rivals.length || links.length}<a href="#related">Related</a>{/if}
-	</nav>
+	<SectionBar {sections} />
 
 	<!-- ── Models ── -->
-	<section id="models">
-		<h2>Models</h2>
-		<div class="members">
+	<section class="d-sec" id="models">
+		<header class="d-head">
+			<p class="n">{num('models')}</p>
+			<h2>Models</h2>
+			<p class="aside">Best rated first</p>
+		</header>
+		<ul class="d-rows members">
 			{#each members as m (m.model.id)}
 				{@const r = mainCode ? best(m.families, mainCode) : null}
-				<a class="member card" href="/models/{m.model.id}">
-					<span class="mh">
-						<MakerLogo logo={m.entry.logo} name={m.entry.vendorName} size={30} />
-						<span class="mn">{m.model.name}</span>
-						{#if r}<span class="mr mono">{Math.round(r.rating!)}{#if r.rank}<span class="muted rk">#{r.rank}</span>{/if}</span>{/if}
-					</span>
-					<span class="mb">
-						{#if m.entry.weights !== 'announced'}<WeightsBadge weights={m.entry.weights} planned={m.entry.status === 'announced'} />{/if}
-						<span class="muted small">
-							{STATUS_LABEL[m.entry.status]}{m.entry.status === 'announced'
-								? m.entry.meta.expected
-									? ` · expected ${when(m.entry.meta.expected)}`
-									: ''
-								: m.entry.meta.released
-									? ` · ${when(m.entry.meta.released)}`
-									: ''}
+				{@const acc = ((m.model.meta as any).access ?? []) as Access[]}
+				<li>
+					<span class="mn">
+						<MakerLogo logo={m.entry.logo} name={m.entry.vendorName} size={28} />
+						<span class="mt">
+							<a class="d-row-link" href="/models/{m.model.id}">{m.model.name}</a>
+							{#if m.entry.meta.description}<span class="md">{m.entry.meta.description}</span>{/if}
 						</span>
 					</span>
-					{#if m.entry.meta.description}<span class="md">{m.entry.meta.description}</span>{/if}
-					{#if ((meta(data.members.indexOf(m)).access ?? []) as string[]).length}
-						<span class="muted small">{((meta(data.members.indexOf(m)).access ?? []) as Access[]).map((a) => ACCESS_LABEL[a] ?? a).join(' · ')}</span>
-					{/if}
-				</a>
+					<span class="mw">{#if m.entry.weights !== 'announced'}<WeightsBadge weights={m.entry.weights} planned={m.entry.status === 'announced'} />{/if}</span>
+					<span class="mdate">
+						{#if m.entry.status !== 'available'}<span class="d-flag" class:hi={m.entry.status === 'announced' || m.entry.status === 'preview'}>{STATUS_LABEL[m.entry.status]}</span>{/if}
+						{#if m.entry.status === 'announced'}{m.entry.meta.expected ? `Expected ${when(m.entry.meta.expected)}` : ''}{:else if m.entry.meta.released}{monthYear(m.entry.meta.released)}{/if}
+						{#if acc.length}<span class="acc">{acc.map((a) => ACCESS_LABEL[a] ?? a).join(' · ')}</span>{/if}
+					</span>
+					<span class="mr tone-{familyOf(mainCode ?? '')?.area ?? 'create'}">
+						{#if r}<span class="code">{mainCode}</span> <b>{Math.round(r.rating!)}</b>{#if r.rank}<span class="rk">#{r.rank}</span>{/if}{:else}<span class="none">–</span>{/if}
+					</span>
+				</li>
 			{/each}
-		</div>
+		</ul>
 	</section>
 
 	<!-- ── Ratings ── -->
 	{#if leaders.some((l) => l.rows.length)}
-		<section id="ratings">
-			<h2>Ratings</h2>
-			<p class="muted intro">Each model’s rating with its 95% interval, from blind listening battles. Overlapping intervals mean the order between them is not settled yet.</p>
+		<section class="d-sec" id="ratings">
+			<header class="d-head">
+				<p class="n">{num('ratings')}</p>
+				<h2>Performance</h2>
+				<p class="aside">Blind listening battles, people’s votes only.</p>
+			</header>
+			<p class="d-note lead">Each model’s rating with its 95% interval. Overlapping intervals mean the order between them is not settled yet.</p>
 			{#each leaders.filter((l) => l.rows.length) as l (l.code)}
 				{@const s = scale(l.rows)}
-				<h3><a href="/benchmarks/{l.family?.slug}#leaderboard">{l.family?.title ?? l.code}</a></h3>
-				<ul class="forest" role="list">
-					{#each l.rows as x (x.m.model.id)}
-						{@const row = x.row!}
-						<li>
-							<a class="fn" href="/models/{x.m.model.id}">{x.m.model.name}</a>
-							<span class="track">
-								<Tip text="{x.m.model.name}: {Math.round(row.rating!)}{row.ci_low != null ? `, 95% interval ${Math.round(row.ci_low)}–${Math.round(row.ci_high!)}` : ''}{row.rank ? `, rank ${row.rank}` : ''}, {row.battles} battles">
-									<span class="plot">
-										{#if row.ci_low != null}<span class="ci" style:left={pos(row.ci_low, s)} style:width="calc({pos(row.ci_high!, s)} - {pos(row.ci_low, s)})"></span>{/if}
-										<span class="pt" style:left={pos(row.rating!, s)}></span>
-									</span>
-								</Tip>
-							</span>
-							<span class="fv mono">{Math.round(row.rating!)}</span>
-							<span class="fr mono muted">{row.rank ? `#${row.rank}` : ''}</span>
-						</li>
-					{/each}
-				</ul>
-				<p class="axis mono muted"><span>{Math.round(s.lo)}</span><span>{Math.round(s.hi)}</span></p>
+				<div class="bench tone-{l.family?.area ?? 'create'}">
+					<a class="bname" href="/benchmarks/{l.family?.slug}#ranking"><span class="code">{l.code}</span>{l.family?.title ?? l.code}</a>
+					<ul class="forest">
+						{#each l.rows as x (x.m.model.id)}
+							{@const row = x.row!}
+							<li>
+								<a class="fn" href="/models/{x.m.model.id}">{x.m.model.name}</a>
+								<span class="plot" role="img" aria-label="{x.m.model.name}: {Math.round(row.rating!)}{row.ci_low != null ? `, 95% interval ${Math.round(row.ci_low)} to ${Math.round(row.ci_high!)}` : ''}">
+									{#if row.ci_low != null}<i class="ci" style:left={pos(row.ci_low, s)} style:width="calc({pos(row.ci_high!, s)} - {pos(row.ci_low, s)})"></i>{/if}
+									<i class="pt" style:left={pos(row.rating!, s)}></i>
+								</span>
+								<span class="fv">{Math.round(row.rating!)}</span>
+								<span class="fr">{row.rank ? `#${row.rank}` : ''}</span>
+								<span class="fb">{row.battles}</span>
+							</li>
+						{/each}
+					</ul>
+					<p class="axis"><span>{Math.round(s.lo)}</span><span>{Math.round(s.hi)}</span></p>
+				</div>
 			{/each}
 		</section>
 	{/if}
 
 	<!-- ── Battles ── -->
 	{#if anyInside || outside.length}
-		<section id="battles">
-			<h2>Battles</h2>
+		<section class="d-sec" id="battles">
+			<header class="d-head">
+				<p class="n">{num('battles')}</p>
+				<h2>Battles</h2>
+				{#if outside.length}<p class="aside record"><b class="w">{total.w} won</b> · <b class="l">{total.l} lost</b> · {total.t} tied</p>{/if}
+			</header>
 			{#if anyInside}
-				<h3>Within the family</h3>
-				<p class="muted intro">Row’s wins–losses–ties against the column, in counted blind battles.</p>
-				<div class="table-wrap">
+				<h3 class="d-grp">Within the family</h3>
+				<p class="d-note">The row’s wins–losses–ties against the column, in counted blind battles.</p>
+				<div class="scroll">
 					<table class="matrix">
 						<thead>
 							<tr><th></th>{#each members as m (m.model.id)}<th class="name">{m.model.name}</th>{/each}</tr>
@@ -369,11 +443,11 @@
 						<tbody>
 							{#each members as m, i (m.model.id)}
 								<tr>
-									<th scope="row" class="name">{m.model.name}</th>
+									<th scope="row">{m.model.name}</th>
 									{#each members as n, j (n.model.id)}
 										{@const o = i !== j ? h2h(i, j) : null}
-										<td class="mono" class:won={o && o.wins > o.losses} class:lost={o && o.wins < o.losses}>
-											{#if i === j}<span class="muted">·</span>{:else if o}{o.wins}–{o.losses}–{o.ties}{:else}<span class="muted">–</span>{/if}
+										<td class:won={o && o.wins > o.losses} class:lost={o && o.wins < o.losses}>
+											{#if i === j}<span class="none">·</span>{:else if o}{o.wins}–{o.losses}–{o.ties}{:else}<span class="none">–</span>{/if}
 										</td>
 									{/each}
 								</tr>
@@ -383,50 +457,50 @@
 				</div>
 			{/if}
 			{#if outside.length}
-				<h3>Against other families</h3>
-				<p class="muted intro">
-					All its models together: <span class="mono">{total.w}</span> won, <span class="mono">{total.l}</span> lost, <span class="mono">{total.t}</span> tied.
-				</p>
+				<h3 class="d-grp" class:gap={anyInside}>Against other families</h3>
+				<p class="d-note">All its models together, by opponent, strongest rated first: losses to the left, wins to the right.</p>
 				<ul class="h2h">
 					{#each outside as o (o.key)}
 						<li>
-							<a class="opp" href={o.href}><MakerLogo logo={o.logo} name={o.name} size={22} /><span>{o.name}</span></a>
-							<Tip text="{o.wins} won, {o.ties} tied, {o.losses} lost">
-								<span class="bar">
-									<span class="w" style:width="{pct(o.wins, o)}%"></span><span class="t" style:width="{pct(o.ties, o)}%"></span><span class="l" style:width="{pct(o.losses, o)}%"></span>
-								</span>
-							</Tip>
-							<span class="wlt mono">{o.wins}–{o.losses}{o.ties ? `–${o.ties}` : ''}</span>
+							<a class="opp" href={o.href}
+								><MakerLogo logo={o.logo} name={o.name} size={22} /><span>{o.name}</span>{#if o.rating != null}<b class="orat mono" title="Its best rating">{Math.round(o.rating)}</b>{/if}</a
+							>
+							<span class="dv" role="img" aria-label="{o.wins} won, {o.ties} tied, {o.losses} lost">
+								<span class="half left">{#if o.losses}<i class="l" style:width="{(100 * o.losses) / h2hMax}%"></i>{/if}</span>
+								<span class="mid" class:tie={o.ties > 0} title={o.ties ? `${o.ties} tied` : undefined}></span>
+								<span class="half right">{#if o.wins}<i class="w" style:width="{(100 * o.wins) / h2hMax}%"></i>{/if}</span>
+							</span>
+							<span class="wlt"><b class="w">{o.wins}</b>–<b class="l">{o.losses}</b>{#if o.ties}<span class="none">–{o.ties}</span>{/if}</span>
 						</li>
 					{/each}
 				</ul>
-				<p class="legend muted small"><span class="k w"></span> won <span class="k t"></span> tied <span class="k l"></span> lost</p>
 			{/if}
 		</section>
 	{/if}
 
 	<!-- ── Capabilities and specs ── -->
 	{#if capGroups.length || specRows.length || measured.some((x) => x)}
-		<section id="capabilities">
-			<div class="caphead">
+		<section class="d-sec" id="capabilities">
+			<header class="d-head">
+				<p class="n">{num('capabilities')}</p>
 				<h2>Capabilities and specs</h2>
-				{#if members.length > 1}<Switch bind:checked={onlyDiff} label="Only differences" />{/if}
-			</div>
-			<p class="muted intro">What each model can do, as its maker documents it; <span class="mib" aria-hidden="true"></span> marks what MIB saw in its own experiments.</p>
-			<div class="table-wrap">
-				<table class="matrix caps" style:--n={members.length}>
+				{#if members.length > 1}<div class="aside"><Switch bind:checked={onlyDiff} label="Only differences" /></div>{/if}
+			</header>
+			<p class="d-note lead">As each maker documents it; <span class="mib-dot" aria-hidden="true"></span> marks what MIB saw in its own experiments. A question mark means unknown.</p>
+			<div class="scroll">
+				<table class="matrix caps">
 					<thead>
 						<tr><th></th>{#each members as m (m.model.id)}<th class="name"><a href="/models/{m.model.id}">{m.model.name}</a></th>{/each}</tr>
 					</thead>
 					{#each capGroups as g (g.id)}
 						<tbody>
-							<tr class="sub"><th colspan={members.length + 1} scope="colgroup">{g.label}</th></tr>
+							<tr class="grp"><th colspan={members.length + 1} scope="colgroup">{g.label}</th></tr>
 							{#each g.rows as r (r.id)}
 								<tr>
 									<th scope="row"><Tip text={r.definition}>{r.label}</Tip></th>
 									{#each r.cells as c, i (ids[i])}
 										<td>
-											{#if c}<span class="st st-{c.status}">{SUPPORT_LABEL[c.status]}</span>{#if c.evidence === 'mib'}<span class="mib" aria-label="verified by MIB"></span>{/if}{:else}<span class="muted small">unknown</span>{/if}
+											{#if c}<span class="mark st-{c.status}" title={SUPPORT_LABEL[c.status]} aria-label={SUPPORT_LABEL[c.status]}></span>{#if c.evidence === 'mib'}<span class="mib-dot" title="Verified by MIB"></span>{/if}{:else}<span class="mark unknown" aria-label="Unknown"></span>{/if}
 										</td>
 									{/each}
 								</tr>
@@ -435,21 +509,21 @@
 					{/each}
 					{#if specRows.length || measured.some((x) => x)}
 						<tbody>
-							<tr class="sub"><th colspan={members.length + 1} scope="colgroup">Specifications</th></tr>
-							{#each specRows as s (s.id)}
+							<tr class="grp"><th colspan={members.length + 1} scope="colgroup">Specifications</th></tr>
+							{#each specRows as sr (sr.id)}
 								<tr>
-									<th scope="row"><Tip text={s.definition}>{s.label}</Tip></th>
-									{#each s.cells as c, i (ids[i])}<td class:small={s.type === 'text'}>{c ?? '–'}</td>{/each}
+									<th scope="row"><Tip text={sr.definition}>{sr.label}</Tip></th>
+									{#each sr.cells as c, i (ids[i])}<td class:text={sr.type === 'text'}>{c ?? '–'}</td>{/each}
 								</tr>
 							{/each}
 							{#if measured.some((x) => x)}
 								<tr>
 									<th scope="row"><Tip text="Measured by MIB in the audio each model delivered for its experiments">Delivered format</Tip></th>
-									{#each measured as x, i (ids[i])}<td>{x?.format ?? '–'}{#if x}<span class="muted small block">{x.rate}</span>{/if}</td>{/each}
+									{#each measured as x, i (ids[i])}<td>{x?.format ?? '–'}{#if x}<span class="sub">{x.rate}</span>{/if}</td>{/each}
 								</tr>
 								<tr>
 									<th scope="row"><Tip text="Measured by MIB: shortest to longest, and the median">Song length</Tip></th>
-									{#each measured as x, i (ids[i])}<td>{#if x}<span class="mono">{x.range}</span><span class="muted small block">median {x.median}</span>{:else}–{/if}</td>{/each}
+									{#each measured as x, i (ids[i])}<td>{#if x}<span class="mono">{x.range}</span><span class="sub">median {x.median}</span>{:else}–{/if}</td>{/each}
 								</tr>
 							{/if}
 						</tbody>
@@ -461,15 +535,18 @@
 
 	<!-- ── History ── -->
 	{#if history.length}
-		<section id="history">
-			<h2>History</h2>
-			<ol class="timeline">
+		<section class="d-sec" id="history">
+			<header class="d-head">
+				<p class="n">{num('history')}</p>
+				<h2>History</h2>
+			</header>
+			<ol class="d-timeline">
 				{#each history as e, i (e.date + e.id + i)}
-					<li class:future={e.future}>
-						<span class="when mono">{when(e.date)}</span>
+					<li class:future={e.future} class:minor={e.title !== 'released' && e.title !== 'expected'}>
+						<span class="d-when">{when(e.date)}</span>
 						<span>
 							<a href="/models/{e.id}">{e.model}</a>
-							{#if e.title === 'released' || e.title === 'expected'}{e.title === 'released' ? 'released' : 'expected'}{:else}·
+							{#if e.title === 'released' || e.title === 'expected'}{e.title}{:else}·
 								{#if e.url}<a href={e.url} rel="external noopener">{e.title}</a>{:else}{e.title}{/if}{/if}
 						</span>
 					</li>
@@ -480,32 +557,42 @@
 
 	<!-- ── Related ── -->
 	{#if rivals.length || links.length}
-		<section id="related">
-			<h2>Related</h2>
+		<section class="d-sec" id="related">
+			<header class="d-head">
+				<p class="n">{num('related')}</p>
+				<h2>Related</h2>
+			</header>
 			{#if links.length}
-				<ul class="rels">
+				<ul class="d-tiles">
 					{#each links as r, i (r.id + i)}
-						<li>{r.from} {REL[r.type] ?? r.type} <a href="/models/{r.id}">{r.name}</a>{#if r.note}<span class="muted"> · {r.note}</span>{/if}</li>
+						<li>
+							<a href="/models/{r.id}">
+								<span class="rk">{r.from} {REL[r.type] ?? r.type}</span>
+								<span class="rn"><MakerLogo logo={r.logo} name={r.vendorName} size={28} /><span>{r.name}</span></span>
+								{#if r.note}<span class="rs">{r.note}</span>{/if}
+							</a>
+						</li>
 					{/each}
 				</ul>
 			{/if}
 			{#if rivals.length}
-				<h3>Other families in {familyOf(mainCode!)?.title ?? mainCode}</h3>
-				<div class="rivals">
-					{#each rivals as v (v.href)}
-						<a class="rival card" href={v.href}>
-							<span class="rn"><MakerLogo logo={v.best.logo} name={v.best.vendorName} size={24} /> {v.name}</span>
-							<span class="muted small"
-								>best {v.best.name !== v.name ? v.best.name : ''} <span class="mono">{Math.round(v.rating)}{v.rank ? ` · #${v.rank}` : ''}</span>{v.n > 1 ? ` · ${v.n} models` : ''}</span
-							>
-						</a>
+				<h3 class="d-grp" class:gap={links.length > 0}>Other families in {familyOf(mainCode!)?.title ?? mainCode}</h3>
+				<ul class="d-tiles">
+					{#each rivals as rv (rv.href)}
+						<li>
+							<a href={rv.href}>
+								<span class="rk">{rv.n > 1 ? `${rv.n} models` : 'Model'}</span>
+								<span class="rn"><MakerLogo logo={rv.best.logo} name={rv.best.vendorName} size={28} /><span>{rv.name}</span></span>
+								<span class="rs">Best {rv.best.name !== rv.name ? `${rv.best.name} ` : ''}{Math.round(rv.rating)}{rv.rank ? ` · #${rv.rank}` : ''}</span>
+							</a>
+						</li>
 					{/each}
-				</div>
+				</ul>
 			{/if}
 		</section>
 	{/if}
 
-	<p class="muted small correct">
+	<p class="d-correct">
 		A model family groups the catalog entries that share a <span class="mono">series</span> in their declarations. Something wrong or missing? Edit
 		{#each members as m, i (m.model.id)}{i ? ', ' : ''}<a href="{GITHUB_URL}/edit/main/benchmark/models/{m.model.id}.yaml" rel="external noopener" class="mono">{m.model.id}</a>{/each}
 		on GitHub.
@@ -513,264 +600,276 @@
 </div>
 
 <style>
-	.page {
-		padding-top: 40px;
-		max-width: 960px;
-	}
-	.eyebrow a {
-		color: inherit;
-	}
-	.titled {
-		display: flex;
-		align-items: center;
-		gap: 16px;
-	}
-	.titled h1 {
-		margin: 0;
-	}
-	.badges {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		margin: 14px 0;
-	}
-	.badge.st-announced {
-		color: var(--signal-ink);
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin: 18px 0 4px;
-	}
-	.facts {
-		display: grid;
-		grid-template-columns: 170px 1fr;
-		gap: 9px 16px;
-		margin: 18px 0;
-	}
-	dt {
+	.none {
 		color: var(--muted);
 	}
-	dd {
-		margin: 0;
-	}
-	.chips {
+	.does {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 2px 14px;
 	}
-	.pill {
-		font-size: 0.85rem;
-		padding: 1px 9px;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--surface-2);
-	}
-	.muted {
-		color: var(--muted);
-	}
-	.small {
-		font-size: 0.86rem;
-	}
-	.block {
-		display: block;
-	}
-	.intro {
-		margin-top: -6px;
-	}
-	section[id] {
-		scroll-margin-top: 90px;
-	}
-	section[id] > h2,
-	.caphead h2 {
-		margin-top: 44px;
-	}
-	h3 {
-		margin-top: 26px;
-	}
-	.toc {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 18px;
-		padding: 10px 0;
-		border-top: 1px solid var(--line);
-		border-bottom: 1px solid var(--line);
-		margin: 26px 0 0;
-		font-size: 0.92rem;
-	}
-	.toc a {
-		color: var(--ink-2);
-		text-decoration: none;
-	}
-	.toc a:hover {
-		color: var(--signal-ink);
+	.d-grp.gap {
+		margin-top: 36px;
 	}
 
-	/* members */
-	.members {
+	/* ── Models ── */
+	.members > li {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-		gap: 12px;
+		grid-template-columns: minmax(0, 1fr) 140px 190px 120px;
+		align-items: center;
+		gap: 18px;
+		padding: 12px 0;
 	}
-	.member {
+	.mn {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-width: 0;
+	}
+	.mt {
 		display: flex;
 		flex-direction: column;
+		min-width: 0;
+	}
+	.mt a {
+		color: var(--ink);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	li:hover .mt a {
+		color: var(--signal-ink);
+	}
+	.md {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.82rem;
+		color: var(--muted);
+	}
+	.mdate {
+		display: flex;
+		flex-direction: column;
+		font-size: 0.86rem;
+		color: var(--ink-2);
+	}
+	.acc {
+		font-size: 0.76rem;
+		color: var(--muted);
+	}
+	.mr {
+		text-align: right;
+		font-size: 0.9rem;
+		white-space: nowrap;
+	}
+	.mr .code,
+	.bname .code {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--c);
+	}
+	.mr b {
+		font-variant-numeric: tabular-nums;
+	}
+	.mr .rk {
+		margin-left: 6px;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		color: var(--muted);
+	}
+
+	/* ── Performance: one scale per benchmark ── */
+	.bench + .bench {
+		margin-top: 40px;
+	}
+	.bname {
+		display: inline-flex;
+		align-items: baseline;
 		gap: 8px;
+		margin-bottom: 10px;
+		font-size: 1.15rem;
+		font-weight: 650;
 		color: var(--ink);
 		text-decoration: none;
 	}
-	.member:hover {
-		border-color: var(--line-strong);
+	.bname:hover {
+		color: var(--c);
 	}
-	.mh {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-	}
-	.mn {
-		flex: 1;
-		font-weight: 600;
-		font-size: 1.05rem;
-	}
-	.mr {
-		font-size: 1.05rem;
-	}
-	.mr .rk {
-		margin-left: 5px;
-	}
-	.mb {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		flex-wrap: wrap;
-	}
-	.md {
-		color: var(--ink-2);
-		font-size: 0.9rem;
-		display: -webkit-box;
-		-webkit-line-clamp: 3;
-		line-clamp: 3;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-	}
-
-	/* ratings forest plot */
 	.forest {
 		list-style: none;
-		margin: 8px 0 0;
+		margin: 0;
 		padding: 0;
 	}
 	.forest li {
 		display: grid;
-		grid-template-columns: minmax(0, 200px) 1fr 48px 34px;
+		grid-template-columns: minmax(120px, 220px) minmax(0, 1fr) 52px 40px 40px;
 		align-items: center;
-		gap: 12px;
-		padding: 6px 0;
-		border-bottom: 1px solid var(--line);
+		gap: 14px;
+		min-height: 38px;
+		border-top: 1px solid var(--line);
 	}
 	.fn {
-		color: var(--ink);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+		color: var(--ink);
+		font-size: 0.92rem;
+		text-decoration: none;
 	}
-	.track :global(.tip-trigger) {
-		display: block;
-		width: 100%;
+	.fn:hover {
+		color: var(--c);
 	}
 	.plot {
 		position: relative;
-		display: block;
-		height: 16px;
+		align-self: stretch;
 	}
-	.plot::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		right: 0;
-		top: 50%;
-		border-top: 1px dashed var(--line);
-	}
-	.ci {
+	.plot i {
 		position: absolute;
 		top: 50%;
-		height: 2px;
-		margin-top: -1px;
-		background: var(--signal);
-		opacity: 0.55;
-		border-radius: 2px;
 	}
-	.pt {
-		position: absolute;
-		top: 50%;
-		width: 10px;
-		height: 10px;
-		margin: -5px 0 0 -5px;
+	.plot .ci {
+		height: 8px;
+		margin-top: -4px;
+		border-radius: 4px;
+		background: color-mix(in srgb, var(--c) 30%, transparent);
+	}
+	.plot .pt {
+		width: 11px;
+		height: 11px;
+		margin: -5.5px 0 0 -5.5px;
 		border-radius: 50%;
-		background: var(--signal);
-		box-shadow: 0 0 0 2px var(--bg);
+		background: var(--c);
+	}
+	.fv,
+	.fr,
+	.fb {
+		text-align: right;
+		font-family: var(--font-mono);
+		font-size: 0.86rem;
 	}
 	.fv {
-		text-align: right;
+		font-weight: 600;
+	}
+	.fr,
+	.fb {
+		color: var(--muted);
 	}
 	.axis {
 		display: flex;
 		justify-content: space-between;
 		margin: 4px 0 0;
-		padding-left: calc(min(200px, 30%) + 12px);
-		padding-right: calc(48px + 34px + 24px);
-		font-size: 0.72rem;
+		padding: 4px 0 0;
+		border-top: 1px solid var(--rule);
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		color: var(--muted);
 	}
 
-	/* battles */
-	.matrix th.name {
-		text-align: left;
-		font-family: var(--font-sans);
-		text-transform: none;
-		letter-spacing: 0;
-		font-size: 0.9rem;
-		font-weight: 500;
-		color: var(--ink-2);
-	}
-	.matrix th[scope='row'] {
-		font-family: var(--font-sans);
-		text-transform: none;
-		letter-spacing: 0;
-		font-size: 0.9rem;
-		font-weight: 500;
-		color: var(--ink-2);
-		text-align: left;
-	}
-	td.won {
+	/* ── Battles ── */
+	b.w {
 		color: var(--ok);
 		font-weight: 600;
 	}
-	td.lost {
+	b.l {
 		color: var(--bad);
+		font-weight: 600;
+	}
+	.record {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+	}
+	.scroll {
+		overflow-x: auto;
+		margin-top: 14px;
+	}
+	.matrix {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.88rem;
+	}
+	.matrix th,
+	.matrix td {
+		padding: 8px 12px;
+		border-top: 1px solid var(--line);
+		text-align: left;
+		vertical-align: top;
+	}
+	.matrix thead th {
+		border-top: 0;
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: var(--ink);
+		white-space: nowrap;
+	}
+	.matrix thead th a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.matrix thead th a:hover {
+		color: var(--signal-ink);
+	}
+	.matrix th[scope='row'] {
+		font-weight: 400;
+		color: var(--ink-2);
+		white-space: nowrap;
+	}
+	.matrix td {
+		font-family: var(--font-mono);
+		font-size: 0.84rem;
+	}
+	.matrix td.won {
+		color: var(--ok);
+		font-weight: 600;
+	}
+	.matrix td.lost {
+		color: var(--bad);
+	}
+	.matrix td.text {
+		font-family: var(--font-sans);
+		color: var(--ink-2);
+	}
+	.matrix .sub {
+		display: block;
+		font-family: var(--font-sans);
+		font-size: 0.76rem;
+		color: var(--muted);
+	}
+	.matrix tr.grp th {
+		padding-top: 22px;
+		border-top: 0;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
 	}
 	.h2h {
 		list-style: none;
-		margin: 12px 0 0;
+		margin: 16px 0 0;
 		padding: 0;
 	}
 	.h2h li {
 		display: grid;
-		grid-template-columns: minmax(0, 1.3fr) minmax(80px, 1fr) 64px;
+		grid-template-columns: minmax(150px, 240px) minmax(0, 1fr) 72px;
 		align-items: center;
-		gap: 14px;
-		padding: 7px 0;
-		border-bottom: 1px solid var(--line);
+		gap: 16px;
+		min-height: 38px;
+		border-top: 1px solid var(--line);
 	}
-	.h2h :global(.tip-trigger) {
-		display: block;
+	.orat {
+		flex: none;
+		margin-left: auto;
+		font-size: 0.74rem;
+		font-weight: 500;
+		color: var(--muted);
 	}
 	.opp {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 9px;
 		min-width: 0;
 		color: var(--ink);
+		font-size: 0.92rem;
 		text-decoration: none;
 	}
 	.opp span {
@@ -779,209 +878,109 @@
 		white-space: nowrap;
 	}
 	.opp:hover span {
-		text-decoration: underline;
+		color: var(--signal-ink);
 	}
-	.bar {
-		display: flex;
-		height: 10px;
-		gap: 2px;
-	}
-	.bar > span {
+	.dv {
+		display: grid;
+		grid-template-columns: 1fr 9px 1fr;
+		align-items: center;
 		height: 100%;
-		border-radius: 3px;
 	}
-	.bar > span[style*='width: 0%'] {
-		display: none;
+	.half {
+		display: flex;
+		height: 8px;
 	}
-	.w,
-	.k.w {
+	.half.left {
+		justify-content: flex-end;
+	}
+	.half i {
+		height: 100%;
+	}
+	.half i.l {
+		border-radius: 4px 0 0 4px;
+		background: color-mix(in srgb, var(--bad) 75%, transparent);
+	}
+	.half i.w {
+		border-radius: 0 4px 4px 0;
 		background: var(--ok);
 	}
-	.t,
-	.k.t {
-		background: var(--line-strong);
+	.mid {
+		justify-self: center;
+		width: 1px;
+		height: 22px;
+		background: var(--rule);
 	}
-	.l,
-	.k.l {
-		background: var(--bad);
-		opacity: 0.75;
-	}
-	.wlt {
-		text-align: right;
-		font-size: 0.9rem;
-	}
-	.legend {
-		margin-top: 8px;
-	}
-	.k {
-		display: inline-block;
-		width: 10px;
-		height: 10px;
-		border-radius: 3px;
-		margin: 0 4px 0 10px;
-		vertical-align: -1px;
-	}
-	.k:first-child {
-		margin-left: 0;
-	}
-
-	/* capabilities */
-	.caphead {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 12px;
-		flex-wrap: wrap;
-	}
-	.caps {
-		table-layout: fixed;
-		min-width: calc(180px + var(--n) * 130px);
-	}
-	.caps thead th:first-child {
-		width: 190px;
-	}
-	.caps td {
-		vertical-align: top;
-	}
-	.sub th {
-		text-align: left;
-		font-family: var(--font-sans);
-		text-transform: none;
-		letter-spacing: 0;
-		font-size: 0.82rem;
-		color: var(--muted);
-		font-weight: 500;
-		padding-top: 14px;
-	}
-	.st {
-		display: inline-block;
-		min-width: 54px;
-		font-size: 0.76rem;
-		font-weight: 600;
-		text-align: center;
-		padding: 1px 6px;
-		border-radius: 6px;
-		border: 1px solid var(--line);
-	}
-	.st-yes {
-		color: var(--ok);
-		border-color: color-mix(in srgb, var(--ok) 45%, transparent);
-		background: color-mix(in srgb, var(--ok) 9%, transparent);
-	}
-	.st-partial {
-		color: var(--ink-2);
-		border-style: dashed;
-	}
-	.st-no {
-		color: var(--muted);
-	}
-	.st-planned {
-		color: var(--signal-ink);
-		border-style: dashed;
-	}
-	.mib {
-		display: inline-block;
+	.mid.tie {
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
-		background: var(--signal);
+		background: var(--muted);
+	}
+	.wlt {
+		text-align: right;
+		font-family: var(--font-mono);
+		font-size: 0.86rem;
+	}
+
+	/* ── Capabilities: a mark per cell ── */
+	.caps td {
+		font-family: var(--font-sans);
+	}
+	.mark::before {
+		font-weight: 700;
+	}
+	.mark.st-yes::before {
+		content: '✓';
+		color: var(--ok);
+	}
+	.mark.st-partial::before {
+		content: '◐';
+		color: var(--ok);
+	}
+	.mark.st-no::before {
+		content: '✕';
+		font-weight: 400;
+		color: var(--muted);
+	}
+	.mark.st-planned::before {
+		content: '○';
+		color: var(--signal);
+	}
+	.mark.unknown::before {
+		content: '?';
+		font-weight: 400;
+		color: var(--line-strong);
+	}
+	.mib-dot {
+		display: inline-block;
+		width: 7px;
+		height: 7px;
 		margin-left: 6px;
+		border-radius: 50%;
+		background: var(--signal);
 		vertical-align: 1px;
 	}
 
-	/* history */
-	.timeline {
-		list-style: none;
-		margin: 0;
-		padding: 0 0 0 18px;
-		border-left: 2px solid var(--line);
-	}
-	.timeline li {
-		position: relative;
-		display: flex;
-		gap: 16px;
-		flex-wrap: wrap;
-		padding: 6px 0;
-	}
-	.timeline li::before {
-		content: '';
-		position: absolute;
-		left: -24px;
-		top: 13px;
-		width: 10px;
-		height: 10px;
-		border-radius: 50%;
-		background: var(--surface);
-		border: 2px solid var(--line-strong);
-	}
-	.timeline li.future::before {
-		border-color: var(--signal);
-		border-style: dashed;
-	}
-	.when {
-		color: var(--muted);
-		min-width: 150px;
-		font-size: 0.88rem;
-	}
-
-	/* related */
-	.rels {
-		margin: 0;
-		padding-left: 18px;
-	}
-	.rels li {
-		margin: 4px 0;
-	}
-	.rivals {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-		gap: 12px;
-	}
-	.rival {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		text-decoration: none;
-		color: var(--ink);
-	}
-	.rival:hover {
-		border-color: var(--line-strong);
-	}
-	.rn {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		font-weight: 600;
-	}
-	.correct {
-		margin-top: 40px;
-	}
-
-	@media (max-width: 640px) {
-		.facts {
-			grid-template-columns: 1fr;
-			gap: 2px;
+	@media (max-width: 760px) {
+		.members > li {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 4px 14px;
 		}
-		.facts dd {
-			margin-bottom: 8px;
-		}
-		.forest li {
-			grid-template-columns: minmax(0, 110px) 1fr 40px;
-		}
-		.fr {
+		.mw,
+		.mdate {
 			display: none;
 		}
-		.axis {
-			padding-left: calc(110px + 12px);
-			padding-right: calc(40px + 12px);
+		.forest li {
+			grid-template-columns: minmax(0, 1fr) minmax(80px, 1fr) 44px;
+			gap: 10px;
+		}
+		.fr,
+		.fb {
+			display: none;
 		}
 		.h2h li {
-			grid-template-columns: minmax(0, 1fr) 70px 52px;
+			grid-template-columns: minmax(0, 1fr) minmax(90px, 1fr) 52px;
+			gap: 10px;
 		}
-	}
-	dd.chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
 	}
 </style>

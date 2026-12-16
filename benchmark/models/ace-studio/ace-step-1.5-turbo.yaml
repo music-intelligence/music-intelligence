@@ -4,8 +4,8 @@ vendor: ace-studio
 name: ACE-Step 1.5 Turbo
 weights: open
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2026-02-03" # open weights and code (ACE-Step 1.5); paper arXiv 2602.00744 on 2026-01-31
 url: https://github.com/ACE-Music/ACE-Step-1.5
 licence: MIT (code and weights)

@@ -1,5 +1,7 @@
 <script lang="ts">
-	// The header's XP indicator: level ring and total. When the total rises (a
+	// The XP indicator: in the sidebar's account block (`side`: level, title, a thin bar
+	// to the next level) and, on phones, a level ring in the top bar. Only the one on
+	// screen celebrates. When the total rises (a
 	// vote was just rewarded), a big "+N XP" bursts in the middle of the screen
 	// and flies into the ring, the number counts up and the ring fills; a new
 	// level gets its own moment. Reduced motion: the numbers just change.
@@ -7,7 +9,7 @@
 	import type { XpInfo } from '#lib/api.ts';
 	import { take, unlocked } from '#lib/achievements.svelte.ts';
 
-	let { xp, who }: { xp: XpInfo; who: string } = $props();
+	let { xp, who, side = false }: { xp: XpInfo; who: string; side?: boolean } = $props();
 
 	let meter: HTMLAnchorElement | undefined = $state();
 	let shown = $state(0); // the number on screen, counted up after a gain
@@ -41,7 +43,7 @@
 		const before = last ?? (untrack(() => unlocked.list.length) ? { who, total: 0, level: 1 } : null);
 		last = now;
 		// First paint, another account, or XP went down (removed votes): no show.
-		if (!before || before.who !== now.who || now.total <= before.total || reduced || typeof window === 'undefined') {
+		if (!before || before.who !== now.who || now.total <= before.total || reduced || typeof window === 'undefined' || !onScreen()) {
 			shown = now.total;
 			fill = progress(xp);
 			return;
@@ -50,6 +52,12 @@
 		const gain = { amount: now.total - before.total, from: before.total, level: now.level > before.level ? { ...xp } : null };
 		untrack(() => celebrate(gain.amount, gain.from, gain.level));
 	});
+
+	/** Whether this meter is the one on screen (the other one is hidden or in a closed drawer). */
+	function onScreen() {
+		const r = meter?.getBoundingClientRect();
+		return !!meter && !!r && r.width > 0 && r.right > 0 && getComputedStyle(meter).visibility !== 'hidden';
+	}
 
 	async function celebrate(amount: number, from: number, newLevel: XpInfo | null) {
 		const id = ++nextId;
@@ -122,14 +130,24 @@
 	);
 </script>
 
-<a class="xp" class:pulse href="/xp" bind:this={meter} title={tip} aria-label={tip}>
-	<svg class="ring" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-		<circle cx="16" cy="16" r={R} class="track" />
-		<circle cx="16" cy="16" r={R} class="arc" stroke-dasharray={C} stroke-dashoffset={C * (1 - fill)} />
-		<text x="16" y="16" dy="0.35em" text-anchor="middle">{xp.level}</text>
-	</svg>
-	<span class="num mono">{fmt(shown)}<span class="unit">XP</span></span>
-</a>
+{#if side}
+	<a class="xp-side" class:pulse href="/xp" bind:this={meter} title={tip} aria-label={tip}>
+		<span class="lv mono" aria-hidden="true">{xp.level}</span>
+		<span class="txt">
+			<span class="top"><span class="ttl">{xp.title}</span><span class="num mono">{fmt(shown)} XP</span></span>
+			<span class="bar" aria-hidden="true"><i style:width="{fill * 100}%"></i></span>
+		</span>
+	</a>
+{:else}
+	<a class="xp" class:pulse href="/xp" bind:this={meter} title={tip} aria-label={tip}>
+		<svg class="ring" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+			<circle cx="16" cy="16" r={R} class="track" />
+			<circle cx="16" cy="16" r={R} class="arc" stroke-dasharray={C} stroke-dashoffset={C * (1 - fill)} />
+			<text x="16" y="16" dy="0.35em" text-anchor="middle">{xp.level}</text>
+		</svg>
+		<span class="num mono">{fmt(shown)}<span class="unit">XP</span></span>
+	</a>
+{/if}
 
 {#each bursts as b (b.id)}
 	<div class="burst" data-burst={b.id} aria-hidden="true" use:portal>
@@ -144,7 +162,7 @@
 {#if levelUp}
 	<div class="levelup" role="status" use:portal>
 		<div class="rays" aria-hidden="true"></div>
-		<div class="card">
+		<div class="card float">
 			<p class="eyebrow">Level up</p>
 			<div class="big">{levelUp.level}</div>
 			<p class="title">{levelUp.title}</p>
@@ -154,6 +172,76 @@
 {/if}
 
 <style>
+	/* In the sidebar: the level as a small number, the title and total, a thin bar beneath. */
+	.xp-side {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 6px 8px;
+		border-radius: 9px;
+		color: var(--ink);
+		text-decoration: none;
+		transition:
+			background 0.12s,
+			box-shadow 0.25s;
+	}
+	.xp-side:hover {
+		background: color-mix(in srgb, var(--ink) 5%, transparent);
+	}
+	.xp-side.pulse {
+		box-shadow:
+			0 0 0 2px var(--signal),
+			0 0 24px color-mix(in srgb, var(--signal) 50%, transparent);
+	}
+	.lv {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 1.5px var(--signal);
+		color: var(--signal-ink);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+	.txt {
+		display: grid;
+		gap: 5px;
+		flex: 1;
+		min-width: 0;
+	}
+	.top {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 8px;
+		line-height: 1.2;
+	}
+	.ttl {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.82rem;
+		font-weight: 600;
+	}
+	.xp-side .num {
+		font-size: 0.7rem;
+		color: var(--muted);
+	}
+	.bar {
+		height: 3px;
+		border-radius: 2px;
+		background: var(--line);
+		overflow: hidden;
+	}
+	.bar i {
+		display: block;
+		height: 100%;
+		border-radius: 2px;
+		background: var(--signal);
+		transition: width 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+	}
 	.xp {
 		display: inline-flex;
 		align-items: center;

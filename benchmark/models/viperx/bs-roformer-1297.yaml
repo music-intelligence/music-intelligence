@@ -3,7 +3,7 @@ id: viperx/bs-roformer-1297
 vendor: viperx
 name: BS-RoFormer Viperx 1297
 weights: open
-capabilities: [ F5 ]
+capabilities: [ M1 ]
 kind: model
 url: https://github.com/nomadkaraoke/python-audio-separator
 description: A community checkpoint of ByteDance's BS-RoFormer architecture, trained by viperx

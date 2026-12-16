@@ -4,7 +4,7 @@ vendor: controlfoley-authors
 name: ControlFoley
 weights: open
 capabilities:
-  - F4
+  - C4
 url: https://yjx-research.github.io/ControlFoley/
 description: A video-to-audio framework controllable by text, video and reference audio together,
   with handling for when they disagree.

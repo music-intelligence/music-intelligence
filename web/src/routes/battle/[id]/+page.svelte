@@ -9,7 +9,6 @@
 	import BattleArena from '#lib/components/BattleArena.svelte';
 	import { loadBattleState } from '#lib/battleState.ts';
 	import Player from '#lib/components/Player.svelte';
-	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 
 	let { data } = $props();
 	const pb = $derived(data.pb);
@@ -23,7 +22,7 @@
 		put_back: 'Put back: the judge asked for another battle',
 		abandoned: 'Left unanswered'
 	};
-	const when = (s: string) => new Date(s).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+	const when = (s: string) => new Date(s).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 	const short = $derived(pb.id.slice(0, 8));
 	/**
 	 * The judge voted here and was looking at the reveal when they reloaded: show it again, as it
@@ -44,151 +43,170 @@
 {:else if onReveal && bt}
 	<BattleArena initial={bt} voted={pb} />
 {:else}
-	<div class="wrap page">
-		<div class="top">
+	<div class="wrap d-page">
+		<header class="d-hero">
 			<div>
-				<p class="eyebrow">Battle <span class="mono">{short}</span>{#if pb.task} · {pb.task}{/if}</p>
-				<h1>{pb.choice ? VERDICT[pb.choice] : STATUS[pb.status]}</h1>
-				<p class="mono muted">
-					{#if pb.mine}Your vote{:else}Judged by <a href="/u/{pb.user}">@{pb.user}</a>{/if}{#if pb.userKind === 'service'}
-						<Tip text="A model judging through an agent; its votes rank systems on a separate board"><span class="badge">AI judge</span></Tip>{/if}{#if pb.userKind === 'guest'}
-						<Tip text="A guest without an account: the vote is kept but doesn't count in the leaderboards"><span class="badge">Guest · not counted</span></Tip>{/if}
-					· {when(pb.votedAt ?? pb.createdAt)}
+				<p class="d-kicker"><span>Battle <span class="mono">{short}</span></span>{#if pb.task}<a href="/benchmarks/{pb.familySlug}#{pb.experiment}">{pb.task}</a>{/if}<span>{when(pb.votedAt ?? pb.createdAt)}</span></p>
+				<h1 class="bh1">{pb.choice ? VERDICT[pb.choice] : STATUS[pb.status]}</h1>
+				<p class="d-desc">
+					{#if pb.mine}Your vote{:else}Judged by <a href="/u/{pb.user}">@{pb.user}</a>{/if}{#if pb.userKind === 'service'}, <Tip text="A model judging through an agent; its votes rank systems on a separate board"><span class="flag">an AI judge</span></Tip>{/if}{#if pb.userKind === 'guest'}, <Tip text="A guest without an account: the vote is kept but doesn't count in the leaderboards"><span class="flag">a guest, not counted</span></Tip>{/if}.
 				</p>
+				<div class="d-actions">
+					<a class="d-link" href="/benchmarks/{pb.familySlug}#{pb.experiment}">The leaderboard →</a>
+					{#if page.data.me?.admin}<a class="d-link" href={adminBattleHref(pb.id)}>Editor view →</a>{/if}
+				</div>
 			</div>
-			<div class="meta">
-				{#if page.data.me?.admin}<a class="btn btn-sm" href={adminBattleHref(pb.id)}>Editor view</a>{/if}
-				<a class="btn btn-sm" href="/benchmarks/{pb.familySlug}#{pb.experiment}">Leaderboard</a>
-			</div>
-		</div>
+			{#if pb.reveal}
+				{@const win = pb.choice === 'a' || pb.choice === 'b' ? pb.choice : null}
+				<div class="d-verdict">
+					<span class="d-v-k">{win ? 'Chosen' : pb.choice === 'tie' ? 'A tie' : pb.choice === 'both_bad' ? 'Neither' : 'The systems'}</span>
+					{#if win}
+						{@const w = pb.reveal[win]}
+						{@const l = pb.reveal[win === 'a' ? 'b' : 'a']}
+						<span class="vw"><MakerLogo logo={w.logo} name={w.name} size={40} /><b>{w.name}</b></span>
+						<span class="d-v-sub">over {l.name}</span>
+					{:else}
+						<span class="vw small"><MakerLogo logo={pb.reveal.a.logo} name={pb.reveal.a.name} size={28} /><b>{pb.reveal.a.name}</b></span>
+						<span class="vw small"><MakerLogo logo={pb.reveal.b.logo} name={pb.reveal.b.name} size={28} /><b>{pb.reveal.b.name}</b></span>
+					{/if}
+				</div>
+			{/if}
+		</header>
 
 		{#if bt}
-			<div class="brief card">
-				<p class="eyebrow">{bt.brief.mix ? 'The song · both systems took the vocal out of it' : 'The request · exactly what both systems were given'}</p>
+			<section class="d-sec" id="request">
+				<header class="d-head">
+					<p class="n">01</p>
+					<h2>{bt.brief.mix ? 'The song' : 'The request'}</h2>
+					<p class="aside">{bt.brief.mix ? 'both systems took the vocal out of it' : 'exactly what both systems were given'}</p>
+				</header>
 				{#if bt.brief.mix}
-					<div class="mix">
-						<Player plain label="Song" src={bt.brief.mix.url} duration={bt.brief.mix.durationS} peaks={bt.brief.mix.peaks ?? []} />
-					</div>
+					<div class="mix"><Player plain label="Song" src={bt.brief.mix.url} duration={bt.brief.mix.durationS} peaks={bt.brief.mix.peaks ?? []} /></div>
 				{/if}
 				{#if bt.brief.prompt}<p class="prompt"><MusicText text={bt.brief.prompt} /></p>{/if}
-				<div class="chips">
-					{#if bt.brief.vocals}<span class="badge">Vocals: {bt.brief.vocals}</span>{/if}
-					{#if bt.brief.language}<span class="badge">Language: {bt.brief.language}</span>{/if}
-					{#each bt.brief.genres ?? [] as g (g)}<span class="badge">{g}</span>{/each}
-				</div>
+				{#if bt.brief.vocals || bt.brief.language || bt.brief.genres?.length}
+					<p class="brief-facts">
+						{#if bt.brief.vocals}<span><i>Vocals</i> {bt.brief.vocals}</span>{/if}
+						{#if bt.brief.language}<span><i>Language</i> {bt.brief.language}</span>{/if}
+						{#if bt.brief.genres?.length}<span><i>Genres</i> {bt.brief.genres.join(', ')}</span>{/if}
+					</p>
+				{/if}
 				{#if bt.brief.lyrics}
 					<div class="lyrics">
 						<div class="lyrics-head">
-							<p class="eyebrow">Lyrics</p>
+							<h3 class="d-sub-h">Lyrics</h3>
 							<button class="link" onclick={() => (lyricsOpen = !lyricsOpen)} aria-expanded={lyricsOpen}>{lyricsOpen ? 'Collapse' : 'Show all'}</button>
 						</div>
 						<div class="lyrics-text" class:open={lyricsOpen}>{bt.brief.lyrics.trim()}</div>
 					</div>
 				{/if}
-			</div>
+			</section>
 
-			<div class="duel">
-				{#each [['a', 'A'], ['b', 'B']] as const as [side, label] (side)}
-					{@const t = bt[side]}
-					<Player
-						{label}
-						src={t.url}
-						duration={t.durationS}
-						peaks={t.peaks}
-						locked
-						picked={pb.choice === side}
-						flagged={pb.unlistenable === side || pb.unlistenable === 'both'}
-					>
-						{#snippet footer()}
-							{#if pb.reveal}
-								<div class="reveal" class:win={pb.choice === side}>
-									<strong class="who"><MakerLogo logo={pb.reveal[side].logo} name={pb.reveal[side].name} size={22} />{pb.reveal[side].name}</strong>
-									<WeightsBadge weights={pb.reveal[side].weights} variant={pb.reveal[side].variant} />
-								</div>
-							{/if}
-						{/snippet}
-					</Player>
-				{/each}
-			</div>
-
-			<dl class="facts">
-				{#if pb.unlistenable}
-					<dt>Unlistenable</dt>
-					<dd>{pb.unlistenable === 'both' ? 'Both songs' : `Song ${pb.unlistenable.toUpperCase()}`}</dd>
+			<section class="d-sec" id="takes">
+				<header class="d-head">
+					<p class="n">02</p>
+					<h2>The two takes</h2>
+				</header>
+				<div class="duel">
+					{#each [['a', 'A'], ['b', 'B']] as const as [side, label] (side)}
+						{@const t = bt[side]}
+						<Player {label} src={t.url} duration={t.durationS} peaks={t.peaks} locked picked={pb.choice === side} flagged={pb.unlistenable === side || pb.unlistenable === 'both'}>
+							{#snippet footer()}
+								{#if pb.reveal}
+									{@const r = pb.reveal[side]}
+									<div class="reveal" class:win={pb.choice === side}>
+										<MakerLogo logo={r.logo} name={r.name} size={22} />
+										<b>{r.name}</b>{#if r.variant}<span class="muted mono">{r.variant}</span>{/if}
+										<span class="rw">{pb.choice === side ? 'Chosen' : r.weights === 'open' ? 'Open weights' : ''}</span>
+									</div>
+								{/if}
+							{/snippet}
+						</Player>
+					{/each}
+				</div>
+				{#if pb.unlistenable || pb.adherence || pb.reasons.length}
+					<dl class="d-sheet">
+						{#if pb.reasons.length}<div class="wide"><dt>What made the difference</dt><dd>{pb.reasons.join(', ')}</dd></div>{/if}
+						{#if pb.adherence}<div><dt>Follows the request more closely</dt><dd>{pb.adherence === 'tie' ? 'About the same' : pb.adherence.toUpperCase()}</dd></div>{/if}
+						{#if pb.unlistenable}<div><dt>Unlistenable</dt><dd>{pb.unlistenable === 'both' ? 'Both songs' : `Song ${pb.unlistenable.toUpperCase()}`}</dd></div>{/if}
+					</dl>
 				{/if}
-				{#if pb.adherence}
-					<dt>Follows the request more closely</dt>
-					<dd>{pb.adherence === 'tie' ? 'About the same' : pb.adherence.toUpperCase()}</dd>
-				{/if}
-				{#if pb.reasons.length}
-					<dt>What made the difference</dt>
-					<dd>{pb.reasons.join(', ')}</dd>
-				{/if}
-			</dl>
+			</section>
 
 			{#if pb.comment}
-				<section class="reasoning card">
-					<p class="eyebrow">Why @{pb.user} chose this · its own words</p>
+				<section class="d-sec" id="reasoning">
+					<header class="d-head">
+						<p class="n">03</p>
+						<h2>Why @{pb.user} chose this</h2>
+						<p class="aside">its own words</p>
+					</header>
 					<p class="reasoning-text">{pb.comment}</p>
 				</section>
 			{/if}
 		{:else}
-			<p class="notice">This battle has no vote, so there is nothing to show.</p>
+			<p class="d-note lead">This battle has no vote, so there is nothing to show.</p>
 		{/if}
 	</div>
 {/if}
 
 <style>
-	.who {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-	}
-	.page {
-		padding-top: 40px;
-		max-width: 940px;
-	}
-	.top {
-		display: flex;
-		justify-content: space-between;
-		align-items: end;
-		gap: 16px;
-		flex-wrap: wrap;
-		margin-bottom: 18px;
-	}
-	h1 {
-		font-size: clamp(2rem, 4vw, 2.8rem);
+	.bh1 {
 		margin: 0;
+		font-size: clamp(2.4rem, 5vw, 3.8rem);
+		line-height: 1.05;
 	}
-	.top p {
-		margin: 6px 0 0;
-	}
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
+	.flag {
+		color: var(--signal-ink);
 	}
 	.muted {
 		color: var(--muted);
 	}
-	.brief {
-		margin-bottom: 16px;
+	.vw {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		margin: 4px 0;
+	}
+	.vw b {
+		font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+	}
+	.vw.small b {
+		font-size: 1.2rem;
 	}
 	.prompt {
+		margin: 0;
+		max-width: 46ch;
 		font-family: var(--font-serif);
-		font-size: 1.5rem;
+		font-size: clamp(1.4rem, 2.4vw, 1.9rem);
 		line-height: 1.3;
 		overflow-wrap: anywhere;
 	}
-	.chips {
+	.brief-facts {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 6px 28px;
+		margin: 20px 0 0;
+		font-size: 0.92rem;
+	}
+	.brief-facts i {
+		margin-right: 6px;
+		font-family: var(--font-mono);
+		font-size: 0.64rem;
+		font-style: normal;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.mix {
+		margin: 0 0 20px;
 	}
 	.lyrics {
+		margin-top: 28px;
+		padding-top: 4px;
 		border-top: 1px solid var(--line);
-		margin-top: 18px;
-		padding-top: 14px;
 	}
 	.lyrics-head {
 		display: flex;
@@ -196,13 +214,12 @@
 		align-items: baseline;
 	}
 	.link {
-		font: inherit;
-		font-size: 0.8rem;
-		background: none;
-		border: 0;
 		padding: 0;
-		color: var(--muted);
-		text-decoration: underline;
+		border: 0;
+		background: none;
+		color: var(--signal-ink);
+		font: inherit;
+		font-size: 0.86rem;
 		cursor: pointer;
 	}
 	.lyrics-text {
@@ -223,49 +240,41 @@
 	.duel {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 14px;
+		gap: 24px;
 	}
+	/* Who made each take, on a hairline under its player; the chosen one in the signal colour. */
 	.reveal {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
-		gap: 8px;
-		padding: 12px 16px;
-		border-radius: 12px;
-		border: 1px dashed var(--line-strong);
+		gap: 10px;
+		padding: 12px 0 0;
+		border-top: 1px solid var(--line);
 	}
 	.reveal.win {
-		border: 1px solid var(--signal);
-		background: var(--signal-soft);
+		border-top: 2px solid var(--signal);
 	}
-	.facts {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 6px 16px;
-		margin: 18px 0 0;
-	}
-	.facts dt {
+	.rw {
+		margin-left: auto;
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
 		color: var(--muted);
 	}
-	.facts dd {
+	.reveal.win .rw {
+		color: var(--signal-ink);
+	}
+	.reasoning-text {
+		max-width: 72ch;
 		margin: 0;
+		white-space: pre-line;
+		line-height: 1.65;
+		color: var(--ink-2);
+		overflow-wrap: anywhere;
 	}
 	@media (max-width: 720px) {
 		.duel {
 			grid-template-columns: 1fr;
 		}
-	}
-	.mix {
-		margin: 10px 0 4px;
-	}
-	.reasoning {
-		margin-top: 20px;
-	}
-	.reasoning-text {
-		white-space: pre-line;
-		line-height: 1.6;
-		color: var(--ink-2);
-		margin: 0;
-		overflow-wrap: anywhere;
 	}
 </style>

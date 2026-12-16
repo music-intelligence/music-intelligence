@@ -3,7 +3,7 @@ id: google/magenta-realtime
 vendor: google
 name: Magenta RealTime
 weights: open
-capabilities: [ F10 ]
+capabilities: [ I2 ]
 kind: model
 url: https://magenta.withgoogle.com/magenta-realtime
 description: >-

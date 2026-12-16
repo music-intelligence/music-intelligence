@@ -13,7 +13,8 @@ export interface PageSource {
 	folder?: string;
 }
 
-export const jsonUrl = (path: string) => `/api${path}`;
+/** The public, versioned API (also at api.musicintelligence.xyz/1/…). */
+export const jsonUrl = (path: string) => `/api/1${path}`;
 export const editUrl = (file: string) => `${REPO}/edit/main/${file}`;
 export const fileUrl = (file: string) => `${REPO}/blob/main/${file}`;
 export const folderUrl = (folder: string) => `${REPO}/tree/main/${folder}`;

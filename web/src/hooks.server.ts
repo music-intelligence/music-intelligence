@@ -7,7 +7,7 @@ import { API_ORIGIN, API_URL } from '$app/env/private';
 const HOP = ['connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'host', 'content-length'];
 
 /** Private pages: kept out of search results even when linked from elsewhere. */
-const PRIVATE = /^\/(admin|settings|oauth|xp|battles)(\/|$)/;
+const PRIVATE = /^\/(admin|settings|oauth|xp|battles|chat)(\/|$)/;
 
 /**
  * Pages may not be framed by another site (the OAuth consent page must never be

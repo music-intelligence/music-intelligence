@@ -5,7 +5,7 @@ name: Fun-Music v1
 status: preview
 weights: closed
 capabilities:
-  - F1
+  - C1
 url: https://www.alibabacloud.com/help/en/model-studio/fun-music-v1
 description: A song model served through Alibaba Cloud Model Studio in Beijing. Submit a description
   for automatically written lyrics or supply lyrics directly. When both are submitted, the lyrics

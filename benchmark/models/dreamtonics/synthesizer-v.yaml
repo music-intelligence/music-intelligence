@@ -3,7 +3,7 @@ id: dreamtonics/synthesizer-v
 vendor: dreamtonics
 name: Synthesizer V
 weights: closed
-capabilities: [ F3 ]
+capabilities: [ C3 ]
 url: https://dreamtonics.com/synthesizerv/
 description: Dreamtonics’ singing synthesis software. Studio 2 Pro renders lyrics and notes with AI
   voicebanks, phoneme editing, vocal modes and retakes for pitch, timing and timbre.

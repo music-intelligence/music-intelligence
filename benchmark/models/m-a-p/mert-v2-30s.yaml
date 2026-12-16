@@ -5,7 +5,7 @@ name: MERT v2 30s
 series: MERT2
 weights: open
 capabilities:
-  - F8
+  - U1
 url: https://huggingface.co/m-a-p/MERT-v2-30s
 description: The MERT2 checkpoint for extracting time-aligned music representations from short
   clips. It can supply embeddings to downstream music-understanding tasks.

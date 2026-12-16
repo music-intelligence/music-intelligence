@@ -19,7 +19,23 @@ import { analyse, CHECKS_V, type CheckResult } from './checks.ts';
 
 export const AUDIO_EXT = ['.wav', '.flac', '.mp3', '.m4a', '.ogg', '.aiff', '.aif'];
 
-export const generationDir = (experiment: string) => join(repoRoot(), 'generation', experiment);
+/**
+ * Experiment ids renamed in v0.144, when benchmark codes moved from F1–F10 to C/M/U/I
+ * by area. Released briefs are frozen, so a brief naming the song it came from
+ * (mixes@v1) still says the old id: this maps it to the experiment's name now.
+ * Kept in step with api/internal/server/renamed.go.
+ */
+export const RENAMED_EXPERIMENTS: Record<string, string> = {
+	'2026-12-f1-lyrics-to-song': '2026-12-c1-lyrics-to-song',
+	'2026-12-f1-native-instrumental': '2026-12-c1-native-instrumental',
+	'2026-12-f1-text-to-song': '2026-12-c1-text-to-song',
+	'2026-12-f1-score-to-music': '2026-12-c1-score-to-music',
+	'2026-12-f4-text-to-sound': '2026-12-c4-text-to-sound',
+	'2026-12-f5-vocals': '2026-12-m1-vocals',
+	'2026-12-f8-perception': '2026-12-u1-perception'
+};
+export const currentExperiment = (id: string) => RENAMED_EXPERIMENTS[id] ?? id;
+export const generationDir = (experiment: string) => join(repoRoot(), 'generation', currentExperiment(experiment));
 export const slug = (systemId: string) => systemId.replace('/', '__');
 
 export interface ManifestEntry {
@@ -437,9 +453,9 @@ export async function importOutputs(experiment: string, only?: (o: ManifestEntry
 	const target = task.audio?.loudness_lufs ?? -16;
 	const peak = task.audio?.peak_dbfs ?? -1;
 	const maxDur: number | undefined = task.output?.max_duration_s;
-	// Technical checks are specified for generated music (F1); a separated stem is
+	// Technical checks are specified for generated music (C1); a separated stem is
 	// meant to have silences and gaps.
-	const checked = task.family === 'F1';
+	const checked = task.family === 'C1';
 	const requestedFor = (system: string): number | undefined =>
 		b.systems.get(system)?.duration === 'requested' ? task.output?.requested_duration_s : undefined;
 	let flagged = 0;

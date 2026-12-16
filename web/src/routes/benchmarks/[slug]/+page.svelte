@@ -5,15 +5,15 @@
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { AREA_LABEL, type LeaderboardRow } from '#lib/api.ts';
 	import ProgressChart from '#lib/components/ProgressChart.svelte';
-	import RatingTable from '#lib/components/RatingTable.svelte';
-	import RatingBars from '#lib/components/RatingBars.svelte';
+	import Ranking from '#lib/components/Ranking.svelte';
+	import { Tabs } from '@ark-ui/svelte/tabs';
 	import ReferenceTable from '#lib/components/ReferenceTable.svelte';
 	import ShareBoard from '#lib/components/ShareBoard.svelte';
 	import SourceLinks from '#lib/components/SourceLinks.svelte';
 
 	let { data } = $props();
 	const f = $derived(data.family);
-	/** Experiments rated from votes; reference-scored ones (F8: answers checked against a key) are shown apart. */
+	/** Experiments rated from votes; reference-scored ones (U1: answers checked against a key) are shown apart. */
 	const experiments = $derived(data.experiments.filter((e) => e.kind !== 'reference'));
 	const referenceExps = $derived(data.experiments.filter((e) => e.kind === 'reference'));
 	const referenceBoards = $derived(data.lb.reference ?? []);
@@ -25,6 +25,10 @@
 	const systems = $derived(board?.systems ?? {});
 	const specUrl = $derived(`${PUBLIC_SPEC_URL}/${f.spec}`);
 	const live = $derived(experiments.some((e) => e.status === 'active'));
+	/** Votes across its tasks; a live benchmark under NEW_BELOW of them is new, and says so. */
+	const votes = $derived(experiments.reduce((n, e) => n + e.votes, 0));
+	const NEW_BELOW = 500;
+	const isNew = $derived(f.status === 'active' && votes < NEW_BELOW);
 
 	const unrated = (system: string): LeaderboardRow => ({ system, rating: null, rank: null, battles: 0, wins: 0, losses: 0, ties: 0, both_bad: 0 });
 	/** Rated systems first (the API's order), then every other system entered, so no model is missing. */
@@ -59,312 +63,561 @@
 			]
 		}
 	]);
+
+	const ratedOverall = $derived(ratedCount(overall));
+	const progress = $derived(!!board?.rows.some((r) => r.rating != null && systems[r.system]?.released));
+	const scoredBoards = $derived(referenceBoards.filter((r) => r.rows.length));
+	/** By task only says something new when there is more than one task. */
+	const byTask = $derived(experiments.length > 1);
+	const status = $derived(f.status === 'active' ? 'live' : live || scoredPilot ? 'pilot' : 'preparation');
+	/** The task shown first: the one with the most votes. */
+	let task = $state('');
+	$effect(() => {
+		if (!experiments.some((e) => e.id === task)) task = [...experiments].sort((a, b) => b.votes - a.votes)[0]?.id ?? '';
+	});
+
+	// The section bar: what this page holds, in order; the one in view is marked.
+	const sections = $derived(
+		(
+			[
+				['ranking', f.status === 'active' ? 'Ranking' : 'Pilot results', live && !!overall.length],
+				['tasks', 'By task', live && byTask],
+				['progress', 'Progress', live && progress],
+				['ai-judges', 'AI judges', live && !!aiBoard],
+				['scored', 'Scored pilot', scoredBoards.length > 0],
+				['method', 'How it works', true]
+			] as [string, string, boolean][]
+		).filter(([, , on]) => on)
+	);
+	let active = $state('');
+	$effect(() => {
+		const ids = sections.map(([id]) => id);
+		const onScroll = () => {
+			let cur = ids[0] ?? '';
+			for (const id of ids) {
+				const el = document.getElementById(id);
+				if (el && el.getBoundingClientRect().top < 160) cur = id;
+			}
+			// At the very bottom the last section counts, however short it is.
+			if (innerHeight + scrollY >= document.body.scrollHeight - 4) cur = ids.at(-1) ?? cur;
+			active = cur;
+		};
+		onScroll();
+		addEventListener('scroll', onScroll, { passive: true });
+		return () => removeEventListener('scroll', onScroll);
+	});
 </script>
 
 <Seo title="{f.title} benchmark ({f.code})" description="{f.summary} {f.status === 'active' ? 'Live rankings with a 95% interval on every rating.' : `In preparation: ${f.phase}.`}" jsonld={ld} />
 
-<div class="wrap page tone-{f.area}">
-	<p class="crumbs mono"><a href="/benchmarks">Benchmarks</a> / <span style:color="var(--c)">{AREA_LABEL[f.area]}</span></p>
-	<div class="head">
-		<span class="code big">{f.code}</span>
-		{#if f.status === 'active'}
-			<span class="badge badge-signal dot">Live</span>
-		{:else}
-			<span class="badge">In preparation</span>
-		{/if}
-		<span class="badge">{f.phase}</span>
-	</div>
-	<h1>{f.title}</h1>
-	<p class="lede">{f.summary}</p>
-
-	{#snippet scored()}
-		{#each referenceBoards.filter((r) => r.rows.length) as rb (rb.experiment)}
-			{@const e = referenceExps.find((x) => x.id === rb.experiment)}
-			<section id={rb.experiment} class="board">
-				<div class="board-head">
-					<div>
-						<h2>{f.status === 'active' ? e?.task : 'Pilot results'}</h2>
-						<p class="mono muted">
-							{e?.task} · {rb.rows.length} systems{#if rb.computedAt} · scored <Ago at={rb.computedAt} />{/if}
-						</p>
+<div class="wrap page tone-{f.area}" class:has-toc={sections.length > 1}>
+	<header class="head">
+		<div class="intro">
+			<div class="words">
+				<p class="kicker mono"><span class="code">{f.code}</span><span>{AREA_LABEL[f.area]}</span><span>{f.phase}</span></p>
+				<div class="title-row">
+					<h1>{f.title}</h1>
+					<span class="state mono {status}">{status === 'live' ? 'Live' : status === 'pilot' ? 'Pilot' : 'In preparation'}</span>
+				</div>
+				<p class="lede">{f.summary}</p>
+				{#if live}
+					<div class="actions">
+						<a class="btn btn-signal" href="/battle">Listen &amp; vote</a>
+						{#if board && f.status === 'active' && ratedOverall >= 2}
+							<ShareBoard
+								slug={f.slug}
+								input={{ code: f.code, title: f.title, url: page.url.origin + page.url.pathname, votesRated: board.votesRated, computedAt: board.computedAt, rows: board.rows, systems }}
+							/>
+						{/if}
 					</div>
-				</div>
-				<p class="intro">
-					The same musical question asked three ways: as note events, as audio, and as audio with a fixed analysis toolkit's
-					output. Every item has a known answer, so these are accuracies against an answer key, not ratings from votes. The gap
-					between symbolic and audio accuracy shows how much a model loses when it has to hear the music.
-				</p>
-				<ReferenceTable board={rb} />
-			</section>
-		{/each}
-	{/snippet}
-
-	{#if f.status !== 'active' && !live && scoredPilot}
-		<div class="notice prep">
-			<h3>A pilot is being scored</h3>
-			<p>
-				This benchmark is still in preparation (planned for <strong>{f.phase}</strong>), but its first pilot is running: generated
-				questions with known answers, scored automatically with no listeners. It is a small item set and a few systems, so read the
-				results as early signs, not the benchmark's ranking.
-			</p>
-			<div class="actions">
-				<a class="btn btn-primary" href="{specUrl}#the-paired-perceptionreasoning-experiment">How the pilot works →</a>
-			</div>
-		</div>
-		{@render scored()}
-	{:else if f.status !== 'active' && !live}
-		<div class="notice prep">
-			<h3>This benchmark is in preparation</h3>
-			<p>
-				Its tasks, evidence and scoring are specified, but it is not collecting results yet. According to the roadmap it is
-				planned for <strong>{f.phase}</strong>. Until then you can read how it will work, or help where it is already live.
-			</p>
-			<div class="actions">
-				<a class="btn btn-primary" href={specUrl}>Read the specification →</a>
-				<a class="btn" href="/benchmarks/music-generation">Vote in music generation</a>
-			</div>
-		</div>
-	{:else}
-		{#if f.status !== 'active'}
-			<!-- In preparation, but a pilot task is collecting votes: its results are shown, marked as a pilot. -->
-			<div class="notice prep">
-				<h3>A pilot is collecting votes</h3>
-				<p>
-					This benchmark is still in preparation (planned for <strong>{f.phase}</strong>), but a first pilot task is open for voting. Its
-					results are below. They come from a small pool and few votes, so read them as early signs, not the benchmark's ranking.
-				</p>
-				<div class="actions">
-					<a class="btn btn-primary" href="/battle">Listen & vote</a>
-					<a class="btn" href={specUrl}>Read the specification →</a>
-				</div>
-			</div>
-		{/if}
-		<section id="leaderboard" class="board">
-			<div class="board-head">
-				<div>
-					<h2>{f.status === 'active' ? 'Leaderboard' : 'Pilot results'}</h2>
-					<p class="mono muted">
-						{#if board}{board.votesRated} votes rated · {experiments.length}
-							{experiments.length === 1 ? 'task' : 'tasks'} · updated <Ago at={board.computedAt} />{:else}No votes rated yet{/if}
-					</p>
-				</div>
-				<div class="board-actions">
-					{#if f.status === 'active' && board && board.rows.filter((r) => r.rating != null).length >= 2}
-						<ShareBoard
-							slug={f.slug}
-							input={{ code: f.code, title: f.title, url: page.url.origin + page.url.pathname, votesRated: board.votesRated, computedAt: board.computedAt, rows: board.rows, systems }}
-						/>
-					{/if}
-					{#if live && f.status === 'active'}<a class="btn btn-signal" href="/battle">Listen & vote</a>{/if}
-				</div>
-			</div>
-			<p class="intro">
-				One ranking for the whole benchmark, pooled over the votes of {experiments.length === 1 ? 'its task' : 'all its tasks'}, each task
-				counting equally however many votes it has. Systems without enough votes yet are listed without a rating.
-			</p>
-			{#if overall.length}
-				<RatingBars rows={overall} {systems} />
-				<RatingTable rows={overall} {systems} />
-				{#if board?.rows.some((r) => r.rating != null && systems[r.system]?.released)}
-					<h3 class="progress-head">Progress over time</h3>
-					<p class="muted">Each rated system at its model's release date. The dashed lines follow the best rating open and closed models had reached by then.</p>
-					<ProgressChart rows={overall} {systems} />
 				{/if}
-			{:else}
-				<div class="notice"><p>No experiment is collecting votes yet. The first one opens soon.</p></div>
-			{/if}
-		</section>
+			</div>
+			<img class="art" src="/illustrations/{f.slug}.webp" width="960" height="384" alt="" />
+		</div>
 
-		{#if experiments.length}
-			<h2 class="by-task">By task</h2>
-			<p class="muted">Each task also has its own ranking, using only its votes.</p>
-			{#each experiments as e (e.id)}
-				{@const rows = rowsOf(e.id, e.systems)}
-				<section id={e.id} class="task">
-					<div class="board-head">
-						<div>
-							<h3>
-								{e.task}
-								{#if e.status === 'active'}<span class="badge badge-signal">Collecting votes</span>{:else}<span class="badge">{e.status}</span>{/if}
-							</h3>
-							<p class="mono muted">{e.id} · {e.systems.length} systems · {e.outputs} outputs · {e.votes} votes</p>
+		{#if live}
+			{#if board?.votesRated}<dl class="facts">
+				<div><dd>{board.votesRated.toLocaleString('en')}</dd><dt>votes rated</dt></div>
+				<div><dd>{ratedOverall}</dd><dt>models rated</dt></div>
+				<div><dd>{experiments.length}</dd><dt>{experiments.length === 1 ? 'task' : 'tasks'}</dt></div>
+				<div><dd><Ago at={board.computedAt} /></dd><dt>updated</dt></div>
+			</dl>{:else if !isNew}<p class="muted first">No votes rated yet: yours can be among the first.</p>{/if}
+		{/if}
+	</header>
+
+	{#if isNew}
+		<p class="newbar">
+			<span class="nb-k mono">New benchmark</span>
+			<span>{votes.toLocaleString('en')} vote{votes === 1 ? '' : 's'} so far, so the order can still move a lot. Every vote counts.</span>
+		</p>
+	{/if}
+
+	{#if f.status !== 'active'}
+		<div class="notice prep">
+			{#if live}
+				<p><strong>A pilot is collecting votes.</strong> This benchmark is planned for {f.phase}; its first pilot task is open. Few votes so far, so read the results as early signs.</p>
+			{:else if scoredPilot}
+				<p><strong>A pilot is being scored.</strong> Questions with known answers, scored automatically with no listeners. A small set and a few systems: early signs, not the benchmark's ranking.</p>
+			{:else}
+				<p><strong>In preparation.</strong> Its tasks and scoring are specified, but it is not collecting results yet; it is planned for {f.phase}.</p>
+			{/if}
+			<p class="links"><a href={specUrl}>Read the specification →</a>{#if !live}<a href="/benchmarks/music-generation">Vote in music generation →</a>{/if}</p>
+		</div>
+	{/if}
+
+	{#if sections.length > 1}
+		<nav class="toc" aria-label="On this page">
+			{#each sections as [id, title] (id)}<a href="#{id}" class:on={active === id}>{title}</a>{/each}
+		</nav>
+	{/if}
+
+	{#if live}
+		{#if overall.length}
+			<section id="ranking" class="sec">
+				<Ranking rows={overall} {systems} label="{f.title} ranking">
+					{#snippet head()}
+						<div class="sec-head flush">
+							<h2>{f.status === 'active' ? 'Ranking' : 'Pilot results'}</h2>
+							<p>Pooled over {experiments.length === 1 ? 'its task' : `all ${experiments.length} tasks`}, each counting equally.</p>
 						</div>
-						<SourceLinks small source={{ json: `/experiments/${e.id}/leaderboard`, file: `benchmark/experiments/${e.id}.yaml` }} />
-					</div>
-					{#if ratedCount(rows) < 2}
-						<p class="muted small">Not enough votes for ratings in this task yet.</p>
-					{/if}
-					<RatingTable {rows} {systems} />
-				</section>
-			{/each}
+					{/snippet}
+				</Ranking>
+				<p class="note">Dot: rating. Line: 95% interval. Where lines overlap, the order is not settled yet.</p>
+			</section>
+		{:else}
+			<p class="muted empty">No task is collecting votes yet. The first one opens soon.</p>
+		{/if}
+
+		{#if byTask}
+			<section id="tasks" class="sec">
+				<div class="sec-head">
+					<h2>By task</h2>
+					<p>Each task's own ranking, from its votes alone.</p>
+				</div>
+				<Tabs.Root value={task} onValueChange={(d) => (task = d.value)} class="task-tabs">
+					<Tabs.List class="task-list" aria-label="Task">
+						{#each experiments as e (e.id)}
+							<Tabs.Trigger value={e.id}>{e.task} <span class="mono tcount">{e.votes}</span></Tabs.Trigger>
+						{/each}
+						<Tabs.Indicator />
+					</Tabs.List>
+					{#each experiments as e (e.id)}
+						{@const rows = rowsOf(e.id, e.systems)}
+						<Tabs.Content value={e.id}>
+							<div class="task-meta">
+								<p class="mono muted">
+									{e.status === 'active' ? 'Collecting votes' : e.status} · {e.systems.length} systems · {e.outputs} takes · {e.votes} votes
+								</p>
+								<SourceLinks small source={{ json: `/experiments/${e.id}/leaderboard`, file: `benchmark/experiments/${e.id}.yaml` }} />
+							</div>
+							{#if e.question}<p class="question">“{e.question}”</p>{/if}
+							<Ranking {rows} {systems} views={false} label="{e.task} ranking" />
+							{#if ratedCount(rows) < 2}<p class="note">Not enough votes for ratings in this task yet.</p>{/if}
+						</Tabs.Content>
+					{/each}
+				</Tabs.Root>
+			</section>
+		{/if}
+
+		{#if progress}
+			<section id="progress" class="sec">
+				<div class="sec-head">
+					<h2>Progress over time</h2>
+					<p>Each rated model at its release date; dashed lines follow the best open and closed ratings so far.</p>
+				</div>
+				<ProgressChart rows={overall} {systems} />
+			</section>
 		{/if}
 
 		{#if aiBoard}
-			<section id="ai-judges" class="task ai">
-				<div class="board-head">
-					<div>
-						<h2>AI judges</h2>
-						<p class="mono muted">{aiBoard.votesRated} votes rated · updated <Ago at={aiBoard.computedAt} /></p>
-					</div>
+			<section id="ai-judges" class="sec">
+				<div class="sec-head">
+					<h2>AI judges</h2>
+					<p>The same battles judged by models that listen through an agent. A separate ranking: it never counts toward people's.</p>
 				</div>
-				<p class="intro">
-					The same battles judged by models that listen to both songs through an agent and say why they chose. Their votes make this
-					separate ranking and never count toward the leaderboard above, which is people's alone.
-				</p>
 				{#if data.lb.judges.length}
-					<ul class="judges">
+					<p class="judges">
 						{#each data.lb.judges as j (j.username)}
-							<li><a href="/u/{j.username}" title={j.note || undefined}>@{j.username}</a> <span class="mono muted">{j.votes}</span></li>
+							<a href="/u/{j.username}" title={j.note || undefined}>@{j.username} <span class="mono">{j.votes}</span></a>
 						{/each}
-					</ul>
+					</p>
 				{/if}
-				<RatingTable rows={withAll(aiBoard.rows, allSystems)} systems={{ ...systems, ...aiBoard.systems }} />
+				<Ranking rows={withAll(aiBoard.rows, allSystems)} systems={{ ...systems, ...aiBoard.systems }} views={false} label="AI judges ranking" />
 			</section>
 		{/if}
-
-		<p class="hint method">
-			Bradley-Terry ratings on an Elo-like scale centred at 1000; ties and "both bad" count as half a win each. Intervals and rank
-			ranges come from bootstrapping the votes; overlapping intervals mean the systems cannot yet be told apart.
-			{#if board}<span class="mono">Method: {board.method}.</span>{/if}
-			<a href={PUBLIC_SPEC_URL + '/evaluation#statistics'}>Statistics in the specification</a> ·
-			<a href={specUrl}>{f.title} in the specification</a>.
-		</p>
-		{@render scored()}
 	{/if}
 
-	{#if f.tracks.length}
-		<h2>Task tracks</h2>
-		<ul class="tracks">
-			{#each f.tracks as t (t)}<li>{t}</li>{/each}
-		</ul>
+	{#if scoredBoards.length}
+		<section id="scored" class="sec">
+			{#each scoredBoards as rb (rb.experiment)}
+				{@const e = referenceExps.find((x) => x.id === rb.experiment)}
+				<div class="sec-head">
+					<h2>{e?.task ?? 'Pilot results'}</h2>
+					<p>
+						The same musical question asked as note events, as audio, and as audio with a fixed analysis toolkit. Accuracy against an answer key, not ratings from votes.
+						{#if rb.computedAt}Scored <Ago at={rb.computedAt} />.{/if}
+					</p>
+				</div>
+				<ReferenceTable board={rb} />
+			{/each}
+		</section>
 	{/if}
+
+	<section id="method" class="sec method">
+		<div class="sec-head">
+			<h2>How it works</h2>
+		</div>
+		<div class="cols">
+			{#if experiments.length || !scoredBoards.length}<div>
+				<h3>Scoring</h3>
+				<p>
+					Bradley-Terry ratings on an Elo-like scale centred at 1000; ties and "both bad" count as half a win each. Intervals and rank ranges come from bootstrapping the
+					votes.
+				</p>
+				{#if board}<p class="mono muted spec">{board.method}</p>{/if}
+				<p class="links">
+					<a href={PUBLIC_SPEC_URL + '/evaluation#statistics'}>Statistics →</a>
+					<a href={specUrl}>{f.title} in the specification →</a>
+				</p>
+			</div>{/if}
+			{#if f.tracks.length}
+				<div>
+					<h3>Task tracks</h3>
+					<ul class="tracks">
+						{#each f.tracks as t (t)}<li>{t}</li>{/each}
+					</ul>
+				</div>
+			{/if}
+		</div>
+	</section>
 </div>
 
 <style>
 	.page {
-		padding-top: 40px;
-		max-width: 1000px;
+		padding-top: 44px;
+		padding-bottom: 40px;
 	}
-	.crumbs {
-		color: var(--muted);
-	}
-	.crumbs a {
-		color: inherit;
+	.page.has-toc {
+		--ranking-top: 104px;
 	}
 	.head {
-		display: flex;
-		gap: 8px;
+		container-type: inline-size;
+	}
+	/* Words on the left with the one action under them; the illustration takes the right half. */
+	.intro {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
 		align-items: center;
-		margin: 18px 0 14px;
+		gap: 12px 48px;
 	}
-	.code.big {
-		font-size: 0.85rem;
-		padding: 4px 9px;
+	/* Inside its column, with room on every side: never touching the top bar or the page edge. */
+	.art {
+		width: 100%;
+		max-width: 620px;
+		height: auto;
+		padding: 12px 16px;
+		justify-self: center;
 	}
-	.prep {
-		margin-top: 28px;
+	@container (max-width: 640px) {
+		.intro {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 20px;
+		}
+		.art {
+			grid-row: 1;
+			width: min(86%, 380px);
+			margin: -16px auto 0;
+		}
 	}
-	.prep h3 {
-		margin-top: 0;
+	.kicker {
+		display: flex;
+		gap: 0 10px;
+		flex-wrap: wrap;
+		margin: 0 0 14px;
+		font-size: 0.72rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.kicker span + span::before {
+		content: '·';
+		margin-right: 10px;
+	}
+	.kicker .code {
+		font-size: inherit;
+		font-weight: 700;
+	}
+	.title-row {
+		display: flex;
+		align-items: baseline;
+		gap: 8px 16px;
+		flex-wrap: wrap;
+	}
+	.title-row h1 {
+		margin: 0;
+	}
+	.state {
+		font-size: 0.72rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.state.live {
+		color: var(--ok);
+	}
+	.state.live::before {
+		content: '● ';
+	}
+	.state.pilot {
+		color: var(--c);
+	}
+	.head .lede {
+		margin: 12px 0 0;
+	}
+	/* The figures on a ruled line of their own under the hero. */
+	.facts {
+		display: flex;
+		gap: 12px 48px;
+		flex-wrap: wrap;
+		margin: 30px 0 0;
+		padding-top: 20px;
+		border-top: 1px solid var(--line);
+	}
+	.facts div {
+		display: grid;
+		gap: 2px;
+	}
+	.facts dd {
+		margin: 0;
+		font-size: 1.5rem;
+		font-weight: 650;
+		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
+	}
+	.facts dd :global(*) {
+		text-decoration: none;
+		color: inherit;
+	}
+	.facts dt {
+		font-size: 0.8rem;
+		color: var(--muted);
 	}
 	.actions {
 		display: flex;
-		gap: 10px;
+		align-items: center;
+		gap: 8px 18px;
 		flex-wrap: wrap;
-		margin-top: 14px;
+		margin-top: 26px;
 	}
-	.board,
-	.task {
-		scroll-margin-top: 80px;
-	}
-	.board {
-		margin-top: 36px;
-	}
-	.board-actions {
+	/* A plain information line for a benchmark that opened recently. */
+	.newbar {
 		display: flex;
-		gap: 8px;
 		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 4px 16px;
+		margin: 28px 0 0;
+		padding: 12px 0 12px 14px;
+		border-left: 2px solid var(--c, var(--signal));
+		color: var(--ink-2);
+		font-size: 0.92rem;
 	}
-	.board-head {
-		display: flex;
-		justify-content: space-between;
-		align-items: end;
-		gap: 12px;
-		flex-wrap: wrap;
+	.nb-k {
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--c, var(--signal));
 	}
-	.board-head h2,
-	.board-head h3 {
+	.prep {
+		margin-top: 28px;
+		max-width: 72ch;
+	}
+	.prep p {
 		margin: 0;
 	}
-	.board-head p {
-		margin: 4px 0 0;
-	}
-	.intro {
-		color: var(--ink-2);
-		max-width: 72ch;
-		margin: 12px 0 14px;
-	}
-	.by-task {
-		margin-top: 48px;
-	}
-	.task {
-		margin-top: 28px;
-	}
-	.task h3 {
+	.links {
 		display: flex;
-		align-items: center;
-		gap: 8px;
+		gap: 4px 18px;
 		flex-wrap: wrap;
+		margin-top: 8px !important;
+		font-size: 0.9rem;
 	}
-	.ai {
-		margin-top: 48px;
-	}
-	.judges {
+
+	/* Section bar: underline tabs that stay under the top bar. */
+	.toc {
+		position: sticky;
+		top: 60px;
+		z-index: 4;
 		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		list-style: none;
-		padding: 0;
-		margin: 0 0 14px;
+		gap: 24px;
+		overflow-x: auto;
+		scrollbar-width: none;
+		margin-top: 36px;
+		border-bottom: 1px solid var(--line);
+		background: var(--bg);
+		font-size: 0.9rem;
 	}
-	.judges li {
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		padding: 3px 10px;
-		font-size: 0.88rem;
-	}
-	.judges a {
+	.toc a {
+		flex: none;
+		padding: 12px 0 11px;
+		color: var(--muted);
 		text-decoration: none;
+		box-shadow: inset 0 -2px 0 transparent;
+		transition: color 0.12s, box-shadow 0.15s;
 	}
-	.task .board-head {
-		margin-bottom: 10px;
+	.toc a:hover {
+		color: var(--ink);
+	}
+	.toc a.on {
+		color: var(--ink);
+		font-weight: 600;
+		box-shadow: inset 0 -2px 0 var(--c);
+	}
+
+	.sec {
+		margin-top: 56px;
+		scroll-margin-top: 112px;
+	}
+	.sec-head {
+		margin-bottom: 18px;
+	}
+	.sec-head.flush {
+		margin-bottom: 0;
+	}
+	.sec-head h2 {
+		margin: 0;
+	}
+	.sec-head p {
+		max-width: 72ch;
+		margin: 4px 0 0;
+		color: var(--muted);
+	}
+	.note {
+		margin: 12px 0 0;
+		font-size: 0.82rem;
+		color: var(--muted);
+	}
+	.empty {
+		margin-top: 40px;
+	}
+	.first {
+		margin: 30px 0 0;
 	}
 	.muted {
 		color: var(--muted);
 	}
-	.small {
-		font-size: 0.9rem;
-		margin: 0 0 8px;
+
+	/* Tasks: one at a time, picked from a row of tabs. */
+	:global(.task-list) {
+		position: relative;
+		display: flex;
+		gap: 22px;
+		overflow-x: auto;
+		scrollbar-width: none;
+		border-bottom: 1px solid var(--line);
 	}
-	.method {
-		margin-top: 28px;
+	:global(.task-list [data-part='trigger']) {
+		flex: none;
+		padding: 10px 0;
+		border: 0;
+		background: none;
+		color: var(--muted);
+		font: inherit;
+		font-size: 0.95rem;
+		cursor: pointer;
+	}
+	:global(.task-list [data-part='trigger']:hover),
+	:global(.task-list [data-part='trigger'][data-selected]) {
+		color: var(--ink);
+	}
+	:global(.task-list [data-part='trigger'][data-selected]) {
+		font-weight: 600;
+	}
+	:global(.task-list [data-part='indicator']) {
+		bottom: -1px;
+		left: var(--left);
+		width: var(--width);
+		height: 2px;
+		background: var(--c);
+		transition: left 0.2s, width 0.2s;
+	}
+	.tcount {
+		margin-left: 4px;
+		font-size: 0.72rem;
+		color: var(--muted);
+		font-weight: 400;
+	}
+	.task-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		flex-wrap: wrap;
+		margin: 16px 0 6px;
+	}
+	.task-meta p {
+		margin: 0;
+		font-size: 0.8rem;
+	}
+	.question {
 		max-width: 72ch;
+		margin: 0 0 18px;
+		color: var(--ink-2);
 	}
-	.tracks {
+
+	.judges {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
-		list-style: none;
-		padding: 0;
-	}
-	.tracks li {
-		border: 1px solid var(--line);
-		background: var(--surface);
-		border-radius: 999px;
-		padding: 6px 12px;
+		gap: 6px 18px;
+		margin: 0 0 16px;
 		font-size: 0.9rem;
 	}
-	.progress-head {
-		margin: 36px 0 4px;
+	.judges a {
+		color: var(--ink-2);
+		text-decoration: none;
+	}
+	.judges a:hover {
+		color: var(--ink);
+	}
+	.judges .mono {
+		color: var(--muted);
+		font-size: 0.78rem;
+	}
+
+	.method .cols {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		gap: 24px 48px;
+		padding-top: 16px;
+		border-top: 1px solid var(--rule);
+	}
+	.method h3 {
+		margin: 0 0 8px;
+		font-size: 0.95rem;
+	}
+	.method p {
+		margin: 0;
+		color: var(--ink-2);
+		font-size: 0.92rem;
+	}
+	.method .spec {
+		margin-top: 8px;
+		font-size: 0.74rem;
+		color: var(--muted);
+	}
+	.tracks {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: 0.92rem;
+		color: var(--ink-2);
+	}
+	.tracks li {
+		padding: 6px 0;
+		border-bottom: 1px solid var(--line);
+	}
+	@media (max-width: 720px) {
+		.facts {
+			gap: 24px;
+		}
 	}
 </style>

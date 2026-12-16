@@ -4,8 +4,8 @@ vendor: heartmula
 name: MuLaCover
 weights: open
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2026-09-16" # MuLa Labs opened code and weights
 url: https://github.com/HeartMuLa/MuLaCover
 description: A cover and remix model that uses source melody and harmony from an audio reference or

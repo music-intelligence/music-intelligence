@@ -16,6 +16,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	_ "golang.org/x/image/webp" // (the same)
@@ -27,7 +28,9 @@ const (
 )
 
 type publicUser struct {
-	Username  string    `json:"username"`
+	Username string `json:"username"`
+	// Name: what they chose to be called (empty: show the username).
+	Name      string    `json:"name,omitempty"`
 	Bio       string    `json:"bio"`
 	AvatarURL *string   `json:"avatarUrl"`
 	CreatedAt time.Time `json:"createdAt"`
@@ -44,6 +47,8 @@ type publicUser struct {
 	Achievements    []earnedAchievement `json:"achievements"`
 	// The judge-profile answers, in words, only when the judge chose to show them.
 	About []aboutAnswer `json:"about,omitempty"`
+	// Only on /me: left off the who's-online lists.
+	Invisible bool `json:"invisible,omitempty"`
 	// Only on /me: whether the signed-in user may open the admin pages.
 	Admin bool `json:"admin,omitempty"`
 	// Only on /me: a registered judge who has not yet answered or dismissed the judge questionnaire.
@@ -58,7 +63,7 @@ type publicUser struct {
 }
 
 func (s *Server) publicUser(r *http.Request, u *user) (publicUser, error) {
-	p := publicUser{Username: u.Username, Bio: u.Bio, CreatedAt: u.CreatedAt, Kind: u.Kind}
+	p := publicUser{Username: u.Username, Name: u.Name, Bio: u.Bio, CreatedAt: u.CreatedAt, Kind: u.Kind}
 	if u.Kind == "service" {
 		p.Note = u.Note
 	}
@@ -89,6 +94,7 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.Admin = u.Admin
+	p.Invisible = u.Invisible
 	var err2 error
 	if p.RulesAgreed, err2 = s.agreedRulesVersion(r.Context(), u.ID); err2 != nil {
 		s.internal(w, err2)
@@ -127,6 +133,8 @@ func (s *Server) updateMe(w http.ResponseWriter, r *http.Request) {
 		Bio             *string   `json:"bio"`
 		Links           *[]string `json:"links"`
 		TasteVisibility *string   `json:"tasteVisibility"`
+		Name            *string   `json:"name"`
+		Invisible       *bool     `json:"invisible"`
 	}
 	if err := readJSON(r, &body); err != nil {
 		writeErr(w, http.StatusBadRequest, "bad_request", "Invalid request.")
@@ -168,6 +176,28 @@ func (s *Server) updateMe(w http.ResponseWriter, r *http.Request) {
 			s.internal(w, err)
 			return
 		}
+	}
+	if body.Name != nil {
+		name, msg := cleanName(*body.Name)
+		if msg != "" {
+			writeErr(w, http.StatusBadRequest, "bad_name", msg)
+			return
+		}
+		if _, err := s.db.Exec(r.Context(), `UPDATE users SET display_name = $1 WHERE id = $2`, name, u.ID); err != nil {
+			s.internal(w, err)
+			return
+		}
+		u.Name = name
+	}
+	if body.Invisible != nil {
+		if _, err := s.db.Exec(r.Context(), `UPDATE users SET invisible = $1 WHERE id = $2`, *body.Invisible, u.ID); err != nil {
+			s.internal(w, err)
+			return
+		}
+		u.Invisible = *body.Invisible
+	}
+	if body.Name != nil || body.Invisible != nil {
+		s.chat.refresh(u) // open chats show the new name, or stop (or start) showing them online
 	}
 	s.me(w, r)
 }
@@ -367,4 +397,27 @@ func avatarPNG(w http.ResponseWriter, f io.ReadSeeker) {
 	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	_, _ = w.Write(out.Bytes())
+}
+
+const maxName = 32
+
+// cleanName: a display name on one line, spaces collapsed, no control or
+// invisible formatting characters, at most 32 characters. Empty clears it.
+func cleanName(in string) (string, string) {
+	var b strings.Builder
+	for _, r := range in {
+		switch {
+		case r == '\u200d':
+			b.WriteRune(r) // joins emoji
+		case unicode.IsControl(r) || unicode.Is(unicode.Cf, r):
+			b.WriteRune(' ')
+		default:
+			b.WriteRune(r)
+		}
+	}
+	name := strings.Join(strings.Fields(b.String()), " ")
+	if utf8.RuneCountInString(name) > maxName {
+		return "", "Keep the name to 32 characters."
+	}
+	return name, ""
 }

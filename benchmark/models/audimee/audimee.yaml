@@ -4,8 +4,8 @@ vendor: audimee
 name: Audimee
 weights: closed
 capabilities:
-  - F3
-  - F5
+  - C3
+  - M1
 url: https://audimee.com/
 description: Web tools for converting a recorded singing performance, training a custom voice, generating
   harmonies and separating a mix. Text to Vocals replaces lyrics on a melody and is offered in beta.

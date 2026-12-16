@@ -4,8 +4,8 @@ vendor: declare-lab
 name: Mustango
 weights: open
 capabilities:
-  - F1
-  - F4
+  - C1
+  - C4
 series: Tango
 url: https://github.com/AMAAI-Lab/mustango
 description: A text-to-music diffusion model that follows tempo, key and chords given in the prompt.

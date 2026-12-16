@@ -4,7 +4,7 @@ vendor: aslp-lab
 name: DiffRhythm
 series: DiffRhythm
 weights: open
-capabilities: [ F1 ]
+capabilities: [ C1 ]
 released: "2025-03-04" # README news: paper and demo; Apache-2.0 licence from 2025-03-07
 url: https://github.com/ASLP-lab/DiffRhythm
 licence: Apache-2.0

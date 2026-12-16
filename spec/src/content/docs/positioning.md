@@ -13,11 +13,11 @@ MIB does not start from zero. Many tasks already have mature datasets, metrics a
 | --- | --- | --- |
 | Music information retrieval | [MIREX](https://www.music-ir.org/mirex/wiki/MIREX_HOME): long-running community evaluation campaign | Source of task definitions and metrics for transcription, chords, beats and structure |
 | Music representation | [MARBLE](https://github.com/fengshi-cherish/MARBLE-Benchmark): universal evaluation of music audio representations | Informs understanding tasks; MIB adds generalist and tool-assisted tracks |
-| Source separation | [MUSDB18-HQ](https://sigsep.github.io/datasets/musdb.html), [MoisesDB](https://github.com/moises-ai/moises-db), Sound Demixing Challenge | Reference datasets and scoring for [F5](/spec/separation) |
+| Stem separation | [MUSDB18-HQ](https://sigsep.github.io/datasets/musdb.html), [MoisesDB](https://github.com/moises-ai/moises-db), Sound Demixing Challenge | Reference datasets and scoring for [M1](/spec/separation) |
 | Audio-language understanding | [MMAU](https://sakshi113.github.io/mmau_homepage/), [MMAU-Pro](https://sonalkum.github.io/mmau-pro/), [MuChoMusic](https://mulab-mir.github.io/muchomusic/), [MUSE](https://arxiv.org/abs/2510.19055) | Question-answering and perception benchmarks; MIB adds paired symbolic/audio items |
-| Sound generation | [TTA-Bench](https://nku-hlt.github.io/tta-bench/), [NSynth](https://magenta.withgoogle.com/datasets/nsynth) | Starting points for [F4](/spec/sound) |
+| Sound generation | [TTA-Bench](https://nku-hlt.github.io/tta-bench/), [NSynth](https://magenta.withgoogle.com/datasets/nsynth) | Starting points for [C4](/spec/sound) |
 | Song aesthetics | Song-level aesthetic datasets and learned scorers (e.g. SongEval) | Candidates for the [judge benchmark](/spec/integrity#ai-judges), not ground truth |
-| Generation preference | Public text-to-music preference arenas, such as the [Artificial Analysis](https://artificialanalysis.ai/) music arenas (separate vocal and instrumental leaderboards) | Closest neighbour of the flagship arena, and the source of the [F1 starting candidate list](/spec/music-generation#candidate-systems). MIB adds systems the arenas do not include, component and genre-level results, and reproducible runs |
+| Generation preference | Public text-to-music preference arenas, such as the [Artificial Analysis](https://artificialanalysis.ai/) music arenas (separate vocal and instrumental leaderboards) | Closest neighbour of the flagship arena, and the source of the [C1 starting candidate list](/spec/music-generation#candidate-systems). MIB adds systems the arenas do not include, component and genre-level results, and reproducible runs |
 | Listening tests | [ITU-R BS.1534 (MUSHRA)](https://www.itu.int/rec/R-REC-BS.1534/en) | Formal protocol for fidelity listening tests |
 
 > [!NOTE]

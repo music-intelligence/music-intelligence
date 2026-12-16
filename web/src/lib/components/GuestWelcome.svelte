@@ -9,7 +9,7 @@
 	const next = $derived(encodeURIComponent(page.url.pathname));
 </script>
 
-<section class="welcome card" aria-labelledby="welcome-title">
+<section class="welcome" aria-labelledby="welcome-title">
 	<p class="eyebrow">Welcome to MIB</p>
 	<h1 id="welcome-title">Which song is better? <em>You decide.</em></h1>
 	<p class="lede">Two AIs got the same request and made a song each. Listen blind, pick your favourite, then find out who made what.</p>
@@ -29,17 +29,23 @@
 <style>
 	.welcome {
 		max-width: 860px;
-		margin: 8px auto 0;
-		padding: 32px;
+		padding-top: 24px;
 	}
 	h1 {
-		margin: 0 0 12px;
+		margin: 0 0 16px;
+		font-size: clamp(2.4rem, 5vw, 3.8rem);
+		line-height: 1;
+		letter-spacing: -0.045em;
 	}
 	h1 em {
-		color: var(--signal-ink);
+		display: block;
+		color: var(--signal);
 	}
 	.lede {
-		margin-bottom: 22px;
+		max-width: 46ch;
+	}
+	.lede {
+		margin-bottom: 36px;
 	}
 	.actions {
 		display: flex;
@@ -49,8 +55,9 @@
 		margin-top: 26px;
 	}
 	.big {
-		font-size: 1.05rem;
-		padding: 13px 22px;
+		font-size: 1.02rem;
+		font-weight: 600;
+		padding: 14px 24px;
 	}
 	.note {
 		margin: 22px 0 0;
@@ -65,9 +72,5 @@
 	.small {
 		font-size: 0.85rem;
 	}
-	@media (max-width: 600px) {
-		.welcome {
-			padding: 22px 18px;
-		}
-	}
+
 </style>

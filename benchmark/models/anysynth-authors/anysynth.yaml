@@ -4,7 +4,7 @@ vendor: anysynth-authors
 name: AnySynth
 weights: pending
 capabilities:
-  - F4
+  - C4
 status: research
 url: https://anysynth-demo.github.io/
 description: Zero-shot instrument cloning through in-context learning with asymmetric hierarchical guidance.

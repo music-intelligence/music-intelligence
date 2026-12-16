@@ -42,7 +42,7 @@ export async function GET({ fetch, url }) {
 		`- [Compare](${o}/compare?m=suno/v6,ace-studio/ace-step-1.5-turbo): any two to four models side by side (ratings, head-to-head battles, capabilities, specs); set ?m= to their ids`,
 		`- [Makers](${o}/vendors): the companies and labs behind them`,
 		`- [Blind battle](${o}/battle): judge two tracks yourself`,
-		`- [Community](${o}/community): how to take part, the Discord, and the judges ranked by contribution`,
+		`- [Judges](${o}/judges): the judges ranked by contribution, how XP works, and how to take part`,
 		`- [Community rules](${o}/rules)`,
 		'',
 		'## Specification',

@@ -4,7 +4,7 @@ vendor: ezaudio-authors
 name: EzAudio
 weights: open
 capabilities:
-  - F4
+  - C4
 url: https://huggingface.co/OpenSound/EzAudio
 description: A text-to-audio diffusion transformer that works in a waveform VAE's latent space. It
   led structured prompt adherence in the GASA benchmark (December 2026), level with TangoFlux. The

@@ -5,7 +5,7 @@ name: DiffRhythm 2
 series: DiffRhythm
 weights: open
 capabilities:
-  - F1
+  - C1
 url: https://aslp-lab.github.io/DiffRhythm2.github.io/
 description: A song generator developed by ASLP Lab and Xiaomi’s MiLM Plus team. Block flow matching
   pairs autoregressive block generation with parallel processing inside each block. It accepts style

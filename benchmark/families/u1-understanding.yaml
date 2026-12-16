@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../packages/schemas/family.json
+code: U1
+slug: understanding
+title: Music understanding
+area: understand
+status: preparation
+phase: Phase 1 pilot · Phase 3 full
+order: 8
+summary: >-
+  Transcription, classification and musical reasoning, separating knowledge, perception and reasoning.
+spec: understanding
+tracks:
+  - Transcription
+  - Rhythm & harmony
+  - Tagging
+  - Perception pilot

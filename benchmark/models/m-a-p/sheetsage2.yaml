@@ -4,7 +4,7 @@ vendor: m-a-p
 name: SheetSage2
 weights: open
 capabilities:
-  - F8
+  - U1
 url: https://huggingface.co/m-a-p/SheetSage2
 description: A music transcription model that produces a lead sheet and timed annotations from a
   recording. It outputs ABC or MIDI and can render a piano preview.

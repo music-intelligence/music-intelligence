@@ -40,5 +40,5 @@ generate:
     url: download_url
   model_version: ACE Music v1.1 Preview
   by_task:
-    f1-native-instrumental:     # no lyrics: ACE Music's own instrumental
+    c1-native-instrumental:     # no lyrics: ACE Music's own instrumental
       arguments: { model: acemusic-v1.1, style: "{{prompt}}" }

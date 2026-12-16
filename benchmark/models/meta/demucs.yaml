@@ -3,7 +3,7 @@ id: meta/demucs
 vendor: meta
 name: Demucs
 weights: open
-capabilities: [ F5 ]
+capabilities: [ M1 ]
 kind: model
 url: https://github.com/facebookresearch/demucs
 licence: MIT

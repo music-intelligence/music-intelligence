@@ -4,7 +4,7 @@ vendor: point-and-play-authors
 name: Point-and-Play
 weights: pending
 capabilities:
-  - F4
+  - C4
 status: research
 url: https://arxiv.org/abs/2610.19445
 description: Clones an instrument's timbre directly from a music mixture, so it can be played on its own.

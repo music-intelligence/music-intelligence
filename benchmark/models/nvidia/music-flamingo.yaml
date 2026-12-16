@@ -4,7 +4,7 @@ vendor: nvidia
 name: Music Flamingo
 weights: open
 capabilities:
-  - F8
+  - U1
 url: https://research.nvidia.com/labs/adlr/MF/
 description: A music audio-language model from NVIDIA and the University of Maryland. It answers
   questions about instrumentation, harmony, rhythm, production and lyrics from recorded music.

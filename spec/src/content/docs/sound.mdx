@@ -3,7 +3,7 @@ title: Sound generation
 description: "Instruments, one-shots, loops, textures, effects and playable instruments: the building blocks of music."
 part: families
 order: 23
-code: F4
+code: C4
 phase: Phase 2
 ---
 
@@ -13,7 +13,7 @@ Evaluates musical **building blocks** rather than complete compositions. Synthes
 
 Most production work is not prompting for whole songs. It is assembling sounds: browsing sample libraries, designing patches, building drum kits. Generative sound tools serve that workflow, and their value depends on whether the output drops straight into a session: correct pitch, a clean tail, loops that loop and a kit that sounds consistent.
 
-That changes the evaluation compared with [F1](/spec/music-generation). The specification is precise ("C3", "132 BPM", "no reverb tail"), so much of it can be checked objectively. The human question becomes *would I use this?* rather than *do I like this song?* Outputs are short, so trials are cheap, and this family can collect large, statistically strong results quickly.
+That changes the evaluation compared with [C1](/spec/music-generation). The specification is precise ("C3", "132 BPM", "no reverb tail"), so much of it can be checked objectively. The human question becomes *would I use this?* rather than *do I like this song?* Outputs are short, so trials are cheap, and this family can collect large, statistically strong results quickly.
 
 Non-musical sound effects sit here because they share the same tools and evaluation, but they are reported as their own track.
 
@@ -50,7 +50,7 @@ Sounds are heard both **in isolation** and in a **standardised musical context**
 
 ## First pilot: text to sound
 
-The first F4 task, **text to sound** (`f4-text-to-sound`), asks for one short sound from a description. It covers the tracks a text prompt can reach: drum one-shots, acoustic and synthetic instrument notes, sound effects, textures and short loops. Sample variations and playable instruments need more than one prompt and come later.
+The first C4 task, **text to sound** (`c4-text-to-sound`), asks for one short sound from a description. It covers the tracks a text prompt can reach: drum one-shots, acoustic and synthetic instrument notes, sound effects, textures and short loops. Sample variations and playable instruments need more than one prompt and come later.
 
 - **Briefs.** `sounds@v1`: 16 descriptions written by the editors, from a 1-second snare to a 16-second kalimba loop, each with its own length and the spec track it belongs to. They are phrased in the ten prompt styles used across MIB, so no prompting convention is favoured. Some set a pitch, key, tempo or count of events that later automated checks can measure.
 - **Length.** Every system is told each brief's length, so a one-second kick is compared with a one-second kick.

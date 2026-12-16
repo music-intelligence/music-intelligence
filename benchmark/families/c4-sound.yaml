@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../packages/schemas/family.json
+code: C4
+slug: sound
+title: Sound generation
+area: create
+status: active
+phase: Phase 1 · new
+order: 4
+summary: >-
+  Musical building blocks: instruments, one-shots, loops, textures, effects and playable instruments.
+spec: sound
+tracks:
+  - Acoustic instruments
+  - Drum one-shots
+  - Loops
+  - Sound effects
+  - Textures
+  - Playable instruments

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../packages/schemas/family.json
+code: M2
+slug: editing
+title: Music editing
+area: manipulate
+status: preparation
+phase: Phase 3
+order: 6
+summary: >-
+  Changing existing audio: remixing, continuation, inpainting and transformation, scored on change versus preservation.
+spec: editing
+tracks:
+  - Continuation
+  - Inpainting
+  - Style transfer
+  - Remix

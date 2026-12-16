@@ -5,8 +5,8 @@ name: Udio v1.5 Allegro
 series: Udio v1.5
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2025-03-18" # Udio Help Center changelog
 url: https://www.udio.com/
 description: A faster generation model in the Udio v1.5 family.

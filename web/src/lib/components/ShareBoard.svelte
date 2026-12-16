@@ -86,7 +86,7 @@
 </script>
 
 <Dialog.Root {open} onOpenChange={(d) => (open = d.open)} lazyMount unmountOnExit>
-	<Dialog.Trigger class="btn share-trigger"><ShareIcon aria-hidden="true" />Share</Dialog.Trigger>
+	<Dialog.Trigger class="share-trigger"><ShareIcon aria-hidden="true" />Share ranking</Dialog.Trigger>
 	<Portal>
 		<Dialog.Backdrop class="share-backdrop" />
 		<Dialog.Positioner>
@@ -257,5 +257,24 @@
 		margin: 6px 0 0;
 		font-size: 0.82rem;
 		color: var(--ok);
+	}
+	/* A quiet text link beside the page's main button: the share dialog is a side errand. */
+	:global(.share-trigger) {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		padding: 8px 4px;
+		border: 0;
+		background: none;
+		color: var(--ink-2);
+		font: 500 0.92rem/1 var(--font-sans);
+		cursor: pointer;
+	}
+	:global(.share-trigger:hover) {
+		color: var(--ink);
+	}
+	:global(.share-trigger svg) {
+		width: 17px;
+		height: 17px;
 	}
 </style>

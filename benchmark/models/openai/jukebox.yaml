@@ -4,7 +4,7 @@ vendor: openai
 name: Jukebox
 weights: open
 capabilities:
-  - F1
+  - C1
 released: "2020-04-30" # OpenAI release with code and weights
 url: https://openai.com/index/jukebox/
 description: OpenAI’s research model for generating raw music with singing from artist, genre and

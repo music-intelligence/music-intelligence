@@ -4,7 +4,7 @@ vendor: waves
 name: ILLUGEN
 weights: closed
 capabilities:
-  - F4
+  - C4
 url: https://www.waves.com/illugen
 description: Waves' text-to-sample generator for one-shots, loops and sound effects, three variations per
   request. Version 2.5 (November 2026) adds a plugin for every DAW that generates in the project's tempo and

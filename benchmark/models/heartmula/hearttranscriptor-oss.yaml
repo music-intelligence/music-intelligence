@@ -4,7 +4,7 @@ vendor: heartmula
 name: HeartTranscriptor-oss
 weights: open
 capabilities:
-  - F8
+  - U1
 released: "2026-01-14" # MuLa Labs announced the first public release
 url: https://huggingface.co/HeartMuLa/HeartTranscriptor-oss
 description: MuLa Labs’ lyrics transcription model for music recordings, distributed with the HeartMuLa family.

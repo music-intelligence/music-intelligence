@@ -4,7 +4,7 @@ vendor: minimax
 name: MiniMax Music 2.6
 series: MiniMax Music 2
 weights: closed
-capabilities: [ F1 ]
+capabilities: [ C1 ]
 url: https://platform.minimax.io/docs/api-reference/music-generation
 description: >-
   MiniMax's song model from April 2026, through its API (music-2.6), with cover songs and stronger

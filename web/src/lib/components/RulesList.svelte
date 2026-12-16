@@ -41,9 +41,9 @@
 	}
 	.data {
 		margin-top: 16px;
-		padding: 12px 14px;
-		border-radius: 12px;
-		border: 1px solid var(--line);
+		padding: 12px 0;
+		border-radius: 0;
+		border-top: 1px solid var(--line);
 		background: color-mix(in srgb, var(--ink) 4%, transparent);
 		font-size: 0.92rem;
 	}

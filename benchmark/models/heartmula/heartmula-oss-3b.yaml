@@ -3,7 +3,7 @@ id: heartmula/heartmula-oss-3b
 vendor: heartmula
 name: HeartMuLa-oss-3B
 weights: open
-capabilities: [ F1 ] # what it does: benchmark family codes
+capabilities: [ C1 ] # what it does: benchmark family codes
 released: "2026-01-14" # heartlib README and Hugging Face: first HeartMuLa-oss-3B release
 url: https://github.com/HeartMuLa/heartlib
 licence: Apache-2.0 (code and weights)

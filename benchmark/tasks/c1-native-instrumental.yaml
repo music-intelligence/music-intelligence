@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../packages/schemas/task.json
+# Native instrumental (spec: music generation, task tracks): music generated
+# without vocals from a description, judged on its own vocal-free brief pool.
+# Any audible vocal is a failure of the brief, not a style choice.
+id: c1-native-instrumental
+family: C1
+title: Native instrumental
+capability: generate_instrumental
+protocol: ab-battle
+exercises: [text-prompt, instrumental]
+inputs:
+  brief: instrumentals@v2      # v1's four pieces plus sixteen more (moved from v1 in December 2026)
+  supplied: [prompt]
+output:
+  max_duration_s: 300
+  requested_duration_s: 180   # told only to systems that cannot choose their own length (duration: requested)
+audio:
+  loudness_lufs: -16
+  peak_dbfs: -1
+  excerpt: full_song

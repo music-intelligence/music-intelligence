@@ -11,7 +11,7 @@
     },
     "family": {
       "type": "string",
-      "pattern": "^F[0-9]+$"
+      "pattern": "^[CMUI][0-9]+$"
     },
     "title": {
       "type": "string",

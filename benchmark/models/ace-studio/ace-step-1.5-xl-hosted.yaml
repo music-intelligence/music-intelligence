@@ -5,8 +5,8 @@ name: ACE-Step 1.5 XL (ACE Music)
 series: ACE-Step 1.5
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 url: https://acemusic.ai/help/articles/choose-an-ace-music-model/
 description: The ACE-Step XL option in ACE Music’s model picker. The hosted workflow supports text
   generation, covers and section replacement. ACE Music describes the option by family name.

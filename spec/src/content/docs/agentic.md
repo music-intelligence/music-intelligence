@@ -3,7 +3,7 @@ title: Agentic music production
 description: AI agents that operate DAWs and tools to produce editable projects, not just rendered audio.
 part: families
 order: 28
-code: F9
+code: I1
 phase: Phase 4
 ---
 

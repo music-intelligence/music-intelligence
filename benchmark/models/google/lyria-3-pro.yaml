@@ -5,7 +5,7 @@ name: Lyria 3 Pro
 series: Lyria 3
 weights: closed
 capabilities:
-  - F1
+  - C1
 released: "2026-03-25" # Google launch and Gemini rollout
 url: https://blog.google/innovation-and-ai/technology/ai/lyria-3-pro/
 description: Google DeepMind’s long-form Lyria 3 variant, launched in Gemini and ProducerAI before

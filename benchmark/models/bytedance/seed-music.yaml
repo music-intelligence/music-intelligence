@@ -5,9 +5,9 @@ name: Seed-Music
 status: research
 weights: closed
 capabilities:
-  - F1
-  - F3
-  - F6
+  - C1
+  - C3
+  - M2
 url: https://seed.bytedance.com/en/public_papers/seed-music-a-unified-framework-for-high-quality-and-controlled-music-generation
 description: >-
   ByteDance Seed’s 2024 framework for vocal and instrumental music with fine-grained style control. A

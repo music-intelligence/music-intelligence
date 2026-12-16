@@ -60,17 +60,15 @@
 
 <style>
 	:global(.guide) {
-		margin: 24px 0 0;
-		border: 1px solid var(--line);
-		border-radius: 14px;
-		background: var(--surface);
+		margin: 40px 0 0;
+		border-top: 1px solid var(--rule);
 	}
 	:global(.guide-trigger) {
 		width: 100%;
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		padding: 11px 16px;
+		padding: 14px 0;
 		border: 0;
 		background: transparent;
 		color: var(--ink);
@@ -88,7 +86,7 @@
 		transform: rotate(90deg);
 	}
 	:global(.guide-body) {
-		padding: 0 16px 14px 36px;
+		padding: 0 0 14px 22px;
 	}
 	.summary {
 		margin: 0 0 12px;

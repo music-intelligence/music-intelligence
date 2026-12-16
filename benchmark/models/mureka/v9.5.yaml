@@ -4,8 +4,8 @@ vendor: mureka
 name: Mureka V9.5
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2026-08-18" # Kunlun Tech / Mureka launch, all platforms
 url: https://www.mureka.ai
 description: Mureka’s 9.5 song model for description-to-song, supplied lyrics, instrumentals and

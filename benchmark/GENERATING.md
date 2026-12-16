@@ -11,10 +11,10 @@ There are two experiments, one per task:
 
 | Experiment | Task | Briefs | Systems get |
 | --- | --- | --- | --- |
-| `2026-12-f1-text-to-song` | text-to-song | `songs@v1`: 10 starter briefs by the editors | the prompt only; the system writes the lyrics |
-| `2026-12-f1-lyrics-to-song` | lyrics-to-song | `lyrics@v1`: 10 basic songs with original lyrics by the editors | the prompt and the lyrics |
-| `2026-12-f1-native-instrumental` | native instrumental | `instrumentals@v2`: 20 vocal-free pieces by the editors (v1's four plus sixteen across genres, prompt styles and difficulty) | the prompt only |
-| `2026-12-f4-text-to-sound` (draft) | text to sound (F4) | `sounds@v1`: 16 short sounds by the editors (drum hits, instrument notes, effects, textures, loops) | the prompt, and the brief's length (`constraints.duration_s`) as `{{duration_s}}`: every F4 system is `duration: requested` |
+| `2026-12-c1-text-to-song` | text-to-song | `songs@v1`: 10 starter briefs by the editors | the prompt only; the system writes the lyrics |
+| `2026-12-c1-lyrics-to-song` | lyrics-to-song | `lyrics@v1`: 10 basic songs with original lyrics by the editors | the prompt and the lyrics |
+| `2026-12-c1-native-instrumental` | native instrumental | `instrumentals@v2`: 20 vocal-free pieces by the editors (v1's four plus sixteen across genres, prompt styles and difficulty) | the prompt only |
+| `2026-12-c4-text-to-sound` (draft) | text to sound (C4) | `sounds@v1`: 16 short sounds by the editors (drum hits, instrument notes, effects, textures, loops) | the prompt, and the brief's length (`constraints.duration_s`) as `{{duration_s}}`: every C4 system is `duration: requested` |
 
 Both pools phrase their prompts in ten different ways (`prompt_style`: minimal,
 emotional, tag-based, descriptive, structural, technical, narrative,
@@ -53,7 +53,7 @@ use them. A frozen release can't change; fix a brief by adding a new one.
 
 ## 2. Choose the systems
 
-Edit the experiment file, e.g. `benchmark/experiments/2026-12-f1-lyrics-to-song.yaml`: the list of systems and
+Edit the experiment file, e.g. `benchmark/experiments/2026-12-c1-lyrics-to-song.yaml`: the list of systems and
 `outputs_per_brief`. Each system has a file in `benchmark/systems/`. Before
 generating, check its terms (may you use and publish the outputs?) and set
 `verified: true`.
@@ -74,7 +74,7 @@ variant (runtime, precision, settings) in the system file's.
 
 Model files also make the site's **Catalog**, which lists apps, plugins and
 libraries too, benchmarked or not. Every file says what it does in
-`capabilities` (family codes: `[F1]` for music generation, `[F5]` for source
+`capabilities` (family codes: `[C1]` for music generation, `[M1]` for source
 separation…); `kind` is `model` (the default), `app`, `plugin` or `library`;
 `status` is `available` (the default), `announced`, `research` or
 `discontinued` (an `announced` weights value implies `announced`). An
@@ -93,10 +93,10 @@ maker's initial.
 ## 3. Plan
 
 ```bash
-./mib plan 2026-12-f1-lyrics-to-song
+./mib plan 2026-12-c1-lyrics-to-song
 ```
 
-This creates `generation/2026-12-f1-lyrics-to-song/` (ignored by git):
+This creates `generation/2026-12-c1-lyrics-to-song/` (ignored by git):
 
 - `prompts.md`: every prompt to paste, grouped by system;
 - `manifest.yaml`: the checklist, with the exact file name for each output;
@@ -132,7 +132,7 @@ Servers sign in one of two ways:
 ./mib systems call ace-music__v1 get_account   # call one tool, print the raw answer
 ./mib brief generate lyrics-0001 --model ace-music__v1 --dry-run
 ./mib brief generate lyrics-0001 --model ace-music__v1
-./mib brief generate --all --model ace-music__v1 --experiment 2026-12-f1-lyrics-to-song --limit 10 --import
+./mib brief generate --all --model ace-music__v1 --experiment 2026-12-c1-lyrics-to-song --limit 10 --import
 ```
 
 **Two songs per prompt.** Most generators return two versions of one prompt.
@@ -196,8 +196,8 @@ document (`spec/public/oauth/mib-cli.json`, served by the spec site).
   The flows stay in the ElevenLabs app.
 
 ```bash
-./mib brief generate lyrics-0001 --model elevenlabs/eleven-music-v2.5 --experiment 2026-12-f1-lyrics-to-song --dry-run
-./mib brief generate --all --model elevenlabs/eleven-music-v2.5 --experiment 2026-12-f1-lyrics-to-song --limit 2
+./mib brief generate lyrics-0001 --model elevenlabs/eleven-music-v2.5 --experiment 2026-12-c1-lyrics-to-song --dry-run
+./mib brief generate --all --model elevenlabs/eleven-music-v2.5 --experiment 2026-12-c1-lyrics-to-song --limit 2
 ```
 
 ### Suno (MCP generation and playback audio)
@@ -243,7 +243,7 @@ This keeps the audio Suno serves for playback without another encoding pass.
 
 ```bash
 ./mib brief generate songs-0001 --model suno/v6 --dry-run
-./mib brief generate --all --model suno/v6 --experiment 2026-12-f1-text-to-song
+./mib brief generate --all --model suno/v6 --experiment 2026-12-c1-text-to-song
 ```
 
 ### Through a local HTTP API (ACE-Step, ACE Music v1 Flash, Remiqora)
@@ -286,7 +286,7 @@ with `acestep-api` (it listens on `http://127.0.0.1:8001`; set
 
 ```bash
 ./mib brief generate songs-0001 --model ace-step/1.5-turbo-lm0.6b --dry-run
-./mib brief generate --all --model ace-step/1.5-turbo-lm0.6b --experiment 2026-12-f1-text-to-song --import
+./mib brief generate --all --model ace-step/1.5-turbo-lm0.6b --experiment 2026-12-c1-text-to-song --import
 ```
 
 **ACE Music v1 Flash** (`ace-music/v1-flash-mlx-8bit`, shown as "ACE Music v1
@@ -321,7 +321,7 @@ export ACEMUSIC_PYTHON="$PWD/.venv/bin/python" ACEMUSIC_MODELS="$PWD/models"
   after all tokens. The maker's memory figures are from a 48 GB M5 Max.
 
 ```bash
-./mib brief generate --all --model ace-music/v1-flash-mlx-8bit --experiment 2026-12-f1-lyrics-to-song --import
+./mib brief generate --all --model ace-music/v1-flash-mlx-8bit --experiment 2026-12-c1-lyrics-to-song --import
 ```
 
 **Remiqora** runs YuE2 on this machine; `benchmark/systems/yue/yue2-q8_0.yaml`
@@ -341,7 +341,7 @@ calls it. Remiqora must be open.
   library.
 
 ```bash
-./mib brief generate --all --model yue/yue2-q8_0 --experiment 2026-12-f1-lyrics-to-song --limit 5 --import
+./mib brief generate --all --model yue/yue2-q8_0 --experiment 2026-12-c1-lyrics-to-song --limit 5 --import
 ```
 
 YuE2 on Apple Silicon takes several minutes per take, so run long batches in a
@@ -364,7 +364,7 @@ the official MLX port (`optimized/mlx` of the stable-audio-3 checkout; set
   --steps 8 --seed … --out …`. Missing weights are downloaded from Hugging Face
   on the first run (about 5.9 GB for the medium DiT and SAME-L).
 - **Native instrumental only.** It sings no intelligible vocals and writes no
-  lyrics, so it is in `2026-12-f1-native-instrumental` and nowhere else.
+  lyrics, so it is in `2026-12-c1-native-instrumental` and nowhere else.
 - **Length.** It cannot choose a length or an ending, so it is declared
   `duration: requested` and gets the task's `output.requested_duration_s`
   (180 s) as `{{duration_s}}`, or the brief's own length when it sets one
@@ -378,7 +378,7 @@ the official MLX port (`optimized/mlx` of the stable-audio-3 checkout; set
 
 ```bash
 ./mib brief generate instrumentals-0001 --model stability/stable-audio-3-medium --dry-run
-./mib brief generate --all --model stability/stable-audio-3-medium --experiment 2026-12-f1-native-instrumental --import
+./mib brief generate --all --model stability/stable-audio-3-medium --experiment 2026-12-c1-native-instrumental --import
 ```
 
 **MiniMax Music 3, MLX 4-bit** (`minimax/music3-mlx-4bit`, parked in
@@ -398,8 +398,8 @@ downloads them (~9.2 GB) from Hugging Face.
   local model is not MiniMax's hosted API (system `minimax/music-3.0`).
 
 ```bash
-./mib brief generate lyrics-0001 --model minimax/music3-mlx-4bit --experiment 2026-12-f1-lyrics-to-song --dry-run
-./mib brief generate --all --model minimax/music3-mlx-4bit --experiment 2026-12-f1-lyrics-to-song --import
+./mib brief generate lyrics-0001 --model minimax/music3-mlx-4bit --experiment 2026-12-c1-lyrics-to-song --dry-run
+./mib brief generate --all --model minimax/music3-mlx-4bit --experiment 2026-12-c1-lyrics-to-song --import
 ```
 
 **LeVo 2 Medium** (`levo/levo2-medium-mlx-4bit`) uses the community MLX port
@@ -436,8 +436,8 @@ Flow1dVAE decoder renders 48 kHz stereo FLAC on the GPU (MPS).
   lyrics-to-song only.
 
 ```bash
-./mib brief generate lyrics-0001 --model levo/levo2-medium-mlx-4bit --experiment 2026-12-f1-lyrics-to-song --dry-run
-./mib brief generate --all --model levo/levo2-medium-mlx-4bit --experiment 2026-12-f1-lyrics-to-song --import
+./mib brief generate lyrics-0001 --model levo/levo2-medium-mlx-4bit --experiment 2026-12-c1-lyrics-to-song --dry-run
+./mib brief generate --all --model levo/levo2-medium-mlx-4bit --experiment 2026-12-c1-lyrics-to-song --import
 ```
 
 **audio.cpp** ([0xShug0/audio.cpp](https://github.com/0xShug0/audio.cpp)) runs
@@ -463,7 +463,7 @@ there plus a system YAML.
   `MIB_AUDIOCPP` line: the exact `audiocpp_cli` command, converted lyrics,
   section mapping and time taken.
 
-**Sound (F4) on audio.cpp.** Stable Audio 3 Small SFX
+**Sound (C4) on audio.cpp.** Stable Audio 3 Small SFX
 (`stability/stable-audio-3-small-sfx-f16`, 2.36 GB) and MOSS-SoundEffect v2.0
 (`openmoss/moss-soundeffect-v2.0-bf16`, 6.63 GB) use audio.cpp's own
 full-precision GGUF conversions from the ungated `audio-cpp/audio.cpp-gguf`
@@ -504,8 +504,8 @@ themindstudio's community conversion), on audio.cpp.
   lyrics-to-song only.
 
 ```bash
-./mib brief generate lyrics-0001 --model heartmula/oss-3b-q8_0 --experiment 2026-12-f1-lyrics-to-song --dry-run
-./mib brief generate --all --model heartmula/oss-3b-q8_0 --experiment 2026-12-f1-lyrics-to-song --import
+./mib brief generate lyrics-0001 --model heartmula/oss-3b-q8_0 --experiment 2026-12-c1-lyrics-to-song --dry-run
+./mib brief generate --all --model heartmula/oss-3b-q8_0 --experiment 2026-12-c1-lyrics-to-song --import
 ```
 
 **Lyria 3.5** (`google/lyria-3.5`) is generated in Google's Flow Music app
@@ -525,8 +525,8 @@ account and credits). It uses that account's Flow credits.
   prompt and lyrics Flow stored, its length, and the credits before and after.
 
 ```bash
-./mib brief generate lyrics-0001 --model google/lyria-3.5 --experiment 2026-12-f1-lyrics-to-song --dry-run
-./mib brief generate --all --model google/lyria-3.5 --experiment 2026-12-f1-lyrics-to-song --import
+./mib brief generate lyrics-0001 --model google/lyria-3.5 --experiment 2026-12-c1-lyrics-to-song --dry-run
+./mib brief generate --all --model google/lyria-3.5 --experiment 2026-12-c1-lyrics-to-song --import
 ```
 
 ### On a rented GPU (MiniMax Music 3 BF16, YuE2-RS-FTW-4.6B v1, ACE Music v1 Flash BF16, YuE2-3B BF16)
@@ -611,14 +611,14 @@ instance still bills for its disk).
   the other YuE2 builds.
 
 ```bash
-MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model minimax/music3-bf16 --experiment 2026-12-f1-lyrics-to-song
-MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ruach-studio/yue2-rs-ftw-4.6b-v1-bf16 --experiment 2026-12-f1-lyrics-to-song
-MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate lyrics-0001 --model ace-music/v1-flash-bf16 --experiment 2026-12-f1-lyrics-to-song
-MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ace-music/v1-flash-bf16 --experiment 2026-12-f1-native-instrumental
-MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model yue/yue2-bf16 --experiment 2026-12-f1-lyrics-to-song
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model minimax/music3-bf16 --experiment 2026-12-c1-lyrics-to-song
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ruach-studio/yue2-rs-ftw-4.6b-v1-bf16 --experiment 2026-12-c1-lyrics-to-song
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate lyrics-0001 --model ace-music/v1-flash-bf16 --experiment 2026-12-c1-lyrics-to-song
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ace-music/v1-flash-bf16 --experiment 2026-12-c1-native-instrumental
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model yue/yue2-bf16 --experiment 2026-12-c1-lyrics-to-song
 ```
 
-### Separating vocals (F5: BS-RoFormer, Mel-Band RoFormers, HTDemucs, Open-Unmix)
+### Separating vocals (M1: BS-RoFormer, Mel-Band RoFormers, HTDemucs, Open-Unmix)
 
 Separation tasks give each system a finished song instead of a text brief. The
 `mixes` pool names, for each song, an output already imported into MIB (its
@@ -645,10 +645,10 @@ and reports the checkpoint's SHA-256. One take per song: separation is
 deterministic.
 
 ```bash
-./mib brief generate --all --model viperx/bs-roformer-1297 --experiment 2026-12-f5-vocals
+./mib brief generate --all --model viperx/bs-roformer-1297 --experiment 2026-12-m1-vocals
 ```
 
-### Rendering scores (F1 score-to-music)
+### Rendering scores (C1 score-to-music)
 
 Score briefs (`benchmark/briefs/scores/`) are written in ABC. After writing or
 editing one, derive its MIDI and pin it (released briefs are never rewritten):
@@ -667,7 +667,7 @@ FluidSynth (`brew install fluid-synth`) with the GeneralUser GS soundfont in
 free to use, from <https://schristiancollins.com/generaluser.php>):
 
 ```bash
-./mib brief generate --all --model fluidsynth/generaluser-gs --experiment 2026-12-f1-score-to-music
+./mib brief generate --all --model fluidsynth/generaluser-gs --experiment 2026-12-c1-score-to-music
 ```
 
 ### By hand
@@ -750,7 +750,7 @@ project's prompt and any supplied lyrics against the brief before exporting.
 ## 5. Import
 
 ```bash
-./mib import 2026-12-f1-lyrics-to-song
+./mib import 2026-12-c1-lyrics-to-song
 ```
 
 This hashes each file, matches loudness (-16 LUFS by default, with peaks kept

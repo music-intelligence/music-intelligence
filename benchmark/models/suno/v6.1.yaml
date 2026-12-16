@@ -5,8 +5,8 @@ name: Suno v6.1
 series: Suno v6
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2026-12-14" # Suno release notes: v6.1 and v6.1-wild (reported by The Next Web, Unite.AI)
 url: https://suno.com
 description: >-

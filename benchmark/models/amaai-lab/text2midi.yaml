@@ -4,7 +4,7 @@ vendor: amaai-lab
 name: Text2midi
 weights: open
 capabilities:
-  - F2
+  - C2
 url: https://github.com/AMAAI-Lab/Text2midi
 description: A text-to-MIDI model. The pretrained text encoder feeds an autoregressive decoder that
   emits a symbolic arrangement from instructions about style, tempo and harmony.

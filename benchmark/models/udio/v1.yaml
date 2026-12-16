@@ -5,8 +5,8 @@ name: Udio v1
 series: Udio v1
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 url: https://www.udio.com/
 description: Udio’s original web model for creating vocal songs and instrumentals from prompts.
 access:

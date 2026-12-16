@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../packages/schemas/family.json
+code: C3
+slug: voice
+title: Voice & vocal generation
+area: create
+status: preparation
+phase: Phase 2
+order: 3
+summary: >-
+  Standalone singing: score-to-singing, a cappella, voice conversion and musical spoken voice.
+spec: voice
+tracks:
+  - Score-to-singing
+  - Free a cappella
+  - Voice conversion
+  - Musical spoken voice

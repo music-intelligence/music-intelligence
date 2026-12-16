@@ -5,8 +5,8 @@ name: Seed Audio 1.5
 series: Seed Audio
 weights: closed
 capabilities:
-  - F4
-  - F5
+  - C4
+  - M1
 released: "2026-11-30" # ByteDance announcement confirms availability on Dreamina
 url: https://seed.bytedance.com/en/seedaudio1_5
 description: A soundtrack and sound effects model for text, audio and video references. Timestamp

@@ -256,8 +256,8 @@
 		max-height: calc(100vh - 140px);
 		min-height: 240px;
 		margin-top: 14px;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
+		border-top: 1px solid var(--line);
+		border-radius: 0;
 		overscroll-behavior: contain;
 	}
 	.grid {

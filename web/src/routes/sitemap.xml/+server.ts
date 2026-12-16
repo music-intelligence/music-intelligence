@@ -29,8 +29,10 @@ export async function GET({ fetch, url }) {
 		{ path: '/apps', priority: 0.6, changefreq: 'weekly' },
 		{ path: '/data', priority: 0.6, changefreq: 'daily' },
 		{ path: '/inference', priority: 0.6, changefreq: 'daily' },
-		{ path: '/community', priority: 0.5, changefreq: 'daily' },
+		{ path: '/judges', priority: 0.5, changefreq: 'daily' },
+		{ path: '/ideas', priority: 0.4, changefreq: 'daily' },
 		{ path: '/rules', priority: 0.4, changefreq: 'monthly' },
+		{ path: '/changelog', priority: 0.3, changefreq: 'daily' },
 		{ path: '/signup', priority: 0.5, changefreq: 'monthly' },
 		...d.families.map((f) => ({
 			path: `/benchmarks/${f.slug}`,

@@ -29,36 +29,47 @@
 		margin: 0;
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 12px;
+		border-top: 1px solid var(--rule);
 	}
 	.how li {
-		display: flex;
-		gap: 10px;
-		align-items: flex-start;
-		padding: 14px;
-		border: 1px solid var(--line);
-		border-radius: 14px;
+		display: grid;
+		align-content: start;
+		gap: 4px;
+		padding: 14px 22px 4px 0;
 		font-size: 0.92rem;
 		color: var(--ink-2);
 	}
+	.how li + li {
+		padding-left: 22px;
+		border-left: 1px solid var(--line);
+	}
 	.how strong {
+		display: block;
 		color: var(--ink);
+		font-size: 1rem;
+		font-weight: 650;
+		letter-spacing: -0.015em;
 	}
 	.n {
-		display: grid;
-		place-items: center;
-		flex-shrink: 0;
-		width: 26px;
-		height: 26px;
-		border-radius: 50%;
-		background: color-mix(in srgb, var(--signal) 16%, transparent);
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
 		color: var(--signal);
-		font-weight: 700;
-		font-size: 0.85rem;
+	}
+	.n::before {
+		content: 'Step ';
 	}
 	@media (max-width: 720px) {
 		.how {
 			grid-template-columns: 1fr;
+		}
+		.how li,
+		.how li + li {
+			padding: 12px 0;
+			border-left: 0;
+		}
+		.how li + li {
+			border-top: 1px solid var(--line);
 		}
 	}
 </style>

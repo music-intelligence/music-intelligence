@@ -8,27 +8,20 @@
 <svelte:element this={href == null ? 'span' : 'a'} class="fam-chip tone-{family.area}" {href}><span class="code">{family.code}</span>{family.title}</svelte:element>
 
 <style>
+	/* A benchmark by name, its code in the area's colour: text, not a pill. */
 	.fam-chip {
 		display: inline-flex;
-		align-items: center;
+		align-items: baseline;
 		gap: 6px;
-		padding: 1px 10px 1px 3px;
-		border-radius: 999px;
-		border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
-		background: color-mix(in srgb, var(--c) 8%, transparent);
 		color: var(--ink);
-		font-size: 0.88rem;
-		line-height: 1.6;
+		font-size: 0.9rem;
 		text-decoration: none;
 		white-space: nowrap;
 	}
 	a.fam-chip:hover {
-		border-color: var(--c);
+		color: var(--c);
 	}
 	.code {
-		border-radius: 999px;
-		padding: 0 6px;
-		font-size: 0.68rem;
-		line-height: 1.5;
+		font-size: 0.7rem;
 	}
 </style>

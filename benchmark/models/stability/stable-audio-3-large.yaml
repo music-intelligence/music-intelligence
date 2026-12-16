@@ -5,8 +5,8 @@ name: Stable Audio 3 Large
 series: Stable Audio 3
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2026-05-20" # Stability AI launch; API access announced as available
 url: https://stability.ai/stable-audio
 description: The 2.7B Stable Audio 3 checkpoint for long-form instrumental generation and audio

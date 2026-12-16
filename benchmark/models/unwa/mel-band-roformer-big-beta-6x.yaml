@@ -3,7 +3,7 @@ id: unwa/mel-band-roformer-big-beta-6x
 vendor: unwa
 name: Mel-Band RoFormer Big Beta 6X
 weights: open
-capabilities: [ F5 ]
+capabilities: [ M1 ]
 kind: model
 url: https://huggingface.co/pcunwa/Mel-Band-Roformer-big
 description: A larger Mel-Band RoFormer trained by unwa to separate vocals, the sixth beta of

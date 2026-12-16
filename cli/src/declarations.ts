@@ -368,7 +368,7 @@ class Loader {
 		for (const t of b.tasks.values()) {
 			if (!b.families.has(t.family)) err(`${t._path}: unknown family ${t.family}`);
 			if (!b.protocols.has(t.protocol)) err(`${t._path}: unknown protocol ${t.protocol}`);
-			// Reference-scored tasks (F8) answer generated items with known answers; every other
+			// Reference-scored tasks (U1) answer generated items with known answers; every other
 			// protocol compares outputs made from briefs.
 			if (b.protocols.get(t.protocol)?.kind === 'reference') {
 				if (!t.items || !t.conditions) err(`${t._path}: a reference-scored task needs items and conditions`);

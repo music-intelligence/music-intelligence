@@ -11,7 +11,7 @@ const docs = defineCollection({
     part: z.enum(['overview', 'method', 'families', 'human', 'delivery', 'appendix']),
     /** Sort order within the whole spec. */
     order: z.number(),
-    /** Short code shown in navigation, e.g. "F1". */
+    /** Short code shown in navigation, e.g. "C1". */
     code: z.string().optional(),
     /** Roadmap phase in which this capability is planned to launch. */
     phase: z.string().optional(),

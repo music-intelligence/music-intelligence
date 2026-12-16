@@ -453,21 +453,36 @@
 	{/if}
 {/snippet}
 
-<div class="wrap page">
-	<p class="eyebrow">Optional · run all or one at a time</p>
-	<h1>Check your listening setup</h1>
-	<p class="lede">
-		Hear how your headphones or speakers play music before you judge. Votes count the same whatever your setup; MIB records which setup
-		each vote was made on, to check that rankings hold on every kind of setup.
-	</p>
+<div class="wrap d-page">
+	<header class="d-hero">
+		<div>
+			<p class="d-kicker"><a href="/rules">Judging</a><span>Optional</span><span>Run all or one at a time</span></p>
+			<h1 class="sh1">Check your listening setup</h1>
+			<p class="d-desc">
+				Hear how your headphones or speakers play music before you judge. Votes count the same whatever your setup; MIB records which setup each vote was made
+				on, to check that rankings hold on every kind of setup.
+			</p>
+		</div>
+		<div class="d-verdict quiet">
+			<span class="d-v-k">Your setup</span>
+			{#if anyRun && check}
+				<span class="d-v-n">{PARTS.filter((p) => result(p) === true).length}<small>/{PARTS.length}</small></span>
+				<span class="d-v-place">checks passed</span>
+				<span class="d-v-sub">{setupSummary(check)}</span>
+			{:else}
+				<span class="d-v-none">Not checked yet</span>
+				<span class="d-v-sub">About {PARTS.length} short checks, a few minutes in all.</span>
+			{/if}
+		</div>
+	</header>
 
-	<section class="card stage" bind:this={stage}>
+	<section class="stage" bind:this={stage}>
 		{#key view}
 			<div class="view" in:fade={appear}>
 				{#if !view}
 					<!-- Overview: device, volume, and every part with its result. -->
 					<div class="block">
-						<h2><span class="num">1</span> What are you listening on right now?</h2>
+						<header class="d-head"><p class="n">01</p><h2>What are you listening on right now?</h2></header>
 						<p class="muted">Use what you judge with. If you switch, say between your phone and your laptop, check each one.</p>
 						<div class="devices">
 							<ChoiceCards options={DEVICES} value={device} label="What you are listening on" onchange={(v) => pickDevice(v as Device)} />
@@ -478,7 +493,7 @@
 					</div>
 
 					<div class="block">
-						<h2><span class="num">2</span> Set a comfortable volume</h2>
+						<header class="d-head"><p class="n">02</p><h2>Set a comfortable volume</h2></header>
 						<p>Play the music and set your volume to a level you would happily listen at for a while. Keep it there for every check: some sounds are quiet on purpose.</p>
 						{#if clipError}<p class="error">{clipError}</p>{/if}
 						<div class="actions">
@@ -487,7 +502,7 @@
 					</div>
 
 					<div class="block">
-						<h2><span class="num">3</span> The checks</h2>
+						<header class="d-head"><p class="n">03</p><h2>The checks</h2></header>
 						{#if !device}<p class="hint">Say what you are listening on first.</p>{/if}
 						<ul class="parts">
 							{#each PARTS as p (p)}
@@ -693,27 +708,16 @@
 </div>
 
 <style>
-	.page {
-		padding-top: 40px;
-		max-width: 760px;
-	}
-	h1 {
-		font-size: clamp(2rem, 4vw, 2.8rem);
-		margin: 0 0 10px;
-	}
 	h2 {
 		font-size: 1.35rem;
 		margin: 0 0 10px;
-	}
-	.lede {
-		color: var(--muted);
-		margin: 0 0 24px;
 	}
 	.small {
 		font-size: 0.88rem;
 	}
 	.stage {
-		margin-top: 16px;
+		max-width: 820px;
+		margin-top: 64px;
 		display: grid;
 		gap: 14px;
 	}
@@ -868,49 +872,43 @@
 	}
 	.block {
 		display: grid;
-		gap: 12px;
+		gap: 14px;
 	}
 	.block + .block {
-		padding-top: 18px;
-		border-top: 1px solid var(--line);
+		margin-top: 48px;
 	}
-	.num {
-		display: inline-grid;
-		place-items: center;
-		width: 24px;
-		height: 24px;
-		margin-right: 6px;
-		border-radius: 50%;
-		background: var(--signal-soft);
-		color: var(--signal-ink);
-		font-family: var(--font-mono);
-		font-size: 0.8rem;
-		vertical-align: 3px;
+	.block :global(.d-head) {
+		margin-bottom: 4px;
+	}
+	.sh1 {
+		margin: 0;
+		font-size: clamp(2.4rem, 5vw, 3.8rem);
+		line-height: 1.05;
+	}
+	.d-v-n small {
+		font-size: 0.4em;
+		color: var(--muted);
+		letter-spacing: 0;
 	}
 	/* Devices side by side where there is room, so the checks stay in view. */
 	.devices :global(.choice-cards) {
 		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 	}
+	/* The checks: one ruled row each, its result in words in its colour. */
 	.parts {
 		list-style: none;
 		padding: 0;
 		margin: 0;
 		display: grid;
-		gap: 10px;
 	}
 	.parts li {
 		display: grid;
-		gap: 6px;
-		padding: 12px 14px;
-		border: 1px solid var(--line);
-		border-left: 3px solid var(--line-strong);
-		border-radius: 10px;
+		gap: 4px;
+		padding: 16px 0;
+		border-top: 1px solid var(--line);
 	}
-	.parts li.ok {
-		border-left-color: var(--ok);
-	}
-	.parts li.bad {
-		border-left-color: var(--bad);
+	.parts li:first-child {
+		border-top: 0;
 	}
 	.part-head {
 		display: flex;
@@ -1006,13 +1004,12 @@
 		display: grid;
 		grid-template-columns: 1fr auto;
 		gap: 2px 12px;
-		padding: 12px 14px;
-		border: 1px solid var(--line);
-		border-left: 3px solid var(--bad);
-		border-radius: 10px;
+		padding: 14px 0;
+		border-top: 2px solid var(--bad);
+		border-bottom: 1px solid var(--line);
 	}
 	.results li.ok {
-		border-left-color: var(--ok);
+		border-top-color: var(--ok);
 	}
 	.results li > span:last-child {
 		grid-column: 1 / -1;

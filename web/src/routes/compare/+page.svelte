@@ -11,7 +11,6 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
-	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import Switch from '#lib/components/ui/Switch.svelte';
 	import { Combobox, createListCollection } from '@ark-ui/svelte/combobox';
@@ -223,13 +222,17 @@
 	noindex={n === 1}
 />
 
-<div class="wrap page" style:--n={Math.max(n, 1)}>
-	<p class="eyebrow"><a href="/models">Models</a> · Compare</p>
-	<h1>{n >= 2 ? 'Side by side' : 'Compare models'}</h1>
-	<p class="lede">
-		Up to {data.max} models: how they rank in blind listening tests, how they did against each other, and what each can do. Claims come from the makers unless
-		MIB saw them in its own experiments.
-	</p>
+<div class="wrap d-page" style:--n={Math.max(n, 1)}>
+	<header class="d-hero one">
+		<div>
+			<p class="d-kicker"><a href="/models">Models</a><span>Compare</span>{#if n}<span>{n} of {data.max}</span>{/if}</p>
+			<h1 class="ch1">{n >= 2 ? names(ids) : 'Compare models'}</h1>
+			<p class="d-desc">
+				Up to {data.max} models: how they rank in blind listening tests, how they did against each other, and what each can do. Claims come from the makers
+				unless MIB saw them in its own experiments.
+			</p>
+		</div>
+	</header>
 
 	{#if n < data.max}
 		<div class="picker">
@@ -254,7 +257,7 @@
 								<Combobox.Item item={e}>
 									<MakerLogo logo={e.logo} name={e.vendorName} size={20} />
 									<Combobox.ItemText>{e.name}</Combobox.ItemText>
-									<span class="muted small">{e.vendorName}{e.ratings[[...famUnion][0] ?? 'F1'] ? ` · ${Math.round(e.ratings[[...famUnion][0] ?? 'F1'].rating)}` : ''}</span>
+									<span class="muted small">{e.vendorName}{e.ratings[[...famUnion][0] ?? 'C1'] ? ` · ${Math.round(e.ratings[[...famUnion][0] ?? 'C1'].rating)}` : ''}</span>
 								</Combobox.Item>
 							{:else}
 								<Combobox.Empty>Nothing matches “{query}”.</Combobox.Empty>
@@ -267,14 +270,21 @@
 	{/if}
 
 	{#if n < 2}
-		<div class="starts">
-			<p class="muted small">{n ? 'Pick at least one more, or start from:' : 'Or start from:'}</p>
-			<ul>
+		<section class="d-sec starts">
+			<header class="d-head">
+				<p class="n">→</p>
+				<h2>{n ? 'Pick one more, or start from' : 'Or start from'}</h2>
+			</header>
+			<ul class="d-rows">
 				{#each suggestions as s (s.label)}
-					<li><a href="/compare?m={s.ids.join(',')}">{s.label}</a> <span class="muted small">{names(s.ids)}</span></li>
+					<li>
+						<a class="d-row-link" href="/compare?m={s.ids.join(',')}">{s.label}</a>
+						<span class="muted">{names(s.ids)}</span>
+						<span class="go" aria-hidden="true">→</span>
+					</li>
 				{/each}
 			</ul>
-		</div>
+		</section>
 	{/if}
 
 	{#if n}
@@ -302,7 +312,7 @@
 					<tr class="band"><th colspan={n + 1} scope="colgroup">Overview</th></tr>
 					<tr>
 						<th scope="row">Weights</th>
-						{#each picked as p (p.model.id)}<td>{#if p.model.weights === 'closed'}<span class="muted">Closed</span>{:else}<WeightsBadge weights={p.model.weights} full />{/if}</td>{/each}
+						{#each picked as p (p.model.id)}<td>{#if p.model.weights === 'closed'}<span class="muted">Closed</span>{:else if p.model.weights === 'open'}<span class="w-open">↓ Open weights</span>{:else}<span class="muted">Not out yet</span>{/if}</td>{/each}
 					</tr>
 					<tr>
 						<th scope="row">Status</th>
@@ -495,12 +505,13 @@
 </div>
 
 <style>
-	.page {
-		padding-top: 40px;
-		max-width: 1080px;
+	.d-hero.one {
+		grid-template-columns: minmax(0, 1fr);
 	}
-	.eyebrow a {
-		color: inherit;
+	.ch1 {
+		margin: 0;
+		font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+		line-height: 1.05;
 	}
 	.muted {
 		color: var(--muted);
@@ -511,28 +522,64 @@
 	.block {
 		display: block;
 	}
+	/* The picker: an underlined search line, like the directory pages. */
 	.picker {
 		position: relative;
-		margin: 22px 0 10px;
+		margin: 36px 0 0;
 		max-width: 560px;
 	}
-	.starts ul {
-		margin: 6px 0 0;
-		padding-left: 18px;
+	.picker :global([data-scope='combobox'][data-part='input']) {
+		width: 100%;
+		height: auto;
+		padding: 8px 0;
+		border: 0;
+		border-bottom: 1px solid var(--line-strong);
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+		font-size: 1rem;
 	}
-	.starts li {
-		margin: 4px 0;
+	.picker :global([data-scope='combobox'][data-part='input']:focus) {
+		outline: none;
+		border-bottom-color: var(--signal);
 	}
+	.starts .d-rows > li {
+		display: grid;
+		grid-template-columns: minmax(0, 300px) minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 16px;
+		padding: 12px 0;
+	}
+	.starts .d-rows a {
+		color: var(--ink);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.starts .d-rows > li:hover a,
+	.starts .go {
+		color: var(--signal-ink);
+	}
+
+	/* ── The sheet: one table, its parts as numbered sections ── */
 	.cmp {
-		margin-top: 26px;
+		margin-top: 48px;
 	}
 	.cmp table {
 		table-layout: fixed;
 		width: 100%;
 		min-width: calc(180px + var(--n) * 150px);
+		border-collapse: collapse;
+		counter-reset: sec;
 	}
 	col.lab {
-		width: 200px;
+		width: 220px;
+	}
+	.cmp :global(th),
+	.cmp :global(td) {
+		border: 0;
+		border-top: 1px solid var(--line);
+		background: none;
+		padding: 11px 14px 11px 0;
 	}
 	/* The row labels stay in view when the table scrolls sideways on a phone. */
 	.cmp th[scope='row'],
@@ -540,7 +587,7 @@
 		position: sticky;
 		left: 0;
 		z-index: 1;
-		background: var(--surface);
+		background: var(--bg);
 	}
 	.cmp th[scope='row'],
 	.head,
@@ -550,26 +597,29 @@
 		letter-spacing: 0;
 	}
 	.cmp th[scope='row'] {
-		font-size: 0.92rem;
+		font-size: 0.9rem;
 		font-weight: 500;
-		color: var(--ink-2);
+		color: var(--muted);
 		text-align: left;
 	}
 	.cmp td {
 		vertical-align: top;
+		font-size: 0.92rem;
+	}
+	.cmp thead th {
+		border-top: 0;
+		padding-bottom: 16px;
 	}
 	.head {
 		text-align: left;
 		vertical-align: bottom;
-		text-transform: none;
-		letter-spacing: 0;
 		font-size: 1rem;
 	}
 	.hd {
 		display: flex;
 		justify-content: space-between;
 		align-items: flex-start;
-		margin-bottom: 6px;
+		margin-bottom: 10px;
 	}
 	.x {
 		font: inherit;
@@ -586,52 +636,94 @@
 	}
 	.nm {
 		display: block;
-		font-weight: 600;
+		font-size: 1.15rem;
+		font-weight: 650;
+		letter-spacing: -0.01em;
 		color: var(--ink);
+		text-decoration: none;
 	}
-	.band th {
-		text-align: left;
-		padding-top: 22px;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--ink);
+	.nm:hover {
+		color: var(--signal-ink);
 	}
-	.band th .muted {
-		text-transform: none;
-		letter-spacing: 0;
-		font-weight: 400;
-		margin-left: 6px;
+	tbody {
+		counter-increment: sec;
 	}
-	.band th {
+	.cmp .band th {
 		position: relative;
+		padding: 56px 0 12px;
+		border-top: 0;
+		border-bottom: 1px solid var(--rule);
+		text-align: left;
+		font-family: var(--font-sans);
+		font-size: 1.5rem;
+		font-weight: 650;
+		letter-spacing: -0.02em;
+		text-transform: none;
+		color: var(--ink);
+	}
+	.cmp .band th::before {
+		content: counter(sec, decimal-leading-zero);
+		display: inline-block;
+		width: 56px;
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-weight: 400;
+		letter-spacing: 0;
+		color: var(--signal);
+		vertical-align: 0.3em;
+	}
+	.cmp .band th .muted {
+		margin-left: 10px;
+		font-size: 0.82rem;
+		font-weight: 400;
+		letter-spacing: 0;
+	}
+	.cmp .band + tr > * {
+		border-top: 0;
 	}
 	.toggles {
 		float: right;
 		display: inline-flex;
 		gap: 14px;
-		text-transform: none;
-		letter-spacing: 0;
-		font-weight: 400;
+		margin-top: 6px;
 		font-size: 0.86rem;
+		font-weight: 400;
+		letter-spacing: 0;
 		color: var(--ink-2);
 	}
-	.sub th {
+	.cmp .sub th {
+		padding-top: 22px;
+		border-top: 0;
 		text-align: left;
-		font-size: 0.82rem;
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		font-weight: 400;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
 		color: var(--muted);
-		font-weight: 500;
-		padding-top: 12px;
+	}
+	.cmp .sub th .muted {
+		text-transform: none;
+		letter-spacing: 0;
+		font-family: var(--font-sans);
+	}
+	.cmp .sub + tr > * {
+		border-top-color: var(--rule);
 	}
 	.rk {
 		margin-left: 6px;
 	}
 	.rt {
-		font-size: 1.05rem;
+		font-size: 1.15rem;
+		font-weight: 650;
 	}
 	td.best .rt {
-		font-weight: 700;
 		color: var(--signal-ink);
+	}
+	td.best .rt::after {
+		content: ' ●';
+		font-size: 0.5em;
+		vertical-align: 0.4em;
 	}
 	td.won {
 		color: var(--ok);
@@ -640,32 +732,25 @@
 	td.lost {
 		color: var(--bad);
 	}
+	.w-open {
+		color: var(--ok);
+	}
+	/* Support as a plain word in its colour. */
 	.st {
-		display: inline-block;
-		min-width: 54px;
-		font-size: 0.76rem;
-		font-weight: 600;
-		text-align: center;
-		padding: 1px 6px;
-		border-radius: 6px;
-		border: 1px solid var(--line);
+		font-size: 0.88rem;
+		font-weight: 500;
 	}
 	.st-yes {
 		color: var(--ok);
-		border-color: color-mix(in srgb, var(--ok) 45%, transparent);
-		background: color-mix(in srgb, var(--ok) 9%, transparent);
 	}
 	.st-partial {
 		color: var(--ink-2);
-		border-style: dashed;
-		border-color: color-mix(in srgb, var(--ok) 45%, transparent);
 	}
 	.st-no {
 		color: var(--muted);
 	}
 	.st-planned {
 		color: var(--signal-ink);
-		border-style: dashed;
 	}
 	.mib {
 		display: inline-block;
@@ -677,7 +762,7 @@
 		vertical-align: 1px;
 	}
 	.foot {
-		margin-top: 12px;
+		margin-top: 16px;
 	}
 	@media (max-width: 640px) {
 		col.lab {
@@ -689,7 +774,13 @@
 		.toggles {
 			float: none;
 			display: flex;
-			margin-top: 8px;
+			margin-top: 10px;
+		}
+		.starts .d-rows > li {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+		.starts .d-rows .muted {
+			grid-row: 2;
 		}
 	}
 	.term {

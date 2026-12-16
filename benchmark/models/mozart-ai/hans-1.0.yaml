@@ -5,7 +5,7 @@ name: Hans 1.0
 series: Hans
 weights: closed
 capabilities:
-  - F1
+  - C1
 url: https://mozartai.com/
 description: >-
   Mozart AI’s first song model, which turns a description into a song with vocals. It stays in

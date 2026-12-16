@@ -17,22 +17,22 @@ Music generation is the **flagship**, launched first. It is not the parent categ
     { boxes: [{ t: 'Music Intelligence Benchmark', s: 'Shared protocol · evaluation engine · listening community', style: 'hl' }] },
     { label: 'Ten benchmark families in four areas', groups: [
       { label: 'Create', tone: 'create', boxes: [
-        { code: 'F1', t: 'Music generation', s: 'Songs · instrumentals · vocals' },
-        { code: 'F2', t: 'Symbolic composition', s: 'MIDI · scores · chords · patches' },
-        { code: 'F3', t: 'Voice & vocals', s: 'Singing · a cappella · conversion' },
-        { code: 'F4', t: 'Sound generation', s: 'Samples · instruments · loops · SFX' },
+        { code: 'C1', t: 'Music generation', s: 'Songs · instrumentals · vocals' },
+        { code: 'C2', t: 'Symbolic composition', s: 'MIDI · scores · chords · patches' },
+        { code: 'C3', t: 'Voice & vocals', s: 'Singing · a cappella · conversion' },
+        { code: 'C4', t: 'Sound generation', s: 'Samples · instruments · loops · SFX' },
       ] },
       { label: 'Manipulate', tone: 'manipulate', boxes: [
-        { code: 'F5', t: 'Source separation', s: 'Demixing · stems · extraction' },
-        { code: 'F6', t: 'Music editing', s: 'Remixing · continuation · transformation' },
-        { code: 'F7', t: 'Audio production', s: 'Mixing · mastering · restoration' },
+        { code: 'M1', t: 'Stem separation', s: 'Demixing · stems · extraction' },
+        { code: 'M2', t: 'Music editing', s: 'Remixing · continuation · transformation' },
+        { code: 'M3', t: 'Audio production', s: 'Mixing · mastering · restoration' },
       ] },
       { label: 'Understand', tone: 'understand', boxes: [
-        { code: 'F8', t: 'Music understanding', s: 'Transcription · classification · reasoning' },
+        { code: 'U1', t: 'Music understanding', s: 'Transcription · classification · reasoning' },
       ] },
       { label: 'Interact', tone: 'interact', boxes: [
-        { code: 'F9', t: 'Agentic production', s: 'DAW projects · tools · workflows' },
-        { code: 'F10', t: 'Real-time & collaboration', s: 'Live generation · accompaniment' },
+        { code: 'I1', t: 'Agentic production', s: 'DAW projects · tools · workflows' },
+        { code: 'I2', t: 'Real-time & collaboration', s: 'Live generation · accompaniment' },
       ] },
     ] },
     { label: 'Evidence', cols: 4, boxes: [
@@ -49,18 +49,24 @@ Music generation is the **flagship**, launched first. It is not the parent categ
 
 | Area | Code | Family | Examples |
 | --- | --- | --- | --- |
-| **Create** | F1 | [Music generation](/spec/music-generation) | Full songs, instrumentals, vocal performances |
-| | F2 | [Symbolic composition](/spec/composition) | Melodies, harmony, MIDI, scores, orchestration |
-| | F3 | [Voice & vocal generation](/spec/voice) | Singing synthesis, a cappella, voice conversion |
-| | F4 | [Sound generation](/spec/sound) | Samples, instruments, loops, effects |
-| **Manipulate** | F5 | [Source separation](/spec/separation) | Demixing, stems, target extraction |
-| | F6 | [Music editing](/spec/editing) | Remixing, continuation, inpainting, transformation |
-| | F7 | [Audio production](/spec/production) | Mixing, mastering, effects, restoration |
-| **Understand** | F8 | [Music understanding](/spec/understanding) | Transcription, classification, musical reasoning |
-| **Interact** | F9 | [Agentic music production](/spec/agentic) | DAW projects, tool use, creative workflows |
-| | F10 | [Real-time music & collaboration](/spec/realtime) | Live generation, accompaniment, interaction |
+| **Create** | C1 | [Music generation](/spec/music-generation) | Full songs, instrumentals, vocal performances |
+| | C2 | [Symbolic composition](/spec/composition) | Melodies, harmony, MIDI, scores, orchestration |
+| | C3 | [Voice & vocal generation](/spec/voice) | Singing synthesis, a cappella, voice conversion |
+| | C4 | [Sound generation](/spec/sound) | Samples, instruments, loops, effects |
+| **Manipulate** | M1 | [Stem separation](/spec/separation) | Demixing, stems, target extraction |
+| | M2 | [Music editing](/spec/editing) | Remixing, continuation, inpainting, transformation |
+| | M3 | [Audio production](/spec/production) | Mixing, mastering, effects, restoration |
+| **Understand** | U1 | [Music understanding](/spec/understanding) | Transcription, classification, musical reasoning |
+| **Interact** | I1 | [Agentic music production](/spec/agentic) | DAW projects, tool use, creative workflows |
+| | I2 | [Real-time music & collaboration](/spec/realtime) | Live generation, accompaniment, interaction |
 
 [Human–AI collaboration studies](/spec/collaboration) can run across any family.
+
+### Codes
+
+A family's code is its **area's letter and its place in that area**: **C** for Create, **M** for Manipulate, **U** for Understand and **I** for Interact, so C1 is music generation and M1 stem separation. The letter says at a glance what kind of evidence a result rests on (see [the four areas](#the-four-areas)), and a family added later takes the next number in its area without renumbering the others. Task and experiment ids start with their family's code in lower case: `c1-lyrics-to-song`, `2026-12-m1-vocals`.
+
+Until v0.144 the families were numbered F1 to F10 across all areas. The old codes map one to one: F1–F4 are C1–C4, F5–F7 are M1–M3, F8 is U1, and F9–F10 are I1–I2. Ids that are part of frozen data keep the name they were released with: the briefs of the vocal-separation pool name the song they came from by its old experiment id, and the first understanding item set is still `f8-pairs@v1`, the name its questions were generated from.
 
 ## How the families were chosen
 
@@ -88,12 +94,12 @@ Some lines between families are not obvious. These are the deliberate ones:
 
 | Question | Decision | Reason |
 | --- | --- | --- |
-| Why is symbolic composition not part of F1? | Notation as output is F2; rendering a supplied score to audio stays in F1 | Notation can be checked exactly and judged apart from sound quality, and its entrants (language models, score models) are mostly different systems |
-| Why is voice not part of F1? | Standalone vocals are F3; vocals inside a generated song are F1 component evaluation | The mix hides pitch, pronunciation and timbre problems, and voice carries its own consent risks |
-| Why is sound generation not part of F1? | Samples, one-shots and loops are F4 | Precise specifications allow objective checks, and the human question is usefulness, not liking a song |
-| Editing or production? | New musical content on given audio is F6; improving the sound without changing the music is F7 | Editing is judged on change versus preservation; production on fidelity and loudness-matched preference |
-| Generation or agentic? | A rendered file is F1; an editable project built through tools is F9 | Agentic results depend on the whole stack and must be reproducible in a fixed environment |
-| Offline or real-time? | Anything with a live latency budget is F10 | An excellent offline render can still fail on stage |
+| Why is symbolic composition not part of C1? | Notation as output is C2; rendering a supplied score to audio stays in C1 | Notation can be checked exactly and judged apart from sound quality, and its entrants (language models, score models) are mostly different systems |
+| Why is voice not part of C1? | Standalone vocals are C3; vocals inside a generated song are C1 component evaluation | The mix hides pitch, pronunciation and timbre problems, and voice carries its own consent risks |
+| Why is sound generation not part of C1? | Samples, one-shots and loops are C4 | Precise specifications allow objective checks, and the human question is usefulness, not liking a song |
+| Editing or production? | New musical content on given audio is M2; improving the sound without changing the music is M3 | Editing is judged on change versus preservation; production on fidelity and loudness-matched preference |
+| Generation or agentic? | A rendered file is C1; an editable project built through tools is I1 | Agentic results depend on the whole stack and must be reproducible in a fixed environment |
+| Offline or real-time? | Anything with a live latency budget is I2 | An excellent offline render can still fail on stage |
 | Is collaboration a family? | No, it is a [study design](/spec/collaboration) that runs across families | It measures people working with a system, not the system alone |
 
 Each family chapter opens by explaining its purpose in more detail.

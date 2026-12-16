@@ -4,7 +4,7 @@ vendor: meta
 name: AudioGen
 weights: open
 capabilities:
-  - F4
+  - C4
 url: https://github.com/facebookresearch/audiocraft/blob/main/docs/AUDIOGEN.md
 description: Meta’s text-conditioned environmental sound generator, distributed in AudioCraft. An
   autoregressive Transformer generates EnCodec audio tokens.

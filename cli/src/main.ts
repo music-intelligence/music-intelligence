@@ -51,7 +51,7 @@ Generation
 Results
   ratings [experiment]             recompute leaderboards now (the API does this after votes)
 
-Understanding (reference-scored tasks, F8)
+Understanding (reference-scored tasks, U1)
   items <experiment>               make the task's items with known answers (FluidSynth to FLAC)
                                    and run the fixed toolkit on them, under generation/
   ask <experiment> --model <system> [--condition <c>] [--split public|hidden] [--limit <n>] [--dry-run]

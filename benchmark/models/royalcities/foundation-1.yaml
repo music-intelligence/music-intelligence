@@ -4,7 +4,7 @@ vendor: royalcities
 name: Foundation-1
 weights: open
 capabilities:
-  - F4
+  - C4
 url: https://huggingface.co/RoyalCities/Foundation-1
 licence: Stability AI Community License (base model); see repository
 description: A text-to-sample model built on Stable Audio Open for loops and one-shots, trained to

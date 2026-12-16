@@ -5,8 +5,8 @@ name: MAGE
 status: research
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 url: https://research.google/pubs/mage-modality-agnostic-music-generation-and-editing/
 description: Google Research’s modality-agnostic framework for music generation and mixture-grounded
   editing, with multiple conditioning modalities in a shared continuous latent space.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F8 tool condition: run the fixed analysis toolkit on every item's audio.
+"""U1 tool condition: run the fixed analysis toolkit on every item's audio.
 
 The toolkit is pinned and the same for every system: Basic Pitch transcribes the audio to note
 events and librosa estimates tempo, beats and onsets. Its output is given to a system next to the

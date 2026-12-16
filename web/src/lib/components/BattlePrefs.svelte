@@ -81,7 +81,7 @@
 		return () => clearTimeout(t);
 	});
 
-	/** Categories by benchmark: "F1 Music generation", "F5 Source separation". */
+	/** Categories by benchmark: "C1 Music generation", "M1 Stem separation". */
 	const families = $derived.by(() => {
 		const by = new Map<string, { code: string; title: string; cats: BattleOptions['categories'] }>();
 		for (const c of options?.categories ?? []) {
@@ -445,11 +445,12 @@
 		/* One line: the systems shorten (full list on hover), Change stays on the right. */
 		flex-wrap: nowrap;
 		width: 100%;
-		padding: 8px 10px 8px 14px;
-		margin: 0 0 40px;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--surface);
+		padding: 8px 0;
+		margin: 0 0 36px;
+		border: 0;
+		border-bottom: 1px solid var(--line);
+		border-radius: 0;
+		background: none;
 		color: var(--ink);
 		font: inherit;
 		font-size: 0.82rem;
@@ -457,7 +458,7 @@
 		cursor: pointer;
 	}
 	:global(.prefs-bar:hover:not(:disabled)) {
-		border-color: var(--line-strong);
+		border-color: var(--ink);
 	}
 	:global(.prefs-bar:hover:not(:disabled) .edit) {
 		background: var(--surface-2);
@@ -502,14 +503,13 @@
 	.edit {
 		flex: none;
 		margin-left: auto;
-		padding: 3px 12px;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		color: var(--ink-2);
+		padding: 3px 10px;
+		border-radius: 8px;
+		color: var(--signal-ink);
+		font-weight: 550;
 	}
 	@media (max-width: 560px) {
 		:global(.prefs-bar) {
-			border-radius: 14px;
 			gap: 4px 12px;
 			flex-wrap: wrap;
 			margin-bottom: 28px;

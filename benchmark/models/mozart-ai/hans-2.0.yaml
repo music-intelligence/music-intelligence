@@ -5,7 +5,7 @@ name: Hans 2.0
 series: Hans
 weights: closed
 capabilities:
-  - F1
+  - C1
 released: "2026-07-20" # Mozart blog: the Hans 2.0 banner went up in the app on 20 July 2026
 url: https://mozartai.com/blog/hans-2
 description: >-

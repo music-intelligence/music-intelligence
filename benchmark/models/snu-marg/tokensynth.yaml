@@ -4,7 +4,7 @@ vendor: snu-marg
 name: TokenSynth
 weights: open
 capabilities:
-  - F4
+  - C4
 series: TokenSynth
 url: https://github.com/KyungsuKim42/tokensynth
 licence: MIT

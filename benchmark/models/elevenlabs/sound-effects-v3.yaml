@@ -4,7 +4,7 @@ vendor: elevenlabs
 name: ElevenLabs Sound Effects v3
 weights: closed
 capabilities:
-  - F4
+  - C4
 series: ElevenLabs Sound Effects
 url: https://elevenlabs.io/blog/sfx-v3-for-developers
 description: ElevenLabs' current sound-effects model (model id eleven_text_to_sound_v3), with closer

@@ -12,42 +12,46 @@
 
 <Seo title="Community rules" description="The rules every MIB judge agrees to: listen honestly, one person one account, no coordinated voting, and open, anonymised vote data." />
 
-<div class="wrap page">
-	<p class="eyebrow">Community</p>
-	<h1>How battles work</h1>
-	<p class="lede">Blind listening battles between music AI systems, judged by people. Every judge agrees to these rules, and to their votes becoming open data, before their first battle.</p>
-	<HowItWorks />
+<div class="wrap d-page">
+	<header class="d-hero">
+		<div>
+			<p class="d-kicker"><a href="/judges">Judges</a><span>Rules</span></p>
+			<h1 class="rh1">How battles work</h1>
+			<p class="d-desc">Blind listening battles between music AI systems, judged by people. Every judge agrees to these rules, and to their votes becoming open data, before their first battle.</p>
+			<div class="d-actions">
+				<a class="btn btn-primary" href="/battle">Start judging</a>
+				<a class="d-link" href="{PUBLIC_SPEC_URL}/community#community-rules" rel="external">The rules in the specification ↗</a>
+			</div>
+		</div>
+		<div class="d-verdict quiet">
+			<span class="d-v-k">Your agreement</span>
+			{#if me?.rulesAccepted}<span class="d-v-place ok"><b>✓ Agreed</b></span><span class="d-v-sub">to the current rules</span>
+			{:else if me?.rulesAgreed}<span class="d-v-place"><b>Rules changed</b></span><span class="d-v-sub">You'll be asked to agree again before your next battle.</span>
+			{:else}<span class="d-v-place"><b>Not yet</b></span><span class="d-v-sub">You agree before your first battle.</span>{/if}
+		</div>
+	</header>
 
-	<h2>Community rules</h2>
-	<RulesList bind:rules />
-	{#if me?.rulesAccepted}<p class="success small">You have agreed to these rules.</p>
-	{:else if me?.rulesAgreed}<p class="muted small">These rules changed since you agreed. You'll be asked to agree again before your next battle.</p>{/if}
+	<section class="d-sec" id="how">
+		<header class="d-head"><p class="n">01</p><h2>A battle, step by step</h2></header>
+		<HowItWorks />
+	</section>
 
-	<p class="muted small more">
-		Why the rules matter, and how votes are checked: <a href="{PUBLIC_SPEC_URL}/community#community-rules" rel="external">Community rules in the specification</a>.
-	</p>
-	<a class="btn btn-signal" href="/battle">Start judging →</a>
+	<section class="d-sec" id="rules">
+		<header class="d-head"><p class="n">02</p><h2>Community rules</h2><p class="aside">Version {rules.version}</p></header>
+		<RulesList bind:rules />
+		<p class="d-note">Why the rules matter, and how votes are checked: <a href="{PUBLIC_SPEC_URL}/community#community-rules" rel="external">Community rules in the specification</a>.</p>
+	</section>
 </div>
 
 <style>
-	.page {
-		padding-top: 40px;
-		max-width: 860px;
+	.rh1 {
+		margin: 0;
+		font-size: clamp(2.6rem, 5.4vw, 4.2rem);
 	}
-	.page :global(.how) {
-		margin-top: 24px;
+	.ok b {
+		color: var(--ok);
 	}
-	h2 {
-		font-size: 1.4rem;
-		margin: 40px 0 14px;
-	}
-	.muted {
-		color: var(--muted);
-	}
-	.small {
-		font-size: 0.9rem;
-	}
-	.more {
-		margin: 28px 0 18px;
+	.d-note {
+		margin-top: 20px;
 	}
 </style>

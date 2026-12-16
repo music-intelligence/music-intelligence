@@ -5,7 +5,7 @@ name: Mureka V9
 series: Mureka V9
 weights: closed
 capabilities:
-  - F1
+  - C1
 url: https://www.mureka.ai/blog_en/what-is-mureka.html
 description: Mureka’s March 2026 generation with section-level text control. V9 remains listed as a
   selectable model on paid plans.

@@ -4,7 +4,7 @@ vendor: declare-lab
 name: TangoFlux
 weights: open
 capabilities:
-  - F4
+  - C4
 series: Tango
 url: https://huggingface.co/declare-lab/TangoFlux
 licence: Non-commercial research use; Stability AI Community License

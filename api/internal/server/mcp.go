@@ -83,7 +83,7 @@ var mcpTools = []mcpTool{
 			"experiment": str("Optional: only battles from this experiment."),
 			"open_only":  map[string]any{"type": "boolean", "description": "Optional: only pairs of open-weight systems."},
 			"tasks": map[string]any{"type": "array", "items": map[string]any{"type": "string"},
-				"description": "Optional: only these categories, by task id (f1-text-to-song, f1-lyrics-to-song, f1-native-instrumental). Left out, every category collecting votes is mixed together."},
+				"description": "Optional: only these categories, by task id (c1-text-to-song, c1-lyrics-to-song, c1-native-instrumental). Left out, every category collecting votes is mixed together."},
 		}),
 		Annotations: map[string]any{"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}},
 	{Name: "listen", Title: "Listen to a song",

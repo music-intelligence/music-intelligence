@@ -4,7 +4,7 @@ vendor: songgen-authors
 name: SongGen
 weights: open
 capabilities:
-  - F1
+  - C1
 released: "2025-03-18" # SongGen README: Mixed_Pro checkpoint released 2025/3/18
 url: https://github.com/LiuZH-19/SongGen
 description: >-

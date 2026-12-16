@@ -26,7 +26,7 @@ export interface Experiment {
 	question: string;
 	family: string;
 	familySlug: string;
-	/** pairwise: rated from votes; reference: answers scored against an answer key (F8). */
+	/** pairwise: rated from votes; reference: answers scored against an answer key (U1). */
 	kind: 'pairwise' | 'reference';
 }
 
@@ -167,6 +167,16 @@ export interface FamilyBoard {
 	systems: Record<string, System>;
 }
 
+/** How many entries each directory lists (GET /api/counts), for the sidebar. */
+export interface DirCounts {
+	models: number;
+	makers: number;
+	providers: number;
+	apps: number;
+	/** Battles that can be dealt now: song pairs for the same brief, across active benchmarks. */
+	battles: number;
+}
+
 export interface FamilyLeaderboard {
 	family: Family;
 	board: FamilyBoard | null;
@@ -174,7 +184,7 @@ export interface FamilyLeaderboard {
 	/** The same ranking from AI judges' votes only; never pooled with people's. */
 	aiBoard: FamilyBoard | null;
 	judges: { username: string; note: string; votes: number }[];
-	/** Reference-scored experiments (F8): accuracy against an answer key, not ratings. */
+	/** Reference-scored experiments (U1): accuracy against an answer key, not ratings. */
 	reference: ReferenceBoard[];
 }
 
@@ -223,6 +233,10 @@ export interface ReferenceBoard {
 
 export interface Me {
 	username: string;
+	/** The name they chose to go by, shown above the @username (absent: show the username). */
+	name?: string;
+	/** Only on /me: left off the who's-online lists. */
+	invisible?: boolean;
 	bio: string;
 	avatarUrl: string | null;
 	createdAt: string;
@@ -320,7 +334,7 @@ export interface CatalogEntry {
 	weights: Weights;
 	kind: CatalogKind;
 	status: CatalogStatus;
-	/** What it does: benchmark family codes (F1, F5…). */
+	/** What it does: benchmark family codes (C1, M1…). */
 	capabilities: string[];
 	meta: {
 		description?: string;
@@ -388,6 +402,8 @@ export interface XpInfo {
 export interface JudgeRow {
 	rank: number;
 	username: string;
+	/** The name they chose to go by, if any. */
+	name?: string;
 	avatarUrl: string | null;
 	note?: string;
 	xp: number;
@@ -400,6 +416,8 @@ export interface JudgesBoard {
 	people: JudgeRow[];
 	ai: JudgeRow[];
 	levels: { level: number; title: string; xp: number }[];
+	/** Everyone who judged in the period (people), not only those listed. */
+	totals: { judges: number; battles: number };
 }
 
 /** What a service reports it actually used for one take (it may rewrite the request). */
@@ -628,6 +646,42 @@ export interface Reveal {
 	/** Achievements the vote earned (only in the vote's response). */
 	achievements?: Achievement[];
 }
+
+/** An idea for what MIB should build next (GET /api/ideas). */
+export type IdeaArea = 'battles' | 'benchmarks' | 'catalog' | 'site' | 'data' | 'community';
+export type IdeaStatus = 'open' | 'planned' | 'building' | 'done' | 'declined';
+export type Idea = {
+	id: number;
+	title: string;
+	body: string;
+	area: IdeaArea;
+	status: IdeaStatus;
+	/** The MIB team's note on it, if any. */
+	note?: string;
+	createdAt: string;
+	updatedAt: string;
+	votes: number;
+	/** Whether you have voted for it. */
+	voted: boolean;
+	/** Whether you posted it. */
+	mine: boolean;
+	author: { username: string; name?: string; avatarUrl: string | null; kind: string; admin?: boolean };
+};
+export const IDEA_AREAS: Record<IdeaArea, string> = {
+	battles: 'Battles',
+	benchmarks: 'Benchmarks',
+	catalog: 'Models & providers',
+	site: 'Site',
+	data: 'Data & API',
+	community: 'Community'
+};
+export const IDEA_STATUS: Record<IdeaStatus, string> = {
+	open: 'Open',
+	planned: 'Planned',
+	building: 'In progress',
+	done: 'Done',
+	declined: 'Not planned'
+};
 
 export class ApiError extends Error {
 	constructor(

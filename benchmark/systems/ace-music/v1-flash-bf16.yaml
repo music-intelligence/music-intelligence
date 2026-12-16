@@ -60,7 +60,7 @@ generate:
     timeout_s: 5400
     concurrency: 2           # the next brief queues on the worker while this one's song copies home
   by_task:
-    f1-native-instrumental:   # empty lyrics: the model's own instrumental
+    c1-native-instrumental:   # empty lyrics: the model's own instrumental
       run:
         command: [python3, "{{repo}}/cli/adapters/ssh_worker.py",
           --send, "{{repo}}/cli/adapters/acemusic_http.py", --send, "{{repo}}/cli/adapters/runinfo.py",

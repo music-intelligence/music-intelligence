@@ -4,7 +4,7 @@ vendor: google
 name: Lyria 4
 series: Lyria 4
 weights: closed
-capabilities: [ F1 ] # what it does: benchmark family codes
+capabilities: [ C1 ] # what it does: benchmark family codes
 released: "2026-12-15" # Flow Music, Gemini API and AI Studio on the same day
 url: https://deepmind.google/models/lyria/
 description: Google DeepMind’s music model that plans a song section by section before it renders

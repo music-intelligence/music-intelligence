@@ -5,7 +5,7 @@ name: LeVo 2 Large
 series: LeVo 2
 weights: open
 capabilities:
-  - F1
+  - C1
 url: https://huggingface.co/lglg666/SongGeneration-v2-large
 description: Tencent AI Lab’s Large checkpoint for SongGeneration 2 (LeVo 2), with structured
   lyrics, style descriptions and short style reference clips.

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Seo from '#lib/components/Seo.svelte';
 	// Your XP: level and progress, standing, achievements earned and still to
-	// earn, and every recent reward. Opened from the XP meter in the header.
+	// earn, and every recent reward. Opened from the XP block in the sidebar.
 	import { battleHref } from '#lib/api.ts';
 
 	let { data } = $props();
@@ -11,10 +11,8 @@
 	const earned = $derived(m.achievements.filter((a) => a.earnedAt));
 	const toEarn = $derived(m.achievements.filter((a) => !a.earnedAt));
 	const fmt = (n: number) => n.toLocaleString('en');
-	const day = (s: string) => new Date(s).toLocaleDateString(undefined, { dateStyle: 'medium' });
-	const when = (s: string) => new Date(s).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-	const R = 52;
-	const C = 2 * Math.PI * R;
+	const day = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+	const when = (s: string) => new Date(s).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 	/** Where an achievement not yet earned is earned. */
 	const how = (code: string) =>
 		code.startsWith('setup.') ? '/setup-check' : !code.startsWith('profile.') ? '/battle' : m.kind === 'guest' ? '/signup?next=%2Fxp' : '/settings';
@@ -22,164 +20,144 @@
 
 <Seo title="Your XP" description="Your judging level, the XP each battle earned and what the next level takes." noindex />
 
-<div class="wrap page">
-	<p class="eyebrow">Your progress</p>
-	<div class="hero">
-		<svg class="ring" viewBox="0 0 120 120" width="132" height="132" aria-hidden="true">
-			<circle cx="60" cy="60" r={R} class="track" />
-			<circle cx="60" cy="60" r={R} class="arc" stroke-dasharray={C} stroke-dashoffset={C * (1 - share)} />
-		</svg>
-		<div class="lv-in-ring mono" aria-hidden="true">{xp.level}</div>
+<div class="wrap d-page">
+	<header class="d-hero">
 		<div>
-			<h1>{xp.title}</h1>
-			<p class="total"><span class="mono big">{fmt(xp.total)}</span><span class="unit">XP</span><span class="muted">level {xp.level} of {m.levels.length}</span></p>
-			{#if xp.next !== null}
-				<div class="bar" aria-hidden="true"><span style:width="{Math.round(share * 100)}%"></span></div>
-				<p class="muted small">{fmt(xp.next - xp.total)} XP to level {xp.level + 1}, {m.levels[xp.level]?.title}</p>
-			{:else}
-				<p class="muted small">The top level. Legendary.</p>
-			{/if}
+			<p class="d-kicker"><a href="/u/{data.me?.username}">@{data.me?.username}</a><span>XP &amp; achievements</span></p>
+			<h1 class="xh1">{xp.title}</h1>
+			<p class="d-desc">
+				10 XP for each battle you judge, up to 10 more for listening to both takes, and XP for achievements. XP never changes how much a vote counts.
+			</p>
+			<div class="d-actions">
+				<a class="btn btn-primary" href="/battle">Judge a battle</a>
+				<a class="d-link" href="/judges">The Judges board →</a>
+			</div>
 		</div>
-	</div>
+		<div class="d-verdict">
+			<span class="d-v-k">Level {xp.level} of {m.levels.length}</span>
+			<span class="d-v-n">{fmt(xp.total)}<small>XP</small></span>
+			<span class="xpbar" aria-hidden="true"><i style:width="{Math.round(share * 100)}%"></i></span>
+			<span class="d-v-sub">{#if xp.next !== null}{fmt(xp.next - xp.total)} XP to level {xp.level + 1}, <b>{m.levels[xp.level]?.title}</b>{:else}The top level. Legendary.{/if}</span>
+		</div>
+	</header>
 
-	<div class="tiles">
-		<div class="tile card"><span class="n mono">{fmt(m.votes)}</span><span class="l">battles judged</span></div>
-		<div class="tile card"><span class="n mono">+{fmt(m.week)}</span><span class="l">XP in the last 7 days</span></div>
-		<a class="tile card" href="/community?period=all">
-			<span class="n mono">{m.rank ? `#${fmt(m.rank)}` : '–'}</span><span class="l">{m.rank ? 'on the Judges board, all time' : 'guests are not ranked'}</span>
-		</a>
-		<div class="tile card"><span class="n mono">{earned.length}/{m.achievements.length}</span><span class="l">achievements</span></div>
-	</div>
+	<dl class="d-sheet">
+		<div><dt>Battles judged</dt><dd>{fmt(m.votes)}</dd></div>
+		<div><dt>Last 7 days</dt><dd>+{fmt(m.week)} XP</dd></div>
+		<div><dt>Judges board</dt><dd>{#if m.rank}<a href="/judges?period=all">#{fmt(m.rank)} all time</a>{:else}<span class="muted">Guests are not ranked</span>{/if}</dd></div>
+		<div><dt>Achievements</dt><dd>{earned.length} of {m.achievements.length}</dd></div>
+	</dl>
 
-	<h2>Achievements</h2>
-	<ul class="badges">
-		{#each earned as a (a.code)}
-			<li class="got" title="Earned {day(a.earnedAt!)}">
-				<span class="medal" aria-hidden="true">★</span>
-				<span><strong>{a.title}</strong><span class="muted small">{a.description}</span><span class="muted tiny">Earned {day(a.earnedAt!)}</span></span>
-				{#if a.xp}<span class="mono xp">+{a.xp}</span>{/if}
-			</li>
-		{/each}
-		{#each toEarn as a (a.code)}
-			<li class="locked">
-				<span class="medal" aria-hidden="true">☆</span>
-				<span>
-					<strong><a href={how(a.code)}>{a.title}</a></strong><span class="muted small">{a.description}</span>
-					{#if a.need}
-						<span class="prog" aria-label="{a.have} of {a.need}"><span style:width="{Math.min(100, ((a.have ?? 0) / a.need) * 100)}%"></span></span>
-						<span class="muted tiny mono">{fmt(a.have ?? 0)} / {fmt(a.need)}</span>
-					{/if}
-				</span>
-				{#if a.xp}<span class="mono xp">+{a.xp}</span>{/if}
-			</li>
-		{/each}
-	</ul>
-
-	<div class="cols">
-		<section>
-			<h2>Recent XP</h2>
-			{#if m.entries.length}
-				<ol class="log">
-					{#each m.entries as e (e.kind + (e.battle ?? '') + e.at)}
-						<li>
-							<span class="what">
-								{#if e.kind === 'battle'}
-									<a href={battleHref(e.battle!)}>Judged a battle</a>
-									{#if e.bonus}<span class="muted small">{`+${e.bonus} for listening`}</span>{/if}
-								{:else}
-									<span>Achievement: <strong>{e.title ?? e.kind}</strong></span>
-								{/if}
-								<span class="muted tiny">{when(e.at)}</span>
-							</span>
-							<span class="mono amt">+{e.base + e.bonus}</span>
-						</li>
-					{/each}
-				</ol>
-			{:else}
-				<p class="muted">No XP yet. <a href="/battle">Judge your first battle</a>.</p>
-			{/if}
-		</section>
-		<section>
+	<section class="d-sec" id="levels">
+		<header class="d-head">
+			<p class="n">01</p>
 			<h2>Levels</h2>
-			<ol class="levels">
-				{#each m.levels as l (l.level)}
-					<li class:reached={xp.level >= l.level} class:here={xp.level === l.level}>
-						<span class="lv mono">{l.level}</span><span>{l.title}</span><span class="mono muted">{fmt(l.xp)}</span>
+			<p class="aside"><b>{xp.level}</b> of {m.levels.length}</p>
+		</header>
+		<!-- The ladder: every level on one line, the ones reached in the signal colour. -->
+		<ol class="ladder" style:--n={m.levels.length}>
+			{#each m.levels as l (l.level)}
+				<li class:reached={xp.level >= l.level} class:here={xp.level === l.level}>
+					<span class="step" aria-hidden="true">{#if xp.level === l.level}<i style:width="{Math.round(share * 100)}%"></i>{/if}</span>
+					<span class="lv mono">{l.level}</span>
+					<span class="lt">{l.title}</span>
+					<span class="lx mono">{fmt(l.xp)}</span>
+				</li>
+			{/each}
+		</ol>
+	</section>
+
+	<section class="d-sec" id="achievements">
+		<header class="d-head">
+			<p class="n">02</p>
+			<h2>Achievements</h2>
+			<p class="aside"><b>{earned.length}</b> of {m.achievements.length}</p>
+		</header>
+		{#if toEarn.length}
+			<h3 class="d-sub-h">Still to earn <span class="cnt">{toEarn.length}</span></h3>
+			<ul class="d-rows ach">
+				{#each toEarn as a (a.code)}
+					<li class="locked">
+						<span class="star" aria-hidden="true">☆</span>
+						<span class="at"><a class="d-row-link" href={how(a.code)}>{a.title}</a><span class="muted">{a.description}</span></span>
+						<span class="prog">
+							{#if a.need}
+								<span class="pbar" aria-label="{a.have ?? 0} of {a.need}"><i style:width="{Math.min(100, ((a.have ?? 0) / a.need) * 100)}%"></i></span>
+								<span class="mono muted">{fmt(a.have ?? 0)} / {fmt(a.need)}</span>
+							{/if}
+						</span>
+						<span class="amt mono">{a.xp ? `+${a.xp}` : ''}</span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		{#if earned.length}
+			<h3 class="d-sub-h">Earned <span class="cnt">{earned.length}</span></h3>
+			<ul class="d-rows ach">
+				{#each earned as a (a.code)}
+					<li>
+						<span class="star got" aria-hidden="true">★</span>
+						<span class="at"><b>{a.title}</b><span class="muted">{a.description}</span></span>
+						<span class="prog when">{day(a.earnedAt!)}</span>
+						<span class="amt mono">{a.xp ? `+${a.xp}` : ''}</span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
+
+	<section class="d-sec" id="recent">
+		<header class="d-head">
+			<p class="n">03</p>
+			<h2>Recent XP</h2>
+			<p class="aside">+{fmt(m.week)} in the last 7 days</p>
+		</header>
+		{#if m.entries.length}
+			<ol class="d-rows log">
+				{#each m.entries as e (e.kind + (e.battle ?? '') + e.at)}
+					<li>
+						<span class="when">{when(e.at)}</span>
+						<span class="what">
+							{#if e.kind === 'battle'}
+								<a class="d-row-link" href={battleHref(e.battle!)}>Judged a battle</a>{#if e.bonus}<span class="muted"> · +{e.bonus} for listening</span>{/if}
+							{:else}
+								<span>Achievement: <b>{e.title ?? e.kind}</b></span>
+							{/if}
+						</span>
+						<span class="amt mono">+{e.base + e.bonus}</span>
 					</li>
 				{/each}
 			</ol>
-			<p class="muted small">
-				10 XP per battle, up to 10 more for listening, and achievements. XP never changes how much a vote counts. <a href="/community">The Judges board →</a>
-			</p>
-		</section>
-	</div>
+		{:else}
+			<p class="d-note lead">No XP yet. <a href="/battle">Judge your first battle</a>.</p>
+		{/if}
+	</section>
 </div>
 
 <style>
-	.page {
-		padding-top: 40px;
-		max-width: 960px;
-	}
-	.hero {
-		position: relative;
-		display: flex;
-		gap: 28px;
-		align-items: center;
-		margin: 8px 0 28px;
-	}
-	.ring {
-		flex-shrink: 0;
-		transform: rotate(-90deg);
-	}
-	.track {
-		fill: color-mix(in srgb, var(--signal) 8%, transparent);
-		stroke: color-mix(in srgb, var(--ink) 12%, transparent);
-		stroke-width: 8;
-	}
-	.arc {
-		fill: none;
-		stroke: var(--signal);
-		stroke-width: 8;
-		stroke-linecap: round;
-		transition: stroke-dashoffset 1s ease-out;
-	}
-	.lv-in-ring {
-		position: absolute;
-		left: 0;
-		top: 50%;
-		width: 132px;
-		translate: 0 -50%;
-		text-align: center;
-		font-size: 2.6rem;
-		font-weight: 700;
-		color: var(--signal);
-	}
-	h1 {
+	.xh1 {
 		margin: 0;
+		font-size: clamp(2.6rem, 5.4vw, 4.2rem);
 	}
-	.total {
-		display: flex;
-		align-items: baseline;
-		gap: 8px;
-		margin: 6px 0 12px;
-	}
-	.big {
-		font-size: 1.8rem;
-	}
-	.unit {
+	.d-v-n small {
+		margin-left: 8px;
+		font-size: 1.2rem;
+		font-weight: 500;
+		letter-spacing: 0;
 		color: var(--muted);
 	}
-	.total .muted {
-		margin-left: 8px;
-	}
-	.bar {
-		width: min(420px, 100%);
-		height: 8px;
-		border-radius: 4px;
-		background: color-mix(in srgb, var(--ink) 12%, transparent);
+	.xpbar {
+		display: block;
+		width: min(280px, 100%);
+		height: 3px;
+		margin-top: 6px;
+		border-radius: 2px;
+		background: var(--line);
 		overflow: hidden;
 	}
-	.bar span {
+	.xpbar i,
+	.pbar i,
+	.step i {
 		display: block;
 		height: 100%;
 		background: var(--signal);
@@ -187,177 +165,163 @@
 	.muted {
 		color: var(--muted);
 	}
-	.small {
-		font-size: 0.88rem;
+	.amt {
+		font-size: 0.82rem;
+		text-align: right;
+		white-space: nowrap;
+		color: var(--signal-ink);
 	}
-	.tiny {
-		font-size: 0.78rem;
-	}
-	.tiles {
+
+	/* ── Levels as a ladder ── */
+	.ladder {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 12px;
-	}
-	.tile {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		text-decoration: none;
-		color: inherit;
-	}
-	a.tile:hover {
-		border-color: var(--signal);
-	}
-	.tile .n {
-		font-size: 1.6rem;
-		font-weight: 600;
-	}
-	.tile .l {
-		color: var(--muted);
-		font-size: 0.85rem;
-	}
-	h2 {
-		font-size: 1.35rem;
-		margin: 40px 0 14px;
-	}
-	.badges {
-		list-style: none;
-		padding: 0;
+		grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+		gap: 0;
 		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.ladder li {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-		gap: 10px;
-	}
-	.badges li {
-		display: grid;
-		grid-template-columns: 38px 1fr auto;
-		gap: 12px;
-		align-items: center;
-		padding: 12px 14px;
-		border: 1px solid var(--line);
-		border-radius: 14px;
-	}
-	.badges strong,
-	.badges .small,
-	.badges .tiny {
-		display: block;
-	}
-	.badges strong a {
-		color: inherit;
-	}
-	.medal {
-		display: grid;
-		place-items: center;
-		width: 38px;
-		height: 38px;
-		border-radius: 50%;
-		background: color-mix(in srgb, var(--signal) 18%, transparent);
-		color: var(--signal);
-		font-size: 1.1rem;
-	}
-	.locked {
-		border-style: dashed !important;
-	}
-	.locked .medal {
-		background: color-mix(in srgb, var(--ink) 6%, transparent);
+		gap: 3px;
+		padding-right: 10px;
 		color: var(--muted);
 	}
-	.locked .xp {
-		color: var(--muted);
-	}
-	.xp {
-		color: var(--signal);
-		font-size: 0.85rem;
-	}
-	.prog {
+	.step {
 		display: block;
-		height: 4px;
-		margin: 8px 0 3px;
-		border-radius: 2px;
-		background: color-mix(in srgb, var(--ink) 12%, transparent);
+		height: 3px;
+		margin-bottom: 10px;
+		background: var(--line);
 		overflow: hidden;
 	}
-	.prog span {
-		display: block;
-		height: 100%;
+	.reached .step {
 		background: var(--signal);
 	}
-	.cols {
-		display: grid;
-		grid-template-columns: 1.4fr 1fr;
-		gap: 36px;
+	.here .step {
+		background: var(--line);
 	}
-	.log,
-	.levels {
-		list-style: none;
-		padding: 0;
-		margin: 0;
+	.lv {
+		font-size: 0.72rem;
 	}
-	.log li {
-		display: flex;
-		justify-content: space-between;
-		gap: 12px;
-		align-items: center;
-		padding: 9px 0;
-		border-bottom: 1px solid var(--line);
+	.lt {
+		font-size: 0.86rem;
+		line-height: 1.25;
 	}
-	.what {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 2px 10px;
-		align-items: baseline;
+	.lx {
+		font-size: 0.7rem;
 	}
-	.what .tiny {
-		flex-basis: 100%;
-	}
-	.amt {
-		color: var(--signal);
-		font-weight: 600;
-	}
-	.levels li {
-		display: grid;
-		grid-template-columns: 30px 1fr auto;
-		gap: 10px;
-		align-items: center;
-		padding: 7px 0;
-		color: var(--muted);
-	}
-	.levels li.reached {
+	.reached .lv,
+	.reached .lt {
 		color: var(--ink);
 	}
-	.levels li.here {
-		font-weight: 600;
+	.here .lt {
+		font-weight: 650;
 	}
-	.levels .lv {
+	.here .lv {
+		color: var(--signal-ink);
+	}
+
+	/* ── Achievements ── */
+	.d-sub-h .cnt {
+		margin-left: 6px;
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 400;
+		color: var(--muted);
+	}
+	.ach {
+		margin-bottom: 28px;
+	}
+	.ach > li {
 		display: grid;
-		place-items: center;
-		width: 26px;
-		height: 26px;
-		border-radius: 50%;
-		border: 1.5px solid var(--line);
-		font-size: 0.8rem;
+		grid-template-columns: 28px minmax(0, 1fr) 180px 60px;
+		align-items: center;
+		gap: 14px;
+		padding: 11px 0;
 	}
-	.levels li.reached .lv {
-		border-color: var(--signal);
+	.star {
+		text-align: center;
+		color: var(--muted);
+	}
+	.star.got {
 		color: var(--signal);
 	}
-	.levels li.here .lv {
-		background: var(--signal);
-		color: var(--bg);
+	.at {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
 	}
-	.levels + .small {
-		margin-top: 14px;
+	.at a {
+		color: var(--ink);
+		font-weight: 600;
+		text-decoration: none;
 	}
-	@media (max-width: 760px) {
-		.tiles {
-			grid-template-columns: 1fr 1fr;
+	.ach > li:hover .at a {
+		color: var(--signal-ink);
+	}
+	.at .muted {
+		font-size: 0.84rem;
+	}
+	.prog {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 0.78rem;
+	}
+	.pbar {
+		flex: 1;
+		height: 3px;
+		border-radius: 2px;
+		background: var(--line);
+		overflow: hidden;
+	}
+	.prog.when {
+		justify-content: flex-end;
+		color: var(--muted);
+		font-size: 0.82rem;
+	}
+
+	/* ── The XP log ── */
+	.log > li {
+		display: grid;
+		grid-template-columns: 170px minmax(0, 1fr) 60px;
+		align-items: center;
+		gap: 14px;
+		padding: 10px 0;
+	}
+	.log .when {
+		font-size: 0.82rem;
+		color: var(--muted);
+	}
+	.what a {
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.log > li:hover .what a {
+		color: var(--signal-ink);
+	}
+
+	@media (max-width: 860px) {
+		.ladder {
+			grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+			row-gap: 18px;
 		}
-		.cols {
-			grid-template-columns: 1fr;
-			gap: 0;
+	}
+	@media (max-width: 640px) {
+		.ach > li {
+			grid-template-columns: 24px minmax(0, 1fr) auto;
 		}
-		.hero {
-			gap: 18px;
+		.prog {
+			grid-column: 2;
+			grid-row: 2;
+		}
+		.log > li {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 2px 12px;
+		}
+		.log .when {
+			grid-column: 1;
+			grid-row: 2;
 		}
 	}
 </style>

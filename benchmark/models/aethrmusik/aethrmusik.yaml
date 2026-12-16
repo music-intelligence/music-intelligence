@@ -3,7 +3,7 @@ id: aethrmusik/aethrmusik
 vendor: aethrmusik
 name: AethrMusik
 weights: open # planned: the open release is the point of it; status stays announced until it is out
-capabilities: [ F1 ] # what it does: benchmark family codes
+capabilities: [ C1 ] # what it does: benchmark family codes
 status: announced
 url: https://x.com/GrimfelOfficial/status/2128218537290273275
 description: An announced open-weight music generation model, associated with Grimfel.

@@ -5,8 +5,8 @@ name: YuE2-3B
 series: YuE2
 weights: open
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2026-09-09" # Hugging Face m-a-p/YuE2-3B created
 url: https://github.com/multimodal-art-projection/YuE
 licence: >-

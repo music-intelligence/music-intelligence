@@ -5,8 +5,8 @@ name: Stable Audio 3 Medium
 series: Stable Audio 3
 weights: open
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2026-05-20" # Stability AI: Stable Audio 3.0 family, open weights
 url: https://github.com/Stability-AI/stable-audio-3
 licence: Stability AI Community License

@@ -23,13 +23,13 @@ generate:
   server: { url: https://api.suno.com/mcp, auth: oauth }
   tool: audio-create
   by_task:
-    f1-text-to-song:           # simple mode: Suno writes the lyrics and style from the description
+    c1-text-to-song:           # simple mode: Suno writes the lyrics and style from the description
       arguments: { model: v6-mini, description: "{{prompt}}", idempotency_key: "mib-{{experiment}}-v6-mini-{{id}}-t{{take}}" }
       model_version: Suno v6-mini (MCP, simple mode)
-    f1-native-instrumental:    # simple mode with Suno's instrumental switch
+    c1-native-instrumental:    # simple mode with Suno's instrumental switch
       arguments: { model: v6-mini, description: "{{prompt}}", instrumental: true, idempotency_key: "mib-{{experiment}}-v6-mini-{{id}}-t{{take}}" }
       model_version: Suno v6-mini (MCP, simple mode, instrumental)
-    f1-lyrics-to-song:         # custom mode: the brief's lyrics, its prompt as the style
+    c1-lyrics-to-song:         # custom mode: the brief's lyrics, its prompt as the style
       arguments: { model: v6-mini, style: "{{prompt}}", lyrics: "{{lyrics}}", idempotency_key: "mib-{{experiment}}-v6-mini-{{id}}-t{{take}}" }
       model_version: Suno v6-mini (MCP, custom mode)
   # audio-wait blocks up to ~50 s per call and returns every song under clips once all are settled.

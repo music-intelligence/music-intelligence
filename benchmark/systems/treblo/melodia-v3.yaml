@@ -24,12 +24,12 @@ generate:
     output: json
     timeout_s: 720
   by_task:
-    f1-text-to-song:
+    c1-text-to-song:
       run:
         command: [bun, "{{repo}}/cli/adapters/treblo.ts", generate, --prompt, "{{prompt}}", --output, "{{out}}"]
         output: json
         timeout_s: 720
-    f1-native-instrumental:   # Treblo's own Instrumental switch, no lyrics
+    c1-native-instrumental:   # Treblo's own Instrumental switch, no lyrics
       run:
         command: [bun, "{{repo}}/cli/adapters/treblo.ts", generate, --prompt, "{{prompt}}", --instrumental, --output, "{{out}}"]
         output: json

@@ -3,20 +3,20 @@ title: Voice & vocal generation
 description: Standalone singing synthesis, a cappella generation, voice conversion and vocal arrangement, each with its own input contract.
 part: families
 order: 22
-code: F3
+code: C3
 phase: Phase 2
 ---
 
 import Battle from '../../components/fig/Battle.astro';
 
-Benchmarks systems that create or transform a **standalone vocal performance**. Here the vocal stem is the output itself, not a component extracted from a finished song (that is covered by [component evaluation in F1](/spec/music-generation#component-evaluation)). The two protocols are never pooled.
+Benchmarks systems that create or transform a **standalone vocal performance**. Here the vocal stem is the output itself, not a component extracted from a finished song (that is covered by [component evaluation in C1](/spec/music-generation#component-evaluation)). The two protocols are never pooled.
 
 > [!PRINCIPLE] Separate input contracts
 > Free composition, score rendering, accompaniment-conditioned singing and voice conversion are different tasks. One system is never given a reference melody that another must invent.
 
 Listeners notice the voice first and forgive it least. Singing synthesis, voice conversion and vocal tools are also an industry of their own, with their own users: producers who need a topline, composers rendering demos, game and film work, and accessibility. Research has its own tradition too, with long-running singing-synthesis and conversion challenges.
 
-Voice is separate from [F1](/spec/music-generation) because a vocal inside a finished song is judged together with everything around it, and the mix hides problems with pitch, pronunciation and timbre. Isolating the voice makes those problems measurable: notes and phonemes can be checked against a score, and identity against a licensed reference.
+Voice is separate from [C1](/spec/music-generation) because a vocal inside a finished song is judged together with everything around it, and the mix hides problems with pitch, pronunciation and timbre. Isolating the voice makes those problems measurable: notes and phonemes can be checked against a score, and identity against a licensed reference.
 
 Voice also carries the most consent and identity risk in the suite. Conversion targets must be licensed or synthetic. Similarity to real artists is treated as a risk to measure, never a goal (see *Data & rights* below and [integrity](/spec/integrity)).
 

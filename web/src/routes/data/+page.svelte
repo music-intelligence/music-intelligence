@@ -38,32 +38,39 @@
 
 <Seo title="Open data" description="Aggregated results of the Music Intelligence Benchmark: votes, systems and slices, free to reuse under CC BY 4.0." />
 
-<div class="wrap page">
-	<p class="eyebrow mono">Open data · {rep.licence}</p>
-	<h1>The benchmark in numbers</h1>
-	<p class="lede">
-		Everything here comes from counted votes: people's and AI judges' are kept apart, as in the rankings, and guests' are
-		never included. It is free to reuse under <a href="https://creativecommons.org/licenses/by/4.0/" rel="external noopener">CC BY 4.0</a>;
-		please credit “Music Intelligence Benchmark”. These are raw counts, not rankings: for those, see the
-		<a href="/benchmarks">benchmarks</a>. Nothing here links a single song to its system, so battles stay blind.
-	</p>
+<div class="wrap d-page">
+	<header class="d-hero">
+		<div>
+			<p class="d-kicker"><span>Open data</span><a href="https://creativecommons.org/licenses/by/4.0/" rel="external noopener">{rep.licence}</a><span>Updated {updated}</span></p>
+			<h1 class="oh1">The benchmark in numbers</h1>
+			<p class="d-desc">
+				Everything here comes from counted votes: people's and AI judges' are kept apart, as in the rankings, and guests' are never included. Free to reuse under
+				<a href="https://creativecommons.org/licenses/by/4.0/" rel="external noopener">CC BY 4.0</a>; please credit “Music Intelligence Benchmark”. These are raw counts, not
+				rankings: for those, see the <a href="/benchmarks">benchmarks</a>. Nothing here links a single song to its system, so battles stay blind.
+			</p>
+			<div class="d-actions">
+				<a class="btn" href="/api/1/data/systems.csv" download>Download the CSV</a>
+				<a class="d-link" href="#downloads">All downloads →</a>
+			</div>
+		</div>
+		<div class="d-verdict">
+			<span class="d-v-k">Votes by people</span>
+			<span class="d-v-n">{n(t.votes)}</span>
+			<span class="d-v-place">from <b>{n(t.judges)}</b> judges</span>
+			{#if hasAI}<span class="d-v-sub">and {n(t.aiVotes)} by {n(t.aiJudges)} AI judges, kept apart</span>{/if}
+		</div>
+	</header>
 
-	<div class="stats">
-		<div class="card stat"><span class="n">{n(t.votes)}</span><span class="mono muted">votes by people</span></div>
-		<div class="card stat"><span class="n">{n(t.judges)}</span><span class="mono muted">judges</span></div>
-		{#if hasAI}
-			<div class="card stat"><span class="n">{n(t.aiVotes)}</span><span class="mono muted">votes by AI judges</span></div>
-			<div class="card stat"><span class="n">{n(t.aiJudges)}</span><span class="mono muted">AI judges</span></div>
-		{/if}
-		<div class="card stat"><span class="n">{n(t.takes)}</span><span class="mono muted">songs in battles</span></div>
-		<div class="card stat"><span class="n">{n(t.briefs)}</span><span class="mono muted">briefs</span></div>
-		<div class="card stat"><span class="n">{n(t.systems)}</span><span class="mono muted">systems</span></div>
-		<div class="card stat"><span class="n">{n(t.experiments)}</span><span class="mono muted">experiments</span></div>
-	</div>
+	<dl class="d-sheet">
+		<div><dt>Songs in battles</dt><dd>{n(t.takes)}</dd></div>
+		<div><dt>Briefs</dt><dd>{n(t.briefs)}</dd></div>
+		<div><dt>Systems</dt><dd>{n(t.systems)}</dd></div>
+		<div><dt>Experiments</dt><dd>{n(t.experiments)}</dd></div>
+	</dl>
 
 	{#if rep.weeks.length}
-		<section>
-			<h2>Votes per week</h2>
+		<section class="d-sec" id="weeks">
+			<header class="d-head"><p class="n">01</p><h2>Votes per week</h2></header>
 			{#if hasAI}
 				<div class="legend">
 					<span><i class="sw people"></i>People</span>
@@ -85,8 +92,9 @@
 		</section>
 	{/if}
 
-	<section>
-		<div class="head">
+	<section class="d-sec" id="experiments">
+		<div class="d-head exp-head">
+			<p class="n">{rep.weeks.length ? '02' : '01'}</p>
 			<h2>By experiment</h2>
 			{#if hasAI}
 				<Select
@@ -102,7 +110,7 @@
 		</div>
 
 		{#each rep.experiments as e (e.id)}
-			<article class="card exp">
+			<article class="exp">
 				<header>
 					<h3>{e.task} <span class="mono muted small">{e.id}</span></h3>
 					<p class="facts">
@@ -200,33 +208,27 @@
 		{/each}
 	</section>
 
-	<section class="downloads">
-		<h2>Download</h2>
-		<ul>
-			<li><a href="/api/data/systems.csv" download>mib-systems.csv</a> <span class="muted">one row per experiment, system and kind of judge</span></li>
-			<li><a href="/api/data/weeks.csv" download>mib-votes-by-week.csv</a> <span class="muted">counted votes per week</span></li>
-			<li><a href="/api/data">/api/data</a> <span class="muted">everything on this page as JSON</span></li>
-			<li><a href="/api/leaderboards">/api/leaderboards</a> <span class="muted">every ranking as JSON</span></li>
+	<section class="d-sec downloads" id="downloads">
+		<header class="d-head"><p class="n">{rep.weeks.length ? '03' : '02'}</p><h2>Download</h2></header>
+		<ul class="d-rows">
+			<li><a class="d-row-link" href="/api/1/data/systems.csv" download>mib-systems.csv</a> <span class="muted">one row per experiment, system and kind of judge</span><span class="go">CSV ↓</span></li>
+			<li><a class="d-row-link" href="/api/1/data/weeks.csv" download>mib-votes-by-week.csv</a> <span class="muted">counted votes per week</span><span class="go">CSV ↓</span></li>
+			<li><a class="d-row-link" href="/api/1/data">/1/data</a> <span class="muted">everything on this page as JSON</span><span class="go">JSON →</span></li>
+			<li><a class="d-row-link" href="/api/1/leaderboards">/1/leaderboards</a> <span class="muted">every ranking as JSON</span><span class="go">JSON →</span></li>
 		</ul>
-		<p class="muted small">
-			Updated {updated}; refreshed every few minutes. Individual votes will be released per experiment, anonymised, as the
+		<p class="d-note">
+			Everything here comes from the public API, version 1, at <a href="https://api.musicintelligence.xyz/1/leaderboards"><code>https://api.musicintelligence.xyz/1/</code></a>
+			(also <code>musicintelligence.xyz/api/1/</code>): JSON, no key needed to read. Refreshed every few minutes. Individual votes will be released per experiment, anonymised, as the
 			<a href="{PUBLIC_SPEC_URL}/governance#open-data">open data policy</a> describes.
 		</p>
 	</section>
 </div>
 
 <style>
-	.page {
-		padding-top: 40px;
-		padding-bottom: 40px;
-		max-width: 1200px;
-	}
-	.eyebrow {
-		color: var(--signal-ink);
-		font-size: 0.75rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		margin: 0 0 6px;
+	.oh1 {
+		margin: 0;
+		font-size: clamp(2.4rem, 5vw, 3.8rem);
+		line-height: 1.05;
 	}
 	.muted {
 		color: var(--muted);
@@ -234,42 +236,8 @@
 	.small {
 		font-size: 0.8rem;
 	}
-	section {
-		margin-top: 36px;
-	}
-	h2 {
-		font-size: 1.2rem;
-		margin: 0 0 12px;
-	}
-	.head {
-		display: flex;
-		justify-content: space-between;
-		align-items: end;
-		gap: 16px;
-		flex-wrap: wrap;
-		margin-bottom: 12px;
-	}
-	.head h2 {
-		margin: 0;
-	}
-	.stats {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-		gap: 10px;
-		margin-top: 24px;
-	}
-	.stat {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		padding: 12px 16px;
-	}
-	.stat .n {
-		font-size: 1.6rem;
-		font-variant-numeric: tabular-nums;
-	}
-	.stat .mono {
-		font-size: 0.75rem;
+	.exp-head :global([data-scope='select'][data-part='root']) {
+		justify-self: end;
 	}
 	.legend {
 		display: flex;
@@ -284,8 +252,7 @@
 	}
 	.sw {
 		width: 10px;
-		height: 10px;
-		border-radius: 2px;
+		height: 3px;
 		display: inline-block;
 	}
 	.people {
@@ -294,11 +261,12 @@
 	.ai {
 		background: var(--manipulate);
 	}
+	/* Votes per week: thin columns over one baseline, the number on top. */
 	.chart {
 		display: flex;
 		align-items: stretch;
-		gap: 6px;
-		height: 180px;
+		gap: 10px;
+		height: 200px;
 		padding: 8px 0 0;
 		overflow-x: auto;
 		overflow-y: hidden;
@@ -314,9 +282,9 @@
 	.bars {
 		flex: 1;
 		width: 100%;
-		padding: 0 20%;
+		padding: 0 34%;
 		box-sizing: border-box;
-		border-bottom: 1px solid var(--line);
+		border-bottom: 1px solid var(--rule);
 		display: flex;
 		flex-direction: column;
 		justify-content: flex-end;
@@ -326,45 +294,53 @@
 		display: block;
 		width: 100%;
 	}
-	.bars .bar:first-child {
-		border-radius: 4px 4px 0 0;
-	}
 	.v {
 		font-size: 0.7rem;
 		color: var(--ink-2);
-		margin-bottom: 2px;
+		margin-bottom: 4px;
 	}
 	.x {
 		font-size: 0.65rem;
 		color: var(--muted);
-		margin-top: 4px;
+		margin-top: 6px;
 		white-space: nowrap;
 	}
+	/* Each experiment: a sub-heading with its facts, then its table. */
 	.exp {
-		padding: 16px;
-		margin-bottom: 18px;
+		padding: 22px 0 28px;
+		border-top: 1px solid var(--line);
+	}
+	.exp:first-of-type {
+		border-top: 0;
+		padding-top: 0;
 	}
 	.exp h3 {
-		margin: 0 0 6px;
-		font-size: 1.05rem;
+		margin: 0 0 8px;
+		font-size: 1.15rem;
+		font-weight: 650;
 	}
 	.exp h4 {
-		margin: 18px 0 4px;
-		font-size: 0.95rem;
+		margin: 24px 0 4px;
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		font-weight: 400;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
 	}
 	.facts {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px 22px;
+		gap: 6px 26px;
 		font-size: 0.88rem;
-		margin: 0 0 12px;
+		margin: 0 0 14px;
 	}
 	.k {
 		color: var(--muted);
 		font-family: var(--font-mono);
-		font-size: 0.7rem;
+		font-size: 0.64rem;
 		text-transform: uppercase;
-		letter-spacing: 0.06em;
+		letter-spacing: 0.1em;
 		margin-right: 4px;
 	}
 	td.k {
@@ -375,24 +351,48 @@
 	}
 	th,
 	td {
-		padding: 6px 10px;
+		padding: 7px 10px;
 	}
 	th {
 		white-space: nowrap;
 	}
+	td a {
+		color: var(--ink);
+		text-decoration: none;
+	}
+	td a:hover {
+		color: var(--signal-ink);
+	}
 	.hidden {
 		font-style: italic;
 	}
-	.downloads ul {
-		list-style: none;
-		padding: 0;
-		margin: 0 0 12px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
+	.downloads .d-rows > li {
+		display: grid;
+		grid-template-columns: minmax(0, 260px) minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 16px;
+		padding: 12px 0;
 	}
 	.downloads a {
 		font-family: var(--font-mono);
 		font-size: 0.9rem;
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.downloads .d-rows > li:hover a,
+	.go {
+		color: var(--signal-ink);
+	}
+	.go {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+	}
+	@media (max-width: 640px) {
+		.downloads .d-rows > li {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+		.downloads .muted {
+			grid-row: 2;
+		}
 	}
 </style>

@@ -28,8 +28,6 @@ function setup() {
 		fonts = [
 			{ name: 'Inter Tight', data: font('@fontsource/inter-tight', 'inter-tight-latin-400-normal.woff'), weight: 400, style: 'normal' },
 			{ name: 'Inter Tight', data: font('@fontsource/inter-tight', 'inter-tight-latin-600-normal.woff'), weight: 600, style: 'normal' },
-			{ name: 'Instrument Serif', data: font('@fontsource/instrument-serif', 'instrument-serif-latin-400-normal.woff'), weight: 400, style: 'normal' },
-			{ name: 'Instrument Serif', data: font('@fontsource/instrument-serif', 'instrument-serif-latin-400-italic.woff'), weight: 400, style: 'italic' },
 			{ name: 'JetBrains Mono', data: font('@fontsource/jetbrains-mono', 'jetbrains-mono-latin-400-normal.woff'), weight: 400, style: 'normal' }
 		];
 	})().catch((e) => {
@@ -40,7 +38,7 @@ function setup() {
 }
 
 // The site's dark palette (app.css).
-const C = { bg: '#0e0e10', ink: '#edebe5', ink2: '#c9c6bd', muted: '#96938a', line: '#2b2b30', signal: '#ff6a3d' };
+const C = { bg: '#0c0d10', ink: '#eef0f3', ink2: '#c4c9d2', muted: '#8a919e', line: '#23262e', signal: '#4d8bff' };
 
 /** A logo file from /logos as a data URL: from static/ in development, the built client in production. */
 function logoData(file?: string | null): string | null {
@@ -66,19 +64,27 @@ const h = (type: string, style: Record<string, unknown>, ...children: unknown[])
 	props: { style: { display: 'flex', ...style }, children: children.length === 1 ? children[0] : children.filter((c) => c != null && c !== false) }
 });
 
+/** The Legato mark (Logo.svelte): one slurred phrase ending on a note in the signal colour. */
 const mark = (): Node => ({
 	type: 'svg',
 	props: {
-		width: 38,
-		height: 38,
-		viewBox: '0 0 28 28',
+		width: 40,
+		height: 40,
+		viewBox: '0 0 100 100',
 		children: [
-			[2, 14, 12],
-			[7.5, 6, 20],
-			[13, 10, 16],
-			[18.5, 2, 24],
-			[24, 17, 9]
-		].map(([x, y, hh], i) => ({ type: 'rect', props: { x, y, width: 3, height: hh, rx: 1.5, fill: i === 4 ? C.signal : C.ink } }))
+			{
+				type: 'path',
+				props: {
+					d: 'M7 65 C14 65 17 24 27 24 S31 76 42 76 S50 24 61 24 S64 76 75 76 Q81 76 84 53',
+					fill: 'none',
+					stroke: C.ink,
+					strokeWidth: 12.6,
+					strokeLinecap: 'round',
+					strokeLinejoin: 'round'
+				}
+			},
+			{ type: 'circle', props: { cx: 89, cy: 29, r: 7.5, fill: C.signal } }
+		]
 	}
 });
 
@@ -103,7 +109,7 @@ function avatarNode(a: NonNullable<Card['avatar']>): Node {
 	if (a.data) return h('div', round, { type: 'img', props: { src: a.data, width: 148, height: 148, style: { objectFit: 'cover' } } });
 	return h(
 		'div',
-		{ ...round, alignItems: 'center', justifyContent: 'center', backgroundColor: `hsl(${a.hue}, 55%, 45%)`, color: '#ffffff', fontFamily: 'Instrument Serif', fontSize: 76, lineHeight: 1 },
+		{ ...round, alignItems: 'center', justifyContent: 'center', backgroundColor: `hsl(${a.hue}, 55%, 45%)`, color: '#ffffff', fontSize: 70, fontWeight: 600, lineHeight: 1 },
 		a.initial
 	);
 }
@@ -122,7 +128,7 @@ function layout(c: Card): Node {
 			justifyContent: 'space-between',
 			padding: '72px 80px 64px',
 			backgroundColor: C.bg,
-			backgroundImage: 'radial-gradient(circle at 100% 0%, rgba(255,106,61,0.22), rgba(14,14,16,0) 55%)',
+			backgroundImage: 'radial-gradient(circle at 100% 0%, rgba(77,139,255,0.2), rgba(12,13,16,0) 55%)',
 			color: C.ink,
 			fontFamily: 'Inter Tight'
 		},
@@ -130,7 +136,7 @@ function layout(c: Card): Node {
 			'div',
 			{ alignItems: 'center', gap: 16, fontSize: 32, fontWeight: 600 },
 			mark(),
-			h('div', { gap: 9, alignItems: 'baseline' }, 'Music Intelligence', h('span', { fontFamily: 'Instrument Serif', fontStyle: 'italic', fontWeight: 400, fontSize: 36 }, 'Benchmark'))
+			h('div', { letterSpacing: -0.6 }, 'Music Intelligence')
 		),
 		h(
 			'div',
@@ -155,7 +161,7 @@ function layout(c: Card): Node {
 							{ type: 'img', props: { src: logo, width: vector ? 100 : 132, height: vector ? 100 : 132, style: { objectFit: 'contain' } } }
 						)
 					: null,
-				h('div', { fontFamily: 'Instrument Serif', fontSize: size, lineHeight: 1.02, maxWidth: logo || c.avatar ? 850 : 1040 }, c.name)
+				h('div', { fontSize: Math.round(size * 0.88), fontWeight: 600, letterSpacing: -size * 0.04, lineHeight: 1.02, maxWidth: logo || c.avatar ? 850 : 1040 }, c.name)
 			),
 			c.facts.length ? h('div', { fontSize: 30, color: C.ink2 }, c.facts.join('  ·  ')) : null
 		),

@@ -1,7 +1,12 @@
-<svg class="logo" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
-	<rect x="2" y="14" width="3" height="12" rx="1.5" fill="currentColor" />
-	<rect x="7.5" y="6" width="3" height="20" rx="1.5" fill="currentColor" />
-	<rect x="13" y="10" width="3" height="16" rx="1.5" fill="currentColor" />
-	<rect x="18.5" y="2" width="3" height="24" rx="1.5" fill="currentColor" />
-	<rect x="24" y="17" width="3" height="9" rx="1.5" fill="var(--signal)" />
+<!-- The Legato mark: one phrase, slurred, ending on a note (the note in the accent colour). -->
+<svg class="logo" viewBox="0 0 100 100" width="26" height="26" aria-hidden="true">
+	<path
+		fill="none"
+		stroke="currentColor"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		stroke-width="12.6"
+		d="M7 65 C14 65 17 24 27 24 S31 76 42 76 S50 24 61 24 S64 76 75 76 Q81 76 84 53"
+	/>
+	<circle cx="89" cy="29" r="7.5" fill="var(--signal)" />
 </svg>

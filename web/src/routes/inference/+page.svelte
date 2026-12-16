@@ -26,9 +26,9 @@
 	});
 	/** What one take does, per family, for the sentences and the chart's caption. */
 	const JOB: Record<string, { noun: string; caption: string; doing: string }> = {
-		F1: { noun: 'song', doing: 'made', caption: 'Seconds of music made per second of generation. Past the line, a song is ready before it would finish playing.' },
-		F4: { noun: 'sound', doing: 'made', caption: 'Seconds of sound made per second of generation. Past the line, a sound is ready before it would finish playing.' },
-		F5: {
+		C1: { noun: 'song', doing: 'made', caption: 'Seconds of music made per second of generation. Past the line, a song is ready before it would finish playing.' },
+		C4: { noun: 'sound', doing: 'made', caption: 'Seconds of sound made per second of generation. Past the line, a sound is ready before it would finish playing.' },
+		M1: {
 			noun: 'song',
 			doing: 'separated',
 			caption: 'Seconds of song separated per second of work. Past the line, the vocal is out before the song would finish playing.'
@@ -38,7 +38,7 @@
 
 	const takes = $derived(open.reduce((n, r) => n + r.takes, 0));
 	// The headline is song generation's, and needs a few takes behind it; one take could be a fluke.
-	const gen = $derived(groups.find((g) => g.code === 'F1')?.rows ?? groups[0]?.rows ?? []);
+	const gen = $derived(groups.find((g) => g.code === 'C1')?.rows ?? groups[0]?.rows ?? []);
 	const fastest = $derived(gen.find((r) => r.takes >= 3) ?? gen[0]);
 	const gpus = $derived([...new Set(open.map((r) => r.gpu).filter(Boolean))]);
 
@@ -230,14 +230,14 @@
 	.stats {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-		gap: 10px;
+		gap: 24px;
 		margin: 22px 0;
 	}
 	.stat {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-		padding: 14px 16px;
+		padding: 14px 0 0;
 	}
 	.stat .n {
 		font-family: var(--font-serif);
@@ -257,7 +257,7 @@
 		max-width: 680px;
 	}
 	.chart {
-		padding: 18px 20px 14px;
+		padding: 18px 0 0;
 		margin-bottom: 18px;
 	}
 	.chart-head h3 {

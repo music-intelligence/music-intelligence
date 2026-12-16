@@ -6,12 +6,14 @@
 	// cloud. Then a grid of which app runs which model. Online services are
 	// under /providers.
 	import Seo from '#lib/components/Seo.svelte';
-	import ViewSwitch, { type ListView } from '#lib/components/ViewSwitch.svelte';
+	import SearchIcon from '~icons/iconoir/search';
+	import Select from '#lib/components/ui/Select.svelte';
+	import DirectoryHead from '#lib/components/DirectoryHead.svelte';
+	import { GITHUB_URL } from '#lib/components/Seo.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import OfferGrid from '#lib/components/OfferGrid.svelte';
-	import ServiceTabs from '#lib/components/ServiceTabs.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import { APP_TYPE, LOCAL_ACCESS, OFFER_LEVEL, PLATFORM_LABEL, isLocalService, screenshotSrc, offerLevel, serviceHref, type AppType, type Service, type ServiceOffer } from '#lib/api.ts';
+	import { APP_TYPE, PLATFORM_LABEL, isLocalService, screenshotSrc, offerLevel, serviceHref, type AppType, type Service, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
@@ -28,505 +30,406 @@
 		TYPES.map((t) => ({ id: t, title: APP_TYPE[t].plural, lede: APP_TYPE[t].lede, list: apps.filter((s) => (s.meta.app_type ?? 'studio') === t) })).filter((g) => g.list.length)
 	);
 	const byId = $derived(new Map(apps.map((s) => [s.id, s])));
-	/** The apps that run their models through this one. */
-	const usedBy = (s: Service) => apps.filter((x) => x.meta.built_on?.includes(s.id));
-	const providers = $derived(data.services.filter((s) => !isLocalService(s)).length);
 	const level = (o: ServiceOffer) => offerLevel(o.meta, o.testedBy);
 	const tested = (s: Service) => s.offers.filter((o) => level(o) === 'tested').length;
 
-	// Cards (a full row each, with its screenshot) or one compact table; one
-	// switch for every group, remembered on this device.
-	let layout = $state<ListView>('table');
-	type SortKey = 'name' | 'models' | 'checked';
-	let sortKey = $state<SortKey | null>(null);
-	let sortDir = $state<1 | -1>(1);
-	const sortBy = (k: SortKey) => {
-		if (sortKey === k) sortDir = sortDir === 1 ? -1 : 1;
-		else {
-			sortKey = k;
-			sortDir = k === 'name' ? 1 : -1;
-		}
-	};
-	const aria = (k: SortKey) => (sortKey === k ? (sortDir === 1 ? 'ascending' : 'descending') : 'none');
-	/** A group's apps in the table's order; sorting keeps the groups. */
-	const sorted = (list: Service[]) => {
-		const k = sortKey;
-		if (!k) return list;
-		const val = (s: Service): number | string => (k === 'name' ? s.name.toLowerCase() : k === 'models' ? s.offers.filter(live).length : s.meta.verified);
-		return [...list].sort((a, b) => {
-			const x = val(a),
-				y = val(b);
-			return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
-		});
-	};
+	const runs = (s: Service) => s.offers.filter(live).length;
+	// The side column: the apps running the most catalog models.
+	const most = $derived(apps.slice(0, 5));
+	const mostMax = $derived(Math.max(1, ...most.map(runs)));
 
-	const ways = (s: Service) => (s.meta.access ?? []).map((a) => LOCAL_ACCESS[a]).filter(Boolean);
+	// Filters: where its AI runs, what it runs on, and a search over apps and their models.
+	type Where = 'all' | 'local' | 'hybrid';
+	const RUNS: { id: Where; label: string; test: (s: Service) => boolean }[] = [
+		{ id: 'all', label: 'All', test: () => true },
+		{ id: 'local', label: 'Fully local', test: (s) => local(s) && !hybrid(s) },
+		{ id: 'hybrid', label: 'Hybrid', test: hybrid }
+	];
+	let where = $state<Where>('all');
+	let platform = $state('');
+	let q = $state('');
+	const platformOptions = $derived([
+		{ value: '', label: 'Anything' },
+		...[...new Set(apps.flatMap((s) => s.meta.platforms ?? []))].map((p) => ({ value: p, label: PLATFORM_LABEL[p] ?? p }))
+	]);
+	const keep = (s: Service) => {
+		const t = q.trim().toLowerCase();
+		return (
+			RUNS.find((r) => r.id === where)!.test(s) &&
+			(!platform || (s.meta.platforms ?? []).includes(platform as never)) &&
+			(!t || s.name.toLowerCase().includes(t) || s.offers.some((o) => o.modelName.toLowerCase().includes(t) || o.vendorName.toLowerCase().includes(t)))
+		);
+	};
+	const shownCount = $derived(apps.filter(keep).length);
+	type Order = 'models' | 'name' | 'checked';
+	const ORDERS: { value: Order; label: string }[] = [
+		{ value: 'models', label: 'Most models' },
+		{ value: 'name', label: 'Name' },
+		{ value: 'checked', label: 'Recently checked' }
+	];
+	let order = $state<Order>('models');
+	const ordered = (list: Service[]) =>
+		[...list].sort((a, b) =>
+			order === 'name' ? a.name.localeCompare(b.name) : order === 'checked' ? b.meta.verified.localeCompare(a.meta.verified) || a.name.localeCompare(b.name) : runs(b) - runs(a) || a.name.localeCompare(b.name)
+		);
+
 	const featured = (s: Service) => s.meta.screenshots?.find((x) => x.featured) ?? s.meta.screenshots?.[0];
-	const home = (s: Service) => s.meta.links?.find((l) => l.type === 'repo')?.url ?? s.meta.url;
-	const host = (url: string) => {
-		try {
-			const u = new URL(url);
-			return u.hostname === 'github.com' ? u.pathname.slice(1) : u.hostname.replace(/^www\./, '');
-		} catch {
-			return url;
-		}
-	};
 </script>
-
-{#snippet row(s: Service)}
-	{@const offers = s.offers.filter(live)}
-	{@const shot = featured(s)}
-	{@const more = (s.meta.screenshots?.length ?? 0) - 1}
-	<li class="app" class:has-shot={!!shot} id={s.id}>
-		{#if shot}
-			<a class="shot" href="{serviceHref(s)}#screenshots" aria-label="{s.name} screenshots"
-				><img src={screenshotSrc(s.id, shot.file)} alt="{s.name}: {shot.caption}" loading="lazy" />{#if more > 0}<span class="more small">+{more} more</span>{/if}</a
-			>
-		{/if}
-		<div class="info">
-			<div class="top">
-				<a class="name" href={serviceHref(s)}><MakerLogo logo={s.logo} name={s.name} size={40} /><span>{s.name}</span></a>
-				{#if hybrid(s)}<Tip text="Installed on your machine; its AI runs in the maker’s cloud"><span class="badge cloud">Hybrid</span></Tip
-					>{:else if local(s)}<Tip text="Runs the models on your own machine, offline"><span class="badge local">Fully local</span></Tip>{/if}
-				{#if s.meta.kinds.includes('official')}<Tip text="Made by the maker of the models it runs"><span class="badge own">Maker’s own</span></Tip>{/if}
-				{#if tested(s)}<Tip text="MIB generates {tested(s)} of its benchmark entries’ models with {s.name}"><span class="badge">MIB uses it</span></Tip>{/if}
-			</div>
-			{#if s.meta.authors?.length}
-				<p class="by">
-					by {#each s.meta.authors.filter((a) => a.role !== 'upstream engine') as a, i (a.name)}{i ? ', ' : ''}{#if a.url}<a href={a.url} rel="external noopener">{a.name}</a>{:else}{a.name}{/if}{/each}
-				</p>
-			{/if}
-			<p class="desc">{s.meta.description}</p>
-			{#if s.meta.built_on?.length || usedBy(s).length}
-				<p class="rel">
-					{#if s.meta.built_on?.length}<span class="rel-k">Built on</span><span>{#each s.meta.built_on as id, i (id)}{i ? ', ' : ''}{#if byId.get(id)}<a href="#{id}">{byId.get(id)?.name}</a>{:else}{id}{/if}{/each}</span>{/if}
-					{#if usedBy(s).length}<span class="rel-k">Used by</span><span>{#each usedBy(s) as x, i (x.id)}{i ? ', ' : ''}<a href="#{x.id}">{x.name}</a>{/each}</span>{/if}
-				</p>
-			{/if}
-			<dl class="facts">
-				{#if ways(s).length}<div><dt>Use it as</dt><dd>{ways(s).join(', ')}</dd></div>{/if}
-				{#if s.meta.platforms?.length}<div><dt>Runs on</dt><dd>{s.meta.platforms.map((p) => PLATFORM_LABEL[p]).join(', ')}</dd></div>{/if}
-				{#if s.meta.licence}<div><dt>Licence</dt><dd class="mono">{s.meta.licence}</dd></div>{/if}
-				{#if s.meta.release}<div>
-						<dt>Latest</dt>
-						<dd><a class="mono" href={s.meta.release.url} rel="external noopener">{s.meta.release.version}</a>{s.meta.release.prerelease ? ' (pre-release)' : ''}</dd>
-					</div>{/if}
-				{#if s.meta.pricing?.summary}<div class="wide"><dt>Cost</dt><dd>{s.meta.pricing.summary}</dd></div>{/if}
-				{#if s.meta.requirements}<div class="wide"><dt>Needs</dt><dd>{s.meta.requirements}</dd></div>{/if}
-			</dl>
-			<p class="links small">
-				<a class="mono" href={home(s)} rel="external noopener">{host(home(s))}</a>
-				{#each (s.meta.links ?? []).filter((l) => l.url !== home(s) && ['docs', 'download', 'community'].includes(l.type ?? '')).slice(0, 3) as l (l.url)}<a href={l.url} rel="external noopener">{l.label}</a>{/each}
-				<a href={serviceHref(s)}>All details →</a>
-			</p>
-		</div>
-		<div class="runs">
-			<p class="h small muted">{hybrid(s) ? 'Offers' : 'Runs'} {offers.length} catalog {offers.length === 1 ? 'model' : 'models'}</p>
-			<ul>
-				{#each offers as o (o.model)}
-					{@const l = level(o)}
-					<li class:t={l === 'tested'}>
-						<a href="/models/{o.model}"><MakerLogo logo={o.logo} name={o.vendorName} size={16} />{o.modelName}</a>
-						{#if l === 'tested'}<Tip text="MIB runs it here: {o.testedBy.join(', ')}"><span class="ok small">✓</span></Tip>
-						{:else if l !== 'documented'}<Tip text={OFFER_LEVEL[l].tip}><span class="muted small">{OFFER_LEVEL[l].label.toLowerCase()}</span></Tip>{/if}
-					</li>
-				{/each}
-			</ul>
-			{#if s.meta.note}<p class="note">{s.meta.note}</p>{/if}
-			<p class="checked">Checked {when(s.meta.verified)}</p>
-		</div>
-	</li>
-{/snippet}
 
 <Seo title="Apps to run music AI models on your own machine" description="Software you install to use music AI models: open-source programs that run them locally, and hybrid apps that render in the cloud, with what each runs and how you use it." />
 
-<div class="wrap page">
-	<ServiceTabs on="apps" {providers} apps={apps.length} />
-	<h1>Run the models yourself</h1>
-	<p class="lede">
-		Software you install to use the models. Each lists the <a href="/models">catalog models</a> it offers; <span class="ok">✓ MIB runs</span> marks the ones MIB generates
-		its own benchmark entries with. Hosted services and APIs are under <a href="/providers">Providers</a>.
-	</p>
-	<div class="bar">
-		{#if groups.length > 1 && layout === 'cards'}
-			<p class="jump small">{#each groups as g (g.id)}<a href="#{g.id}-title">{g.title} <span class="mono muted">{g.list.length}</span></a>{/each}</p>
-		{:else}
-			<span></span>
-		{/if}
-		<ViewSwitch bind:value={layout} key="mib.apps.view" label="Show apps as" />
-	</div>
-
-	{#if layout === 'table'}
-		<div class="table-wrap tscroll">
-			<table class="dtable">
-				<thead>
-					<tr>
-						<th scope="col" aria-sort={aria('name')}><button type="button" onclick={() => sortBy('name')}>App</button></th>
-						<th scope="col"><Tip text="Fully local: the models run on your machine. Hybrid: installed, but its AI runs in the maker’s cloud. Not stated: its maker doesn’t say.">AI runs</Tip></th>
-						<th scope="col">Built on</th>
-						<th scope="col">Use it as</th>
-						<th scope="col">Runs on</th>
-						<th scope="col">Licence</th>
-						<th scope="col">Latest</th>
-						<th scope="col" class="num" aria-sort={aria('models')}><button type="button" onclick={() => sortBy('models')}>Models</button></th>
-						<th scope="col" class="num"><Tip text="Catalog models MIB generates its own benchmark entries with, through this app">MIB runs</Tip></th>
-						<th scope="col" aria-sort={aria('checked')}><button type="button" onclick={() => sortBy('checked')}>Checked</button></th>
-					</tr>
-				</thead>
-				{#each groups as g (g.id)}
-					<tbody>
-						<tr><th scope="colgroup" colspan="10" class="dgroup">{g.title} <span class="cnt">{g.list.length}</span></th></tr>
-						{#each sorted(g.list) as s (s.id)}
-							<tr>
-								<th scope="row"><a class="tname" href={serviceHref(s)}><MakerLogo logo={s.logo} name={s.name} size={22} /><span>{s.name}</span></a></th>
-								<td class="small">{#if hybrid(s)}<span class="badge cloud">Hybrid</span>{:else if local(s)}<span class="badge local">Fully local</span>{:else}<Tip text="Its maker doesn’t say whether its AI runs on your machine or in the cloud"><span class="muted">Not stated</span></Tip>{/if}</td>
-								<td class="small">
-									{#if s.meta.built_on?.length}{#each s.meta.built_on as id, i (id)}{i ? ', ' : ''}<a href={byId.get(id) ? serviceHref(byId.get(id)!) : '#'}>{byId.get(id)?.name ?? id}</a>{/each}{:else}<span class="muted">—</span>{/if}
-								</td>
-								<td class="small wrap">{ways(s).join(', ') || '—'}</td>
-								<td class="small wrap">{(s.meta.platforms ?? []).map((x) => PLATFORM_LABEL[x] ?? x).join(', ') || '—'}</td>
-								<td class="small mono">{s.meta.licence ?? '—'}</td>
-								<td class="small mono ver" title={s.meta.release?.version}>{#if s.meta.release}{#if s.meta.release.url}<a href={s.meta.release.url} rel="external noopener">{s.meta.release.version}</a>{:else}{s.meta.release.version}{/if}{:else}<span class="muted">—</span>{/if}</td>
-								<td class="num mono">{s.offers.filter(live).length}</td>
-								<td class="num mono">{#if tested(s)}<span class="okn">{tested(s)}</span>{:else}<span class="muted">—</span>{/if}</td>
-								<td class="small muted">{when(s.meta.verified)}</td>
-							</tr>
-						{/each}
-					</tbody>
+<div class="wrap d-page">
+	<DirectoryHead
+		on="apps"
+		title="Apps"
+		stats={[
+			{ value: apps.length, label: 'apps' },
+			{ value: apps.filter(local).length, label: 'fully local' },
+			{ value: apps.filter(hybrid).length, label: 'hybrid' },
+			{ value: apps.filter((s) => tested(s) > 0).length, label: 'used by MIB' }
+		]}
+	>
+		{#snippet lede()}Software you install to run the <a href="/models">catalog models</a> yourself, offline or rendering in the maker’s cloud. To use them online instead, see <a href="/providers">Providers</a>.{/snippet}
+		{#snippet aside()}
+			<p class="tag">Runs the most catalog models</p>
+			<ul class="d-bars">
+				{#each most as s (s.id)}
+					<li>
+						<a href={serviceHref(s)}><MakerLogo logo={s.logo} name={s.name} size={22} /><span>{s.name}</span></a>
+						<span class="v">{runs(s)} models</span>
+						<span class="b" aria-hidden="true"><i style:width="{(runs(s) / mostMax) * 100}%"></i></span>
+					</li>
 				{/each}
-			</table>
+			</ul>
+		{/snippet}
+	</DirectoryHead>
+
+	<section class="d-sec" id="all">
+		<header class="d-head">
+			<p class="n">01</p>
+			<h2>All apps</h2>
+			<p class="aside"><b>{shownCount}</b> of {apps.length}</p>
+		</header>
+
+		<div class="d-filter" role="group" aria-label="Where its AI runs">
+			{#each RUNS as r (r.id)}
+				<button type="button" aria-pressed={where === r.id} onclick={() => (where = r.id)}>{r.label}<span class="n">{apps.filter(r.test).length}</span></button>
+			{/each}
 		</div>
-	{:else}
-		{#each groups as g (g.id)}
-			<section class="group" aria-labelledby="{g.id}-title">
-				<h2 id="{g.id}-title">{g.title}</h2>
-				<p class="muted g-lede">{g.lede}</p>
-				<ul class="apps">
-					{#each g.list as s (s.id)}{@render row(s)}{/each}
-				</ul>
-			</section>
-		{/each}
-	{/if}
+		<div class="narrow">
+			<label class="search">
+				<SearchIcon aria-hidden="true" />
+				<input type="text" role="searchbox" placeholder="Search apps or the models they run" bind:value={q} aria-label="Search apps and models" />
+			</label>
+			<div class="selects d-quiet">
+				<Select label="Runs on" value={platform} options={platformOptions} onchange={(v) => (platform = v)} />
+				<Select label="Order" value={order} options={ORDERS} onchange={(v) => (order = v as Order)} />
+			</div>
+		</div>
+
+		{#if shownCount}
+			<div class="cols" aria-hidden="true"><span>App</span><span>AI runs</span><span>Runs on</span><span>Models</span><span class="r">Latest</span></div>
+			{#each groups as g (g.id)}
+				{@const list = ordered(g.list.filter(keep))}
+				{#if list.length}
+					<h3 class="grp-h" id="{g.id}-title"><span>{g.title}</span><span class="cnt">{list.length}</span><span class="glede">{g.lede}</span></h3>
+					<ul class="d-rows app-rows">
+						{#each list as s (s.id)}
+							{@const shot = featured(s)}
+							{@const offers = s.offers.filter(live)}
+							<li id={s.id}>
+								<span class="who">
+									{#if shot}
+										<img class="thumb" src={screenshotSrc(s.id, shot.file)} alt="" loading="lazy" />
+									{:else}
+										<span class="thumb none"><MakerLogo logo={s.logo} name={s.name} size={28} /></span>
+									{/if}
+									<span class="wt">
+										<a class="d-row-link nm" href={serviceHref(s)}>{s.name}</a>
+										<span class="sub">
+											{#if s.meta.authors?.length}by {s.meta.authors
+													.filter((a) => a.role !== 'upstream engine')
+													.map((a) => a.name)
+													.join(', ')}{/if}{#if s.meta.built_on?.length}{s.meta.authors?.length ? ' · ' : ''}built on {s.meta.built_on.map((id) => byId.get(id)?.name ?? id).join(', ')}{/if}{#if !s.meta.authors?.length && !s.meta.built_on?.length}{s.meta.description}{/if}
+										</span>
+									</span>
+								</span>
+								<span class="runs-where">
+									{#if hybrid(s)}<Tip text="Installed on your machine; its AI runs in the maker’s cloud"><span class="hy">Hybrid</span></Tip>
+									{:else if local(s)}<Tip text="Runs the models on your own machine, offline"><span class="lo">Fully local</span></Tip>
+									{:else}<span class="none">Not stated</span>{/if}
+								</span>
+								<span class="plat">{(s.meta.platforms ?? []).map((x) => PLATFORM_LABEL[x] ?? x).join(', ') || '–'}</span>
+								<span class="mods">
+									<span class="stack" title={offers.map((o) => o.modelName).join(', ')}>{#each offers.slice(0, 4) as o (o.model)}<MakerLogo logo={o.logo} name={o.vendorName} size={20} />{/each}</span>
+									<b>{offers.length}</b>{#if tested(s)}<Tip text="MIB generates {tested(s)} of its benchmark entries’ models with {s.name}"><span class="ok">✓ {tested(s)} by MIB</span></Tip>{/if}
+								</span>
+								<span class="ver">{#if s.meta.release}{s.meta.release.version}{#if s.meta.release.prerelease}<span class="pre">pre-release</span>{/if}{:else}<span class="none">–</span>{/if}</span>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			{/each}
+		{:else}
+			<p class="nothing">No app matches. <button class="clear" onclick={() => ((where = 'all'), (platform = ''), (q = ''))}>Clear filters</button></p>
+		{/if}
+	</section>
 
 	{#if apps.length > 1}
-		<section class="grid-sec" aria-labelledby="grid-title">
-			<h2 id="grid-title">Which app runs which model</h2>
+		<section class="d-sec" id="grid">
+			<header class="d-head">
+				<p class="n">02</p>
+				<h2>Which app runs which model</h2>
+			</header>
 			<OfferGrid cols={apps} note="Catalog models each app offers." />
 		</section>
 	{/if}
 
-	<p class="muted small foot">
-		Every app comes from a file in <a href="https://github.com/music-intelligence/music-intelligence-benchmark/tree/main/benchmark/services" rel="external noopener" class="mono"
-			>benchmark/services</a
-		>, with its sources; screenshots are credited on each app’s page. Know an app that is missing? Add it there or open an issue.
+	<p class="d-correct">
+		Every app comes from a file in <a href="{GITHUB_URL}/tree/main/benchmark/services" rel="external noopener" class="mono">benchmark/services</a>, with its sources; screenshots are credited on
+		each app’s page. Know an app that is missing? Add it there or open an issue.
 	</p>
 </div>
 
 <style>
-	.page {
-		padding-top: 40px;
-	}
-	.bar {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-		margin-top: 14px;
-	}
-	.jump {
+	.narrow {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 18px;
-		margin: 0;
+		align-items: flex-end;
+		gap: 12px 20px;
+		margin-top: 22px;
+		padding-top: 18px;
+		border-top: 1px solid var(--line);
 	}
-	.tscroll {
-		margin-top: 28px;
-	}
-	.tname {
-		display: inline-flex;
-		align-items: center;
-		gap: 9px;
-		color: var(--ink);
-		text-decoration: none;
-	}
-	/* Long app names wrap rather than widen the table. */
-	.dtable tbody th:has(.tname) {
-		white-space: normal;
-		min-width: 150px;
-	}
-	.tname :global(img),
-	.tname :global(.logo) {
-		flex: none;
-	}
-	.tname:hover span {
-		text-decoration: underline;
-	}
-	.dtable td.wrap {
-		white-space: normal;
-		min-width: 110px;
-	}
-	.dtable td.ver {
-		max-width: 110px;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	.dtable td a {
-		color: var(--ink);
-	}
-	.cnt {
-		margin-left: 6px;
-		opacity: 0.7;
-	}
-	.okn {
-		color: var(--signal-ink, var(--signal));
-		font-weight: 600;
-	}
-	.group {
-		margin-top: 40px;
-	}
-	.group h2 {
-		margin-bottom: 4px;
-	}
-	.g-lede {
-		margin: 0;
-		max-width: 76ch;
-	}
-	.apps {
-		list-style: none;
-		padding: 0;
-		margin: 18px 0 0;
+	.search {
 		display: flex;
-		flex-direction: column;
-		gap: 18px;
-	}
-	/* One app per row: screenshot and facts side by side, its models across the bottom. */
-	.app {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas: 'info' 'runs';
-		gap: 18px 28px;
-		padding: 26px;
-		border: 1px solid var(--line);
-		border-radius: calc(var(--radius) + 4px);
-		background:
-			radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--signal) 6%, transparent), transparent 60%),
-			var(--surface, var(--bg));
-		scroll-margin-top: 80px;
-	}
-	.app.has-shot {
-		grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
-		grid-template-areas: 'info shot' 'runs runs';
-	}
-	.shot {
-		grid-area: shot;
-		position: relative;
-		display: block;
-		align-self: start;
-		aspect-ratio: 16 / 10;
-		overflow: hidden;
-		border: 1px solid var(--line-strong);
-		border-radius: 10px;
-		background: color-mix(in srgb, var(--ink) 4%, var(--surface, var(--bg)));
-		box-shadow:
-			0 1px 2px color-mix(in srgb, #000 20%, transparent),
-			0 18px 40px -18px color-mix(in srgb, #000 55%, transparent);
-	}
-	.shot img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: top left;
-		transition: transform 0.3s;
-	}
-	.shot:hover img {
-		transform: scale(1.02);
-	}
-	.more {
-		position: absolute;
-		right: 10px;
-		bottom: 10px;
-		padding: 2px 9px;
-		border-radius: 999px;
-		background: color-mix(in srgb, #000 70%, transparent);
-		color: #fff;
-	}
-	.info {
-		grid-area: info;
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-		min-width: 0;
-	}
-	.top {
-		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px;
-	}
-	.name {
-		display: inline-flex;
-		align-items: center;
-		gap: 12px;
-		margin-right: auto;
-		color: inherit;
-		text-decoration: none;
-		font-size: 1.3rem;
-		font-weight: 500;
-	}
-	.name:hover span {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	.badge {
-		padding: 2px 8px;
-		border-radius: 999px;
-		font-size: 0.72rem;
-		background: color-mix(in srgb, var(--signal) 16%, transparent);
-		color: var(--ink);
-		white-space: nowrap;
-	}
-	.badge.cloud {
-		background: color-mix(in srgb, #4a8fe7 20%, transparent);
-	}
-	.badge.local {
-		background: none;
-		border: 1px solid var(--line-strong);
-		color: var(--ink-2);
-	}
-	.badge.own {
-		background: color-mix(in srgb, var(--ink) 9%, transparent);
-	}
-	.by {
-		margin: -6px 0 0;
-		font-size: 0.85rem;
+		flex: 1 1 260px;
+		min-width: 220px;
+		margin: 0;
+		padding-bottom: 6px;
+		border-bottom: 1px solid var(--line-strong);
 		color: var(--muted);
 	}
-	.by a {
-		color: var(--ink-2);
+	.search:focus-within {
+		border-bottom-color: var(--signal);
 	}
-	.desc {
+	.search :global(svg) {
+		width: 18px;
+		height: 18px;
+		flex: none;
+	}
+	.search input {
+		flex: 1;
+		min-width: 0;
+		height: auto;
 		margin: 0;
-		color: var(--ink-2);
+		padding: 4px 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
 		font-size: 0.95rem;
-		max-width: 72ch;
+		outline: none;
 	}
-	.rel {
+	.selects {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px 14px;
+	}
+	.clear {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--signal-ink);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	/* ── The list ── */
+	.cols,
+	.app-rows > li {
+		display: grid;
+		grid-template-columns: minmax(0, 1.6fr) 110px minmax(120px, 0.8fr) minmax(170px, 1fr) 110px;
+		align-items: center;
+		gap: 16px;
+	}
+	.cols {
+		margin-top: 32px;
+		padding-bottom: 8px;
+		font-family: var(--font-mono);
+		font-size: 0.64rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.r {
+		text-align: right;
+	}
+	.grp-h {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 2px 8px;
-		margin: 0;
-		font-size: 0.88rem;
+		gap: 2px 10px;
+		margin: 28px 0 0;
+		padding: 0 0 8px;
+		border-bottom: 1px solid var(--rule);
+		font-size: 1.05rem;
+		font-weight: 650;
 	}
-	.rel a {
-		color: var(--ink);
-	}
-	.rel-k {
+	.grp-h .cnt {
+		font-family: var(--font-mono);
 		font-size: 0.72rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
+		font-weight: 400;
 		color: var(--muted);
 	}
-	.rel-k:not(:first-child) {
-		margin-left: 16px;
-	}
-	.facts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px 28px;
-		margin: 4px 0 0;
-	}
-	.facts .wide {
+	.glede {
 		flex-basis: 100%;
-	}
-	.facts dt {
-		font-size: 0.72rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
+		font-size: 0.82rem;
+		font-weight: 400;
 		color: var(--muted);
 	}
-	.facts dd {
-		margin: 2px 0 0;
-		font-size: 0.88rem;
-		color: var(--ink);
+	.app-rows > li {
+		padding: 10px 0;
 	}
-	.links {
+	.app-rows > li:first-child {
+		border-top: 0;
+	}
+	.who {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 16px;
-		margin: auto 0 0;
-	}
-	.links a {
-		color: var(--ink-2);
-	}
-	.runs {
-		grid-area: runs;
-		border-top: 1px solid var(--line);
-		padding-top: 14px;
-	}
-	.runs .h {
-		margin: 0 0 8px;
-	}
-	.runs ul {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-	}
-	.runs li {
-		display: inline-flex;
 		align-items: center;
-		gap: 6px;
-		padding: 3px 10px 3px 4px;
-		border: 1px solid var(--line-strong);
-		border-radius: 999px;
-		font-size: 0.85rem;
+		gap: 14px;
+		min-width: 0;
+	}
+	/* Its featured screenshot, small: what the app looks like, at a glance. */
+	.thumb {
+		flex: none;
+		width: 72px;
+		height: 46px;
+		border-radius: 5px;
+		object-fit: cover;
+		object-position: top left;
+		box-shadow: 0 0 0 1px var(--line);
+		background: var(--surface-2);
+	}
+	.thumb.none {
+		display: grid;
+		place-items: center;
+	}
+	.wt {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.nm {
+		overflow: hidden;
+		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-	.runs li:hover {
-		border-color: var(--ink-2);
-	}
-	.runs li.t {
-		border-color: color-mix(in srgb, var(--signal) 55%, var(--line-strong));
-	}
-	.runs li a {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
 		color: var(--ink);
+		font-weight: 600;
 		text-decoration: none;
 	}
-	.ok {
-		color: var(--signal-ink, var(--signal));
-		font-weight: 600;
+	.app-rows > li:hover .nm {
+		color: var(--signal-ink);
+	}
+	.sub {
+		overflow: hidden;
+		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-	.note,
-	.checked {
-		margin: 10px 0 0;
-		font-size: 0.82rem;
+		font-size: 0.8rem;
 		color: var(--muted);
-		max-width: 100ch;
 	}
-	.checked {
-		margin-top: 6px;
+	.runs-where {
+		position: relative;
+		z-index: 2;
+		font-size: 0.86rem;
 	}
-	.grid-sec {
-		margin-top: 56px;
+	.lo {
+		color: var(--ok);
 	}
-	.grid-sec h2 {
-		margin-bottom: 0;
+	.hy {
+		color: var(--signal-ink);
 	}
-	.foot {
-		margin-top: 32px;
+	.plat {
+		font-size: 0.86rem;
+		color: var(--ink-2);
 	}
-	@media (max-width: 820px) {
-		.app.has-shot {
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-areas: 'info' 'shot' 'runs';
+	.mods {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 4px 10px;
+		font-size: 0.86rem;
+	}
+	.mods b {
+		font-variant-numeric: tabular-nums;
+	}
+	.stack {
+		display: flex;
+	}
+	.stack :global(.logo + .logo) {
+		margin-left: -5px;
+	}
+	.stack :global(.logo) {
+		box-shadow: 0 0 0 2px var(--bg);
+		border-radius: 6px;
+	}
+	.ok {
+		position: relative;
+		z-index: 2;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--signal-ink);
+	}
+	.ver {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--ink-2);
+		overflow-wrap: anywhere;
+		text-align: right;
+	}
+	.pre {
+		font-family: var(--font-sans);
+		font-size: 0.72rem;
+		color: var(--muted);
+	}
+	.none {
+		color: var(--muted);
+	}
+	.nothing {
+		margin-top: 24px;
+		padding: 32px 0;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+	}
+
+	@media (max-width: 1100px) {
+		.cols,
+		.app-rows > li {
+			grid-template-columns: minmax(0, 1.6fr) 100px minmax(150px, 1fr);
+		}
+		.cols > :nth-child(3),
+		.cols > :nth-child(5),
+		.plat,
+		.ver {
+			display: none;
+		}
+	}
+	@media (max-width: 720px) {
+		.cols {
+			display: none;
+		}
+		.app-rows > li {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 4px 12px;
+		}
+		.mods {
+			grid-column: 1 / -1;
+			padding-left: 86px;
 		}
 	}
 </style>

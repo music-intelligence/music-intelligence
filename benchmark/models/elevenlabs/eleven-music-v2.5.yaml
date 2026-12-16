@@ -4,8 +4,8 @@ vendor: elevenlabs
 name: Eleven Music v2.5
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2026-09-11" # ElevenLabs blog: Music v2.5, default in ElevenMusic
 url: https://elevenlabs.io/music
 description: The newer Eleven Music model for prompt-based and reference-based generation. It

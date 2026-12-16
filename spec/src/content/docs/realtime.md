@@ -3,7 +3,7 @@ title: Real-time music & collaboration
 description: Live accompaniment, streaming generation and interactive systems, where latency and continuity matter as much as sound.
 part: families
 order: 29
-code: F10
+code: I2
 phase: Phase 4
 ---
 

@@ -3,7 +3,7 @@ title: Audio production
 description: Mixing, mastering, restoration and effects, covering both reference-fidelity tasks and creative production.
 part: families
 order: 26
-code: F7
+code: M3
 phase: Phase 3
 ---
 

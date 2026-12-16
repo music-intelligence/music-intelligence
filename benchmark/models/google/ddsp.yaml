@@ -4,7 +4,7 @@ vendor: google
 name: DDSP
 weights: open
 capabilities:
-  - F4
+  - C4
 url: https://github.com/magenta/ddsp
 licence: Apache-2.0
 description: "Differentiable digital signal processing from Magenta: oscillators, filters and reverb as

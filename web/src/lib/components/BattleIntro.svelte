@@ -21,7 +21,7 @@
 	const changed = $derived((page.data.me?.rulesAgreed ?? 0) > 0);
 </script>
 
-<section class="intro card" aria-labelledby="intro-title">
+<section class="intro" aria-labelledby="intro-title">
 	{#if changed}
 		<p class="eyebrow">Before your next battle</p>
 		<h1 id="intro-title">The rules have changed</h1>
@@ -55,8 +55,7 @@
 <style>
 	.intro {
 		max-width: 860px;
-		margin: 8px auto 0;
-		padding: 32px;
+		padding-top: 24px;
 	}
 	h1 {
 		margin: 0 0 20px;
@@ -64,9 +63,7 @@
 	.changes {
 		margin: 0;
 		padding: 10px 14px;
-		border-left: 3px solid var(--signal);
-		background: color-mix(in srgb, var(--signal) 8%, transparent);
-		border-radius: 0 10px 10px 0;
+		border-left: 2px solid var(--signal);
 	}
 	h2 {
 		font-size: 1.15rem;

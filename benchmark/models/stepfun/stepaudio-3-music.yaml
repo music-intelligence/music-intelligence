@@ -5,8 +5,8 @@ name: StepAudio 3 Music
 status: preview
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 url: https://platform.stepfun.ai/docs/en/guides/models/stepaudio-3-music
 description: StepFun’s long-form song model, documented as stepaudio-3-music-preview. It takes text,
   lyrics, vocals or reference audio. The report, coauthored with ACE and academic collaborators,

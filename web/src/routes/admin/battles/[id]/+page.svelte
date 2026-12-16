@@ -186,10 +186,10 @@
 		gap: 16px;
 	}
 	section {
-		border: 1px solid var(--line);
-		border-radius: 10px;
-		padding: 12px 14px;
-		background: var(--surface);
+		border-top: 1px solid var(--line);
+		border-radius: 0;
+		padding: 12px 0;
+		background: none;
 		min-width: 0;
 	}
 	section.win {

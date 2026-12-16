@@ -4,8 +4,8 @@ vendor: xiaomi
 name: MiDashengLM-Gen
 weights: open
 capabilities:
-  - F3
-  - F4
+  - C3
+  - C4
 url: https://huggingface.co/mispeech/midashenglm-gen
 description: "A unified audio-scene generator: a pretrained language model with per-token
   conditional flow matching, for speech, music, sound effects and ambience mixed in one scene, of

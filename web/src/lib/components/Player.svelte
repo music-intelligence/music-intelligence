@@ -332,25 +332,30 @@
 </section>
 
 <style>
+	/* One side of the duel: open, under a rule that turns blue when it plays or is picked. */
 	.side {
-		border: 1px solid var(--line);
-		border-radius: 18px;
-		background: var(--surface);
-		padding: 18px;
+		position: relative;
+		padding: 18px 0 0;
+		border-top: 1px solid var(--rule);
 		display: grid;
-		gap: 12px;
+		gap: 14px;
 		align-content: start;
-		transition:
-			border-color 0.15s,
-			box-shadow 0.15s,
-			background 0.15s;
 	}
-	.side.playing {
-		border-color: var(--line-strong);
+	.side::before {
+		content: '';
+		position: absolute;
+		top: -1px;
+		left: 0;
+		width: 0;
+		height: 3px;
+		background: var(--signal);
+		transition: width 0.3s ease;
 	}
-	.side.picked {
-		border-color: var(--signal);
-		box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 20%, transparent);
+	.side.playing::before {
+		width: 40%;
+	}
+	.side.picked::before {
+		width: 100%;
 	}
 	header {
 		display: flex;
@@ -369,9 +374,9 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 5px;
-		padding: 4px 10px;
+		padding: 4px 9px;
 		border: 1px solid var(--line);
-		border-radius: 999px;
+		border-radius: 8px;
 		background: transparent;
 		color: var(--muted);
 		font: inherit;
@@ -402,17 +407,23 @@
 		background: color-mix(in srgb, var(--bad) 12%, transparent);
 	}
 	.side.flagged {
-		border-style: dashed;
-		border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
+		border-top-style: dashed;
+		border-top-color: var(--bad);
 	}
 	.side.flagged .wave,
 	.side.flagged .play {
 		opacity: 0.55;
 	}
 	.letter {
-		font-family: var(--font-serif);
-		font-size: 2.4rem;
-		line-height: 1;
+		font-size: 3.2rem;
+		font-weight: 700;
+		letter-spacing: -0.05em;
+		line-height: 0.9;
+		transition: color 0.15s;
+	}
+	.playing .letter,
+	.picked .letter {
+		color: var(--signal);
 	}
 	.heard {
 		font-size: 0.78rem;
@@ -546,7 +557,7 @@
 		font-weight: 600;
 		font-size: 1rem;
 		padding: 13px 16px;
-		border-radius: 999px;
+		border-radius: 10px;
 		border: 1px solid var(--line-strong);
 		background: transparent;
 		color: var(--ink);
@@ -562,8 +573,10 @@
 	}
 	.side :global(.pick:hover) {
 		border-color: var(--ink);
+		background: var(--chrome);
 	}
-	.side :global(.pick[data-state='on']) {
+	.side :global(.pick[data-state='on']),
+	.side :global(.pick[data-state='on']:hover) {
 		background: var(--signal);
 		border-color: var(--signal);
 		color: #fff;

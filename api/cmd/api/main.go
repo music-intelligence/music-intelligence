@@ -34,7 +34,11 @@ func main() {
 		},
 		SessionTTL: 30 * 24 * time.Hour,
 		// Rate votes in the background (JOBS=false leaves the queue to another process).
-		Jobs: env("JOBS", "true") == "true",
+		Jobs:      env("JOBS", "true") == "true",
+		PublicURL: os.Getenv("PUBLIC_URL"),
+		// The chat's Discord bridge: off without a token.
+		DiscordToken:  os.Getenv("DISCORD_BOT_TOKEN"),
+		DiscordBridge: os.Getenv("DISCORD_BRIDGE"),
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

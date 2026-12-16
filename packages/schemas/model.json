@@ -39,9 +39,9 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "pattern": "^F[0-9]+$"
+        "pattern": "^[CMUI][0-9]+$"
       },
-      "description": "What it does: the benchmark families it covers, by code (F1 music generation, F5 source separation…). The catalog lists it under each."
+      "description": "What it does: the benchmark families it covers, by code (C1 music generation, M1 stem separation…). The catalog lists it under each."
     },
     "kind": {
       "enum": [
@@ -122,7 +122,7 @@
     "series": {
       "type": "string",
       "minLength": 1,
-      "description": "The model family it belongs to, by name, shared by every member: Suno v6 for v6, v6 mini and v6 wild; YuE2 for YuE2-3B and models grown from it. Shown as the entry's family in the catalog (not to be confused with the benchmark families, F1…F10). Leave it out for a model on its own."
+      "description": "The model family it belongs to, by name, shared by every member: Suno v6 for v6, v6 mini and v6 wild; YuE2 for YuE2-3B and models grown from it. Shown as the entry's family in the catalog (not to be confused with the benchmark families, C1…I2). Leave it out for a model on its own."
     },
     "logo": {
       "type": "string",

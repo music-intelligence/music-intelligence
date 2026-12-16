@@ -4,7 +4,6 @@
 	import Taste from '#lib/components/Taste.svelte';
 	import { describeLink } from '#lib/links.ts';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
-	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import Ago from '#lib/components/Ago.svelte';
 	import { battleHref } from '#lib/api.ts';
 	import { indexable, judgeKind, judgeSummary, listened } from '#lib/judge.ts';
@@ -26,6 +25,23 @@
 	]);
 	const doneSteps = $derived(steps.filter((s) => has(s.code)).length);
 	const vis = $derived(u.tasteVisibility);
+	const showSteps = $derived(mine && u.kind === 'person' && doneSteps < steps.length);
+	const fmt = (n: number) => n.toLocaleString('en');
+	const day = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+	const joined = $derived(new Date(u.createdAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
+	const sections = $derived(
+		(
+			[
+				['complete', showSteps],
+				['achievements', u.achievements.length > 0],
+				['taste', true],
+				['battles', !!data.battles]
+			] as [string, boolean][]
+		)
+			.filter((x) => x[1])
+			.map((x) => x[0])
+	);
+	const num = (id: string) => String(sections.indexOf(id) + 1).padStart(2, '0');
 	const VERDICT: Record<string, string> = { a: 'A better', b: 'B better', tie: 'About the same', both_bad: 'Both bad' };
 	const older = $derived(page.url.searchParams.has('before'));
 	const kind = $derived(judgeKind(u));
@@ -34,7 +50,7 @@
 		const url = `${page.url.origin}/u/${u.username}`;
 		const image = u.avatarUrl ? { image: new URL(u.avatarUrl, page.url.origin).href } : {};
 		const about = { '@id': `${url}#judge`, name: `@${u.username}`, alternateName: u.username, url, ...image, ...(u.bio ? { description: u.bio } : {}) };
-		const base = { '@context': 'https://schema.org', url, name: `@${u.username}`, dateCreated: u.createdAt };
+		const base = { '@context': 'https://schema.org', url, name: u.name || `@${u.username}`, dateCreated: u.createdAt };
 		if (u.kind === 'service')
 			return { ...base, '@type': 'WebPage', mainEntity: { '@type': 'SoftwareApplication', applicationCategory: 'AI judge', ...about, ...(u.note ? { alternateName: u.note } : {}) } };
 		return {
@@ -63,185 +79,281 @@
 	jsonld={indexable(u) ? ld : undefined}
 />
 
-<div class="wrap page">
-	<div class="head">
-		<Avatar username={u.username} url={u.avatarUrl} size={112} />
+<div class="wrap d-page">
+	<header class="d-hero">
 		<div>
-			<p class="eyebrow">{kind}</p>
-			<h1>@{u.username}</h1>
-			<p class="mono muted">
-				Joined {new Date(u.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })} · {u.votes} vote{u.votes === 1 ? '' : 's'}{#if u.listenedS >= 60}<span title="Time spent listening in the battles {mine ? 'you' : 'they'} voted on">{` · ${listened(u.listenedS)} listening`}</span>{/if}
-			</p>
-			<a class="level" href="/community#xp" title="How XP works">
-				<span class="lv mono">{xp.level}</span>
-				<span class="lvl-text"><strong>{xp.title}</strong><span class="mono muted">{xp.total.toLocaleString('en')} XP</span></span>
-				<span class="bar" aria-hidden="true"><span style:width="{Math.round(share * 100)}%"></span></span>
-				{#if xp.next !== null}<span class="mono muted small">{(xp.next - xp.total).toLocaleString('en')} to level {xp.level + 1}</span>{/if}
-			</a>
-		</div>
-	</div>
-	{#if u.kind === 'service'}
-		<p class="bio">
-			A model that judges battles through an agent{u.note ? `: ${u.note}` : ''}. Its votes rank systems on a separate AI-judges board,
-			never on people's leaderboards.
-		</p>
-	{/if}
-	{#if u.kind === 'guest'}
-		<p class="bio">
-			Trying battles without an account. {mine ? 'Your' : 'Its'} votes are kept, but they don't count in the leaderboards{mine
-				? ' until you register'
-				: ''}.
-		</p>
-	{/if}
-	{#if u.links.length}
-		<ul class="links">
-			{#each u.links as l (l)}
-				{@const d = describeLink(l)}
-				<li>
-					<a href={l} rel="nofollow ugc noopener noreferrer" target="_blank"><strong>{d.site}</strong>{#if d.rest}<span class="muted">{d.rest}</span>{/if}<span class="arrow" aria-hidden="true">↗</span></a>
-				</li>
-			{/each}
-		</ul>
-	{/if}
-	{#if u.bio}
-		<p class="bio">{u.bio}</p>
-	{:else if mine && u.kind !== 'guest'}
-		<p class="muted">You haven't written a description yet. <a href="/settings">Add one</a>.</p>
-	{/if}
-	{#if mine}
-		<div class="row">
-			{#if u.kind === 'guest'}<a class="btn btn-sm btn-primary" href="/signup?next=%2Fbattles">Register to keep these votes</a>
-			{:else}<a class="btn btn-sm" href="/settings">Edit profile</a>{/if}
-			<a class="btn btn-sm" href="/battles">Your battles</a>
-		</div>
-	{/if}
-
-	{#if u.about?.length}
-		<dl class="about">
-			{#each u.about as a (a.question)}
-				<dt>{a.question}</dt>
-				<dd>{#each a.answers as x (x)}<span class="tag">{x}</span>{/each}</dd>
-			{/each}
-		</dl>
-	{/if}
-
-	{#if mine && u.kind === 'person' && doneSteps < steps.length}
-		<section class="card complete">
-			<div class="complete-head">
-				<h2>Complete your judge profile</h2>
-				<span class="mono pct">{Math.round((doneSteps / steps.length) * 100)}%</span>
+			<p class="d-kicker"><a href="/judges">{kind}</a><span>Joined {joined}</span></p>
+			<div class="d-titled">
+				<Avatar username={u.username} url={u.avatarUrl} size={72} />
+				{#if u.name}<div class="pname"><h1>{u.name}</h1><p class="handle mono">@{u.username}</p></div>{:else}<h1>@{u.username}</h1>{/if}
 			</div>
-			<span class="bar wide" aria-hidden="true"><span style:width="{(doneSteps / steps.length) * 100}%"></span></span>
-			<ul class="steps">
+			{#if u.kind === 'service'}
+				<p class="d-desc">A model that judges battles through an agent{u.note ? `: ${u.note}` : ''}. Its votes rank systems on a separate AI-judges board, never on people's leaderboards.</p>
+			{:else if u.kind === 'guest'}
+				<p class="d-desc">Trying battles without an account. {mine ? 'Your' : 'Its'} votes are kept, but they don't count in the leaderboards{mine ? ' until you register' : ''}.</p>
+			{:else if u.bio}
+				<p class="d-desc">{u.bio}</p>
+			{:else if mine}
+				<p class="d-desc quiet">You haven't written a description yet. <a href="/settings#profile">Add one</a>.</p>
+			{/if}
+			{#if u.links.length}
+				<ul class="plinks">
+					{#each u.links as l (l)}
+						{@const d = describeLink(l)}
+						<li><a href={l} rel="nofollow ugc noopener noreferrer" target="_blank">{d.site}{#if d.rest}<span class="muted">{d.rest}</span>{/if} <span aria-hidden="true">↗</span></a></li>
+					{/each}
+				</ul>
+			{/if}
+			{#if mine}
+				<div class="d-actions">
+					{#if u.kind === 'guest'}<a class="btn btn-primary" href="/signup?next=%2Fbattles">Register to keep these votes</a>
+					{:else}<a class="btn" href="/settings">Edit profile</a>{/if}
+					<a class="d-link" href="/battles">Your votes →</a>
+				</div>
+			{/if}
+		</div>
+		<a class="d-verdict" href={mine ? '/xp' : '/judges#xp'} title={mine ? 'Your XP and achievements' : 'How XP works'}>
+			<span class="d-v-k">Level</span>
+			<span class="d-v-n lvn">{xp.level}</span>
+			<span class="d-v-place"><b>{xp.title}</b></span>
+			<span class="xpbar" aria-hidden="true"><i style:width="{Math.round(share * 100)}%"></i></span>
+			<span class="d-v-sub">{fmt(xp.total)} XP{xp.next !== null ? ` · ${fmt(xp.next - xp.total)} to level ${xp.level + 1}` : ' · the top level'}</span>
+		</a>
+	</header>
+
+	<dl class="d-sheet">
+		<div><dt>Battles judged</dt><dd>{fmt(u.votes)}</dd></div>
+		<div><dt>Listening</dt><dd>{u.listenedS >= 60 ? listened(u.listenedS) : '–'}</dd></div>
+		<div><dt>Achievements</dt><dd>{u.achievements.length}</dd></div>
+		<div><dt>Joined</dt><dd>{joined}</dd></div>
+		{#each u.about ?? [] as a (a.question)}
+			<div class="wide"><dt>{a.question}</dt><dd>{a.answers.join(', ')}</dd></div>
+		{/each}
+	</dl>
+
+	{#if showSteps}
+		<section class="d-sec" id="complete">
+			<header class="d-head">
+				<p class="n">{num('complete')}</p>
+				<h2>Complete your judge profile</h2>
+				<p class="aside"><b>{doneSteps}</b> of {steps.length}</p>
+			</header>
+			<ul class="d-rows steps">
 				{#each steps as s (s.code)}
 					<li class:done={has(s.code)}>
-						<span class="tick" aria-hidden="true">{has(s.code) ? '✓' : ''}</span>
-						{#if has(s.code)}<span>{s.label}</span>{:else}<a href={s.href}>{s.label}</a>{/if}
-						<span class="mono muted">+25 XP</span>
+						<span class="tick" aria-hidden="true">{has(s.code) ? '✓' : '○'}</span>
+						{#if has(s.code)}<span>{s.label}</span>{:else}<a class="d-row-link" href={s.href}>{s.label}</a>{/if}
+						<span class="amt mono">+25 XP</span>
 					</li>
 				{/each}
 			</ul>
-			<p class="muted small">Answers are private unless you choose to show them on your profile.</p>
+			<p class="d-note">Answers are private unless you choose to show them on your profile.</p>
 		</section>
 	{/if}
 
 	{#if u.achievements.length}
-		<h2>Achievements</h2>
-		<ul class="badges">
-			{#each u.achievements as a (a.code)}
-				<li title="{a.description} Earned {new Date(a.earnedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}.">
-					<span class="medal" aria-hidden="true">★</span>
-					<span><strong>{a.title}</strong><span class="muted small">{a.description}</span></span>
-					{#if a.xp}<span class="mono muted xp">+{a.xp}</span>{/if}
-				</li>
-			{/each}
-		</ul>
-	{/if}
-
-	<h2>Favourite models</h2>
-	{#if mine && vis !== 'full'}
-		<p class="notice small">
-			Only you see this list. Others see {vis === 'aggregate' ? 'only totals for open-weights and closed systems' : 'nothing'}. <a href="/settings">Change</a>
-		</p>
-	{/if}
-	{#if !mine && vis === 'hidden'}
-		<p class="muted">@{u.username} keeps their favourite models private.</p>
-	{:else}
-		<p class="muted small">
-			{#if !mine && vis === 'aggregate'}
-				From @{u.username}'s own votes, per benchmark, shown only as totals by kind of system: the share of those systems' battles they
-				won. One judge's taste, not a rating.
-			{:else}
-				From {mine ? 'your' : `@${u.username}'s`} own votes, per benchmark: the share of each system's battles {mine ? 'you' : 'they'} gave
-				it. {u.kind === 'service' ? 'An AI judge' : 'One judge'}'s taste, not a rating.
-			{/if}
-		</p>
-		<Taste boards={data.taste} who={mine ? 'you' : `@${u.username}`} />
-	{/if}
-
-	{#if data.battles}
-		<h2 id="battles">Latest battles</h2>
-		<p class="muted small">An AI judge's votes are public: both systems, what made the difference and its reasoning, newest first.</p>
-		{#if data.battles.battles.length === 0}
-			<p class="muted">No votes yet.</p>
-		{:else}
-			<ul class="votes">
-				{#each data.battles.battles as b (b.id)}
+		<section class="d-sec" id="achievements">
+			<header class="d-head">
+				<p class="n">{num('achievements')}</p>
+				<h2>Achievements</h2>
+				<p class="aside"><b>{u.achievements.length}</b> earned{#if mine}{' · '}<a href="/xp#achievements">All of them →</a>{/if}</p>
+			</header>
+			<ul class="d-rows ach">
+				{#each u.achievements as a (a.code)}
 					<li>
-						<div class="vote-head">
-							<a class="mono when" href={battleHref(b.id)}><Ago at={b.votedAt} /></a>
-							<span class="muted task">{b.task} · {b.briefTitle}</span>
-							<span class="badge">{VERDICT[b.choice] ?? b.choice}</span>
-						</div>
-						<div class="pair">
-							{#each [['A', b.a, 'a'], ['B', b.b, 'b']] as const as [label, s, side] (side)}
-								<span class="side" class:win={b.choice === side}>
-									<span class="mono muted">{label}</span>
-									<MakerLogo logo={s.logo} name={s.name} size={16} />{s.name}
-									<WeightsBadge weights={s.weights} variant={s.variant} />
-								</span>
-							{/each}
-						</div>
-						{#if b.reasons.length}
-							<div class="tags">{#each b.reasons as r (r)}<span class="tag">{r}</span>{/each}</div>
-						{/if}
-						{#if b.comment}
-							<p class="excerpt">{b.comment}</p>
-							<a class="small" href={battleHref(b.id)}>Read the battle →</a>
-						{/if}
+						<span class="star" aria-hidden="true">★</span>
+						<span class="at"><b>{a.title}</b><span class="muted">{a.description}</span></span>
+						<span class="when">{day(a.earnedAt)}</span>
+						<span class="amt mono">{a.xp ? `+${a.xp}` : ''}</span>
 					</li>
 				{/each}
 			</ul>
-			<div class="pager">
-				{#if older}<a class="btn btn-sm btn-ghost" href="/u/{u.username}#battles">Newest</a>{/if}
-				{#if data.battles.next}<a class="btn btn-sm btn-ghost" href="/u/{u.username}?before={encodeURIComponent(data.battles.next)}#battles">Older battles</a>{/if}
-			</div>
+		</section>
+	{/if}
+
+	<section class="d-sec" id="taste">
+		<header class="d-head">
+			<p class="n">{num('taste')}</p>
+			<h2>Favourite models</h2>
+			{#if mine && vis !== 'full'}<p class="aside">Only you see this · <a href="/settings#privacy">Change</a></p>{/if}
+		</header>
+		{#if !mine && vis === 'hidden'}
+			<p class="d-note lead">@{u.username} keeps their favourite models private.</p>
+		{:else}
+			<p class="d-note lead">
+				{#if !mine && vis === 'aggregate'}
+					From @{u.username}'s own votes, per benchmark, shown only as totals by kind of system: the share of those systems' battles they won. One judge's taste, not a rating.
+				{:else}
+					From {mine ? 'your' : `@${u.username}'s`} own votes, per benchmark: the share of each system's battles {mine ? 'you' : 'they'} gave it. {u.kind === 'service' ? 'An AI judge' : 'One judge'}'s taste, not a rating.
+				{/if}
+				{#if mine && vis !== 'full'}Others see {vis === 'aggregate' ? 'only totals for open-weights and closed systems' : 'nothing'}.{/if}
+			</p>
+			<Taste boards={data.taste} who={mine ? 'you' : `@${u.username}`} />
 		{/if}
+	</section>
+
+	{#if data.battles}
+		<section class="d-sec" id="battles">
+			<header class="d-head">
+				<p class="n">{num('battles')}</p>
+				<h2>Latest battles</h2>
+			</header>
+			<p class="d-note lead">An AI judge's votes are public: both systems, what made the difference and its reasoning, newest first.</p>
+			{#if data.battles.battles.length === 0}
+				<p class="muted">No votes yet.</p>
+			{:else}
+				<ul class="d-rows votes">
+					{#each data.battles.battles as b (b.id)}
+						<li>
+							<div class="vote-head">
+								<a class="d-row-link when mono" href={battleHref(b.id)}><Ago at={b.votedAt} /></a>
+								<span class="muted task">{b.task} · {b.briefTitle}</span>
+								<span class="verdict">{VERDICT[b.choice] ?? b.choice}</span>
+							</div>
+							<div class="pair">
+								{#each [['A', b.a, 'a'], ['B', b.b, 'b']] as const as [label, s, side] (side)}
+									<span class="side" class:win={b.choice === side}>
+										<span class="mono muted">{label}</span>
+										<MakerLogo logo={s.logo} name={s.name} size={16} />{s.name}
+									</span>
+								{/each}
+							</div>
+							{#if b.reasons.length}<p class="reasons">{b.reasons.join(' · ')}</p>{/if}
+							{#if b.comment}<p class="excerpt">{b.comment}</p>{/if}
+						</li>
+					{/each}
+				</ul>
+				<div class="pager">
+					{#if older}<a class="d-link" href="/u/{u.username}#battles">← Newest</a>{/if}
+					{#if data.battles.next}<a class="d-link" href="/u/{u.username}?before={encodeURIComponent(data.battles.next)}#battles">Older battles →</a>{/if}
+				</div>
+			{/if}
+		</section>
 	{/if}
 </div>
 
 <style>
-	.votes {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		border-top: 1px solid var(--line);
+	.d-desc.quiet {
+		color: var(--muted);
 	}
-	.votes li {
-		padding: 10px 0;
-		border-bottom: 1px solid var(--line);
+	.plinks {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 20px;
+		margin: 16px 0 0;
+		padding: 0;
+		list-style: none;
+		font-size: 0.92rem;
+	}
+	.plinks a {
+		color: var(--ink);
+		text-decoration: none;
+		border-bottom: 1px solid var(--line-strong);
+	}
+	.plinks a:hover {
+		border-bottom-color: var(--signal);
+	}
+	.plinks .muted {
+		margin-left: 4px;
+		color: var(--muted);
+	}
+	.lvn {
+		color: var(--signal);
+	}
+	.xpbar {
+		display: block;
+		width: min(260px, 100%);
+		height: 3px;
+		margin-top: 4px;
+		border-radius: 2px;
+		background: var(--line);
+		overflow: hidden;
+	}
+	.xpbar i {
+		display: block;
+		height: 100%;
+		background: var(--signal);
+	}
+	.muted {
+		color: var(--muted);
+	}
+	.amt {
+		font-size: 0.8rem;
+		color: var(--muted);
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	/* ── Steps to a full judge profile ── */
+	.steps > li {
+		display: grid;
+		grid-template-columns: 28px 1fr auto;
+		align-items: center;
+		gap: 12px;
+		padding: 11px 0;
+	}
+	.steps a {
+		color: var(--ink);
+		text-decoration: none;
+		font-weight: 600;
+	}
+	.steps > li:hover a {
+		color: var(--signal-ink);
+	}
+	.steps > li.done {
+		color: var(--muted);
+	}
+	.tick {
+		color: var(--muted);
+		text-align: center;
+	}
+	.done .tick {
+		color: var(--ok);
+	}
+
+	/* ── Achievements ── */
+	.ach > li {
+		display: grid;
+		grid-template-columns: 28px minmax(0, 1fr) 120px 60px;
+		align-items: center;
+		gap: 12px;
+		padding: 11px 0;
+	}
+	.star {
+		color: var(--signal);
+		text-align: center;
+	}
+	.at {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.at .muted {
+		font-size: 0.84rem;
+	}
+	.when {
+		font-size: 0.82rem;
+		color: var(--muted);
+		text-align: right;
+	}
+
+	/* ── An AI judge's battles ── */
+	.votes > li {
 		display: grid;
 		gap: 5px;
+		padding: 12px 0;
 	}
 	.vote-head {
 		display: flex;
 		align-items: baseline;
-		gap: 10px;
+		gap: 12px;
 		min-width: 0;
 	}
 	.vote-head .when {
 		font-size: 0.85rem;
 		white-space: nowrap;
+		color: var(--ink);
+		text-decoration: none;
 	}
 	.vote-head .task {
 		flex: 1;
@@ -250,6 +362,14 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		font-size: 0.9rem;
+	}
+	.verdict {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--signal-ink);
+		white-space: nowrap;
 	}
 	.pair {
 		display: flex;
@@ -265,10 +385,10 @@
 	.side.win {
 		font-weight: 600;
 	}
-	.tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
+	.reasons {
+		margin: 0;
+		font-size: 0.84rem;
+		color: var(--muted);
 	}
 	.excerpt {
 		margin: 0;
@@ -283,225 +403,26 @@
 	}
 	.pager {
 		display: flex;
-		gap: 10px;
-		margin-top: 12px;
-	}
-	.page {
-		padding-top: 48px;
-		max-width: 820px;
-	}
-	.level {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 6px 12px;
-		margin-top: 10px;
-		text-decoration: none;
-		color: inherit;
-	}
-	.level .lv {
-		display: grid;
-		place-items: center;
-		width: 28px;
-		height: 28px;
-		border-radius: 50%;
-		border: 2px solid var(--signal);
-		color: var(--signal);
-		font-weight: 700;
-		font-size: 0.85rem;
-	}
-	.lvl-text {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 7px;
-	}
-	.level .bar {
-		width: 140px;
-		height: 6px;
-		border-radius: 3px;
-		background: color-mix(in srgb, var(--ink) 12%, transparent);
-		overflow: hidden;
-	}
-	.level .bar span {
-		display: block;
-		height: 100%;
-		background: var(--signal);
-		border-radius: 3px;
-	}
-	.links {
-		list-style: none;
-		padding: 0;
-		margin: 0 0 18px;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-	}
-	.links a {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 6px;
-		padding: 5px 12px;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		text-decoration: none;
-		font-size: 0.9rem;
-	}
-	.links a:hover {
-		border-color: var(--signal);
-	}
-	.arrow {
-		color: var(--muted);
-	}
-	.about {
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: 8px 18px;
-		margin: 24px 0 0;
-		font-size: 0.92rem;
-	}
-	.about dt {
-		color: var(--muted);
-	}
-	.about dd {
-		margin: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 5px;
-	}
-	.tag {
-		padding: 1px 10px;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--ink) 7%, transparent);
-	}
-	@media (max-width: 640px) {
-		.about {
-			grid-template-columns: 1fr;
-			gap: 2px;
-		}
-		.about dd {
-			margin-bottom: 8px;
-		}
-	}
-	.complete {
-		margin-top: 32px;
-	}
-	.complete-head {
-		display: flex;
-		justify-content: space-between;
-		align-items: baseline;
-	}
-	.complete h2 {
-		margin: 0;
-		font-size: 1.2rem;
-	}
-	.pct {
-		color: var(--signal);
-		font-size: 1.1rem;
-	}
-	.bar.wide {
-		display: block;
-		width: 100%;
-		height: 6px;
-		margin: 12px 0 6px;
-		border-radius: 3px;
-		background: color-mix(in srgb, var(--ink) 12%, transparent);
-		overflow: hidden;
-	}
-	.bar.wide span {
-		display: block;
-		height: 100%;
-		background: var(--signal);
-		transition: width 0.6s;
-	}
-	.steps {
-		list-style: none;
-		padding: 0;
-		margin: 8px 0;
-	}
-	.steps li {
-		display: grid;
-		grid-template-columns: 22px 1fr auto;
-		gap: 10px;
-		align-items: center;
-		padding: 7px 0;
-	}
-	.steps li.done {
-		color: var(--muted);
-	}
-	.tick {
-		display: grid;
-		place-items: center;
-		width: 20px;
-		height: 20px;
-		border-radius: 50%;
-		border: 1.5px solid var(--line);
-		font-size: 0.75rem;
-		color: var(--signal);
-	}
-	.steps li.done .tick {
-		border-color: var(--signal);
-	}
-	.badges {
-		list-style: none;
-		padding: 0;
-		margin: 12px 0 0;
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-		gap: 10px;
-	}
-	.badges li {
-		display: grid;
-		grid-template-columns: 34px 1fr auto;
-		gap: 10px;
-		align-items: center;
-		padding: 10px 12px;
-		border: 1px solid var(--line);
-		border-radius: 12px;
-	}
-	.badges strong,
-	.badges .small {
-		display: block;
-	}
-	.medal {
-		display: grid;
-		place-items: center;
-		width: 34px;
-		height: 34px;
-		border-radius: 50%;
-		background: color-mix(in srgb, var(--signal) 16%, transparent);
-		color: var(--signal);
-	}
-	.xp {
-		font-size: 0.8rem;
-	}
-	.head {
-		display: flex;
 		gap: 24px;
-		align-items: center;
-		margin-bottom: 22px;
+		margin-top: 14px;
 	}
-	h1 {
-		margin: 0 0 6px;
+
+	@media (max-width: 640px) {
+		.ach > li {
+			grid-template-columns: 24px minmax(0, 1fr) auto;
+		}
+		.when {
+			display: none;
+		}
 	}
-	.muted {
+	.pname {
+		display: grid;
+		gap: 2px;
+		min-width: 0;
+	}
+	.handle {
+		margin: 0;
+		font-size: 0.86rem;
 		color: var(--muted);
-	}
-	.small {
-		font-size: 0.88rem;
-	}
-	.row {
-		display: flex;
-		gap: 10px;
-		flex-wrap: wrap;
-	}
-	h2 {
-		font-size: 1.4rem;
-		margin: 40px 0 6px;
-	}
-	.bio {
-		white-space: pre-line;
-		font-size: 1.1rem;
-		color: var(--ink-2);
-		max-width: 60ch;
 	}
 </style>

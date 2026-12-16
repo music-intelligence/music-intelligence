@@ -5,7 +5,7 @@ name: Soundverse v9
 series: Soundverse
 weights: closed
 capabilities:
-  - F1
+  - C1
 url: https://www.soundverse.ai/
 description: The v9 song model that Soundverse offers alongside earlier Soundverse versions and
   third-party models.

@@ -221,54 +221,40 @@
 <style>
 	/* Ark parts get their classes as props, so their styles are global (scoped by the cmd- prefix). */
 	:global(.search-trigger) {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
-		gap: 8px;
-		height: 34px;
-		padding: 0 6px 0 11px;
+		gap: 9px;
+		height: 38px;
+		padding: 0 7px 0 11px;
 		border: 1px solid var(--line);
-		border-radius: 999px;
+		border-radius: 10px;
 		background: var(--surface);
 		color: var(--muted);
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: 0.88rem;
 		cursor: pointer;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
 	}
 	:global(.search-trigger:hover) {
 		border-color: var(--line-strong);
 		color: var(--ink-2);
 	}
 	:global(.search-trigger svg) {
-		width: 15px;
-		height: 15px;
+		width: 16px;
+		height: 16px;
 		flex-shrink: 0;
 	}
 	:global(.search-trigger .label) {
-		min-width: 64px;
+		flex: 1;
 		text-align: left;
 	}
 	:global(.search-trigger kbd) {
-		font-size: 0.7rem;
+		font-size: 0.68rem;
 		padding: 2px 6px;
-		border-radius: 999px;
-		background: var(--surface-2);
+		border: 1px solid var(--line);
+		border-radius: 6px;
+		background: var(--chrome);
 		color: var(--muted);
-	}
-	/* Narrower headers keep just the icon; the shortcut still works. */
-	@media (max-width: 1180px) {
-		:global(.search-trigger) {
-			width: 36px;
-			height: 36px;
-			padding: 0;
-			justify-content: center;
-			border-color: transparent;
-			background: transparent;
-			color: var(--ink);
-		}
-		:global(.search-trigger .label),
-		:global(.search-trigger kbd) {
-			display: none;
-		}
 	}
 
 	:global(.cmd-backdrop) {

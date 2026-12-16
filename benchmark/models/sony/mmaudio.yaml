@@ -4,7 +4,7 @@ vendor: sony
 name: MMAudio
 weights: open
 capabilities:
-  - F4
+  - C4
 url: https://github.com/hkchengrex/MMAudio
 description: A video- and text-to-audio model trained jointly on audio-visual and audio-text data,
   from the University of Illinois and Sony AI (CVPR 2025).

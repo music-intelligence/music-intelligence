@@ -43,13 +43,13 @@ export interface BattlePrefs {
 export const DEFAULT_PREFS: BattlePrefs = { weights: 'all', tasks: [], systems: [], versus: [], stems: false };
 
 /** Benchmarks left out of the mixed battles unless the judge asks for them (or picks one of their categories). */
-export const OPT_IN_FAMILIES = ['F5'];
+export const OPT_IN_FAMILIES = ['M1'];
 
 /** A category a judge can pick: a task with an experiment collecting votes. */
 export interface Category {
 	id: string;
 	title: string;
-	/** Its benchmark's code: F1, F5… */
+	/** Its benchmark's code: C1, M1… */
 	family?: string;
 }
 

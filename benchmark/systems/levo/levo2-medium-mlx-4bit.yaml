@@ -36,7 +36,7 @@ generate:
     timeout_s: 14400
   model_version: LeVo 2 Medium (mlx-community 4-bit, SongGeneration-MLX + official Flow1dVAE decoder)
   by_task:
-    f1-native-instrumental:   # upstream's pure-music route (--generate_type bgm): no lyrics, [Pure-Music], accompaniment decoded
+    c1-native-instrumental:   # upstream's pure-music route (--generate_type bgm): no lyrics, [Pure-Music], accompaniment decoded
       run:   # cwd, info and the rest come from the system's run
         command: [.venv/bin/python, "{{repo}}/cli/adapters/levo_mlx.py", --model, models/SongGeneration-v2-medium-4bit, --bgm, --description, "{{prompt}}", --max-duration, "{{max_duration_s}}", --seed, "{{seed}}", --top-k, "50", --temperature, "0.9", --output, "{{out}}"]
         output: flac

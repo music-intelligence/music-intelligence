@@ -5,7 +5,7 @@ name: Magenta RealTime 2
 series: Magenta RealTime 2
 weights: open
 capabilities:
-  - F10
+  - I2
 released: "2026-06-04" # Magenta release with downloadable weights and apps
 url: https://magenta.withgoogle.com/magenta-realtime-2
 description: Google Magenta’s live music model with text, audio and MIDI conditioning. The reference

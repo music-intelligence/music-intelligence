@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../packages/schemas/family.json
+code: C1
+slug: music-generation
+title: Music generation
+area: create
+status: active
+phase: Phase 1 · flagship
+order: 1
+summary: >-
+  Full songs, native instrumentals and the vocal performances inside them, judged in blind A/B listening battles.
+spec: music-generation
+tracks:
+  - Text-to-song
+  - Lyrics-to-song
+  - Native instrumental
+  - Component evaluation
+  - Score-to-music
+  - Reference-conditioned

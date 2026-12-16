@@ -77,9 +77,9 @@ FAMILIES: dict[str, dict] = {
         "prompt": "--text", "lyrics": "--lyrics", "duration": "--duration-seconds",
         "fixed": ["--task-route", "text2music"],
     },
-    # Sound generation (F4). Names, options and limits from audio.cpp's model specs
+    # Sound generation (C4). Names, options and limits from audio.cpp's model specs
     # (libexec/model_specs/<family>.json). Here --max-duration is the exact length:
-    # every F4 system is told the brief's own (duration: requested).
+    # every C4 system is told the brief's own (duration: requested).
     "stable_audio": {"prompt": "--text", "lyrics": None, "duration": "@duration_sec", "max_s": 120.0},  # Stable Audio 3; Small SFX's own limit
     "foundation_1": {"prompt": "--text", "lyrics": None, "duration": "@duration_sec", "max_s": 20.0, "seed": "@seed"},
     "moss_soundeffect": {"prompt": "--text", "lyrics": None, "duration": "@duration_sec", "max_s": 30.0, "seed": "@seed"},

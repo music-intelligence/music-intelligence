@@ -5,7 +5,7 @@ name: YuE
 series: YuE
 weights: open
 capabilities:
-  - F1
+  - C1
 url: https://github.com/multimodal-art-projection/YuE/tree/YuE-v1
 description: The original YuE lyrics-to-song model, which generates complete vocal songs from lyrics
   and genre descriptors. Its released inference pipeline uses separate stages for musical structure

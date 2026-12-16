@@ -12,7 +12,7 @@ export interface SearchItem {
 	href: string;
 	/** A logo file in /logos (models, families, providers, apps, makers). */
 	logo?: string | null;
-	/** Benchmark code (F1…) and area, for the coloured chip. */
+	/** Benchmark code (C1…) and area, for the coloured chip. */
 	code?: string;
 	area?: string;
 	/** Other words it should be found by (maker, family, id, aliases). */

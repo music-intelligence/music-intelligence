@@ -3,7 +3,7 @@ id: audioshake/audioshake
 vendor: audioshake
 name: AudioShake
 weights: closed
-capabilities: [ F5, F8 ]
+capabilities: [ M1, U1 ]
 url: https://www.audioshake.ai
 description: >-
   Stem separation for music, film and TV: vocals (lead and backing), drums and a six-part drum kit, bass,

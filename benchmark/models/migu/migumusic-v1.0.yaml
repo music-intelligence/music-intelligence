@@ -5,8 +5,8 @@ name: MiguMusic V1.0
 status: available
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 url: https://arxiv.org/abs/2612.01638
 description: >-
   Migu Music’s song model, launched to the public as MGC Music (咕得国风音乐模型) on 5 December 2026, with a

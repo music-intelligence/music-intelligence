@@ -32,14 +32,14 @@ generate:
       - [sh, -c, "flowmusic --version; flowmusic models"]
     timeout_s: 1200
   by_task:
-    f1-text-to-song:          # no lyrics: Lyria writes them
+    c1-text-to-song:          # no lyrics: Lyria writes them
       run:
         command: [python3, "{{repo}}/cli/adapters/flowmusic.py", --model, Lyria 4, --prompt, "{{prompt}}", --output, "{{out}}"]
         output: wav
         info:
           - [sh, -c, "flowmusic --version; flowmusic models"]
         timeout_s: 1200
-    f1-native-instrumental:   # Flow's instrumental switch
+    c1-native-instrumental:   # Flow's instrumental switch
       run:
         command: [python3, "{{repo}}/cli/adapters/flowmusic.py", --model, Lyria 4, --prompt, "{{prompt}}", --instrumental, --output, "{{out}}"]
         output: wav

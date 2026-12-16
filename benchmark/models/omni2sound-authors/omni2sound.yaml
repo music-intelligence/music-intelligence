@@ -4,7 +4,7 @@ vendor: omni2sound-authors
 name: Omni2Sound
 weights: pending
 capabilities:
-  - F4
+  - C4
 status: research
 url: https://omni2sound.github.io/
 description: One diffusion transformer for video-to-audio, text-to-audio and joint

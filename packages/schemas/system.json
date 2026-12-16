@@ -108,7 +108,7 @@
     "answer": {
       "type": "object",
       "additionalProperties": false,
-      "description": "How the system answers reference-scored questions (F8): the endpoint, the exact model id and settings, and the conditions it can take. Conditions it cannot take are shown as unsupported.",
+      "description": "How the system answers reference-scored questions (U1): the endpoint, the exact model id and settings, and the conditions it can take. Conditions it cannot take are shown as unsupported.",
       "required": [
         "kind",
         "model",

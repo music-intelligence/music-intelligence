@@ -6,15 +6,16 @@
 	// doesn't list is "not listed", never "unavailable": MIB only records what it
 	// has checked.
 	import Seo from '#lib/components/Seo.svelte';
-	import ViewSwitch, { type ListView } from '#lib/components/ViewSwitch.svelte';
+	import SearchIcon from '~icons/iconoir/search';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import OfferGrid from '#lib/components/OfferGrid.svelte';
-	import ServiceTabs from '#lib/components/ServiceTabs.svelte';
+	import DirectoryHead from '#lib/components/DirectoryHead.svelte';
+	import { GITHUB_URL } from '#lib/components/Seo.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceShort, priceText, serviceHref, type Service, type ServiceAccess, type ServiceKind, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
-	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 	let { data } = $props();
 	const providers = $derived(data.services.filter((s) => !isLocalService(s)));
@@ -71,7 +72,15 @@
 			.sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name))
 	);
 
-	let layout = $state<ListView>('table');
+
+	// The side column: the third-party services offering the most catalog models.
+	const most = $derived(
+		providers
+			.filter((s) => !s.meta.kinds.includes('official'))
+			.sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name))
+			.slice(0, 5)
+	);
+	const mostMax = $derived(Math.max(1, ...most.map(count)));
 
 	/** A provider's cheapest dollar price, preferring per-song and per-generation prices (comparable), then any. */
 	function cheapest(s: Service) {
@@ -100,29 +109,28 @@
 		return [...m.values()].sort((a, b) => b.best - a.best || b.n - a.n || a.o.vendorName.localeCompare(b.o.vendorName)).map((x) => x.o);
 	};
 
-	type SortKey = 'name' | 'models' | 'price' | 'checked';
-	let sortKey = $state<SortKey | null>(null);
-	let sortDir = $state<1 | -1>(1);
-	const sortBy = (k: SortKey) => {
-		if (sortKey === k) sortDir = sortDir === 1 ? -1 : 1;
-		else {
-			sortKey = k;
-			sortDir = k === 'models' || k === 'checked' ? -1 : 1;
-		}
-	};
-	const tableRows = $derived.by(() => {
-		if (!sortKey) return shown;
-		const k = sortKey;
+	type Order = 'models' | 'price' | 'name' | 'checked';
+	const ORDERS: { value: Order; label: string }[] = [
+		{ value: 'models', label: 'Most models' },
+		{ value: 'price', label: 'Cheapest' },
+		{ value: 'name', label: 'Name' },
+		{ value: 'checked', label: 'Recently checked' }
+	];
+	let order = $state<Order>('models');
+	const ordered = (list: Service[]) => {
 		const val = (s: Service): number | string =>
-			k === 'name' ? s.name.toLowerCase() : k === 'models' ? count(s) : k === 'checked' ? s.meta.verified : (cheapest(s)?.amount ?? Infinity);
-		return [...shown].sort((a, b) => {
+			order === 'name' ? s.name.toLowerCase() : order === 'models' ? -count(s) : order === 'checked' ? -Date.parse(s.meta.verified) : (cheapest(s)?.amount ?? Infinity);
+		return [...list].sort((a, b) => {
 			const x = val(a),
 				y = val(b);
-			if (k === 'price' && (x === Infinity || y === Infinity)) return x === y ? 0 : x === Infinity ? 1 : -1;
-			return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
+			return (x < y ? -1 : x > y ? 1 : 0) || a.name.localeCompare(b.name);
 		});
-	});
-	const aria = (k: SortKey) => (sortKey === k ? (sortDir === 1 ? 'ascending' : 'descending') : 'none');
+	};
+	/** Third-party services first (the point of this page), then makers' own. */
+	const sections = $derived([
+		{ label: 'Platforms, aggregators and apps', rows: ordered(shown.filter((s) => !s.meta.kinds.includes('official'))) },
+		{ label: 'Makers’ own', rows: ordered(shown.filter((s) => s.meta.kinds.includes('official'))) }
+	]);
 
 	const host = (url: string) => {
 		try {
@@ -135,131 +143,104 @@
 
 <Seo title="Where to use music AI models online" description="Online services that offer music AI models: makers' own apps and APIs, hosting platforms, aggregators and creative apps, with the models each offers and their published prices." />
 
-<div class="wrap page">
-	<ServiceTabs on="providers" providers={providers.length} {apps} />
-	<h1>Where to use the models online</h1>
-	<p class="lede">
-		The same model can be offered by its maker, by hosting platforms, by aggregators and by creative apps. Each provider here lists the <a href="/models">catalog models</a> it
-		offers, with the price where it publishes one, the source and the day MIB checked it. A model missing from a provider means MIB hasn't found it there, not that it isn't
-		offered. To run open models on your own machine, see <a href="/apps">Apps</a>.
-	</p>
+<div class="wrap d-page">
+	<DirectoryHead
+		on="providers"
+		title="Providers"
+		stats={[
+			{ value: providers.length, label: 'online services' },
+			{ value: models.length, label: 'catalog models offered' },
+			{ value: providers.filter((s) => s.meta.pricing?.free).length, label: 'with a free tier' },
+			{ value: providers.filter((s) => testedCount(s) > 0).length, label: 'tested by MIB' }
+		]}
+	>
+		{#snippet lede()}Makers, platforms, aggregators and apps offering the <a href="/models">catalog models</a> online, with prices and the day MIB checked. To run them yourself, see <a href="/apps">Apps</a>.{/snippet}
+		{#snippet aside()}
+			<p class="tag">Most catalog models</p>
+			<ul class="d-bars">
+				{#each most as s (s.id)}
+					<li>
+						<a href={serviceHref(s)}><MakerLogo logo={s.logo} name={s.name} size={22} /><span>{s.name}</span></a>
+						<span class="v">{count(s)} models</span>
+						<span class="b" aria-hidden="true"><i style:width="{(count(s) / mostMax) * 100}%"></i></span>
+					</li>
+				{/each}
+			</ul>
+		{/snippet}
+	</DirectoryHead>
 
-	<div class="filters">
-		<div class="left">
-			<div class="kinds" role="group" aria-label="Kind of service">
-				{#each KINDS as k (k)}
-					<button type="button" class="kind" aria-pressed={kind === k} onclick={() => (kind = k)}
-						>{k === 'all' ? 'All' : SERVICE_KIND[k].label} <span class="n mono">{kindCount(k)}</span></button
-					>
-				{/each}
-			</div>
-			<div class="kinds ways" role="group" aria-label="How you use it">
-				<span class="lab mono">Use via</span>
-				{#each WAYS as a (a)}
-					<button type="button" class="kind sm" aria-pressed={ways.includes(a)} disabled={!ways.includes(a) && !wayCount(a)} onclick={() => toggleWay(a)}
-						>{SERVICE_ACCESS[a]} <span class="n mono">{wayCount(a)}</span></button
-					>
-				{/each}
-				{#if ways.length}<button type="button" class="clear small" onclick={() => (ways = [])}>Clear</button>{/if}
-			</div>
+	<section class="d-sec" id="all">
+		<header class="d-head">
+			<p class="n">01</p>
+			<h2>All providers</h2>
+			<p class="aside"><b>{shown.length}</b> of {providers.length}</p>
+		</header>
+
+		<div class="d-filter" role="group" aria-label="Kind of service">
+			{#each KINDS as k (k)}
+				<button type="button" aria-pressed={kind === k} onclick={() => (kind = k)}>{k === 'all' ? 'All' : SERVICE_KIND[k].label}<span class="n">{kindCount(k)}</span></button>
+			{/each}
 		</div>
-		<div class="right">
-			<ViewSwitch bind:value={layout} key="mib.providers.view" label="Show providers as" />
-			<Select label="Offers" value={model} options={modelOptions} onchange={(v) => (model = v)} />
+
+		<div class="narrow">
 			<label class="search">
-				<span class="visually-hidden">Search providers and models</span>
-				<input type="text" role="searchbox" placeholder="Search providers or models" bind:value={q} />
+				<SearchIcon aria-hidden="true" />
+				<input type="text" role="searchbox" placeholder="Search providers or the models they offer" bind:value={q} aria-label="Search providers and models" />
 			</label>
+			<div class="selects d-quiet">
+				<Select label="Offers" value={model} options={modelOptions} onchange={(v) => (model = v)} />
+				<Select label="Order" value={order} options={ORDERS} onchange={(v) => (order = v as Order)} />
+			</div>
 		</div>
-	</div>
+		<div class="d-filter ways" role="group" aria-label="How you use it">
+			<span class="lab">Use via</span>
+			{#each WAYS as a (a)}
+				<button type="button" aria-pressed={ways.includes(a)} disabled={!ways.includes(a) && !wayCount(a)} onclick={() => toggleWay(a)}>{SERVICE_ACCESS[a]}<span class="n">{wayCount(a)}</span></button>
+			{/each}
+			{#if ways.length}<button type="button" class="clear" onclick={() => (ways = [])}>Clear</button>{/if}
+		</div>
 
-	{#if layout === 'table'}
-		<div class="table-wrap tscroll">
-			<table class="dtable">
-				<thead>
-					<tr>
-						<th scope="col" aria-sort={aria('name')}><button type="button" onclick={() => sortBy('name')}>Provider</button></th>
-						<th scope="col">Kind</th>
-						<th scope="col" class="num" aria-sort={aria('models')}><button type="button" onclick={() => sortBy('models')}>Models</button></th>
-						<th scope="col">Makers</th>
-						<th scope="col">Access</th>
-						<th scope="col" class="num" aria-sort={aria('price')}
-							><button type="button" title="Its cheapest dollar price for one song, generation or run, when it states one" onclick={() => sortBy('price')}>From</button></th
-						>
-						<th scope="col">Free</th>
-						<th scope="col" class="num"><Tip text="Offers MIB generates through, for its own benchmark entries">Tested</Tip></th>
-						<th scope="col" aria-sort={aria('checked')}><button type="button" onclick={() => sortBy('checked')}>Checked</button></th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each tableRows as s (s.id)}
-						{@const low = cheapest(s)}
-						{@const mk = makers(s)}
-						<tr class:hl={!!model && s.offers.some((o) => o.model === model)}>
-							<th scope="row"><a class="tname" href={serviceHref(s)}><MakerLogo logo={s.logo} name={s.name} size={22} /><span>{s.name}</span></a></th>
-							<td class="small wrap">{s.meta.kinds.map((k) => SERVICE_KIND[k].label).join(', ')}</td>
-							<td class="num mono">{count(s)}</td>
-							<td>
-								<Tip text={mk.map((o) => o.vendorName).join(', ') || 'None in the catalog yet'}
-									><span class="stack">{#each mk.slice(0, 5) as o (o.vendor)}<MakerLogo logo={o.logo} name={o.vendorName} size={18} />{/each}{#if mk.length > 5}<span class="more mono">+{mk.length - 5}</span>{/if}</span></Tip
-								>
-							</td>
-							<td class="small">{(s.meta.access ?? []).map((a) => SERVICE_ACCESS[a]).join(', ')}</td>
-							<td class="num mono small">{#if low}<Tip text={priceText(low)}>{priceShort(low)}</Tip>{:else}<span class="muted">—</span>{/if}</td>
-							<td class="small">{#if s.meta.pricing?.free}Yes{:else}<span class="muted">—</span>{/if}</td>
-							<td class="num mono">{#if testedCount(s)}<span class="ok">{testedCount(s)}</span>{:else}<span class="muted">—</span>{/if}</td>
-							<td class="small muted">{when(s.meta.verified)}</td>
-						</tr>
-					{:else}
-						<tr><td colspan="9" class="empty muted">No provider matches.</td></tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-	{:else}
-	<ul class="services">
-		{#each shown as s (s.id)}
-			{@const offers = s.offers.filter(live)}
-			<li class="service">
-				<div class="id">
-					<a class="name" href={serviceHref(s)}><MakerLogo logo={s.logo} name={s.name} size={36} /><span>{s.name}</span></a>
-					<p class="tags">
-						{#each s.meta.kinds as k (k)}<Tip text={SERVICE_KIND[k].tip}><span class="tag" class:own={k === 'official'}>{SERVICE_KIND[k].label}</span></Tip>{/each}
-					</p>
-					<p class="stats mono">
-						{offers.length} catalog {offers.length === 1 ? 'model' : 'models'}{#if s.meta.access?.length}{' · '}{s.meta.access.map((a) => SERVICE_ACCESS[a]).join(', ')}{/if}
-					</p>
-					<p class="stats">
-						{#if s.meta.pricing?.free}<span class="free">Free tier</span>{/if}<a class="site" href={s.meta.url} rel="external noopener">{host(s.meta.url)}</a>
-						<span class="muted">checked {when(s.meta.verified)}</span>
-					</p>
-				</div>
-				<div class="body">
-					<p class="desc">{s.meta.description}</p>
-					{#if offers.length}
-						<ul class="models">
-							{#each offers as o (o.model)}
-								<li>
-									<a class="model" class:hl={o.model === model} href="/models/{o.model}"
-										><MakerLogo logo={o.logo} name={o.vendorName} size={16} />{o.modelName}{#if level(o) !== 'documented'}<span class="st {level(o)}">{OFFER_LEVEL[level(o)].label.toLowerCase()}</span
-											>{/if}</a
-									>
-								</li>
-							{/each}
-						</ul>
-					{:else if s.meta.note}
-						<p class="note muted small">{s.meta.note}</p>
-					{/if}
-				</div>
-			</li>
+		{#if shown.length}
+			<div class="cols" aria-hidden="true"><span>Provider</span><span>Models offered</span><span>Use via</span><span class="r">From</span><span class="r">Tested</span><span class="r">Checked</span></div>
+			{#each sections as g (g.label)}
+				{#if g.rows.length}
+					<h3 class="grp-h"><span>{g.label}</span><span class="cnt">{g.rows.length}</span></h3>
+					<ul class="d-rows svc">
+						{#each g.rows as s (s.id)}
+							{@const low = cheapest(s)}
+							{@const mk = makers(s)}
+							<li class:hl={!!model && s.offers.some((o) => o.model === model)}>
+								<span class="who">
+									<MakerLogo logo={s.logo} name={s.name} size={32} />
+									<span class="wt">
+										<a class="d-row-link nm" href={serviceHref(s)}>{s.name}</a>
+										<span class="sub">{s.meta.kinds.map((k) => SERVICE_KIND[k].label).join(' · ')}{s.meta.pricing?.free ? ' · free tier' : ''}</span>
+									</span>
+								</span>
+								<span class="offers">
+									<span class="stack" title={mk.map((o) => o.vendorName).join(', ')}>{#each mk.slice(0, 5) as o (o.vendor)}<MakerLogo logo={o.logo} name={o.vendorName} size={20} />{/each}</span>
+									<span class="oc"><b>{count(s)}</b>{mk.length > 5 ? ` · ${mk.length} makers` : ''}</span>
+								</span>
+								<span class="ways-cell">{(s.meta.access ?? []).map((a) => SERVICE_ACCESS[a]).join(', ')}</span>
+								<span class="price">{#if low}<Tip text={priceText(low)}><span>{priceShort(low)}</span></Tip>{:else}<span class="none">–</span>{/if}</span>
+								<span class="tested">{#if testedCount(s)}<span class="ok">✓ {testedCount(s)}</span>{:else}<span class="none">–</span>{/if}</span>
+								<span class="checked">{when(s.meta.verified)}</span>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			{/each}
 		{:else}
-			<li class="empty muted">No provider matches.</li>
-		{/each}
-	</ul>
-	{/if}
+			<p class="nothing">No provider matches. <button class="clear" onclick={() => ((kind = 'all'), (ways = []), (model = ''), (q = ''))}>Clear filters</button></p>
+		{/if}
+		<p class="d-note">“From” is its cheapest stated dollar price for one song, generation or run. “Tested” counts the models MIB generates through it for its own benchmark.</p>
+	</section>
 
-	<section class="grid-sec" aria-labelledby="grid-title">
-		<h2 id="grid-title">Which provider offers which model</h2>
+	<section class="d-sec" id="grid">
+		<header class="d-head">
+			<p class="n">02</p>
+			<h2>Which provider offers which model</h2>
+		</header>
 		<OfferGrid
 			cols={thirdParty}
 			{official}
@@ -268,249 +249,246 @@
 		/>
 	</section>
 
-	<p class="muted small foot">
-		Every service comes from a file in <a href="https://github.com/music-intelligence/music-intelligence-benchmark/tree/main/benchmark/services" rel="external noopener" class="mono"
-			>benchmark/services</a
-		>, with its sources. No affiliate links, nothing sponsored. Know a service or a price that is missing or out of date? Edit it there or open an issue.
+	<p class="d-correct">
+		Every service comes from a file in <a href="{GITHUB_URL}/tree/main/benchmark/services" rel="external noopener" class="mono">benchmark/services</a>, with its sources. No affiliate links, nothing sponsored. Know a
+		service or a price that is missing or out of date? Edit it there or open an issue.
 	</p>
 </div>
 
 <style>
-	.page {
-		padding-top: 40px;
+	.d-filter.ways {
+		margin-top: 16px;
 	}
-	.filters {
+	.narrow {
 		display: flex;
 		flex-wrap: wrap;
-		justify-content: space-between;
 		align-items: flex-end;
 		gap: 12px 20px;
-		margin-top: 24px;
+		margin-top: 22px;
+		padding-top: 18px;
+		border-top: 1px solid var(--line);
 	}
-	.kinds {
+	.search {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex: 1 1 260px;
+		min-width: 220px;
+		margin: 0;
+		padding-bottom: 6px;
+		border-bottom: 1px solid var(--line-strong);
+		color: var(--muted);
+	}
+	.search:focus-within {
+		border-bottom-color: var(--signal);
+	}
+	.search :global(svg) {
+		width: 18px;
+		height: 18px;
+		flex: none;
+	}
+	.search input {
+		flex: 1;
+		min-width: 0;
+		height: auto;
+		margin: 0;
+		padding: 4px 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+		font-size: 0.95rem;
+		outline: none;
+	}
+	.selects {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 10px 14px;
 	}
-	.kind {
-		padding: 6px 12px;
-		border: 1px solid var(--line-strong);
-		border-radius: 999px;
+	.clear {
+		padding: 0;
+		border: 0;
 		background: none;
-		color: var(--ink-2);
+		color: var(--signal-ink) !important;
 		font: inherit;
 		font-size: 0.88rem;
 		cursor: pointer;
+		box-shadow: none !important;
 	}
-	.kind[aria-pressed='true'] {
-		background: var(--ink);
-		border-color: var(--ink);
-		color: var(--bg);
-	}
-	.left {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-	}
-	.ways {
-		align-items: center;
-	}
-	.ways .lab {
-		margin-right: 4px;
-		font-size: 0.7rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--muted);
-	}
-	.kind:disabled {
-		opacity: 0.4;
-		cursor: default;
-	}
-	.kind.sm {
-		padding: 3px 10px;
-		font-size: 0.82rem;
-	}
-	.clear {
-		border: 0;
-		background: none;
-		color: var(--muted);
-		text-decoration: underline;
-		cursor: pointer;
-		font: inherit;
-		font-size: 0.82rem;
-	}
-	.kind .n {
-		opacity: 0.6;
-		font-size: 0.78rem;
-	}
-	.right {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: 10px;
-	}
-	/* The same height as the model picker beside it, so both sit on one line. */
-	.search {
-		display: flex;
-		margin: 0;
-	}
-	.search input {
-		width: 240px;
-		height: 36px;
-		margin: 0;
-		padding: 0 12px;
-		font-size: 0.9rem;
-	}
-	.tscroll {
-		margin-top: 20px;
-	}
-	.dtable td.wrap {
-		white-space: normal;
-		min-width: 100px;
-	}
-	.tname {
-		display: inline-flex;
-		align-items: center;
-		gap: 9px;
-		color: var(--ink);
-		text-decoration: none;
-	}
-	.tname:hover span {
-		text-decoration: underline;
-	}
-	.stack {
-		display: inline-flex;
-		align-items: center;
-		gap: 3px;
-	}
-	.stack .more {
-		margin-left: 3px;
-		font-size: 0.72rem;
-		color: var(--muted);
-	}
-	.ok {
-		color: var(--signal-ink, var(--signal));
-		font-weight: 600;
-	}
-	.services {
-		list-style: none;
-		padding: 0;
-		margin: 20px 0 0;
-		border-top: 1px solid var(--line);
-	}
-	.service {
+
+	/* ── The list ── */
+	.cols,
+	.svc > li {
 		display: grid;
-		grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
-		gap: 8px 32px;
-		padding: 18px 0;
-		border-bottom: 1px solid var(--line);
+		grid-template-columns: minmax(0, 1.4fr) minmax(160px, 1fr) minmax(120px, 0.9fr) 100px 70px 100px;
+		align-items: center;
+		gap: 16px;
 	}
-	.name {
-		display: inline-flex;
+	.cols {
+		margin-top: 32px;
+		padding-bottom: 8px;
+		font-family: var(--font-mono);
+		font-size: 0.64rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.r {
+		text-align: right;
+	}
+	.grp-h {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		margin: 26px 0 0;
+		padding: 0 0 8px;
+		border-bottom: 1px solid var(--rule);
+		font-size: 1.05rem;
+		font-weight: 650;
+	}
+	.grp-h .cnt {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 400;
+		color: var(--muted);
+	}
+	.svc > li {
+		padding: 11px 0;
+	}
+	.svc > li:first-child {
+		border-top: 0;
+	}
+	.svc > li.hl {
+		background: color-mix(in srgb, var(--signal) 7%, transparent);
+	}
+	.who {
+		display: flex;
 		align-items: center;
 		gap: 12px;
-		color: inherit;
-		text-decoration: none;
-		font-size: 1.15rem;
-		font-weight: 500;
+		min-width: 0;
 	}
-	.name:hover span {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	.tags {
+	.wt {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 4px;
-		margin: 10px 0 0;
+		flex-direction: column;
+		min-width: 0;
 	}
-	.tag {
-		padding: 1px 7px;
-		border-radius: 6px;
-		font-size: 0.72rem;
-		background: color-mix(in srgb, var(--signal) 14%, transparent);
+	.nm {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		color: var(--ink);
+		font-weight: 600;
+		text-decoration: none;
 	}
-	.tag.own {
-		background: color-mix(in srgb, var(--ink) 9%, transparent);
+	.svc > li:hover .nm {
+		color: var(--signal-ink);
 	}
-	.stats {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 2px 10px;
-		margin: 6px 0 0;
+	.sub {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		font-size: 0.8rem;
 		color: var(--muted);
 	}
-	.free {
-		color: var(--ink-2);
-	}
-	.site {
-		color: var(--muted);
-	}
-	.desc {
-		margin: 0;
-		color: var(--ink-2);
-		font-size: 0.95rem;
-		max-width: 76ch;
-	}
-	.models {
-		list-style: none;
-		padding: 0;
-		margin: 12px 0 0;
+	.offers {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-	}
-	.model {
-		display: inline-flex;
 		align-items: center;
-		gap: 6px;
-		padding: 3px 10px 3px 4px;
-		border: 1px solid var(--line-strong);
-		border-radius: 999px;
-		font-size: 0.85rem;
-		color: var(--ink);
-		text-decoration: none;
+		gap: 10px;
+		min-width: 0;
+	}
+	.stack {
+		display: flex;
+	}
+	.stack :global(.logo + .logo) {
+		margin-left: -5px;
+	}
+	.stack :global(.logo) {
+		box-shadow: 0 0 0 2px var(--bg);
+		border-radius: 6px;
+	}
+	.oc {
+		font-size: 0.86rem;
+		color: var(--muted);
 		white-space: nowrap;
 	}
-	.model:hover {
-		border-color: var(--ink-2);
+	.oc b {
+		color: var(--ink);
+		font-variant-numeric: tabular-nums;
 	}
-	.model.hl {
-		border-color: var(--signal);
+	.ways-cell {
+		font-size: 0.86rem;
+		color: var(--ink-2);
 	}
 	.price,
-	.st {
+	.tested,
+	.checked {
+		text-align: right;
+		white-space: nowrap;
+	}
+	.price {
+		position: relative;
+		z-index: 2;
+		font-family: var(--font-mono);
+		font-size: 0.86rem;
+		font-weight: 600;
+	}
+	.tested {
+		font-family: var(--font-mono);
+		font-size: 0.82rem;
+	}
+	.ok {
+		color: var(--signal-ink);
+		font-weight: 600;
+	}
+	.checked {
+		font-size: 0.8rem;
 		color: var(--muted);
-		font-size: 0.74rem;
 	}
-	.note {
-		margin: 10px 0 0;
-		max-width: 76ch;
+	.none {
+		color: var(--muted);
+		font-weight: 400;
 	}
-	.empty {
-		padding: 24px 0;
+	.nothing {
+		margin-top: 24px;
+		padding: 32px 0;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
 	}
-	.grid-sec {
-		margin-top: 48px;
+	.d-note {
+		margin-top: 16px;
 	}
-	.grid-sec h2 {
-		margin-bottom: 6px;
-	}
-	.foot {
-		margin-top: 32px;
-	}
-	@media (max-width: 760px) {
-		.service {
-			grid-template-columns: 1fr;
+
+	@media (max-width: 1100px) {
+		.cols,
+		.svc > li {
+			grid-template-columns: minmax(0, 1.4fr) minmax(150px, 1fr) 100px 70px;
 		}
-		.right,
-		.search {
-			width: 100%;
+		.cols > :nth-child(3),
+		.cols > :nth-child(6),
+		.ways-cell,
+		.checked {
+			display: none;
 		}
-		.search input {
-			width: 100%;
+	}
+	@media (max-width: 720px) {
+		.cols {
+			display: none;
+		}
+		.svc > li {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 4px 12px;
+		}
+		.offers {
+			grid-column: 1;
+			grid-row: 2;
+			padding-left: 44px;
+		}
+		.price {
+			grid-row: 1;
+			grid-column: 2;
+		}
+		.tested {
+			display: none;
 		}
 	}
 </style>

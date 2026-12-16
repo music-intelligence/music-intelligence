@@ -5,7 +5,7 @@ name: YuE2-RS-FTW-4.6B v1
 series: YuE2
 weights: open
 status: preview
-capabilities: [ F1 ] # what it does: benchmark family codes
+capabilities: [ C1 ] # what it does: benchmark family codes
 released: "2026-12-02" # ftw.ruachstudio.art: "open weights · 2 December 2026"; weights on Hugging Face
 url: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B
 licence: CC BY-NC-SA 4.0

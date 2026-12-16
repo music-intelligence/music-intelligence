@@ -348,11 +348,11 @@ func (s *Server) oauthUser(r *http.Request, token string) (*user, error) {
 		return nil, errBadKey
 	}
 	var tokenID string
-	row := s.db.QueryRow(r.Context(), `SELECT t.id::text, u.id::text, u.username, u.webauthn_id, u.bio, u.avatar_key, u.created_at, u.is_admin, u.kind, u.note
+	row := s.db.QueryRow(r.Context(), `SELECT t.id::text, u.id::text, u.username, u.webauthn_id, u.bio, u.avatar_key, u.created_at, u.is_admin, u.kind, u.note, u.display_name, u.invisible
 		FROM oauth_tokens t JOIN users u ON u.id = t.user_id
 		WHERE t.access_hash = $1 AND t.revoked_at IS NULL AND t.access_expires_at > now() AND u.kind IN ('person', 'service')`, hashToken(token))
 	u := &user{}
-	err := row.Scan(&tokenID, &u.ID, &u.Username, &u.WAID, &u.Bio, &u.AvatarKey, &u.CreatedAt, &u.Admin, &u.Kind, &u.Note)
+	err := row.Scan(&tokenID, &u.ID, &u.Username, &u.WAID, &u.Bio, &u.AvatarKey, &u.CreatedAt, &u.Admin, &u.Kind, &u.Note, &u.Name, &u.Invisible)
 	if isNotFound(err) {
 		return nil, errBadKey
 	} else if err != nil {

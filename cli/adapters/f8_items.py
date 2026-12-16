@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F8 paired perception-reasoning items: controlled musical questions with known answers.
+"""U1 paired perception-reasoning items: controlled musical questions with known answers.
 
 Each item is one short piece of music and one multiple-choice question about it. The same
 item is later shown to a system three ways (symbolic note events, rendered audio, audio plus

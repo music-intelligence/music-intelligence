@@ -4,7 +4,7 @@ vendor: google
 name: Gemini 3.1 Pro
 series: Gemini
 weights: closed
-capabilities: [ F8 ]
+capabilities: [ U1 ]
 kind: model
 status: preview            # in the Gemini API as gemini-3.1-pro-preview
 url: https://ai.google.dev/gemini-api/docs/models

@@ -4,7 +4,7 @@ vendor: ace-studio
 name: ACE Music v1 Flash
 series: ACE Music v1
 weights: open
-capabilities: [ F1 ]
+capabilities: [ C1 ]
 released: "2026-12-11" # GitHub release v0.1.0 (11 Dec 2026) and the weights on Hugging Face (commit 746e9c9)
 url: https://github.com/ACE-Music/ACE-Music-V1-Flash
 licence: >-

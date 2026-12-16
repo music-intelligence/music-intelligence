@@ -3,7 +3,7 @@ id: taan/v1-preview
 vendor: taan
 name: Taan v1 preview
 weights: closed
-capabilities: [ F1, F6 ]
+capabilities: [ C1, M2 ]
 status: preview
 released: "2026-11-05" # Taan made the preview publicly available in its YC launch.
 url: https://taan.ai/

@@ -5,8 +5,8 @@ name: ACE-Step 1.5 XL SFT
 series: ACE-Step 1.5
 weights: open
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2026-04-03" # ACE-Step v0.1.6 XL release
 url: https://huggingface.co/ACE-Step/acestep-v15-xl-sft
 description: A 4B diffusion transformer checkpoint in the ACE-Step 1.5 XL line. The supervised

@@ -4,8 +4,8 @@ vendor: ircam
 name: RAVE
 weights: open
 capabilities:
-  - F4
-  - F10
+  - C4
+  - I2
 url: https://github.com/acids-ircam/RAVE
 description: A real-time variational autoencoder for neural timbre synthesis, trained per instrument or sound;
   used live in Max, Pure Data and plugins.

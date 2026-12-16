@@ -4,8 +4,8 @@ vendor: snu-marg
 name: LiveSynth
 weights: pending
 capabilities:
-  - F4
-  - F10
+  - C4
+  - I2
 series: TokenSynth
 status: research
 url: https://arxiv.org/abs/2610.13054

@@ -5,8 +5,8 @@ name: Eleven Music v2
 series: Eleven Music v2
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2026-06-15" # ElevenLabs API changelog confirms availability
 url: https://elevenlabs.io/music
 description: ElevenLabs’ second-generation music model, with section-by-section composition plans,

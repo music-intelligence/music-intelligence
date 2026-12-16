@@ -4,8 +4,8 @@ vendor: beatoven
 name: Maestro
 weights: closed
 capabilities:
-  - F1
-  - F4
+  - C1
+  - C4
 url: https://www.beatoven.ai/
 description: >-
   Beatoven.ai’s end-to-end model for instrumental music and sound effects, trained on more than 3

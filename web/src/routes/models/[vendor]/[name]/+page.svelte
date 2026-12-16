@@ -20,6 +20,7 @@
 	import { ToggleGroup } from '@ark-ui/svelte/toggle-group';
 	import { Toggle } from '@ark-ui/svelte/toggle';
 	import SourceLinks from '#lib/components/SourceLinks.svelte';
+	import SectionBar from '#lib/components/SectionBar.svelte';
 	import {
 		ACCESS_LABEL,
 		ApiError,
@@ -127,7 +128,43 @@
 				? { key: 'rated', text: `Rated in ${new Set(data.families.map((p) => p.code)).size} benchmark${new Set(data.families.map((p) => p.code)).size === 1 ? '' : 's'}` }
 				: { key: 'progress', text: 'Being benchmarked: no ratings yet' }
 	);
-	const h2h = $derived(prof.headToHead.filter((o) => o.wins + o.losses + o.ties > 0));
+	const areaOf = (code: string) => data.allFamilies.find((f) => f.code === code)?.area ?? 'create';
+	/**
+	 * Where a rating stands in its benchmark: every other rated model's rating from the
+	 * catalog as faint dots, on a round scale wide enough for this model's interval.
+	 */
+	const standingOf = (code: string, row: { rating?: number | null; ci_low?: number | null; ci_high?: number | null }) => {
+		const field = data.catalog.filter((e) => e.id !== m.id && e.ratings?.[code]).map((e) => e.ratings[code].rating);
+		const vals = [...field, row.ci_low ?? row.rating, row.ci_high ?? row.rating].filter((v): v is number => v != null);
+		const span = Math.max(...vals) - Math.min(...vals);
+		const step = span > 900 ? 200 : span > 400 ? 100 : 50;
+		const lo = Math.floor((Math.min(...vals) - 10) / step) * step;
+		const hi = Math.ceil((Math.max(...vals) + 10) / step) * step;
+		const ticks: number[] = [];
+		for (let t = lo; t <= hi; t += step) ticks.push(t);
+		return { field, ticks, count: field.length + 1, x: (v: number) => ((v - lo) / (hi - lo || 1)) * 100 };
+	};
+	/** Task rows that belong to no benchmark shown above (a variant without a pooled rating). */
+	const looseTasks = $derived(data.placements.filter((t) => !data.families.some((p) => p.slug === t.familySlug && p.system === t.system)));
+
+	/**
+	 * Opponents by their own rating, best first, on the benchmark where this
+	 * model's battles were held (its most-judged one, falling back to the
+	 * others); opponents without a rating there follow, most battles first.
+	 */
+	const h2hCodes = $derived([...data.families].sort((a, b) => (b.row.battles ?? 0) - (a.row.battles ?? 0)).map((p) => p.code));
+	const catalogById = $derived(new Map(data.catalog.map((e: CatalogEntry) => [e.id, e])));
+	const oppRating = (id: string): number | null => {
+		const e = catalogById.get(id);
+		for (const c of h2hCodes) if (e?.ratings?.[c]) return e.ratings[c].rating;
+		return null;
+	};
+	const h2h = $derived(
+		prof.headToHead
+			.filter((o) => o.wins + o.losses + o.ties > 0)
+			.map((o) => ({ ...o, rating: oppRating(o.id) }))
+			.sort((a, b) => (b.rating ?? -Infinity) - (a.rating ?? -Infinity) || b.wins + b.losses + b.ties - (a.wins + a.losses + a.ties))
+	);
 	const h2hTotal = $derived(h2h.reduce((a, o) => ({ w: a.w + o.wins, l: a.l + o.losses, t: a.t + o.ties }), { w: 0, l: 0, t: 0 }));
 	const pct = (n: number, o: { wins: number; losses: number; ties: number }) => (100 * n) / (o.wins + o.losses + o.ties);
 
@@ -220,44 +257,47 @@
 			.map((l) => ({ ...l, host: (() => { try { return new URL(l.url).hostname.replace(/^www\./, ''); } catch { return l.url; } })() }));
 	});
 
-	const mainSections = $derived(
-		[
-			['benchmarks', 'Benchmarks', true],
-			['capabilities', 'Capabilities', capGroups.length > 0],
-			['specs', 'Specs', specRows.length > 0 || prof.observed.length > 0],
-			['variants', many ? 'Variants' : 'How MIB runs it', m.variants.length > 0],
-			['services', 'Where to use it', data.services.length > 0],
-			['weights', 'Weights', (meta.downloads ?? []).length > 0],
-			['licence', 'Licence', !!meta.terms]
-		].filter((s) => s[2]) as [string, string, boolean][]
+	// The section bar: every section this model has, numbered in order.
+	const sections = $derived(
+		(
+			[
+				['benchmarks', 'Performance', true],
+				['capabilities', 'Capabilities', capGroups.length > 0],
+				['services', 'Where to use it', data.services.length > 0],
+				['specs', 'Specs', specRows.length > 0 || prof.observed.length > 0],
+				['variants', many ? 'Variants' : 'How MIB runs it', m.variants.length > 0],
+				['weights', 'Weights', (meta.downloads ?? []).length > 0],
+				['licence', 'Licence', !!meta.terms],
+				['around', 'Around it', true]
+			] as [string, string, boolean][]
+		).filter((s) => s[2])
 	);
-	const sideSections = $derived(
-		[
-			['community', 'Community', true],
-			['related', 'Related', prof.relations.length + data.siblings.length + alternatives.length > 0],
-			['history', 'History', history.length > 0],
-			['resources', 'Links', links.length > 0]
-		].filter((s) => s[2]) as [string, string, boolean][]
-	);
+	const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).padStart(2, '0');
 
-	// The section in view, for the section bar: the last one whose top has passed
-	// just under the sticky headers.
-	let active = $state('');
-	$effect(() => {
-		const onScroll = () => {
-			// Side sections sit beside the main ones on wide screens; there only the main column counts.
-			const ids = [...mainSections, ...(innerWidth <= 960 ? sideSections : [])].map(([id]) => id);
-			let cur = '';
-			for (const id of ids) {
-				const el = document.getElementById(id);
-				if (el && el.getBoundingClientRect().top < 140) cur = id;
-			}
-			active = cur;
-		};
-		onScroll();
-		addEventListener('scroll', onScroll, { passive: true });
-		return () => removeEventListener('scroll', onScroll);
-	});
+	// ── The verdict: its best rating, where it stands ────────────
+	const best = $derived([...data.families].filter((p) => p.row.rating != null).sort((a, b) => (b.row.rating ?? 0) - (a.row.rating ?? 0))[0] ?? null);
+	const bestSt = $derived(best ? standingOf(best.code, best.row) : null);
+	const h2hMax = $derived(Math.max(1, ...h2h.map((o) => Math.max(o.wins, o.losses))));
+
+	// ── Datasheet ────────────────────────────────────────────────
+	const RIGHTS_TEXT: Record<string, string> = { yes: 'Allowed', 'paid-plans': 'On paid plans', no: 'Not allowed', unknown: 'Unclear' };
+	/** The variants whose takes went through the technical checks. */
+	const checked = $derived(prof.observed.filter((o) => o.checked > 0));
+	const keySpec = $derived(specRows.find((r) => r.id === 'max-duration') ?? null);
+
+	// ── Related, as one list of tiles ────────────────────────────
+	const related = $derived([
+		...prof.relations.map((r) => ({ id: r.id, kind: REL[r.type] ?? r.type, name: r.name, logo: r.logo, maker: r.vendorName, sub: r.note ?? '' })),
+		...data.siblings.map((e) => ({ id: e.id, kind: 'Same family', name: e.name, logo: e.logo, maker: e.vendorName, sub: `${STATUS_LABEL[e.status]}${e.meta.released ? ` · ${when(String(e.meta.released))}` : ''}` })),
+		...alternatives.map((e) => ({
+			id: e.id,
+			kind: `Rated in ${altFamily?.title ?? familyCodes[0]}`,
+			name: e.name,
+			logo: e.logo,
+			maker: e.vendorName,
+			sub: `${Math.round(e.ratings[familyCodes[0]].rating)}${e.ratings[familyCodes[0]].rank ? ` · #${e.ratings[familyCodes[0]].rank}` : ''}`
+		}))
+	]);
 
 	// ── At a glance ──────────────────────────────────────────────
 	/** The few answers people come for: how good, may I use it, how to get it, one key spec. */
@@ -330,323 +370,355 @@
 	jsonld={ld}
 />
 
-<div class="wrap page">
-	<header class="hero">
-		<div class="hero-main">
-	<p class="eyebrow">{KIND[meta.kind ?? 'model'] ?? 'Model'} · <a href="/vendors/{data.vendor.id}">{data.vendor.name}</a></p>
-	<div class="titled">
-		<MakerLogo logo={meta.logo ?? data.vendor.meta.logo} name={data.vendor.name} size={52} />
-		<h1>{m.name}</h1>
-	</div>
-	<div class="badges">
-		<WeightsBadge weights={m.weights} full planned={status === 'announced'} />
-		{#if status !== 'available'}<span class="badge st-{status}">{STATUS_LABEL[status] ?? status}</span>{/if}
-		{#if meta.released && status === 'available' && isNew(meta.released)}<Tip text={newTip(meta.released)}><span class="badge badge-signal">New</span></Tip>{/if}
-		{#if fixedLength}<Tip text={FIXED_LENGTH}><span class="badge">Fixed length</span></Tip>{/if}
-		<span class="badge ev-{evaluation.key}">{evaluation.text}</span>
-	</div>
-	{#if meta.description}<p class="lede">{meta.description}</p>{/if}
+<div class="wrap d-page">
+	<!-- ── Identity, and the verdict beside it ── -->
+	<header class="d-hero">
+		<div class="who">
+			<p class="d-kicker">
+				<span>{KIND[meta.kind ?? 'model'] ?? 'Model'}</span><a href="/vendors/{data.vendor.id}">{data.vendor.name}</a>{#if meta.series}<a href={seriesHref(meta.series)}>{meta.series} family</a>{/if}
+			</p>
+			<div class="d-titled">
+				<MakerLogo logo={meta.logo ?? data.vendor.meta.logo} name={data.vendor.name} size={64} />
+				<h1>{m.name}</h1>
+			</div>
+			<div class="d-flags">
+				<WeightsBadge weights={m.weights} full planned={status === 'announced'} />
+				{#if status !== 'available'}<span class="d-flag" class:hi={status === 'preview' || status === 'announced'}>{STATUS_LABEL[status] ?? status}</span>{/if}
+				{#if meta.released && status === 'available' && isNew(meta.released)}<Tip text={newTip(meta.released)}><span class="d-flag hi">New</span></Tip>{/if}
+				{#if fixedLength}<Tip text={FIXED_LENGTH}><span class="d-flag">Fixed length</span></Tip>{/if}
+			</div>
+			{#if meta.description}<p class="d-desc">{meta.description}</p>{/if}
+			<div class="d-actions">
+				<a class="btn btn-primary" href="/compare?m={m.id}">Compare with others</a>
+				<a class="d-link" href="#community">{comm.mine?.status ? 'Your status: ' + INTEREST.find((i) => i.id === comm.mine?.status)?.label : 'Used it? Say so →'}</a>
+			</div>
 		</div>
-		<div class="actions">
-			<a class="btn btn-sm" href="/compare?m={m.id}">Compare with others</a>
-			<a class="btn btn-sm btn-ghost" href="#community">{comm.mine?.status ? 'Your status: ' + INTEREST.find((i) => i.id === comm.mine?.status)?.label : 'Used it?'}</a>
-		</div>
+
+		<a class="d-verdict {best ? `tone-${areaOf(best.code)}` : 'quiet'}" href="#benchmarks">
+			{#if best && bestSt}
+				<span class="d-v-k mono">{best.code} · {best.title}</span>
+				<span class="d-v-n">{rating(best.row.rating)}</span>
+				<span class="d-v-place">{#if best.row.rank}<b>#{best.row.rank}</b> of {bestSt.count} rated models{:else}Not ranked yet{/if}</span>
+				<span class="d-strip small" aria-hidden="true">
+					{#each bestSt.field as v, k (k)}<i class="o" style:left="{bestSt.x(v)}%"></i>{/each}
+					{#if best.row.ci_low != null && best.row.ci_high != null}<i class="ci" style:left="{bestSt.x(best.row.ci_low)}%" style:width="{bestSt.x(best.row.ci_high) - bestSt.x(best.row.ci_low)}%"></i>{/if}
+					<i class="me" style:left="{bestSt.x(best.row.rating!)}%"></i>
+				</span>
+				<span class="d-v-sub">{best.row.battles} blind battles{best.row.ci_low != null ? ` · 95% interval ${rating(best.row.ci_low)}–${rating(best.row.ci_high)}` : ''}</span>
+			{:else}
+				<span class="d-v-k mono">{evaluation.text}</span>
+				<span class="d-v-none">Not rated</span>
+				<span class="d-v-sub">
+					{m.variants.length ? 'In MIB’s experiments: its rating appears after its first counted battles.' : `MIB has not run it yet.${comm.requests ? ` ${comm.requests} asked for it.` : ''}`}
+				</span>
+			{/if}
+		</a>
 	</header>
 
-	{#if glance.length}
-		<div class="glance">
-			{#each glance as g (g.label)}
-				<a class="g" href={g.href}>
-					<span class="gl">{g.label}</span>
-					<span class="gv {g.tone ?? ''}">{g.value}</span>
-					{#if g.sub}<span class="gs">{g.sub}</span>{/if}
-				</a>
-			{/each}
-		</div>
-	{/if}
-
-	<div class="layout">
-		<aside class="side-top" aria-label="Facts">
-			<div class="side-card" id="facts">
-				<h2 class="side-h">Facts</h2>
-	<dl class="facts side-facts">
-		<dt>Maker</dt><dd><a href="/vendors/{data.vendor.id}">{data.vendor.name}</a></dd>
+	<!-- ── Datasheet: the facts as a hairline grid ── -->
+	<dl class="d-sheet" id="facts">
+		<div><dt>Maker</dt><dd><a href="/vendors/{data.vendor.id}">{data.vendor.name}</a></dd></div>
 		{#if does.length}
-			<dt>What it does</dt>
-			<dd class="chips">{#each does as f (f!.code)}<FamilyChip family={f!} />{/each}</dd>
+			<div><dt>What it does</dt><dd class="does">{#each does as f (f!.code)}<FamilyChip family={f!} />{/each}</dd></div>
 		{/if}
-		{#if meta.series}
-			<dt>Model family</dt>
+		<div>
+			<dt>Status</dt>
 			<dd>
-				<a href={seriesHref(meta.series)}>{meta.series}</a>{#if data.siblings.length}<span class="muted"
-						>{' · also '}{#each data.siblings as e, i (e.id)}{i ? ', ' : ''}<a href="/models/{e.id}">{e.name}</a>{/each}</span
-					>{/if}
+				{STATUS_LABEL[status] ?? status}{#if meta.released && status !== 'announced'}<span class="sub">Released {when(meta.released)}</span>{/if}{#if meta.expected && status === 'announced'}<span class="sub">Expected {when(meta.expected)}</span>{/if}
 			</dd>
-		{/if}
-		<dt>Status</dt>
-		<dd>
-			{STATUS_LABEL[status] ?? status}{#if meta.released && status !== 'announced'}<span class="muted"> · released {when(meta.released)}</span>{/if}{#if meta.expected && status === 'announced'}<span class="muted"> · expected {when(meta.expected)}</span>{/if}
-		</dd>
-		{#if access.length}
-			<dt>Ways to use it</dt>
-			<dd class="chips">{#each access as a (a)}<span class="pill">{ACCESS_LABEL[a] ?? a}</span>{/each}</dd>
-		{/if}
-		{#if meta.terms}<dt>Licence</dt><dd><Tip text={meta.licence ?? ''}>{meta.terms.licence.name}</Tip><span class="muted"> · </span><a href="#licence">what it allows</a></dd>
-		{:else if meta.licence}<dt>Licence</dt><dd>{meta.licence}</dd>{/if}
+		</div>
 		{#if meta.rights}
-			<dt>Commercial use</dt>
-			<dd>
-				{({ yes: 'Allowed', 'paid-plans': 'On paid plans', no: 'Not allowed', unknown: 'Unclear' } as Record<string, string>)[meta.rights.commercial] ?? '–'}
-				{#if meta.rights.note}<Tip text={meta.rights.note}><span class="info" aria-label="Details">i</span></Tip>{/if}
-				{#if meta.rights.source}<a class="src" href={meta.rights.source} rel="external noopener">source</a>{/if}
-			</dd>
+			<div>
+				<dt>Commercial use</dt>
+				<dd class="rights r-{meta.rights.commercial}">
+					{RIGHTS_TEXT[meta.rights.commercial] ?? '–'}{#if meta.rights.note}<Tip text={meta.rights.note}><span class="info" aria-label="Details">i</span></Tip>{/if}
+					{#if meta.rights.source}<a class="sub" href={meta.rights.source} rel="external noopener">Source ↗</a>{/if}
+				</dd>
+			</div>
+		{/if}
+		{#if meta.terms || meta.licence}
+			<div>
+				<dt>Licence</dt>
+				<dd>
+					{#if meta.terms}<Tip text={meta.licence ?? ''}>{meta.terms.licence.name}</Tip><a class="sub" href="#licence">What it allows</a>{:else}{meta.licence}{/if}
+				</dd>
+			</div>
 		{/if}
 		{#if meta.pricing}
-			<dt>Pricing</dt>
-			<dd>
-				{meta.pricing.summary ?? (meta.pricing.free ? 'Free' : 'Paid')}
-				<span class="muted"> · as of {when(meta.pricing.as_of)}</span>
-				{#if meta.pricing.source}<a class="src" href={meta.pricing.source} rel="external noopener">source</a>{/if}
-			</dd>
+			<div>
+				<dt>Price</dt>
+				<dd>
+					{meta.pricing.summary ?? (meta.pricing.free ? 'Free' : 'Paid')}
+					<span class="sub">As of {when(meta.pricing.as_of)}{#if meta.pricing.source}{' · '}<a href={meta.pricing.source} rel="external noopener">source ↗</a>{/if}</span>
+				</dd>
+			</div>
 		{/if}
-		{#if meta.url}<dt>Website</dt><dd><a href={meta.url} rel="external noopener">{meta.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></dd>{/if}
+		{#if access.length}
+			<div><dt>Ways to use it</dt><dd>{access.map((a) => ACCESS_LABEL[a] ?? a).join(', ')}</dd></div>
+		{/if}
+		{#if keySpec}
+			<div><dt>{keySpec.label}</dt><dd>{keySpec.text}</dd></div>
+		{/if}
+		{#if meta.url}
+			<div><dt>Website</dt><dd><a href={meta.url} rel="external noopener">{meta.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} ↗</a></dd></div>
+		{/if}
 	</dl>
-			</div>
-		</aside>
 
-		<div class="main">
-			{#if mainSections.length > 2}
-				<nav class="toc" aria-label="On this page">
-					{#each mainSections as [id, title] (id)}<a href="#{id}" class:on={active === id}>{title}</a>{/each}
-					{#if sideSections.length}<span class="toc-sep" aria-hidden="true"></span>{#each sideSections as [id, title] (id)}<a class="toc-side" href="#{id}" class:on={active === id}>{title}</a>{/each}{/if}
-				</nav>
-			{/if}
-<!-- ── Benchmarks ── -->
-	<section class="panel" id="benchmarks">
-		<h2>Benchmarks</h2>
+	<SectionBar {sections} />
+
+	<!-- ── Performance ── -->
+	<section class="d-sec" id="benchmarks">
+		<header class="d-head">
+			<p class="n mono">{num('benchmarks')}</p>
+			<h2>Performance</h2>
+			<p class="aside">Blind listening battles, people’s votes only.</p>
+		</header>
 		{#if m.variants.length === 0}
-			<div class="card empty">
-				<p>MIB has not benchmarked {m.name} yet.</p>
-				<p class="muted small">
-					{#if comm.requests}{comm.requests} judge{comm.requests === 1 ? ' has' : 's have'} asked for it. {/if}<a href="#community">Ask for it</a> — requests help decide what MIB runs next.
-				</p>
-			</div>
+			<p class="empty">
+				MIB has not benchmarked {m.name} yet.{#if comm.requests}{' '}{comm.requests} judge{comm.requests === 1 ? ' has' : 's have'} asked for it.{/if}
+				<a href="#community">Ask for it →</a>
+			</p>
 		{:else if data.families.length === 0 && data.placements.length === 0}
-			<p class="muted">In MIB’s experiments, but no ratings yet: they appear after its first counted battles.</p>
+			<p class="empty">In MIB’s experiments, but no ratings yet: they appear after its first counted battles.</p>
 		{:else}
-			{#if data.families.length}
-				<div class="table-wrap">
-					<table>
-						<thead>
-							<tr>
-								<th>Benchmark</th>{#if many}<th>Variant</th>{/if}<th class="num">Rank</th><th class="num">Rating</th><th class="num c-ci">95% interval</th><th class="num">Battles</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each data.families as p (p.code + p.system)}
-								<tr>
-									<td><a href="/benchmarks/{p.slug}#leaderboard"><span class="mono">{p.code}</span> {p.title}</a></td>
-									{#if many}<td><a href="#{variantAnchor(p.system)}">{label(byId[p.system])}</a></td>{/if}
-									<td class="num mono">{p.row.rank ?? '–'}</td>
-									<td class="num mono strong">{rating(p.row.rating)}</td>
-									<td class="num mono muted c-ci">{p.row.ci_low != null ? `${rating(p.row.ci_low)}–${rating(p.row.ci_high)}` : '–'}</td>
-									<td class="num mono">{p.row.battles}</td>
-								</tr>
+			{#each data.families as p (p.code + p.system)}
+				{@const sc = standingOf(p.code, p.row)}
+				{@const r = p.row}
+				{@const tasks = data.placements.filter((t) => t.familySlug === p.slug && t.system === p.system)}
+				<div class="standing tone-{areaOf(p.code)}">
+					<div class="sh">
+						<a class="sname" href="/benchmarks/{p.slug}#ranking"><span class="code">{p.code}</span>{p.title}</a>
+						{#if many}<a class="svar mono" href="#{variantAnchor(p.system)}">{label(byId[p.system])}</a>{/if}
+						<span class="splace">{#if r.rank}<b>#{r.rank}</b> of {sc.count}{:else}not ranked yet{/if}</span>
+						<span class="srating">{rating(r.rating)}</span>
+					</div>
+					{#if r.rating != null}
+						<div class="d-strip" role="img" aria-label="Rating {rating(r.rating)}{r.ci_low != null ? `, 95% interval ${rating(r.ci_low)} to ${rating(r.ci_high)}` : ''}, among {sc.count} rated models">
+							{#each sc.ticks as t (t)}<i class="tk" style:left="{sc.x(t)}%"></i>{/each}
+							{#each sc.field as v, k (k)}<i class="o" style:left="{sc.x(v)}%"></i>{/each}
+							{#if r.ci_low != null && r.ci_high != null}<i class="ci" style:left="{sc.x(r.ci_low)}%" style:width="{sc.x(r.ci_high) - sc.x(r.ci_low)}%"></i>{/if}
+							<i class="me" style:left="{sc.x(r.rating)}%"></i>
+						</div>
+						<div class="d-scale" aria-hidden="true">
+							{#each sc.ticks as t, k (t)}{#if k % 2 === 0 || sc.ticks.length < 7}<span style:left="{sc.x(t)}%">{t}</span>{/if}{/each}
+						</div>
+					{/if}
+					<p class="smeta">
+						{#if r.ci_low != null}95% interval <span class="mono">{rating(r.ci_low)}–{rating(r.ci_high)}</span>{' · '}{/if}<span class="mono">{r.battles}</span> battles{#if r.rank_low != null && r.rank_low !== r.rank_high}{' · could rank '}<span class="mono">{r.rank_low}–{r.rank_high}</span>{/if}{#if r.rating != null}. Grey dots: the other rated models.{/if}
+					</p>
+					{#if tasks.length}
+						<ul class="tasks">
+							{#each tasks as t (t.experiment)}
+								<li>
+									<a href="/benchmarks/{t.familySlug}#tasks">{t.task}</a>
+									<span class="tbar" aria-hidden="true">
+										{#if t.row.ci_low != null && t.row.ci_high != null}<i class="ci" style:left="{sc.x(t.row.ci_low)}%" style:width="{sc.x(t.row.ci_high) - sc.x(t.row.ci_low)}%"></i>{/if}
+										{#if t.row.rating != null}<i class="me" style:left="{sc.x(t.row.rating)}%"></i>{/if}
+									</span>
+									<span class="mono muted">{t.row.rank ? `#${t.row.rank}` : '–'}</span>
+									<span class="mono strong">{rating(t.row.rating)}</span>
+									<span class="mono muted">{t.row.battles}</span>
+								</li>
 							{/each}
-						</tbody>
-					</table>
+						</ul>
+					{/if}
 				</div>
-			{/if}
-			{#if data.placements.length}
-				<h3>By task</h3>
-				<div class="table-wrap">
-					<table>
-						<thead>
-							<tr><th>Task</th>{#if many}<th>Variant</th>{/if}<th class="num">Rank</th><th class="num">Rating</th><th class="num c-ci">95% interval</th><th class="num">Battles</th></tr>
-						</thead>
-						<tbody>
-							{#each data.placements as p (p.experiment + p.system)}
-								<tr>
-									<td><a href="/benchmarks/{p.familySlug}#{p.experiment}">{p.task}</a></td>
-									{#if many}<td><a href="#{variantAnchor(p.system)}">{label(byId[p.system])}</a></td>{/if}
-									<td class="num mono">{p.row.rank ?? '–'}</td>
-									<td class="num mono">{rating(p.row.rating)}</td>
-									<td class="num mono muted c-ci">{p.row.ci_low != null ? `${rating(p.row.ci_low)}–${rating(p.row.ci_high)}` : '–'}</td>
-									<td class="num mono">{p.row.battles}</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
+			{/each}
+			{#if looseTasks.length}
+				<ul class="tasks loose">
+					{#each looseTasks as t (t.experiment + t.system)}
+						<li>
+							<a href="/benchmarks/{t.familySlug}#tasks">{t.task}{#if many}<span class="muted"> · {label(byId[t.system])}</span>{/if}</a>
+							<span class="tbar"></span>
+							<span class="mono muted">{t.row.rank ? `#${t.row.rank}` : '–'}</span>
+							<span class="mono strong">{rating(t.row.rating)}</span>
+							<span class="mono muted">{t.row.battles}</span>
+						</li>
+					{/each}
+				</ul>
 			{/if}
 		{/if}
 
 		{#if h2h.length}
-			<h3>Head to head</h3>
-			<p class="muted intro">
-				Its counted blind battles against each model: <span class="mono">{h2hTotal.w}</span> won, <span class="mono">{h2hTotal.l}</span> lost,
-				<span class="mono">{h2hTotal.t}</span> tied. Few battles say little; the ratings above weigh them all together.
-			</p>
+			<div class="h2h-head">
+				<h3>Head to head</h3>
+				<p class="record mono"><b class="w">{h2hTotal.w} won</b> · <b class="l">{h2hTotal.l} lost</b> · {h2hTotal.t} tied</p>
+			</div>
+			<p class="d-note">Its counted battles against each model, strongest rated first: losses to the left, wins to the right. Few battles say little; the rating weighs them all together.</p>
 			<ul class="h2h">
 				{#each h2h as o (o.id)}
 					<li>
 						<a class="opp" href={o.model ? `/models/${o.id}` : `/systems/${o.id}`}>
 							<MakerLogo logo={o.logo} name={o.name} size={22} />
 							<span>{o.name}</span>
+							{#if o.rating != null}<b class="orat mono" title="Its rating">{Math.round(o.rating)}</b>{/if}
 						</a>
-						<span
-							class="bar"
-							role="img"
-							aria-label="{o.wins} won, {o.ties} tied, {o.losses} lost"
-							title="{o.wins} won, {o.ties} tied, {o.losses} lost"
-						>
-							<span class="w" style:width="{pct(o.wins, o)}%"></span><span class="t" style:width="{pct(o.ties, o)}%"></span><span
-								class="l"
-								style:width="{pct(o.losses, o)}%"
-							></span>
+						<span class="dv" role="img" aria-label="{o.wins} won, {o.ties} tied, {o.losses} lost">
+							<span class="half left">{#if o.losses}<i class="l" style:width="{(100 * o.losses) / h2hMax}%"></i>{/if}</span>
+							<span class="mid" class:tie={o.ties > 0} title={o.ties ? `${o.ties} tied` : undefined}></span>
+							<span class="half right">{#if o.wins}<i class="w" style:width="{(100 * o.wins) / h2hMax}%"></i>{/if}</span>
 						</span>
-						<span class="wlt mono">{o.wins}–{o.losses}{o.ties ? `–${o.ties}` : ''}</span>
-						{#if o.model}<a class="vs" href="/compare?m={m.id},{o.id}" title="Compare {m.name} with {o.name}">Compare</a>{/if}
+						<span class="wlt mono"><b class="w">{o.wins}</b>–<b class="l">{o.losses}</b>{#if o.ties}<span class="muted">–{o.ties}</span>{/if}</span>
+						{#if o.model}<a class="vs" href="/compare?m={m.id},{o.id}" title="Compare {m.name} with {o.name}">Compare</a>{:else}<span></span>{/if}
 					</li>
 				{/each}
 			</ul>
-			<p class="legend muted small"><span class="k w"></span> won <span class="k t"></span> tied <span class="k l"></span> lost</p>
 		{/if}
 	</section>
 
 	<!-- ── Capabilities ── -->
 	{#if capGroups.length}
-		<section class="panel" id="capabilities">
-			<h2>Capabilities</h2>
-			<p class="muted intro">
-				{capCounts.known} of {capCounts.total} known{#if capCounts.mib}{' · '}<span class="mib-dot" aria-hidden="true"></span>{capCounts.mib} verified in MIB’s
-					experiments{/if}. Claims come from the maker unless marked; anything not listed is unknown, not missing.
-			</p>
+		<section class="d-sec" id="capabilities">
+			<header class="d-head">
+				<p class="n mono">{num('capabilities')}</p>
+				<h2>Capabilities</h2>
+				<p class="aside">
+					<b>{capCounts.known}</b> of {capCounts.total} known{#if capCounts.mib}{' · '}<span class="mib-dot" aria-hidden="true"></span><b>{capCounts.mib}</b> verified by MIB{/if}
+				</p>
+			</header>
+			<p class="d-note lead">Claims come from the maker unless marked. A question mark means unknown, not missing.</p>
 			<div class="capgrid">
 				{#each capGroups as g (g.id)}
 					<div class="capgroup">
-						<h3>{g.label}</h3>
+						<h3 class="mono d-grp">{g.label}</h3>
 						<ul class="caps">
 							{#each g.rows as r (r.id)}
-								<li>
-									<span class="st st-{r.status}">{SUPPORT_LABEL[r.status]}</span>
+								<li class="st-{r.status}">
+									<span class="mark" aria-label={SUPPORT_LABEL[r.status]}></span>
 									<span class="cl"><Tip text={r.tip}>{r.label}</Tip>{#if r.note}<span class="cnote">{r.note}</span>{/if}</span>
-									{#if r.evidence !== 'maker'}<span class="ev ev-{r.evidence}">{EVIDENCE[r.evidence] ?? r.evidence}</span>{/if}
+									{#if r.evidence === 'mib'}<span class="mib-dot" title="Verified by MIB"></span>{:else if r.evidence !== 'maker'}<span class="ev">{EVIDENCE[r.evidence] ?? r.evidence}</span>{/if}
 								</li>
 							{/each}
+							{#each g.unknown as u (u.id)}
+								<li class="unknown"><span class="mark" aria-label="Unknown"></span><span class="cl"><Tip text={u.definition}>{u.label}</Tip></span></li>
+							{/each}
 						</ul>
-						{#if g.unknown.length}
-							<p class="unknown"><span>Unknown:</span> {#each g.unknown as u, i (u.id)}{i ? ', ' : ''}<Tip text={u.definition}>{u.label.toLowerCase()}</Tip>{/each}</p>
-						{/if}
 					</div>
 				{/each}
 			</div>
 		</section>
 	{/if}
 
+	<!-- ── Where to use it ── -->
+	{#if data.services.length}
+		<section class="d-sec" id="services">
+			<header class="d-head">
+				<p class="n mono">{num('services')}</p>
+				<h2>Where to use it</h2>
+				<p class="aside"><a href="/providers">All providers</a> · <a href="/apps">All apps</a></p>
+			</header>
+			<p class="d-note lead">Where MIB has checked that {m.name} is offered, with the price as stated. Others may offer it too.</p>
+			{#each [{ h: 'Online', list: data.services.filter((x) => !isLocalService(x)) }, { h: 'Apps you install', list: data.services.filter(isLocalService) }].filter((g) => g.list.length) as g (g.h)}
+				<h3 class="mono d-grp">{g.h}</h3>
+				<ul class="offers">
+					{#each g.list as sv (sv.id)}
+						{@const st = offerLevel(sv.offer, sv.testedBy)}
+						<li class:gone={st === 'removed'}>
+							<a class="svc" href={serviceHref(sv)}>
+								<MakerLogo logo={sv.logo} name={sv.name} size={32} />
+								<span class="svc-t"><span class="svc-n">{sv.name}</span><span class="svc-k">{sv.kinds.includes('official') ? 'Maker’s own' : sv.kinds.map((k) => SERVICE_KIND[k].label).join(', ')}</span></span>
+							</a>
+							<span class="svc-a mono">{(sv.offer.access ?? sv.access).map((a) => SERVICE_ACCESS[a]).join(' · ')}</span>
+							<span class="svc-p">
+								{#if sv.offer.price}{priceText(sv.offer.price)}{#if sv.offer.price.note}<span class="svc-pn">{sv.offer.price.note}</span>{/if}{:else if sv.free}Free{:else if !sv.kinds.includes('official')}<span class="muted">Price not recorded</span>{/if}
+							</span>
+							<Tip text={st === 'tested' ? `MIB generates it here: ${sv.testedBy.join(', ')}` : OFFER_LEVEL[st].tip}><span class="lvl {st}">{OFFER_LEVEL[st].label}</span></Tip>
+							<a class="go" href={sv.offer.url ?? sv.offer.source} rel="external noopener" title={sv.offer.name ?? 'Open'} aria-label="Open {sv.name}">↗</a>
+						</li>
+					{/each}
+				</ul>
+			{/each}
+		</section>
+	{/if}
+
 	<!-- ── Specifications ── -->
 	{#if specRows.length || prof.observed.length}
-		<section class="panel" id="specs">
-			<h2>Specifications</h2>
-			{#if specRows.length}
-				<dl class="facts specs">
-					{#each specRows as s (s.id)}
-						<dt><Tip text={s.definition}>{s.label}</Tip></dt>
-						<dd class:long={s.long}>
-							{s.text}{#if s.note}<span class="muted"> · {s.note}</span>{/if}
-							{#if s.source}<a class="src" href={s.source} rel="external noopener">source</a>{/if}
-						</dd>
-					{/each}
-				</dl>
-			{/if}
-			{#if prof.observed.length}
-				<h3>Measured by MIB</h3>
-				<p class="muted intro">From the audio each variant delivered for MIB’s experiments, before loudness matching.</p>
-				<div class="table-wrap">
-					<table class="measured">
-						<thead>
-							<tr>
-								{#if many}<th>Variant</th>{/if}
-								<th class="num">Outputs</th><th>Format</th><th>Sample rate</th><th>Channels</th><th>Length</th><th class="num">Loudness</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each prof.observed as o (o.system)}
-								<tr>
-									{#if many}<td><a href="#{variantAnchor(o.system)}">{byId[o.system] ? label(byId[o.system]) : o.system}</a></td>{/if}
-									<td class="num mono">{o.outputs}</td>
-									<td>{formatLine(o.outputs, o.lossless, o.lossy, `Lossless (${o.lossless})`)}</td>
-									<td class="mono">{o.sampleRates.map(hz).join(', ')}</td>
-									<td>{channels(o.channels)}</td>
-									<td>
-										<span class="mono">{durationText(o.minS)}–{durationText(o.maxS)}</span>
-										<span class="muted small">median {durationText(o.medianS)}{o.requested ? ', requested' : ''}</span>
-									</td>
-									<td class="num mono">{o.lufs != null ? `${o.lufs.toFixed(1)} LUFS` : '–'}</td>
-								</tr>
+		<section class="d-sec" id="specs">
+			<header class="d-head">
+				<p class="n mono">{num('specs')}</p>
+				<h2>Specifications</h2>
+			</header>
+			<div class="spec-cols">
+				{#if specRows.length}
+					<div>
+						<h3 class="mono d-grp">Stated by the maker</h3>
+						<dl class="kv">
+							{#each specRows as s (s.id)}
+								<div>
+									<dt><Tip text={s.definition}>{s.label}</Tip></dt>
+									<dd class:long={s.long}>
+										{s.text}{#if s.note}<span class="muted"> · {s.note}</span>{/if}
+										{#if s.source}<a class="src" href={s.source} rel="external noopener">source ↗</a>{/if}
+									</dd>
+								</div>
 							{/each}
-						</tbody>
-					</table>
-				</div>
-				{@const checked = prof.observed.filter((o) => o.checked > 0)}
-				{#if checked.length}
-					<h3 id="technical-checks">Technical checks <span class="badge">Experimental</span></h3>
-					<p class="muted intro">
-						Share of takes each check flagged, with a 95% interval. A flag means “listen to this”, not “wrong”: some music clips or cuts off on
-						purpose. Flags never change a rating.
-						<a href="{PUBLIC_SPEC_URL}/music-generation#technical-checks">How the checks work</a>
-					</p>
-					<div class="table-wrap">
-						<table class="measured checks">
-							<thead>
-								<tr>
-									<th>Check</th>
-									{#each checked as o (o.system)}<th class="num"
-											>{#if many}{byId[o.system] ? label(byId[o.system]) : o.system}<br />{/if}<span class="muted small">{o.checked} takes</span></th
-										>{/each}
-								</tr>
-							</thead>
-							<tbody>
-								{#each CHECKS as c (c.id)}
-									<tr>
-										<th scope="row"><Tip text={c.what}>{c.label}</Tip></th>
-										{#each checked as o (o.system)}
-											<td class="num mono" class:flagged={(o.flags[c.id] ?? 0) > 0}>{rateText(o.flags[c.id] ?? 0, o.checked)}</td>
-										{/each}
-									</tr>
-								{/each}
-							</tbody>
-						</table>
+						</dl>
 					</div>
 				{/if}
+				{#each prof.observed as o (o.system)}
+					<div>
+						<h3 class="mono d-grp">Measured by MIB{#if many}{' · '}{byId[o.system] ? label(byId[o.system]) : o.system}{/if}</h3>
+						<dl class="kv">
+							<div><dt>Takes measured</dt><dd class="mono">{o.outputs}</dd></div>
+							<div><dt>Format</dt><dd>{formatLine(o.outputs, o.lossless, o.lossy, `Lossless (${o.lossless})`)}</dd></div>
+							<div><dt>Sample rate</dt><dd class="mono">{o.sampleRates.map(hz).join(', ')}</dd></div>
+							<div><dt>Channels</dt><dd>{channels(o.channels)}</dd></div>
+							<div>
+								<dt>Length</dt>
+								<dd><span class="mono">{durationText(o.minS)}–{durationText(o.maxS)}</span><span class="muted"> · median {durationText(o.medianS)}{o.requested ? ', requested' : ''}</span></dd>
+							</div>
+							<div><dt>Loudness</dt><dd class="mono">{o.lufs != null ? `${o.lufs.toFixed(1)} LUFS` : '–'}</dd></div>
+						</dl>
+					</div>
+				{/each}
+			</div>
+			{#if checked.length}
+				<div class="checks-head">
+					<h3 id="technical-checks">Technical checks <span class="d-flag">Experimental</span></h3>
+					<p class="d-note">
+						Share of takes each check flagged, with a 95% interval. A flag means “listen to this”, not “wrong”, and never changes a rating.
+						<a href="{PUBLIC_SPEC_URL}/music-generation#technical-checks">How the checks work</a>
+					</p>
+				</div>
+				<ul class="checks">
+					{#each CHECKS as c (c.id)}
+						{@const flagged = checked.some((o) => (o.flags[c.id] ?? 0) > 0)}
+						<li class:flagged>
+							<span class="ck"><Tip text={c.what}>{c.label}</Tip></span>
+							{#each checked as o (o.system)}
+								<span class="mono cv" class:hit={(o.flags[c.id] ?? 0) > 0}>{#if many}<span class="muted">{byId[o.system] ? label(byId[o.system]) : o.system}: </span>{/if}{rateText(o.flags[c.id] ?? 0, o.checked)}</span>
+							{/each}
+						</li>
+					{/each}
+				</ul>
 			{/if}
 		</section>
 	{/if}
 
-	<!-- ── Variants ── -->
+	<!-- ── How MIB runs it ── -->
 	{#if m.variants.length}
-		<section class="panel" id="variants">
-			<h2>{many ? `Variants (${m.variants.length})` : 'How MIB runs it'}</h2>
-			{#if many}<p class="muted intro">Each variant is rated on its own: a different precision or setup can change the music.</p>{/if}
+		<section class="d-sec" id="variants">
+			<header class="d-head">
+				<p class="n mono">{num('variants')}</p>
+				<h2>{many ? `Variants` : 'How MIB runs it'}</h2>
+				{#if many}<p class="aside">Each rated on its own: precision or setup can change the music.</p>{/if}
+			</header>
 			<div class="variants">
 				{#each m.variants as s (s.id)}
-					<section class="variant card" id={variantAnchor(s.id)}>
+					<section class="variant" id={variantAnchor(s.id)}>
 						<div class="vhead">
-							{#if many}<h3>{label(s)}</h3>{/if}
-							<div class="badges">
-								{#if s.weights !== m.weights}<WeightsBadge weights={s.weights} />{/if}
-								{#if sm(s).verified === false}<span class="badge">Not yet verified</span>{/if}
-								{#if sm(s).duration === 'requested' && !fixedLength}<Tip text={FIXED_LENGTH}><span class="badge">Fixed length</span></Tip>{/if}
-							</div>
+							<h3>{many ? label(s) : m.name}</h3>
+							{#if s.weights !== m.weights}<WeightsBadge weights={s.weights} />{/if}
+							{#if sm(s).verified === false}<span class="d-flag">Not yet verified</span>{/if}
+							{#if sm(s).duration === 'requested' && !fixedLength}<Tip text={FIXED_LENGTH}><span class="d-flag">Fixed length</span></Tip>{/if}
 						</div>
 						{#if sm(s).description}<p class="how">{sm(s).description}</p>{/if}
-						<dl class="facts small">
-							{#if sm(s).access}<dt>Access</dt><dd>{sm(s).access}</dd>{/if}
-							{#if sm(s).url && sm(s).url !== meta.url}<dt>Link</dt><dd><a href={sm(s).url} rel="external noopener">{sm(s).url}</a></dd>{/if}
-							<dt>Song length</dt>
-							<dd>{sm(s).duration === 'requested' ? 'Told each task’s requested length and trimmed to it' : 'Chooses its own length and ending'}</dd>
-							{#if sm(s).licence && sm(s).licence !== meta.licence}<dt>Licence</dt><dd>{sm(s).licence}</dd>{/if}
-							<dt>Registry id</dt><dd class="mono">{s.id}</dd>
+						<dl class="kv">
+							{#if sm(s).access}<div><dt>Access</dt><dd>{sm(s).access}</dd></div>{/if}
+							{#if sm(s).url && sm(s).url !== meta.url}<div><dt>Link</dt><dd><a href={sm(s).url} rel="external noopener">{sm(s).url}</a></dd></div>{/if}
+							<div><dt>Song length</dt><dd>{sm(s).duration === 'requested' ? 'Told each task’s requested length and trimmed to it' : 'Chooses its own length and ending'}</dd></div>
+							{#if sm(s).licence && sm(s).licence !== meta.licence}<div><dt>Licence</dt><dd>{sm(s).licence}</dd></div>{/if}
+							<div><dt>Registry id</dt><dd class="mono">{s.id}</dd></div>
 						</dl>
 						<SourceLinks small source={{ json: `/systems/${s.id}`, file: `benchmark/systems/${s.id}.yaml` }} />
 					</section>
@@ -655,312 +727,130 @@
 		</section>
 	{/if}
 
-	<!-- ── Where to use it ── -->
-	{#if data.services.length}
-		<section class="panel" id="services">
-			<h2>Where to use it</h2>
-			<p class="muted small svc-lede">
-				Where MIB has checked that {m.name} is offered, with the price as stated. Others may offer it too. <a href="/providers">All providers</a> · <a href="/apps">All apps</a>
-			</p>
-			<ul class="svcs">
-				<li class="svc-head" aria-hidden="true"><span>Service</span><span>Evidence</span><span>Access</span><span>Price</span><span></span></li>
-				{#each [{ h: 'Online', list: data.services.filter((x) => !isLocalService(x)) }, { h: 'Apps you install', list: data.services.filter(isLocalService) }].filter((g) => g.list.length) as g (g.h)}
-					<li class="svc-h">{g.h}</li>
-					{#each g.list as sv (sv.id)}
-						{@const st = offerLevel(sv.offer, sv.testedBy)}
-						<li class:gone={st === 'removed'}>
-							<a class="svc" href={serviceHref(sv)}
-								><MakerLogo logo={sv.logo} name={sv.name} size={28} /><span class="svc-t"
-									><span class="svc-n">{sv.name}</span><span class="svc-k">{sv.kinds.includes('official') ? 'Maker’s own' : sv.kinds.map((k) => SERVICE_KIND[k].label).join(', ')}</span></span
-								></a
-							>
-							<span
-								><Tip text={st === 'tested' ? `MIB generates it here: ${sv.testedBy.join(', ')}` : OFFER_LEVEL[st].tip}
-									><span class="lvl {st}">{OFFER_LEVEL[st].label.toLowerCase()}</span></Tip
-								></span
-							>
-							<span class="svc-a">{(sv.offer.access ?? sv.access).map((a) => SERVICE_ACCESS[a]).join(', ')}</span>
-							<span class="svc-p"
-								>{#if sv.offer.price}{priceText(sv.offer.price)}{#if sv.offer.price.note}<span class="svc-pn">{sv.offer.price.note}</span>{/if}{:else if sv.free}Free{:else if !sv.kinds.includes('official')}<span
-										class="muted">Not recorded</span
-									>{/if}</span
-							>
-							<a class="svc-src small" href={sv.offer.url ?? sv.offer.source} rel="external noopener" title={sv.offer.name ?? 'Open'}>{sv.offer.name ?? 'Open'} ↗</a>
-						</li>
-					{/each}
-				{/each}
-			</ul>
-		</section>
-	{/if}
-
 	<!-- ── Weights ── -->
 	{#if meta.downloads?.length}
-		<section class="panel" id="weights">
-			<h2>Weights</h2>
+		<section class="d-sec" id="weights">
+			<header class="d-head">
+				<p class="n mono">{num('weights')}</p>
+				<h2>Weights</h2>
+			</header>
 			<ModelDownloads downloads={meta.downloads} more={meta.more_downloads ?? []} variants={m.variants} licence={meta.licence} />
 		</section>
 	{/if}
 
 	<!-- ── Licence ── -->
 	{#if meta.terms}
-		<section class="panel" id="licence">
-			<h2>Licence</h2>
+		<section class="d-sec" id="licence">
+			<header class="d-head">
+				<p class="n mono">{num('licence')}</p>
+				<h2>Licence</h2>
+			</header>
 			<LicenceTerms terms={meta.terms} />
 		</section>
 	{/if}
 
-	
-		</div>
-
-		<aside class="side-rest" aria-label="Community and related">
-<!-- ── Community ── -->
-	<section class="side-card" id="community">
-		<h2>Community</h2>
-		<p class="muted small intro">Counts of judges, never part of a rating.</p>
-		<div class="comm">
-			<div class="counts">
-				{#each INTEREST as i (i.id)}
-					<div><span class="n mono">{i.count(comm)}</span><span class="muted">{i.id === 'using' ? 'use it' : i.id === 'tried' ? 'tried it' : 'want to try it'}</span></div>
-				{/each}
-				<div><span class="n mono">{comm.requests}</span><span class="muted">asked for {m.variants.length ? 'more benchmarks' : 'a benchmark'}</span></div>
+	<!-- ── Around it: community, history, links, related ── -->
+	<section class="d-sec" id="around">
+		<header class="d-head">
+			<p class="n mono">{num('around')}</p>
+			<h2>Around it</h2>
+		</header>
+		<div class="d-cols">
+			<div class="col" id="community">
+				<h3 class="mono d-grp">Judges</h3>
+				<dl class="counts">
+					{#each INTEREST as i (i.id)}
+						<div><dd>{i.count(comm)}</dd><dt>{i.id === 'using' ? 'use it' : i.id === 'tried' ? 'tried it' : 'want to try it'}</dt></div>
+					{/each}
+					<div><dd>{comm.requests}</dd><dt>asked for {m.variants.length ? 'more benchmarks' : 'a benchmark'}</dt></div>
+				</dl>
+				{#if person}
+					<div class="mine">
+						<ToggleGroup.Root
+							value={comm.mine?.status ? [comm.mine.status] : []}
+							deselectable
+							disabled={saving}
+							aria-label="Your experience with {m.name}"
+							onValueChange={(d) => setInterest({ status: (d.value[0] as InterestStatus | undefined) ?? null })}
+						>
+							{#each INTEREST as i (i.id)}<ToggleGroup.Item value={i.id}>{i.label}</ToggleGroup.Item>{/each}
+						</ToggleGroup.Root>
+						<Toggle.Root class="req" pressed={!!comm.mine?.request} disabled={saving} onPressedChange={(p) => setInterest({ request: p })}
+							>{comm.mine?.request ? '✓ Benchmark requested' : m.variants.length ? 'Ask for more benchmarks' : 'Ask MIB to benchmark it'}</Toggle.Root
+						>
+					</div>
+					{#if commError}<p class="error small">{commError}</p>{/if}
+				{:else if page.data.me}
+					<p class="d-note">Only registered judges can add to these counts.</p>
+				{:else}
+					<p class="d-note"><a href="/signin?next={encodeURIComponent(page.url.pathname)}">Sign in</a> to say you use it or to ask MIB to benchmark it.</p>
+				{/if}
+				<p class="d-note">Counts of judges, never part of a rating.</p>
 			</div>
-			{#if person}
-				<div class="mine">
-					<ToggleGroup.Root
-						value={comm.mine?.status ? [comm.mine.status] : []}
-						deselectable
-						disabled={saving}
-						aria-label="Your experience with {m.name}"
-						onValueChange={(d) => setInterest({ status: (d.value[0] as InterestStatus | undefined) ?? null })}
-					>
-						{#each INTEREST as i (i.id)}<ToggleGroup.Item value={i.id}>{i.label}</ToggleGroup.Item>{/each}
-					</ToggleGroup.Root>
-					<Toggle.Root class="req" pressed={!!comm.mine?.request} disabled={saving} onPressedChange={(p) => setInterest({ request: p })}
-						>{comm.mine?.request ? '✓ Benchmark requested' : m.variants.length ? 'Ask for more benchmarks' : 'Ask MIB to benchmark it'}</Toggle.Root
-					>
+
+			{#if history.length}
+				<div class="col" id="history">
+					<h3 class="mono d-grp">History</h3>
+					<ol class="d-timeline">
+						{#each history as e (e.date + e.title)}
+							<li class:future={e.future}>
+								<span class="d-when">{when(e.date)}</span>
+								<span>{#if e.url}<a href={e.url} rel="external noopener">{e.title}</a>{:else}{e.title}{/if}</span>
+							</li>
+						{/each}
+					</ol>
 				</div>
-				{#if commError}<p class="error small">{commError}</p>{/if}
-			{:else if page.data.me}
-				<p class="muted small">Only registered judges can add to these counts.</p>
-			{:else}
-				<p class="muted small"><a href="/signin?next={encodeURIComponent(page.url.pathname)}">Sign in</a> to say you use it or to ask MIB to benchmark it.</p>
+			{/if}
+
+			{#if links.length}
+				<div class="col" id="resources">
+					<h3 class="mono d-grp">Links</h3>
+					<ul class="d-links">
+						{#each links as l (l.url)}
+							<li>
+								<a href={l.url} rel="external noopener">{l.label ?? LINK_TYPE[l.type ?? 'other']} <span aria-hidden="true">↗</span></a>
+								<span class="muted">{l.type && l.label ? `${LINK_TYPE[l.type] ?? l.type} · ` : ''}{l.host}</span>
+							</li>
+						{/each}
+					</ul>
+				</div>
 			{/if}
 		</div>
 
-	</section>
-
-	<!-- ── Related ── -->
-	{#if prof.relations.length || data.siblings.length || alternatives.length}
-		<section class="side-card" id="related">
-			<h2>Related</h2>
-			<div class="related">
-				{#each prof.relations as r (r.type + r.id)}
-					<a class="rel" href="/models/{r.id}">
-						<span class="rk">{REL[r.type] ?? r.type}</span>
-						<span class="rn"><MakerLogo logo={r.logo} name={r.vendorName} size={24} /> {r.name}</span>
-						{#if r.note}<span class="muted small">{r.note}</span>{/if}
-					</a>
-				{/each}
-				{#each data.siblings as e (e.id)}
-					<a class="rel" href="/models/{e.id}">
-						<span class="rk">Same family · {meta.series}</span>
-						<span class="rn"><MakerLogo logo={e.logo} name={e.vendorName} size={24} /> {e.name}</span>
-						<span class="muted small">{STATUS_LABEL[e.status]}{e.meta.released ? ` · ${when(e.meta.released)}` : ''}</span>
-					</a>
-				{/each}
-				{#each alternatives as e (e.id)}
-					<a class="rel" href="/models/{e.id}">
-						<span class="rk">Rated in {altFamily?.title ?? familyCodes[0]}</span>
-						<span class="rn"><MakerLogo logo={e.logo} name={e.vendorName} size={24} /> {e.name}</span>
-						<span class="muted small mono">{Math.round(e.ratings[familyCodes[0]].rating)}{e.ratings[familyCodes[0]].rank ? ` · #${e.ratings[familyCodes[0]].rank}` : ''}</span>
-					</a>
-				{/each}
-			</div>
-		</section>
-	{/if}
-
-	<!-- ── History ── -->
-	{#if history.length}
-		<section class="side-card" id="history">
-			<h2>History</h2>
-			<ol class="timeline">
-				{#each history as e (e.date + e.title)}
-					<li class:future={e.future}>
-						<span class="when mono">{when(e.date)}</span>
-						<span>{#if e.url}<a href={e.url} rel="external noopener">{e.title}</a>{:else}{e.title}{/if}</span>
-					</li>
-				{/each}
-			</ol>
-		</section>
-	{/if}
-
-	<!-- ── Resources ── -->
-	{#if links.length}
-		<section class="side-card" id="resources">
-			<h2>Resources</h2>
-			<ul class="links">
-				{#each links as l (l.url)}
+		{#if related.length}
+			<h3 class="mono d-grp rel-h" id="related">Related models</h3>
+			<ul class="d-tiles">
+				{#each related as r (r.kind + r.id)}
 					<li>
-						<a href={l.url} rel="external noopener">{l.label ?? LINK_TYPE[l.type ?? 'other']}</a>
-						<span class="muted small">{l.type && l.label ? `${LINK_TYPE[l.type] ?? l.type} · ` : ''}{l.host}</span>
+						<a href="/models/{r.id}">
+							<span class="rk mono">{r.kind}</span>
+							<span class="rn"><MakerLogo logo={r.logo} name={r.maker} size={28} /><span>{r.name}</span></span>
+							{#if r.sub}<span class="rs">{r.sub}</span>{/if}
+						</a>
 					</li>
 				{/each}
 			</ul>
-		</section>
-	{/if}
+		{/if}
 
-		<p class="muted small correct side-note">
-			Something wrong or missing here? Every fact on this page comes from <a href="{GITHUB_URL}/blob/main/{yamlPath}" rel="external noopener" class="mono">{yamlPath}</a>:
+		<p class="d-correct">
+			Something wrong or missing? Every fact here comes from <a href="{GITHUB_URL}/blob/main/{yamlPath}" rel="external noopener" class="mono">{yamlPath}</a>:
 			<a href="{GITHUB_URL}/edit/main/{yamlPath}" rel="external noopener">edit it on GitHub</a> or
-			<a href="{GITHUB_URL}/issues/new?title={encodeURIComponent(`Correction: ${m.name}`)}&body={encodeURIComponent(`Model: ${m.id}\nPage: ${page.url.origin}${page.url.pathname}\n\nWhat is wrong or missing:\n\nSource:\n`)}" rel="external noopener">suggest a correction</a>.
+			<a href="{GITHUB_URL}/issues/new?title={encodeURIComponent(`Correction: ${m.name}`)}&body={encodeURIComponent(`Model: ${m.id}\nPage: ${page.url.origin}${page.url.pathname}\n\nWhat is wrong or missing:\n\nSource:\n`)}" rel="external noopener"
+				>suggest a correction</a
+			>.
 		</p>
-		</aside>
-	</div>
+	</section>
 </div>
 
 <style>
-	.checks tbody th {
-		font: inherit;
-		font-weight: 400;
-		text-transform: none;
-		letter-spacing: normal;
-		color: var(--ink);
-		text-align: left;
+	.muted {
+		color: var(--muted);
 	}
-	.checks td.flagged {
-		color: var(--ink);
+	.strong {
 		font-weight: 600;
 	}
-	.checks td:not(.flagged) {
-		color: var(--muted);
-	}
-	h3 .badge {
-		vertical-align: 2px;
-		margin-left: 6px;
-	}
-	.page {
-		padding-top: 40px;
-		padding-bottom: 24px;
-	}
-
-	/* header */
-	.hero {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 16px 32px;
-		flex-wrap: wrap;
-	}
-	.hero-main {
-		flex: 1 1 520px;
-		min-width: 0;
-	}
-	.hero .eyebrow {
-		margin: 0 0 10px;
-	}
-	.hero .lede {
-		margin: 0;
-		max-width: 68ch;
-	}
-
-	/* at a glance */
-	.glance {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-		gap: 10px;
-		margin: 22px 0 0;
-	}
-	.g {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		padding: 12px 14px;
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		background: var(--surface);
-		color: var(--ink);
-		text-decoration: none;
-		min-width: 0;
-		transition: border-color 0.15s;
-	}
-	.g:hover {
-		border-color: var(--line-strong);
-	}
-	.gl {
-		font-size: 0.78rem;
-		color: var(--muted);
-	}
-	.gv {
-		font-size: 1.12rem;
-		font-weight: 600;
-		line-height: 1.25;
-	}
-	.gv.good {
-		color: var(--ok);
-	}
-	.gv.bad {
-		color: var(--bad);
-	}
-	.gs {
-		font-size: 0.8rem;
-		color: var(--muted);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	/* two columns: the main story, and facts with everything around it */
-	.layout {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 320px;
-		grid-template-areas: 'main top' 'main rest';
-		grid-template-rows: auto 1fr;
-		gap: 0 28px;
-		margin-top: 24px;
-		align-items: start;
-	}
-	.main {
-		grid-area: main;
-		min-width: 0;
-		display: grid;
-		gap: 16px;
-	}
-	.side-top {
-		grid-area: top;
-	}
-	.side-rest {
-		grid-area: rest;
-		display: grid;
-		gap: 16px;
-		margin-top: 16px;
-		align-content: start;
-	}
-	.panel {
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		padding: 22px 24px 24px;
-		min-width: 0;
-	}
-	.panel > h2 {
-		margin: 0 0 14px;
-	}
-	.side-card {
-		background: var(--surface);
-		border: 1px solid var(--line);
-		border-radius: var(--radius);
-		padding: 16px 18px 18px;
-		min-width: 0;
-	}
-	.side-card > h2,
-	.side-h {
-		margin: 0 0 12px;
-		font-family: var(--font-sans);
-		font-size: 0.78rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
+	.small {
+		font-size: 0.88rem;
 	}
 	.info {
 		display: inline-grid;
@@ -974,172 +864,242 @@
 		font: italic 600 0.62rem/1 var(--font-sans);
 		vertical-align: 1px;
 	}
-	.side-note {
-		margin: 0;
-		padding: 0 4px;
-	}
-	.titled {
-		display: flex;
-		align-items: center;
-		gap: 16px;
-	}
-	.titled h1 {
-		margin: 0;
-	}
-	.eyebrow a {
-		color: inherit;
-	}
-	.badges {
+
+	/* Datasheet values with their own colour or layout. */
+	.does {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
-		margin: 14px 0;
+		gap: 2px 14px;
 	}
-	.badge.ev-rated {
+	.rights.r-yes,
+	.rights.r-paid-plans {
 		color: var(--ok);
-		border-color: color-mix(in srgb, var(--ok) 40%, transparent);
 	}
-	.badge.ev-progress {
-		color: var(--signal-ink);
+	.rights.r-no {
+		color: var(--bad);
 	}
-	.badge.st-preview,
-	.badge.st-announced {
-		color: var(--signal-ink);
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		/* Clear of the JSON and Edit buttons on the eyebrow line above. */
-		padding-top: 46px;
-	}
-	.facts {
-		display: grid;
-		grid-template-columns: 150px 1fr;
-		gap: 9px 16px;
-		margin: 18px 0;
-	}
-	.side-facts {
-		grid-template-columns: 1fr;
-		gap: 2px;
-		margin: 0;
-		font-size: 0.92rem;
-	}
-	.side-facts dt {
-		font-size: 0.8rem;
-	}
-	.side-facts dd {
-		margin-bottom: 10px;
-	}
-	.side-facts dd:last-child {
-		margin-bottom: 0;
-	}
-	.facts.small {
-		margin: 12px 0 0;
-		font-size: 0.92rem;
-	}
-	.facts.specs {
-		margin: 8px 0 0;
-	}
-	dt {
-		color: var(--muted);
-	}
-	dd {
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
-	dd.long {
+	.empty {
 		color: var(--ink-2);
-	}
-	.chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-	}
-	.pill {
-		font-size: 0.85rem;
-		padding: 1px 9px;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--surface-2);
-	}
-	.src {
-		font-size: 0.8rem;
-		margin-left: 6px;
-		color: var(--muted);
-	}
-	.muted {
-		color: var(--muted);
-	}
-	.small {
-		font-size: 0.88rem;
-	}
-	.strong {
-		font-weight: 600;
-	}
-	.intro {
-		margin-top: -6px;
-	}
-	section[id] {
-		scroll-margin-top: 120px;
-	}
-	h3 {
-		margin-top: 28px;
-	}
-	.toc {
-		position: sticky;
-		top: 63px;
-		z-index: 4;
-		display: flex;
-		align-items: center;
-		gap: 2px;
-		overflow-x: auto;
-		scrollbar-width: none;
-		padding: 8px 0;
-		margin: -8px 0 -8px;
-		background: color-mix(in srgb, var(--bg) 92%, transparent);
-		backdrop-filter: blur(8px);
-		font-size: 0.88rem;
-	}
-	.toc a {
-		flex: none;
-		color: var(--ink-2);
-		text-decoration: none;
-		padding: 5px 11px;
-		border-radius: 999px;
-	}
-	.toc a:hover {
-		background: var(--surface-2);
-	}
-	.toc a.on {
-		background: var(--ink);
-		color: var(--bg);
-	}
-	.toc-sep {
-		flex: none;
-		width: 1px;
-		height: 16px;
-		margin: 0 6px;
-		background: var(--line-strong);
-	}
-	.toc-side,
-	.toc-sep {
-		display: none;
 	}
 
-	/* capabilities */
+	/* ── Performance: standings ── */
+	.standing {
+		padding: 4px 0 26px;
+	}
+	.standing + .standing {
+		padding-top: 26px;
+		border-top: 1px solid var(--line);
+	}
+	.sh {
+		display: flex;
+		align-items: baseline;
+		gap: 6px 14px;
+		flex-wrap: wrap;
+	}
+	.sname {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 8px;
+		font-size: 1.15rem;
+		font-weight: 650;
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.sname:hover {
+		color: var(--c);
+	}
+	.svar {
+		font-size: 0.74rem;
+		color: var(--muted);
+	}
+	.splace {
+		margin-left: auto;
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+	.splace b {
+		color: var(--ink);
+	}
+	.srating {
+		font-size: 1.6rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
+		color: var(--c);
+	}
+	.standing .d-strip {
+		margin-top: 10px;
+	}
+	/* A task's rating on its benchmark's scale: a thin interval and a small dot. */
+	.tbar {
+		position: relative;
+	}
+	.tbar i {
+		position: absolute;
+		top: 50%;
+	}
+	.tbar .ci {
+		height: 2px;
+		margin-top: -1px;
+		background: var(--c);
+	}
+	.tbar .me {
+		width: 9px;
+		height: 9px;
+		margin: -4.5px 0 0 -4.5px;
+		border-radius: 50%;
+		background: var(--c);
+	}
+	.smeta {
+		margin: 8px 0 0;
+		font-size: 0.82rem;
+		color: var(--muted);
+	}
+	.tasks {
+		list-style: none;
+		margin: 14px 0 0;
+		padding: 0;
+	}
+	.tasks li {
+		display: grid;
+		grid-template-columns: minmax(130px, 200px) minmax(0, 1fr) 40px 52px 36px;
+		align-items: center;
+		gap: 14px;
+		min-height: 36px;
+		border-top: 1px solid var(--line);
+		font-size: 0.9rem;
+	}
+	.tasks li > span:not(.tbar) {
+		text-align: right;
+	}
+	.tasks a {
+		color: var(--ink-2);
+		text-decoration: none;
+	}
+	.tasks a:hover {
+		color: var(--ink);
+	}
+	.tbar {
+		align-self: stretch;
+	}
+	.tasks.loose {
+		margin-top: 0;
+	}
+
+	/* ── Head to head: losses left of the line, wins right ── */
+	.h2h-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		flex-wrap: wrap;
+		margin-top: 44px;
+	}
+	.h2h-head h3 {
+		margin: 0;
+		font-size: 1.15rem;
+	}
+	.record {
+		margin: 0;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	b.w {
+		color: var(--ok);
+		font-weight: 600;
+	}
+	b.l {
+		color: var(--bad);
+		font-weight: 600;
+	}
+	.h2h {
+		list-style: none;
+		margin: 16px 0 0;
+		padding: 0;
+	}
+	.h2h li {
+		display: grid;
+		grid-template-columns: minmax(150px, 240px) minmax(0, 1fr) 64px 64px;
+		align-items: center;
+		gap: 16px;
+		min-height: 38px;
+		border-top: 1px solid var(--line);
+	}
+	.opp {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		min-width: 0;
+		color: var(--ink);
+		font-size: 0.92rem;
+		text-decoration: none;
+	}
+	.opp span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.orat {
+		flex: none;
+		margin-left: auto;
+		font-size: 0.74rem;
+		font-weight: 500;
+		color: var(--muted);
+	}
+	.opp:hover span {
+		color: var(--signal-ink);
+	}
+	.dv {
+		display: grid;
+		grid-template-columns: 1fr 9px 1fr;
+		align-items: center;
+		height: 100%;
+	}
+	.half {
+		display: flex;
+		height: 8px;
+	}
+	.half.left {
+		justify-content: flex-end;
+	}
+	.half i {
+		height: 100%;
+	}
+	.half i.l {
+		border-radius: 4px 0 0 4px;
+		background: color-mix(in srgb, var(--bad) 75%, transparent);
+	}
+	.half i.w {
+		border-radius: 0 4px 4px 0;
+		background: var(--ok);
+	}
+	.mid {
+		justify-self: center;
+		width: 1px;
+		height: 22px;
+		background: var(--rule);
+	}
+	.mid.tie {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--muted);
+	}
+	.wlt {
+		text-align: right;
+		font-size: 0.86rem;
+	}
+	.vs {
+		justify-self: end;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+
+	/* ── Capabilities: a grid of groups, a mark per line ── */
 	.capgrid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-		gap: 8px 32px;
-	}
-	.capgroup h3 {
-		margin: 6px 0 8px;
-		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--muted);
-		font-family: var(--font-sans);
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		gap: 32px 40px;
 	}
 	.caps {
 		list-style: none;
@@ -1150,35 +1110,45 @@
 		display: flex;
 		align-items: baseline;
 		gap: 10px;
-		padding: 6px 0;
-		border-bottom: 1px solid var(--line);
+		padding: 7px 0;
+		border-top: 1px solid var(--line);
+		font-size: 0.92rem;
 	}
-	.st {
+	.mark {
 		flex: none;
-		width: 62px;
-		font-size: 0.78rem;
-		font-weight: 600;
+		width: 14px;
+		font-weight: 700;
 		text-align: center;
-		padding: 1px 0;
-		border-radius: 6px;
-		border: 1px solid var(--line);
 	}
-	.st-yes {
+	.st-yes .mark::before {
+		content: '✓';
 		color: var(--ok);
-		border-color: color-mix(in srgb, var(--ok) 45%, transparent);
-		background: color-mix(in srgb, var(--ok) 9%, transparent);
 	}
-	.st-partial {
-		color: var(--ink-2);
-		border-style: dashed;
-		border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+	.st-partial .mark::before {
+		content: '◐';
+		color: var(--ok);
 	}
-	.st-no {
+	.st-no .mark::before {
+		content: '✕';
+		color: var(--muted);
+		font-weight: 400;
+	}
+	.st-planned .mark::before {
+		content: '○';
+		color: var(--signal);
+	}
+	.st-no .cl {
+		color: var(--muted);
+		text-decoration: line-through;
+		text-decoration-color: var(--line-strong);
+	}
+	li.unknown {
 		color: var(--muted);
 	}
-	.st-planned {
-		color: var(--signal-ink);
-		border-style: dashed;
+	li.unknown .mark::before {
+		content: '?';
+		font-weight: 400;
+		color: var(--line-strong);
 	}
 	.cl {
 		flex: 1;
@@ -1186,7 +1156,7 @@
 	}
 	.cnote {
 		display: block;
-		font-size: 0.82rem;
+		font-size: 0.8rem;
 		color: var(--muted);
 	}
 	.ev {
@@ -1194,169 +1164,211 @@
 		font-size: 0.74rem;
 		color: var(--muted);
 	}
-	.ev-mib {
-		color: var(--signal-ink);
-		font-weight: 600;
-	}
-	.ev-mib::before,
 	.mib-dot {
-		content: '';
 		display: inline-block;
+		flex: none;
 		width: 7px;
 		height: 7px;
+		margin-right: 4px;
 		border-radius: 50%;
 		background: var(--signal);
-		margin-right: 5px;
 		vertical-align: 1px;
 	}
-	.unknown {
-		font-size: 0.84rem;
-		color: var(--muted);
-		margin: 8px 0 0;
-	}
-	.unknown > span:first-child {
-		font-weight: 600;
-	}
 
-	/* specs */
-	.measured td {
-		white-space: nowrap;
-	}
-	.measured .small {
-		display: block;
-	}
-
-	/* benchmarks */
-	.empty p {
-		margin: 0;
-	}
-	.empty p + p {
-		margin-top: 6px;
-	}
-	.h2h {
+	/* ── Where to use it: one row per offer, the price to the fore ── */
+	.offers {
 		list-style: none;
-		margin: 12px 0 0;
+		margin: 0 0 28px;
 		padding: 0;
 	}
-	.h2h li {
+	.offers li {
+		position: relative;
 		display: grid;
-		grid-template-columns: minmax(0, 1.3fr) minmax(80px, 1fr) 64px auto;
+		grid-template-columns: minmax(200px, 1.3fr) minmax(90px, 0.7fr) minmax(160px, 1.2fr) 100px 24px;
 		align-items: center;
-		gap: 14px;
-		padding: 7px 0;
-		border-bottom: 1px solid var(--line);
+		gap: 18px;
+		padding: 12px 0;
+		border-top: 1px solid var(--line);
+		transition: background 0.12s;
 	}
-	.opp {
-		display: flex;
+	.offers li:hover {
+		background: linear-gradient(to right, transparent, var(--chrome) 6%, var(--chrome) 94%, transparent);
+	}
+	.offers li.gone {
+		opacity: 0.55;
+	}
+	.svc {
+		display: inline-flex;
 		align-items: center;
-		gap: 8px;
+		gap: 12px;
 		min-width: 0;
 		color: var(--ink);
 		text-decoration: none;
 	}
-	.opp span {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.opp:hover span {
-		text-decoration: underline;
-	}
-	.bar {
+	.svc-t {
 		display: flex;
-		height: 10px;
-		gap: 2px;
+		flex-direction: column;
+		min-width: 0;
 	}
-	.bar > span {
-		height: 100%;
-		border-radius: 3px;
+	.svc-n {
+		font-weight: 600;
 	}
-	.bar > span[style*='width: 0%'] {
-		display: none;
+	.svc:hover .svc-n {
+		color: var(--signal-ink);
 	}
-	.w,
-	.k.w {
-		background: var(--ok);
-	}
-	.t,
-	.k.t {
-		background: var(--line-strong);
-	}
-	.l,
-	.k.l {
-		background: var(--bad);
-		opacity: 0.75;
-	}
-	.wlt {
-		text-align: right;
-		font-size: 0.9rem;
-	}
-	.vs {
-		font-size: 0.82rem;
+	.svc-k {
+		font-size: 0.78rem;
 		color: var(--muted);
 	}
-	.legend {
-		margin-top: 8px;
+	.svc-a {
+		font-size: 0.74rem;
+		color: var(--ink-2);
 	}
-	.k {
-		display: inline-block;
-		width: 10px;
-		height: 10px;
-		border-radius: 3px;
-		margin: 0 4px 0 10px;
-		vertical-align: -1px;
+	.svc-p {
+		font-weight: 600;
 	}
-	.k:first-child {
-		margin-left: 0;
+	.svc-pn {
+		display: block;
+		font-size: 0.76rem;
+		font-weight: 400;
+		color: var(--muted);
+	}
+	.lvl {
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: var(--muted);
+	}
+	.lvl.tested {
+		color: var(--signal-ink);
+		font-weight: 600;
+	}
+	.lvl.tested::before {
+		content: '✓ ';
+	}
+	.go {
+		justify-self: end;
+		color: var(--muted);
+		text-decoration: none;
+	}
+	.go:hover {
+		color: var(--signal-ink);
 	}
 
-	/* variants */
+	/* ── Specs: stated beside measured ── */
+	.spec-cols {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+		gap: 28px 48px;
+	}
+	.kv {
+		margin: 0;
+	}
+	.kv > div {
+		display: grid;
+		grid-template-columns: 140px minmax(0, 1fr);
+		gap: 14px;
+		padding: 8px 0;
+		border-top: 1px solid var(--line);
+		font-size: 0.92rem;
+	}
+	.kv dt {
+		color: var(--muted);
+	}
+	.kv dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	.kv dd.long {
+		color: var(--ink-2);
+	}
+	.src {
+		margin-left: 6px;
+		font-size: 0.78rem;
+		color: var(--muted);
+	}
+	.checks-head {
+		margin-top: 40px;
+	}
+	.checks-head h3 {
+		margin: 0;
+		font-size: 1.05rem;
+	}
+	.checks-head .d-flag {
+		margin-left: 8px;
+	}
+	.checks {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+		gap: 0 40px;
+		list-style: none;
+		margin: 16px 0 0;
+		padding: 0;
+	}
+	.checks li {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 8px 0;
+		border-top: 1px solid var(--line);
+		font-size: 0.9rem;
+	}
+	.cv {
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	.cv.hit {
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	/* ── Variants ── */
 	.variants {
 		display: grid;
-		gap: 14px;
-		margin-top: 14px;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+		gap: 32px 48px;
 	}
-	.variant {
-		scroll-margin-top: 90px;
-	}
-	.variant:target {
-		border-color: var(--signal);
+	.variant:target .vhead h3 {
+		color: var(--signal-ink);
 	}
 	.vhead {
 		display: flex;
 		align-items: baseline;
-		gap: 12px;
+		gap: 8px 14px;
 		flex-wrap: wrap;
+		margin-bottom: 8px;
 	}
 	.vhead h3 {
 		margin: 0;
-	}
-	.vhead .badges {
-		margin: 0;
+		font-size: 1.05rem;
 	}
 	.how {
+		margin: 0 0 12px;
 		color: var(--ink-2);
-		margin: 10px 0 0;
 	}
-
-	/* community */
-	.comm {
-		display: grid;
-		gap: 16px;
+	.variant :global(.source-links) {
+		margin-top: 12px;
 	}
 	.counts {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
-		gap: 12px;
+		gap: 14px;
+		margin: 0 0 16px;
 	}
 	.counts div {
-		display: flex;
-		flex-direction: column;
-		font-size: 0.86rem;
+		display: grid;
 	}
-	.counts .n {
-		font-size: 1.5rem;
-		color: var(--ink);
+	.counts dd {
+		margin: 0;
+		font-size: 1.6rem;
+		font-weight: 650;
+		font-variant-numeric: tabular-nums;
+	}
+	.counts dt {
+		font-size: 0.8rem;
+		color: var(--muted);
 	}
 	.mine {
 		display: flex;
@@ -1366,285 +1378,53 @@
 	.mine :global(.req) {
 		width: 100%;
 	}
-	.comm p {
-		margin: 0;
-	}
-	.correct {
-		margin-top: 14px;
-	}
-
-	/* history */
-	.timeline {
-		list-style: none;
-		margin: 0;
-		padding: 0 0 0 18px;
-		border-left: 2px solid var(--line);
-	}
-	.timeline li {
-		position: relative;
-		display: flex;
-		gap: 16px;
-		flex-wrap: wrap;
-		padding: 6px 0;
-	}
-	.timeline li::before {
-		content: '';
-		position: absolute;
-		left: -24px;
-		top: 13px;
-		width: 10px;
-		height: 10px;
-		border-radius: 50%;
-		background: var(--surface);
-		border: 2px solid var(--line-strong);
-	}
-	.timeline li.future::before {
-		border-color: var(--signal);
-		border-style: dashed;
-	}
-	.when {
-		color: var(--muted);
-		font-size: 0.82rem;
-	}
-	.timeline li {
-		flex-direction: column;
-		gap: 0;
-	}
-
-	/* related */
-	.related {
-		display: grid;
-		gap: 0;
-	}
-	.rel {
-		display: flex;
-		flex-direction: column;
-		gap: 3px;
-		text-decoration: none;
-		color: var(--ink);
-		padding: 9px 0;
-		border: 0;
-		border-top: 1px solid var(--line);
-		border-radius: 0;
-		background: none;
-	}
-	.rel:first-child {
-		border-top: 0;
-		padding-top: 0;
-	}
-	.rel:hover .rn {
-		text-decoration: underline;
-	}
-	.rk {
-		font-size: 0.75rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--muted);
-	}
-	.rn {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		font-weight: 600;
-	}
-
-	/* resources */
-	.links {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 0;
-	}
-	.links li {
-		display: flex;
-		flex-direction: column;
-		padding: 6px 0;
-		border-bottom: 1px solid var(--line);
+	.rel-h {
+		margin-top: 48px;
 	}
 
 	@media (max-width: 960px) {
-		.layout {
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-areas: 'top' 'main' 'rest';
-			grid-template-rows: auto;
-			gap: 16px 0;
+		.offers li {
+			grid-template-columns: minmax(0, 1fr) auto 24px;
+			gap: 6px 14px;
 		}
-		.side-rest {
-			margin-top: 0;
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+		.offers li > * {
+			grid-row: 1;
 		}
-		.side-facts {
-			grid-template-columns: 150px 1fr;
-			gap: 8px 16px;
+		.offers li > :nth-child(4) {
+			grid-column: 2;
 		}
-		.side-facts dd {
-			margin-bottom: 0;
+		.offers .go {
+			grid-column: 3;
 		}
-		.toc-side,
-		.toc-sep {
-			display: inline-block;
+		.svc-p {
+			grid-column: 1 / -1;
+			grid-row: 2 !important;
 		}
-		.actions {
-			padding-top: 0;
+		.svc-a {
+			grid-column: 1 / -1;
+			grid-row: 3 !important;
+		}
+		.svc-p:empty {
+			display: none;
 		}
 	}
 	@media (max-width: 640px) {
-		.hero .lede {
-			font-size: 1rem;
+		.tasks li {
+			grid-template-columns: minmax(0, 1fr) 40px 52px;
 		}
-		.panel {
-			padding: 18px 16px 20px;
-		}
-		.glance {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-		.gv {
-			font-size: 1.05rem;
-		}
-		.side-facts {
-			grid-template-columns: 1fr;
-			gap: 2px;
-		}
-		.side-facts dd {
-			margin-bottom: 8px;
-		}
-		.facts {
-			grid-template-columns: 1fr;
-			gap: 2px;
-		}
-		.facts dd {
-			margin-bottom: 8px;
-		}
-		.counts {
-			grid-template-columns: repeat(2, 1fr);
-		}
-		.mine :global(.req) {
-			margin-left: 0;
-		}
-		.c-ci {
+		.tasks .tbar,
+		.tasks li > span:last-child {
 			display: none;
 		}
 		.h2h li {
-			grid-template-columns: minmax(0, 1fr) 70px 52px;
+			grid-template-columns: minmax(0, 1fr) minmax(90px, 1fr) 52px;
+			gap: 10px;
 		}
 		.vs {
 			display: none;
 		}
-	}
-	dd.chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-	}
-	.svc-lede {
-		margin: -6px 0 12px;
-	}
-	/* One grid for every row (subgrid), so the columns line up down the list. */
-	.svcs {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		grid-template-columns: minmax(180px, 1.6fr) auto minmax(70px, 0.7fr) minmax(130px, 1.2fr) minmax(0, 1fr);
-		column-gap: 20px;
-	}
-	.svcs li {
-		grid-column: 1 / -1;
-		display: grid;
-		grid-template-columns: subgrid;
-		align-items: center;
-		padding: 10px 0;
-		border-top: 1px solid var(--line);
-		font-size: 0.9rem;
-	}
-	.svcs li.svc-head {
-		padding: 0 0 6px;
-		border-top: 0;
-		font-size: 0.72rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--muted);
-	}
-	.svcs li.svc-h {
-		display: block;
-		padding: 16px 0 6px;
-		font-size: 0.78rem;
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		color: var(--muted);
-	}
-	.svcs li.gone {
-		opacity: 0.55;
-	}
-	.svc {
-		display: inline-flex;
-		align-items: center;
-		gap: 10px;
-		color: var(--ink);
-		text-decoration: none;
-		min-width: 0;
-	}
-	.svc-t {
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-	}
-	.svc:hover .svc-n {
-		text-decoration: underline;
-	}
-	.svc-k {
-		color: var(--muted);
-		font-size: 0.78rem;
-	}
-	.svc-a {
-		color: var(--ink-2);
-		font-size: 0.84rem;
-	}
-	.lvl {
-		display: inline-block;
-		padding: 1px 8px;
-		border-radius: 999px;
-		font-size: 0.76rem;
-		white-space: nowrap;
-		background: color-mix(in srgb, var(--ink) 8%, transparent);
-		color: var(--ink-2);
-	}
-	.svc-src {
-		justify-self: end;
-		max-width: 100%;
-		color: var(--muted);
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	@media (max-width: 720px) {
-		.svcs {
-			grid-template-columns: minmax(0, 1fr) auto;
+		.kv > div {
+			grid-template-columns: 110px minmax(0, 1fr);
 		}
-		.svcs li.svc-head {
-			display: none;
-		}
-		.svc-a,
-		.svc-p,
-		.svc-src {
-			grid-column: 1 / -1;
-			justify-self: start;
-		}
-	}
-	.lvl.tested {
-		background: color-mix(in srgb, var(--signal) 18%, transparent);
-		color: var(--signal-ink, var(--signal));
-		font-weight: 600;
-	}
-	.lvl.advertised,
-	.lvl.removed {
-		font-style: italic;
-	}
-	.svc-pn {
-		display: block;
-		color: var(--muted);
-		font-size: 0.76rem;
 	}
 </style>

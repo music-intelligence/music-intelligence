@@ -67,7 +67,7 @@ func (s *Server) startGuest(w http.ResponseWriter, r *http.Request) {
 }
 
 // dropIdleGuests removes guests who never voted, so visits that only looked
-// around leave nothing behind. Cheap: runs when a guest is made.
+// around leave nothing behind (a guest who posted in the chat stays). Cheap: runs when a guest is made.
 func (s *Server) dropIdleGuests(ctx context.Context) {
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
@@ -75,7 +75,8 @@ func (s *Server) dropIdleGuests(ctx context.Context) {
 	}
 	defer tx.Rollback(ctx)
 	idle := `SELECT u.id FROM users u WHERE u.kind = 'guest' AND u.created_at < $1
-		AND NOT EXISTS (SELECT 1 FROM battles b WHERE b.user_id = u.id AND b.voted_at IS NOT NULL)`
+		AND NOT EXISTS (SELECT 1 FROM battles b WHERE b.user_id = u.id AND b.voted_at IS NOT NULL)
+		AND NOT EXISTS (SELECT 1 FROM chat_messages c WHERE c.user_id = u.id)`
 	cutoff := time.Now().Add(-guestIdleTTL)
 	if _, err := tx.Exec(ctx, `DELETE FROM battles WHERE user_id IN (`+idle+`)`, cutoff); err != nil {
 		return
@@ -255,7 +256,7 @@ type preference struct {
 // tasteBoard is one listener's own ranking in one benchmark family: only their
 // taste, no model and no uncertainty, every vote counted once.
 type tasteBoard struct {
-	Family  string       `json:"family"` // code, e.g. F1
+	Family  string       `json:"family"` // code, e.g. C1
 	Slug    string       `json:"slug"`
 	Title   string       `json:"title"`
 	Votes   int          `json:"votes"`

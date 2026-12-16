@@ -4,7 +4,7 @@ vendor: meta
 name: SAM Audio
 weights: open
 capabilities:
-  - F5
+  - M1
 released: "2025-12-16" # Meta’s launch confirms weights and playground availability
 url: https://ai.meta.com/research/samaudio/
 description: Meta’s target extractor for music, speech and other audio. It returns a target and

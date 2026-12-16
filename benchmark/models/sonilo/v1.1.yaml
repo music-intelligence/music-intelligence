@@ -5,7 +5,7 @@ name: Sonilo v1.1
 series: Sonilo
 weights: closed
 capabilities:
-  - F1
+  - C1
 released: "2026-06-18" # Sonilo announcement: available now on sonilo.com, the API and partners
 url: https://sonilo.com/news/sonilo-v1-1
 description: >-

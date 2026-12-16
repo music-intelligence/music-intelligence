@@ -5,8 +5,8 @@ name: Udio v1.5
 series: Udio v1.5
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2024-07-23" # Udio v1.5 launch announcement
 url: https://www.udio.com/
 description: Udio’s second major model release added key guidance and improved multilingual

@@ -4,7 +4,7 @@ vendor: tencent
 name: HunyuanVideo-Foley
 weights: open
 capabilities:
-  - F4
+  - C4
 url: https://github.com/Tencent-Hunyuan/HunyuanVideo-Foley
 description: Tencent Hunyuan's video-to-audio Foley model, guided by text as well as the picture.
 access:

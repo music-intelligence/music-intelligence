@@ -2,7 +2,7 @@
 id: sounds
 title: Sound briefs
 description: >-
-  Written by the MIB editors for text-to-sound generation (F4): short
+  Written by the MIB editors for text-to-sound generation (C4): short
   descriptions of one sound each, spanning the spec's tracks a text prompt can
   ask for (drum one-shots, acoustic and synthetic instrument notes, sound
   effects, textures and short loops). Every brief sets its own length, and

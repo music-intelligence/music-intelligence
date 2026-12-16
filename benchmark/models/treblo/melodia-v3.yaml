@@ -5,8 +5,8 @@ name: Melodia v3
 series: Melodia
 weights: closed
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 url: https://treblo.com/
 description: Treblo’s song model for vocal tracks, instrumentals, style references and covers. It
   can write lyrics from a description and extend a song from its end. Treblo routes section

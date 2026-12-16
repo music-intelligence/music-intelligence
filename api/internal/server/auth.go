@@ -35,6 +35,10 @@ type user struct {
 	Admin     bool
 	Kind      string // person, or service (an AI judge signed in with an API key)
 	Note      string
+	// Name: what to call them, beside the @username (empty: the username).
+	Name string
+	// Invisible: left off the who's-online lists.
+	Invisible bool
 	creds     []webauthn.Credential
 	// oauth: signed in by a chat app's OAuth token (only ever through MCP).
 	oauth bool
@@ -62,11 +66,11 @@ func (s *Server) loadCredentials(ctx context.Context, u *user) error {
 	return rows.Err()
 }
 
-const userCols = `id::text, username, webauthn_id, bio, avatar_key, created_at, is_admin, kind, note`
+const userCols = `id::text, username, webauthn_id, bio, avatar_key, created_at, is_admin, kind, note, display_name, invisible`
 
 func scanUser(row interface{ Scan(...any) error }) (*user, error) {
 	u := &user{}
-	err := row.Scan(&u.ID, &u.Username, &u.WAID, &u.Bio, &u.AvatarKey, &u.CreatedAt, &u.Admin, &u.Kind, &u.Note)
+	err := row.Scan(&u.ID, &u.Username, &u.WAID, &u.Bio, &u.AvatarKey, &u.CreatedAt, &u.Admin, &u.Kind, &u.Note, &u.Name, &u.Invisible)
 	return u, err
 }
 
@@ -210,10 +214,10 @@ func (s *Server) currentUser(r *http.Request) (*user, error) {
 			return nil, errBadKey
 		}
 		var keyID string
-		row := s.db.QueryRow(r.Context(), `SELECT k.id::text, u.id::text, u.username, u.webauthn_id, u.bio, u.avatar_key, u.created_at, u.is_admin, u.kind, u.note
+		row := s.db.QueryRow(r.Context(), `SELECT k.id::text, u.id::text, u.username, u.webauthn_id, u.bio, u.avatar_key, u.created_at, u.is_admin, u.kind, u.note, u.display_name, u.invisible
 			FROM api_keys k JOIN users u ON u.id = k.user_id WHERE k.key_hash = $1 AND k.revoked_at IS NULL AND u.kind = 'service'`, hashToken(key))
 		u := &user{}
-		err := row.Scan(&keyID, &u.ID, &u.Username, &u.WAID, &u.Bio, &u.AvatarKey, &u.CreatedAt, &u.Admin, &u.Kind, &u.Note)
+		err := row.Scan(&keyID, &u.ID, &u.Username, &u.WAID, &u.Bio, &u.AvatarKey, &u.CreatedAt, &u.Admin, &u.Kind, &u.Note, &u.Name, &u.Invisible)
 		if isNotFound(err) {
 			return nil, errBadKey
 		} else if err != nil {
@@ -227,7 +231,7 @@ func (s *Server) currentUser(r *http.Request) (*user, error) {
 	if err != nil || ck.Value == "" {
 		return nil, nil
 	}
-	row := s.db.QueryRow(r.Context(), `SELECT u.id::text, u.username, u.webauthn_id, u.bio, u.avatar_key, u.created_at, u.is_admin, u.kind, u.note
+	row := s.db.QueryRow(r.Context(), `SELECT u.id::text, u.username, u.webauthn_id, u.bio, u.avatar_key, u.created_at, u.is_admin, u.kind, u.note, u.display_name, u.invisible
 		FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.expires_at > now()`, hashToken(ck.Value))
 	u, err := scanUser(row)
 	if isNotFound(err) {

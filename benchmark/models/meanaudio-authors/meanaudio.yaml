@@ -4,7 +4,7 @@ vendor: meanaudio-authors
 name: MeanAudio
 weights: open
 capabilities:
-  - F4
+  - C4
 url: https://meanaudio.github.io
 description: A flow transformer for text-to-audio trained with the mean-flow objective, so it can
   generate in a single step (real-time factor 0.013 on an RTX 3090) as well as in several. ACL 2026.

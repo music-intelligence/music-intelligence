@@ -8,15 +8,12 @@
 
 {#if me?.kind === 'guest'}
 	<aside class="guest" aria-label="Guest mode">
-		<div class="text">
-			<p class="title">You're trying it out<span class="long">: just for fun, your votes don't count</span><span class="short">. Votes don't count.</span></p>
-			<p class="why">
-				They're kept only in this browser and never enter the leaderboards{me.votes
-					? ` (${me.votes} so far)`
-					: ''}. Join to keep your history and judge for real; you can choose to count these votes too.
-			</p>
-		</div>
-		<a class="btn btn-signal" href="/signup?next={encodeURIComponent(page.url.pathname)}">Register</a>
+		<span class="dot" aria-hidden="true"></span>
+		<p>
+			<strong>Trying it out.</strong>
+			<span class="why">Your votes{me.votes ? ` (${me.votes} so far)` : ''} stay in this browser and don't count in the rankings.</span>
+		</p>
+		<a href="/signup?next={encodeURIComponent(page.url.pathname)}">Register to count them →</a>
 	</aside>
 {/if}
 
@@ -24,53 +21,39 @@
 	.guest {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 20px;
-		margin-bottom: 22px;
-		padding: 16px 20px;
-		border: 1px solid color-mix(in srgb, var(--signal) 55%, transparent);
-		border-radius: 14px;
-		background: color-mix(in srgb, var(--signal) 12%, var(--surface));
+		gap: 12px;
+		margin-bottom: 28px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--line);
+		font-size: 0.9rem;
 	}
-	.title {
-		margin: 0 0 4px;
-		font-weight: 650;
-		font-size: 1.05rem;
-	}
-	.text p:last-child {
-		margin: 0;
-		color: var(--ink-2);
-		font-size: 0.93rem;
-	}
-	.btn {
+	.dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: #f59e0b;
 		flex-shrink: 0;
 	}
-	.short {
-		display: none;
+	p {
+		margin: 0;
+		flex: 1;
+		min-width: 0;
 	}
-	/* Phones: one line and the button, so the battle starts on the first screen. */
+	.why {
+		color: var(--muted);
+	}
+	a {
+		color: var(--signal-ink);
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	a:hover {
+		text-decoration: underline;
+	}
 	@media (max-width: 640px) {
-		.guest {
-			gap: 12px;
-			margin-bottom: 14px;
-			padding: 10px 12px 10px 14px;
-		}
-		.title {
-			margin: 0;
-			font-size: 0.92rem;
-			font-weight: 600;
-		}
-		.long,
 		.why {
 			display: none;
-		}
-		.short {
-			display: inline;
-			font-weight: 400;
-			color: var(--ink-2);
-		}
-		.btn {
-			padding-inline: 14px;
 		}
 	}
 </style>

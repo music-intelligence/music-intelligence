@@ -3,7 +3,7 @@ id: aiva/aiva
 vendor: aiva
 name: AIVA
 weights: closed
-capabilities: [ F2 ]
+capabilities: [ C2 ]
 url: https://www.aiva.ai/
 description: >-
   An AI composition app that writes pieces in many styles; they can be edited in its editor and exported as

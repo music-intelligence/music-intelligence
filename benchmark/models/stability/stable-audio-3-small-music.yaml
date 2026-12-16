@@ -5,8 +5,8 @@ name: Stable Audio 3 Small Music
 series: Stable Audio 3
 weights: open
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 released: "2026-05-20" # Stability AI launch and model release
 url: https://huggingface.co/stabilityai/stable-audio-3-small-music
 description: CPU-capable instrumental music checkpoint. It pairs a diffusion transformer with the

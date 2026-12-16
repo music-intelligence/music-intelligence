@@ -5,7 +5,7 @@ name: MusicGPT v7 Pro
 series: MusicGPT v7
 weights: closed
 capabilities:
-  - F1
+  - C1
 url: https://docs.musicgpt.com/api-documentation/conversions/musicaiv2
 description: >-
   MusicGPT’s flagship: v7 with real-time streaming and advanced creative controls (paid plans).

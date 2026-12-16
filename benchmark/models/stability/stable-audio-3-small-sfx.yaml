@@ -5,7 +5,7 @@ name: Stable Audio 3 Small SFX
 series: Stable Audio 3
 weights: open
 capabilities:
-  - F4
+  - C4
 released: "2026-05-20" # Stability AI launch and model release
 url: https://huggingface.co/stabilityai/stable-audio-3-small-sfx
 description: CPU-capable checkpoint for sound effects. It pairs a diffusion transformer with the

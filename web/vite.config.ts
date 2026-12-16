@@ -4,7 +4,9 @@ import { FileSystemIconLoader } from 'unplugin-icons/loaders';
 import Icons from 'unplugin-icons/vite';
 // @ts-expect-error -- Node's type definitions aren't installed; this file runs in Node.
 import { readdirSync, readFileSync } from 'node:fs';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+// Plain JS, shared with server.js.
+import { proxyUpgrade } from './ws-proxy.js';
 
 // The site's version is the specification's: one number, kept in spec/src/lib/nav.ts.
 function specVersion() {
@@ -19,6 +21,7 @@ function specVersion() {
 	}
 }
 const spec = specVersion();
+const BUILT = Date.now().toString(36);
 
 // The specification's pages, for the site search: each page's id, title and
 // description from its frontmatter.
@@ -38,6 +41,20 @@ function specDocs() {
 	}
 }
 
+// The chat's WebSocket goes straight to the Go API (see ws-proxy.js); Vite's own HMR socket is left alone.
+function chatSocket(): Plugin {
+	return {
+		name: 'mib-chat-socket',
+		configureServer(server) {
+			// @ts-expect-error -- Node's type definitions aren't installed; this file runs in Node.
+			const env = process.env;
+			server.httpServer?.on('upgrade', (req: any, socket: any, head: any) => {
+				proxyUpgrade(req, socket, head, { apiUrl: env.API_URL || 'http://127.0.0.1:8787', apiOrigin: env.API_ORIGIN || undefined });
+			});
+		}
+	};
+}
+
 export default defineConfig({
 	define: {
 		__MIB_VERSION__: JSON.stringify(spec.version),
@@ -47,7 +64,10 @@ export default defineConfig({
 	// Icons are compiled into components at build time: `import X from '~icons/iconoir/<name>'`.
 	// `~icons/mib/<name>` are our own, drawn in Iconoir's style, in src/lib/icons/.
 	plugins: [
-		sveltekit({ adapter: adapter() }),
+		// A build's name is its MIB version and when it was built, so every deploy counts as new:
+		// open pages notice it (every two minutes, and when the tab comes back) and offer to update.
+		sveltekit({ adapter: adapter(), version: { name: `${spec.version}+${BUILT}`, pollInterval: 120_000 } }),
+		chatSocket(),
 		Icons({ compiler: 'svelte', scale: 1, customCollections: { mib: FileSystemIconLoader('./src/lib/icons') } })
 	]
 });

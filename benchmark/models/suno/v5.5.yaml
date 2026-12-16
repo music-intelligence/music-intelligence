@@ -6,7 +6,7 @@ series: Suno v5
 status: discontinued
 weights: closed
 capabilities:
-  - F1
+  - C1
 released: "2026-03-26" # Suno release announcement
 url: https://suno.com/blog/v5-5
 description: Introduced alongside Voices, Custom Models and My Taste. Suno retired this model with

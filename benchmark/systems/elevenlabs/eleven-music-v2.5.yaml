@@ -35,8 +35,8 @@ generate:
   download: { each: "result.generations[]", url: content_url }   # thumbnail_url links the same file again
   timeout_s: 120
   by_task:
-    f1-text-to-song:          # description only: the model writes the lyrics
+    c1-text-to-song:          # description only: the model writes the lyrics
       arguments: { node_type: music, model_id: eleven_music_v2_5, label: "mib {{experiment}} {{id}} t{{take}}", prompt: "{{prompt}}", model_parameters: { lyrics_type: auto } }
-    f1-native-instrumental:   # its own instrumental switch
+    c1-native-instrumental:   # its own instrumental switch
       arguments: { node_type: music, model_id: eleven_music_v2_5, label: "mib {{experiment}} {{id}} t{{take}}", prompt: "{{prompt}}", model_parameters: { lyrics_type: instrumental, instrumental: true } }
 verified: false            # set true once version, terms and output rights are checked

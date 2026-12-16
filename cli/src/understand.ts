@@ -1,4 +1,4 @@
-// Reference-scored tasks (F8 music understanding): generate items with known answers,
+// Reference-scored tasks (U1 music understanding): generate items with known answers,
 // ask systems, score their answers. No listeners and no ratings: accuracy with a 95% interval.
 //
 //   mib items <experiment>                      make the item set and run the toolkit on it

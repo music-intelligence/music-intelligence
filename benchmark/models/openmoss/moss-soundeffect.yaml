@@ -5,7 +5,7 @@ name: MOSS-SoundEffect
 series: MOSS-SoundEffect
 weights: open
 capabilities:
-  - F4
+  - C4
 url: https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect
 description: An autoregressive sound-effect generator in the MOSS-TTS family, designed for
   environmental sounds and ambience from text.

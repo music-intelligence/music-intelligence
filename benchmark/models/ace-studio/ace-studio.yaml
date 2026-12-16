@@ -3,7 +3,7 @@ id: ace-studio/ace-studio
 vendor: ace-studio
 name: ACE Studio
 weights: closed
-capabilities: [ F3 ]
+capabilities: [ C3 ]
 url: https://acestudio.ai/
 description: A desktop production app for singing voices, virtual instruments and editable arrangements. It
   turns notes and lyrics into vocal performances and offers an official external agent interface.

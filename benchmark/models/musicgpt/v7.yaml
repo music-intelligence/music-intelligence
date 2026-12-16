@@ -5,7 +5,7 @@ name: MusicGPT v7
 series: MusicGPT v7
 weights: closed
 capabilities:
-  - F1
+  - C1
 url: https://docs.musicgpt.com/api-documentation/conversions/musicaiv2
 description: >-
   MusicGPT’s higher-quality song model, which MusicGPT calls its best-sounding yet, for final renders.

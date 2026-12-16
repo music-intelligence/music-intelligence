@@ -35,6 +35,11 @@ type Config struct {
 	SessionTTL time.Duration
 	// Jobs runs the background job queue (rating votes) in this process.
 	Jobs bool
+	// PublicURL: the site's public address (https://…), for links that leave it, such as avatars sent to Discord.
+	PublicURL string
+	// The chat's Discord bridge (discord.go): a bot token, and which channels to link ("public:public").
+	DiscordToken  string
+	DiscordBridge string
 }
 
 type Server struct {
@@ -45,6 +50,14 @@ type Server struct {
 	bg  sync.WaitGroup // background jobs, waited for on Close
 	// routes: the API's handlers without middleware, for MCP tools to call as the judge.
 	routes http.Handler
+	// chat: the community chat's open sockets (see chat.go).
+	chat *chatHub
+	// discord: the chat's bridge with Discord; nil without a bot token.
+	discord *discordBridge
+	// links: fetches the chat's link previews, one at a time (linkpreview.go).
+	links *linkFetcher
+	// stop ends the chat's helpers (link previews, the Discord bridge), so Close need not wait for the start context.
+	stop context.CancelFunc
 }
 
 func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
@@ -59,7 +72,25 @@ func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{cfg: cfg, db: db, wa: wa, log: log}
+	s := &Server{cfg: cfg, db: db, wa: wa, log: log, chat: newChatHub()}
+	if s.discord, err = newDiscordBridge(s, cfg.DiscordToken, cfg.DiscordBridge); err != nil {
+		return nil, err
+	}
+	helpers, stop := context.WithCancel(ctx)
+	s.stop = stop
+	s.links = newLinkFetcher(s)
+	s.bg.Add(1)
+	go func() {
+		defer s.bg.Done()
+		s.links.run(helpers)
+	}()
+	if s.discord != nil {
+		s.bg.Add(1)
+		go func() {
+			defer s.bg.Done()
+			s.discord.run(helpers)
+		}()
+	}
 	if cfg.Jobs {
 		// Votes queue a ratings job; leaderboards are recomputed here, off the request path.
 		s.bg.Add(1)
@@ -73,6 +104,10 @@ func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
 
 // Close waits for a running job to finish (ctx must be cancelled first), then closes the database.
 func (s *Server) Close() {
+	s.chat.closeAll()
+	if s.stop != nil {
+		s.stop()
+	}
 	s.bg.Wait()
 	s.db.Close()
 }
@@ -99,12 +134,24 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/vendors/{id}", s.getVendor)
 	mux.HandleFunc("GET /api/models/{vendor}/{name}", s.getModel)
 	mux.HandleFunc("GET /api/catalog", s.catalog)
+	mux.HandleFunc("GET /api/counts", s.counts)
+	mux.HandleFunc("GET /api/chat/channels", s.listChatChannels)
+	mux.HandleFunc("GET /api/chat/channels/{slug}/messages", s.chatMessages)
+	mux.HandleFunc("GET /api/chat/socket", s.chatSocket)
+	mux.HandleFunc("GET /api/chat/link-image", s.chatLinkImage)
 	mux.HandleFunc("GET /api/capabilities", s.capabilities)
 	mux.HandleFunc("GET /api/speed", s.speed)
 	mux.HandleFunc("PUT /api/models/{vendor}/{name}/interest", s.requireUser(s.setInterest))
 	mux.HandleFunc("GET /api/experiments", s.listExperiments)
 	mux.HandleFunc("GET /api/experiments/{id}", s.getExperiment)
 	mux.HandleFunc("GET /api/experiments/{id}/leaderboard", s.getLeaderboard)
+
+	// Ideas: what to build next, with upvotes (ideas.go).
+	mux.HandleFunc("GET /api/ideas", s.listIdeas)
+	mux.HandleFunc("POST /api/ideas", s.requireUser(s.postIdea))
+	mux.HandleFunc("POST /api/ideas/{id}/vote", s.requireUser(s.voteIdea))
+	mux.HandleFunc("PATCH /api/ideas/{id}", s.requireAdmin(s.updateIdea))
+	mux.HandleFunc("DELETE /api/ideas/{id}", s.requireUser(s.deleteIdea))
 
 	// Listening battles.
 	mux.HandleFunc("POST /api/battles", s.requireUser(s.nextBattle))
@@ -187,7 +234,7 @@ func (s *Server) Handler() http.Handler {
 
 	s.routes = mux
 
-	return s.logRequests(s.securityHeaders(s.checkOrigin(mux)))
+	return s.versioned(s.logRequests(s.securityHeaders(s.checkOrigin(mux))))
 }
 
 // securityHeaders: the API only ever answers with JSON or media, never a page,
@@ -234,6 +281,9 @@ type statusWriter struct {
 }
 
 func (w *statusWriter) WriteHeader(code int) { w.status = code; w.ResponseWriter.WriteHeader(code) }
+
+// Unwrap lets the chat's WebSocket take over the connection underneath.
+func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
 func (s *Server) logRequests(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -6,7 +6,7 @@ series: Suno v4.5
 status: discontinued
 weights: closed
 capabilities:
-  - F1
+  - C1
 released: "2025-05-01" # Suno release announcement
 url: https://suno.com/blog/introducing-v4-5
 description: Improved vocal variety, prompt interpretation and handling of blended genres. Suno

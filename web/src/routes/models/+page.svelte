@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Seo from '#lib/components/Seo.svelte';
+	import DirectoryHead from '#lib/components/DirectoryHead.svelte';
 	// The catalog: models, apps, plugins and libraries, chosen by what they do
 	// (the benchmark's families), then narrowed by kind, status and weights.
 	// The choice lives in the address, so a view can be shared.
@@ -7,9 +8,10 @@
 	import { page } from '$app/state';
 	import { AREA_LABEL, STATUS_LABEL, seriesHref, type Area, type CatalogEntry, type CatalogKind, type CatalogStatus, type Family } from '#lib/api.ts';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
-	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
 	import Checkbox from '#lib/components/ui/Checkbox.svelte';
-	import Tip from '#lib/components/ui/Tip.svelte';
+	import Select from '#lib/components/ui/Select.svelte';
+	import SearchIcon from '~icons/iconoir/search';
+	import { GITHUB_URL } from '#lib/components/Seo.svelte';
 	import { ToggleGroup } from '@ark-ui/svelte/toggle-group';
 
 	let { data } = $props();
@@ -22,24 +24,6 @@
 	/** Entries picked for the compare page, up to four. */
 	let picked = $state<string[]>([]);
 	const pick = (id: string) => (picked = picked.includes(id) ? picked.filter((x) => x !== id) : picked.length < 4 ? [...picked, id] : picked);
-	// What an entry does (the chosen type first): the chips that fit the column at
-	// full width, measured in characters with room for the chip padding; the rest
-	// are counted in a "+N" chip.
-	const CAPS_ROOM = 42;
-	function capsOf(e: CatalogEntry) {
-		const all = e.capabilities.map((c) => byCode.get(c)).filter((f): f is Family => !!f);
-		const ordered = type ? [...all.filter((f) => f.code === type.code), ...all.filter((f) => f.code !== type.code)] : all;
-		let n = 0;
-		let used = 0;
-		for (const f of ordered) {
-			const w = f.title.length + 3;
-			const reserve = n + 1 < ordered.length ? 4 : 0; // the "+N" chip
-			if (n > 0 && used + w + reserve > CAPS_ROOM) break;
-			used += w;
-			n++;
-		}
-		return { shown: ordered.slice(0, n), more: ordered.slice(n) };
-	}
 	const nameOf = (id: string) => data.entries.find((e) => e.id === id)?.name ?? id;
 	const WEIGHTS = { open: 'Open weights', closed: 'Closed' } as const;
 	/** Licence filters: what you may do, as its licence or terms say (allowed, or with conditions). */
@@ -74,7 +58,21 @@
 		(skip === 'status' || !status || e.status === status) &&
 		(skip === 'weights' || !weights || e.weights === weights) &&
 		(skip === 'use' || !use || allows(e, use));
-	const shown = $derived(inType.filter((e) => passes(e)));
+	/** Typed into the search box: names, makers and families, ignoring case and punctuation. */
+	let query = $state('');
+	const fold = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+	const matches = (e: CatalogEntry) => {
+		const words = fold(query).split(' ').filter(Boolean);
+		if (!words.length) return true;
+		const hay = fold(`${e.name} ${e.vendorName} ${e.meta.series ?? ''}`);
+		return words.every((w) => hay.includes(w));
+	};
+	const shown = $derived(inType.filter((e) => passes(e) && matches(e)));
+	/** A dropdown's options: Any, then each value with how many it would show. */
+	const opts = (labels: Record<string, string>, n: (k: string) => number) => [
+		{ value: 'any', label: 'Any' },
+		...Object.entries(labels).map(([k, label]) => ({ value: k, label: `${label} · ${n(k)}` }))
+	];
 	/** How many each chip would show, given the other filters. */
 	const count = (key: 'kind' | 'status' | 'weights', value: string) =>
 		inType.filter((e) => passes(e, key) && e[key] === value).length;
@@ -86,6 +84,24 @@
 	const makers = $derived(new Set(data.entries.map((e) => e.vendor)).size);
 	const openCount = $derived(data.entries.filter((e) => e.weights === 'open').length);
 	const ratedCount = $derived(data.entries.filter((e) => Object.keys(e.ratings).length).length);
+	/** The side column: the newest releases, and what is announced next. */
+	const latest = $derived(
+		data.entries
+			.filter((e) => e.status !== 'announced' && e.meta.released)
+			.sort((a, b) => b.meta.released!.localeCompare(a.meta.released!))
+			.slice(0, 4)
+	);
+	const next = $derived(
+		data.entries
+			.filter((e) => e.status === 'announced')
+			.sort((a, b) => String(a.meta.expected ?? '9999').localeCompare(String(b.meta.expected ?? '9999')))
+			.slice(0, 3)
+	);
+	/** "2026-09-04" → "4 Sep 2026". */
+	const day = (d: string) => {
+		const [y, m, dd] = d.split('-');
+		return m && /^\d+$/.test(m) ? `${dd ? +dd + ' ' : ''}${MONTHS[+m - 1]} ${y}` : d;
+	};
 	const inArea = (a: Area) => families.filter((f) => f.area === a);
 	const upcoming = $derived(shown.filter((e) => e.status === 'announced'));
 	const rest = $derived(shown.filter((e) => e.status !== 'announced'));
@@ -117,7 +133,14 @@
 		}
 		goto(u, { replace: true, reset: false });
 	}
-	const ariaSort = (k: SortKey) => (sortKey === k ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+	const SORT_LABEL: Record<string, string> = { '': 'Upcoming, then newest', date: 'Release date', rating: 'Rating', name: 'Name', added: 'Recently added', weights: 'Weights' };
+	const setSort = (v: string) => {
+		const u = new URL(page.url.href);
+		u.searchParams.delete('dir');
+		if (v) u.searchParams.set('sort', v);
+		else u.searchParams.delete('sort');
+		goto(u, { replace: true, reset: false });
+	};
 	/** The rating shown: in the chosen type, else the best across benchmarks. */
 	const ratingOf = (e: CatalogEntry) => {
 		if (type) return e.ratings[type.code] ? { code: type.code, ...e.ratings[type.code] } : null;
@@ -152,15 +175,35 @@
 			return (x < y ? -1 : x > y ? 1 : 0) * sign || a.name.localeCompare(b.name);
 		});
 	});
-	const groups = $derived(
-		sortKey
-			? [{ label: '', rows: sorted }]
-			: [
-					{ label: 'Upcoming', rows: upcoming },
-					{ label: upcoming.length ? 'Out now' : '', rows: rest }
-				]
-	);
-	const year = (d?: string) => (d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : null);
+	/** Without a chosen order: announced first, then one group per release year. */
+	const groups = $derived.by(() => {
+		if (sortKey) return [{ label: '', rows: sorted }];
+		const out: { label: string; rows: CatalogEntry[] }[] = [];
+		if (upcoming.length) out.push({ label: 'Announced', rows: [...upcoming].sort((a, b) => (when(a) ?? '9').localeCompare(when(b) ?? '9')) });
+		const by = new Map<string, CatalogEntry[]>();
+		for (const e of [...rest].sort((a, b) => (b.meta.released ?? '').localeCompare(a.meta.released ?? '') || a.name.localeCompare(b.name))) {
+			const k = e.meta.released?.slice(0, 4) ?? 'Undated';
+			by.set(k, [...(by.get(k) ?? []), e]);
+		}
+		for (const [label, rows] of by) out.push({ label, rows });
+		return out;
+	});
+	/** Each benchmark's rating range across the catalog, for the small scale beside a rating. */
+	const ranges = $derived.by(() => {
+		const r = new Map<string, { lo: number; hi: number }>();
+		for (const e of data.entries)
+			for (const [code, x] of Object.entries(e.ratings)) {
+				const c = r.get(code) ?? { lo: x.rating, hi: x.rating };
+				r.set(code, { lo: Math.min(c.lo, x.rating), hi: Math.max(c.hi, x.rating) });
+			}
+		return r;
+	});
+	const at = (code: string, v: number) => {
+		const r = ranges.get(code);
+		return r && r.hi > r.lo ? ((v - r.lo) / (r.hi - r.lo)) * 100 : 50;
+	};
+	const shortDate = (e: CatalogEntry) =>
+		e.status === 'announced' ? (expected(e.meta.expected ? String(e.meta.expected) : undefined) ?? 'Date not given') : e.meta.released ? day(e.meta.released) : '–';
 </script>
 
 <Seo
@@ -169,224 +212,484 @@
 	path={type ? `/models?type=${type.slug}` : '/models'}
 />
 
-<div class="wrap page">
-	<p class="eyebrow">Models</p>
-	<h1>The music AI catalog</h1>
-	<p class="lede">
-		Every model for making, editing and understanding music, released or announced. Filter by what it does; open ones show how fast they run on
-		<a href="/inference">Inference</a>, and makers are on <a href="/vendors">Makers</a>. To use one, see <a href="/providers">Providers</a> (online) and
-		<a href="/apps">Apps</a> (on your own machine).
-	</p>
-	<p class="stats mono">
-		<span><b>{data.entries.length}</b> entries</span><span><b>{makers}</b> makers</span><span><b>{openCount}</b> open weights</span><span
-			><b>{ratedCount}</b> rated in blind battles</span
-		>
-	</p>
-
-	<nav class="types" aria-label="What it does">
-		<ToggleGroup.Root
-			class="types-root"
-			value={[type?.slug ?? 'all']}
-			onValueChange={(d) => d.value[0] && set('type', d.value[0] === 'all' ? null : d.value[0])}
-		>
-			<div class="area">
-				<span class="area-name mono" aria-hidden="true">All</span>
-				<ToggleGroup.Item class="all" value="all">
-					<span class="t">Everything</span><span class="n mono">{data.entries.length}</span>
-				</ToggleGroup.Item>
-			</div>
-			{#each AREAS as a (a)}
-				<div class="area tone-{a}" role="group" aria-label={AREA_LABEL[a]}>
-					<span class="area-name mono" aria-hidden="true">{AREA_LABEL[a]}</span>
-					<div class="chips">
-						{#each inArea(a) as f (f.code)}
-							{@const n = perType(f.code)}
-							<ToggleGroup.Item class={n ? 'type' : 'type empty'} value={f.slug}>
-								<span class="code mono">{f.code}</span><span class="t">{f.title}</span><span class="n mono">{n}</span>
-							</ToggleGroup.Item>
-						{/each}
-					</div>
-				</div>
-			{/each}
-		</ToggleGroup.Root>
-	</nav>
-
-	{#if type}
-		<p class="summary">{type.summary}</p>
-	{/if}
-
-	<div class="filters" aria-label="Filters">
-		{#if series}
-			<button class="chip on fam" onclick={() => set('series', null)} aria-label="Stop showing only the {series} family">{series} family <span aria-hidden="true">×</span></button>
-			<a class="link" href={seriesHref(series)}>About the {series} family →</a>
-		{/if}
-		<ToggleGroup.Root class="group" aria-label="Kind" deselectable value={kind ? [kind] : []} onValueChange={(d) => set('kind', d.value[0] ?? null)}>
-			{#each Object.entries(KINDS) as [k, label] (k)}
-				{@const n = count('kind', k)}
-				<ToggleGroup.Item class="chip" value={k} disabled={!n && kind !== k}>{label} <span class="mono">{n}</span></ToggleGroup.Item>
-			{/each}
-		</ToggleGroup.Root>
-		<ToggleGroup.Root class="group" aria-label="Status" deselectable value={status ? [status] : []} onValueChange={(d) => set('status', d.value[0] ?? null)}>
-			{#each Object.entries(STATUS) as [k, label] (k)}
-				{@const n = count('status', k)}
-				<ToggleGroup.Item class="chip" value={k} disabled={!n && status !== k}>{label} <span class="mono">{n}</span></ToggleGroup.Item>
-			{/each}
-		</ToggleGroup.Root>
-		<ToggleGroup.Root class="group" aria-label="Weights" deselectable value={weights ? [weights] : []} onValueChange={(d) => set('weights', d.value[0] ?? null)}>
-			{#each Object.entries(WEIGHTS) as [k, label] (k)}
-				{@const n = count('weights', k)}
-				<ToggleGroup.Item class="chip" value={k} disabled={!n && weights !== k}>{label} <span class="mono">{n}</span></ToggleGroup.Item>
-			{/each}
-		</ToggleGroup.Root>
-		<ToggleGroup.Root class="group" aria-label="Licence" deselectable value={use ? [use] : []} onValueChange={(d) => set('use', d.value[0] ?? null)}>
-			{#each Object.entries(USES) as [k, label] (k)}
-				{@const n = useCount(k)}
-				<ToggleGroup.Item class="chip" value={k} disabled={!n && use !== k} title="Allowed by its licence or terms, possibly with conditions">{label} <span class="mono">{n}</span></ToggleGroup.Item>
-			{/each}
-		</ToggleGroup.Root>
-		{#if filtered}
-			<button
-				class="link"
-				onclick={() => {
-					const u = new URL(page.url.href);
-					for (const k of ['kind', 'status', 'weights', 'use', 'series']) u.searchParams.delete(k);
-					goto(u, { replace: true, reset: false });
-				}}>Clear filters</button
-			>
-		{/if}
-	</div>
-
-	{#if shown.length}
-		<div class="table-wrap">
-			<table class="entries">
-				<thead>
-					<tr>
-						{#snippet head(k: SortKey, label: string, cls = '')}
-							<th class={cls} aria-sort={ariaSort(k)}>
-								<button class="sort" class:on={sortKey === k} onclick={() => sortBy(k)}
-									>{label}<span class="arrow" aria-hidden="true">{sortKey === k ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}</span></button
-								>
-							</th>
-						{/snippet}
-						<th class="pick"><span class="visually-hidden">Compare</span></th>
-						{@render head('name', 'Name')}
-						<th class="c-caps">What it does</th>
-						{@render head('kind', 'Kind', 'c-kind')}
-						{@render head('weights', 'Weights')}
-						{@render head('date', 'Date')}
-						{@render head('rating', 'Rating', 'num')}
-					</tr>
-				</thead>
-				{#each groups as g (g.label)}
-					{#if g.rows.length}
-						<tbody>
-							{#if g.label}<tr class="band"><th colspan="7" scope="colgroup">{g.label} <span class="mono">{g.rows.length}</span></th></tr>{/if}
-							{#each g.rows as e (e.id)}
-								<tr class:dim={e.status === 'discontinued'} class:picked={picked.includes(e.id)}>
-									<td class="pick">
-										<Checkbox
-											checked={picked.includes(e.id)}
-											disabled={!picked.includes(e.id) && picked.length >= 4}
-											label="Compare {e.name}"
-											hideLabel
-											title={picked.includes(e.id) ? 'Remove from comparison' : picked.length >= 4 ? 'Up to 4 can be compared' : 'Add to comparison'}
-											onchange={() => pick(e.id)}
-										/>
-									</td>
-									<td class="name">
-										<span class="mark"><MakerLogo logo={e.logo} name={e.vendorName} size={28} /></span>
-										<a class="nm" href="/models/{e.id}" title={e.name.length > 30 ? e.name : undefined}>{e.name}</a>
-										<span class="sub">
-											<span class="by">by <a href="/vendors/{e.vendor}">{e.vendorName}</a></span>
-											{#if e.meta.series}<button class="series" class:here={series === e.meta.series} onclick={() => set('series', e.meta.series!)} title="Show the {e.meta.series} family">{e.meta.series} family</button>{/if}
-										</span>
-									</td>
-									<td class="c-caps">
-										<span class="caps">
-											{#each capsOf(e).shown as f (f.code)}
-												<button class="cap tone-{f.area}" class:here={type?.code === f.code} title={f.title} onclick={() => set('type', f.slug)}>{f.title}</button>
-											{/each}
-											{#if capsOf(e).more.length}
-												{@const more = capsOf(e).more}
-												<Tip text="Also: {more.map((f) => f.title).join(', ')}"><span class="cap more">+{more.length}</span></Tip>
-											{/if}
-										</span>
-									</td>
-									<td class="c-kind muted">{KINDS[e.kind] ?? e.kind}</td>
-									<td>
-										{#if e.weights === 'announced'}<span class="muted">Not out yet</span>{:else}<WeightsBadge weights={e.weights} planned={e.status === 'announced'} />{/if}
-									</td>
-									<td class="date mono">
-										{#if e.status === 'announced'}
-											<span class="exp">{expected(e.meta.expected) ?? 'TBA'}</span><span class="note">expected</span>
-										{:else}
-											{year(e.meta.released) ?? '–'}
-											{#if e.status !== 'available'}<span class="note st-{e.status}">{STATUS[e.status] ?? e.status}</span>{/if}
-										{/if}
-									</td>
-									<td class="num rating">
-										{#if ratingOf(e)}
-											{@const r = ratingOf(e)!}
-											{@const f = byCode.get(r.code)}
-											<a class="mono" href="/benchmarks/{f?.slug}" title="{f?.title} leaderboard{r.rank ? `, rank ${r.rank}` : ''}">{Math.round(r.rating)}</a>
-											{#if r.rank}<span class="rk mono">#{r.rank}{!type && Object.keys(e.ratings).length > 1 ? ` ${r.code}` : ''}</span>{/if}
-										{:else}
-											<span class="muted">–</span>
-										{/if}
-									</td>
-								</tr>
-							{/each}
-						</tbody>
-					{/if}
+<div class="wrap d-page">
+	<DirectoryHead
+		on="models"
+		title="Models"
+		stats={[
+			{ value: data.entries.length, label: 'models and tools' },
+			{ value: makers, label: 'makers' },
+			{ value: openCount, label: 'with open weights' },
+			{ value: ratedCount, label: 'rated by ear' }
+		]}
+	>
+		{#snippet lede()}Every model for making, editing and understanding music, released or announced. To use one, see <a href="/providers">Providers</a> and <a href="/apps">Apps</a>.{/snippet}
+		{#snippet aside()}
+			<p class="tag">Latest releases</p>
+			<ul class="d-bars">
+				{#each latest as e (e.id)}
+					{@const r = ratingOf(e)}
+					<li>
+						<a href="/models/{e.id}"><MakerLogo logo={e.logo} name={e.vendorName} size={22} /><span>{e.name}</span></a>
+						<span class="v">{#if r}{Math.round(r.rating)} · {/if}{day(e.meta.released!)}</span>
+					</li>
 				{/each}
-			</table>
+			</ul>
+			{#if next.length}
+				<p class="tag">Announced</p>
+				<ul class="d-bars">
+					{#each next as e (e.id)}
+						<li>
+							<a href="/models/{e.id}"><MakerLogo logo={e.logo} name={e.vendorName} size={22} /><span>{e.name}</span></a>
+							<span class="v">{expected(e.meta.expected ? String(e.meta.expected) : undefined) ?? 'Date not given'}</span>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		{/snippet}
+	</DirectoryHead>
+
+	<section class="d-sec" id="browse">
+		<header class="d-head">
+			<p class="n">01</p>
+			<h2>{type ? type.title : 'All models'}{#if series}<span class="muted"> · {series} family</span>{/if}</h2>
+			<p class="aside"><b>{shown.length}</b> of {data.entries.length}</p>
+		</header>
+
+		<!-- What it does: every benchmark by area, as words, the code in its area's colour. -->
+		<ToggleGroup.Root class="d-filter does" value={[type?.slug ?? 'all']} onValueChange={(d) => d.value[0] && set('type', d.value[0] === 'all' ? null : d.value[0])} aria-label="What it does">
+			<ToggleGroup.Item value="all">Everything<span class="n">{data.entries.length}</span></ToggleGroup.Item>
+			{#each AREAS as a (a)}
+				<span class="alab tone-{a}" aria-hidden="true">{AREA_LABEL[a]}</span>
+				{#each inArea(a) as f (f.code)}
+					{@const n = perType(f.code)}
+					<ToggleGroup.Item value={f.slug} class="tone-{f.area}" disabled={!n}><span class="code">{f.code}</span>{f.title}<span class="n">{n}</span></ToggleGroup.Item>
+				{/each}
+			{/each}
+		</ToggleGroup.Root>
+		{#if type}<p class="d-note summary">{type.summary}</p>{/if}
+
+		<div class="narrow">
+			<label class="search">
+				<SearchIcon aria-hidden="true" />
+				<input type="text" bind:value={query} placeholder="Search {inType.length} by name, maker or family" aria-label="Search models" />
+			</label>
+			<div class="selects d-quiet">
+				<Select label="Kind" value={kind ?? 'any'} options={opts(KINDS, (k) => count('kind', k))} onchange={(v) => set('kind', v === 'any' ? null : v)} />
+				<Select label="Status" value={status ?? 'any'} options={opts(STATUS, (k) => count('status', k))} onchange={(v) => set('status', v === 'any' ? null : v)} />
+				<Select label="Weights" value={weights ?? 'any'} options={opts(WEIGHTS, (k) => count('weights', k))} onchange={(v) => set('weights', v === 'any' ? null : v)} />
+				<Select label="Licence allows" value={use ?? 'any'} options={opts(USES, useCount)} onchange={(v) => set('use', v === 'any' ? null : v)} />
+				<Select label="Order" value={sortKey ?? ''} options={Object.entries(SORT_LABEL).map(([value, label]) => ({ value, label }))} onchange={setSort} />
+			</div>
+			{#if filtered || query}
+				<button
+					class="clear"
+					onclick={() => {
+						const u = new URL(page.url.href);
+						for (const k of ['kind', 'status', 'weights', 'use', 'series']) u.searchParams.delete(k);
+						query = '';
+						goto(u, { replace: true, reset: false });
+					}}>Clear filters</button
+				>
+			{/if}
 		</div>
-	{:else}
-		<div class="card none">
-			<p>
-				{#if filtered}Nothing matches these filters{type ? ` in ${type.title}` : ''}.{:else}Nothing listed in {type?.title ?? 'the catalog'}
-					yet.{/if}
-			</p>
-			<p class="muted small">
-				Know something that belongs here? <a href="https://github.com/music-intelligence/music-intelligence-benchmark/issues/new" rel="external">Suggest it on GitHub</a>.
-			</p>
-		</div>
-	{/if}
+		{#if series}
+			<p class="d-note">Only the {series} family. <a href={seriesHref(series)}>About the family →</a> · <button class="inline" onclick={() => set('series', null)}>Show every family</button></p>
+		{/if}
+
+		{#if shown.length}
+			<div class="cols" aria-hidden="true">
+				<span>Model</span><span>Does</span><span>Weights</span><span>{sortKey === 'added' ? 'Added' : 'Released'}</span><span class="r">{type ? `Rating in ${type.code}` : 'Best rating'}</span>
+			</div>
+			{#each groups as g, gi (g.label || gi)}
+				{#if g.rows.length}
+					{#if g.label}<h3 class="year"><span>{g.label}</span><span class="cnt">{g.rows.length}</span></h3>{/if}
+					<ul class="d-rows cat">
+						{#each g.rows as e (e.id)}
+							{@const r = ratingOf(e)}
+							{@const rf = r ? byCode.get(r.code) : undefined}
+							<li class:dim={e.status === 'discontinued'} class:picked={picked.includes(e.id)}>
+								<span class="pick">
+									<Checkbox
+										checked={picked.includes(e.id)}
+										disabled={!picked.includes(e.id) && picked.length >= 4}
+										label="Compare {e.name}"
+										hideLabel
+										title={picked.includes(e.id) ? 'Remove from comparison' : picked.length >= 4 ? 'Up to 4 can be compared' : 'Add to comparison'}
+										onchange={() => pick(e.id)}
+									/>
+								</span>
+								<span class="who">
+									<MakerLogo logo={e.logo} name={e.vendorName} size={32} />
+									<span class="wt">
+										<a class="d-row-link nm" href="/models/{e.id}">{e.name}</a>
+										<span class="sub">
+											<a href="/vendors/{e.vendor}">{e.vendorName}</a>{#if e.meta.series}{' · '}<button class="fam" class:here={series === e.meta.series} onclick={() => set('series', e.meta.series!)} title="Show only the {e.meta.series} family">{e.meta.series} family</button>{/if}{#if e.kind !== 'model'}{' · '}{KINDS[e.kind]}{/if}
+										</span>
+									</span>
+								</span>
+								<span class="does-cell">
+									{#each e.capabilities as c (c)}
+										{@const f = byCode.get(c)}
+										{#if f}<button class="cap tone-{f.area}" class:here={type?.code === c} title={f.title} onclick={() => set('type', f.slug)}>{c}</button>{/if}
+									{/each}
+								</span>
+								<span class="wcell w-{e.weights}">{e.weights === 'open' ? (e.status === 'announced' ? 'Open, planned' : 'Open') : e.weights === 'closed' ? 'Closed' : e.weights === 'announced' ? 'Not out yet' : 'Not stated'}</span>
+								<span class="date">
+									{sortKey === 'added' && e.meta.added ? day(e.meta.added.slice(0, 10)) : shortDate(e)}
+									{#if e.status !== 'available' && e.status !== 'announced'}<span class="d-flag">{STATUS[e.status] ?? e.status}</span>{/if}
+								</span>
+								<span class="rate tone-{rf?.area ?? 'create'}">
+									{#if r}
+										<a class="rv" href="/benchmarks/{rf?.slug}#ranking" title="{rf?.title}{r.rank ? `: rank ${r.rank}` : ''}">
+											<span class="rn">{Math.round(r.rating)}</span>
+											<span class="rk">{!type ? r.code : ''}{r.rank ? ` #${r.rank}` : ''}</span>
+										</a>
+										<span class="track" aria-hidden="true"><i style:left="{at(r.code, r.rating)}%"></i></span>
+									{:else}<span class="none">–</span>{/if}
+								</span>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			{/each}
+		{:else}
+			<div class="nothing">
+				<p>{#if filtered || query}Nothing matches these filters{type ? ` in ${type.title}` : ''}.{:else}Nothing listed in {type?.title ?? 'the catalog'} yet.{/if}</p>
+				<p class="d-note">Know something that belongs here? <a href="{GITHUB_URL}/issues/new" rel="external">Suggest it on GitHub</a>.</p>
+			</div>
+		{/if}
+	</section>
+
+	<p class="d-correct">
+		Every entry comes from a file in <a href="{GITHUB_URL}/tree/main/benchmark/models" rel="external noopener" class="mono">benchmark/models</a>, with its sources. Tick up to four to compare them side by side.
+	</p>
+
 	{#if picked.length}
 		<div class="comparebar" role="region" aria-label="Comparison">
-			<span class="cmp-names">{#each picked as id, i (id)}{i ? ' · ' : ''}<button class="link" onclick={() => pick(id)} title="Remove {nameOf(id)}">{nameOf(id)} ×</button>{/each}</span>
+			<span class="cmp-names">{#each picked as id, i (id)}{i ? ' · ' : ''}<button class="inline" onclick={() => pick(id)} title="Remove {nameOf(id)}">{nameOf(id)} ×</button>{/each}</span>
 			<span class="cmp-actions">
-				<button class="link" onclick={() => (picked = [])}>Clear</button>
-				<a class="btn btn-sm btn-primary" href="/compare?m={picked.join(',')}" aria-disabled={picked.length < 2}
-					>{picked.length < 2 ? 'Pick one more' : `Compare ${picked.length}`}</a
-				>
+				<button class="inline" onclick={() => (picked = [])}>Clear</button>
+				<a class="btn btn-sm btn-primary" href="/compare?m={picked.join(',')}" aria-disabled={picked.length < 2}>{picked.length < 2 ? 'Pick one more' : `Compare ${picked.length}`}</a>
 			</span>
 		</div>
 	{/if}
 </div>
 
 <style>
-	.pick {
-		width: 30px;
-		padding-right: 0 !important;
+	.muted {
+		color: var(--muted);
 	}
-	td.pick :global([data-scope='checkbox'][data-part='root']) {
-		opacity: 0.35;
+	.d-head h2 .muted {
+		font-weight: 500;
+	}
+
+	/* ── What it does ── */
+	:global(.d-filter.does) {
+		gap: 4px 18px;
+	}
+	.alab {
+		margin-left: 10px;
+		padding-left: 18px;
+		border-left: 1px solid var(--line);
+		font-family: var(--font-mono);
+		font-size: 0.64rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--c);
+	}
+	:global(.d-filter.does .code) {
+		margin-right: 6px;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 600;
+		color: var(--c);
+	}
+	.summary {
+		margin-top: 14px;
+	}
+
+	/* ── Search, narrowing and order: one quiet line ── */
+	.narrow {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 12px 20px;
+		margin-top: 28px;
+		padding-top: 18px;
+		border-top: 1px solid var(--line);
+	}
+	.search {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex: 1 1 260px;
+		min-width: 220px;
+		margin: 0;
+		padding-bottom: 6px;
+		border-bottom: 1px solid var(--line-strong);
+		color: var(--muted);
+	}
+	.search:focus-within {
+		border-bottom-color: var(--signal);
+	}
+	.search :global(svg) {
+		width: 18px;
+		height: 18px;
+		flex: none;
+	}
+	.search input {
+		flex: 1;
+		min-width: 0;
+		height: auto;
+		margin: 0;
+		padding: 4px 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+		font-size: 0.95rem;
+		outline: none;
+	}
+	.selects {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px 14px;
+	}
+	.selects :global([data-scope='select'][data-part='root']) {
+		width: auto;
+		min-width: 120px;
+	}
+	.clear,
+	.inline {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--signal-ink);
+		font: inherit;
+		font-size: 0.88rem;
+		cursor: pointer;
+	}
+	.clear:hover,
+	.inline:hover {
+		text-decoration: underline;
+	}
+	.clear {
+		align-self: center;
+	}
+
+	/* ── The list ── */
+	.cols,
+	.cat > li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 132px 130px 104px 150px;
+		align-items: center;
+		gap: 16px;
+	}
+	.cols {
+		margin-top: 32px;
+		padding-bottom: 8px;
+		font-family: var(--font-mono);
+		font-size: 0.64rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.cols .r {
+		text-align: right;
+	}
+	.year {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		margin: 26px 0 0;
+		padding: 0 0 8px;
+		border-bottom: 1px solid var(--rule);
+		font-size: 1.05rem;
+		font-weight: 650;
+		letter-spacing: -0.01em;
+	}
+	.year .cnt {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 400;
+		color: var(--muted);
+	}
+	.cat > li {
+		padding: 10px 0;
+	}
+	.cat > li:first-child {
+		border-top: 0;
+	}
+	.cat > li.dim {
+		opacity: 0.6;
+	}
+	.cat > li.picked {
+		background: color-mix(in srgb, var(--signal) 7%, transparent);
+	}
+	/* The compare checkbox floats just left of the row, in the page margin, shown on hover
+	   or once ticked, so the list lines up like every other one. */
+	.pick {
+		position: absolute;
+		z-index: 2;
+		top: 50%;
+		/* The control (16 px) sits 10 px before the row, centred in the page's 32 px margin, clear of the sidebar's edge. */
+		left: -26px;
+		display: flex;
+		padding: 8px 10px 8px 0; /* bridges the gap, so the row stays hovered on the way to it */
+		translate: 0 -50%;
+		opacity: 0;
 		transition: opacity 0.12s;
 	}
-	tr:hover td.pick :global([data-scope='checkbox'][data-part='root']),
-	tr.picked td.pick :global([data-scope='checkbox'][data-part='root']),
-	td.pick :global([data-focus-visible]) {
+	.cat > li:hover .pick,
+	.cat > li.picked .pick,
+	.pick:focus-within {
 		opacity: 1;
 	}
-	@media (hover: none) {
-		td.pick :global([data-scope='checkbox'][data-part='root']) {
-			opacity: 1;
-		}
+	.who {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-width: 0;
 	}
+	.wt {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.nm {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--ink);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.cat > li:hover .nm {
+		color: var(--signal-ink);
+	}
+	.sub {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	.sub a,
+	.fam {
+		position: relative;
+		z-index: 2;
+		color: inherit;
+		text-decoration: none;
+	}
+	.fam {
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		cursor: pointer;
+	}
+	.sub a:hover,
+	.fam:hover,
+	.fam.here {
+		color: var(--signal-ink);
+	}
+	.does-cell {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 10px;
+	}
+	.cap {
+		position: relative;
+		z-index: 2;
+		padding: 0;
+		border: 0;
+		background: none;
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		font-weight: 600;
+		color: var(--c);
+		cursor: pointer;
+		opacity: 0.85;
+	}
+	.cap:hover,
+	.cap.here {
+		opacity: 1;
+		text-decoration: underline;
+	}
+	.wcell {
+		font-size: 0.86rem;
+		color: var(--muted);
+	}
+	.wcell.w-open {
+		color: var(--ok);
+	}
+	.wcell.w-open::before {
+		content: '↓ ';
+	}
+	.date {
+		display: flex;
+		flex-direction: column;
+		font-size: 0.86rem;
+		color: var(--ink-2);
+		white-space: nowrap;
+	}
+	/* A rating, and where it sits between its benchmark's lowest and highest. */
+	.rate {
+		display: grid;
+		justify-items: end;
+		gap: 5px;
+	}
+	.rv {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		align-items: baseline;
+		gap: 6px;
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.rn {
+		font-size: 1.05rem;
+		font-weight: 650;
+		font-variant-numeric: tabular-nums;
+	}
+	.rv:hover .rn {
+		color: var(--c);
+	}
+	.rk {
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		color: var(--muted);
+	}
+	.track {
+		position: relative;
+		width: 100%;
+		max-width: 110px;
+		height: 2px;
+		background: var(--line);
+	}
+	.track i {
+		position: absolute;
+		top: 50%;
+		width: 7px;
+		height: 7px;
+		margin: -3.5px 0 0 -3.5px;
+		border-radius: 50%;
+		background: var(--c);
+	}
+	.none {
+		color: var(--muted);
+	}
+	.nothing {
+		padding: 40px 0;
+		border-top: 1px solid var(--line);
+		margin-top: 24px;
+	}
+
 	.comparebar {
 		position: sticky;
-		bottom: 16px;
+		bottom: 0;
 		z-index: 5;
 		margin-top: 16px;
 		display: flex;
@@ -394,451 +697,54 @@
 		justify-content: space-between;
 		gap: 12px;
 		flex-wrap: wrap;
-		padding: 10px 14px;
-		background: var(--surface);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		box-shadow: var(--shadow);
+		padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+		background: var(--bg);
+		border-top: 1px solid var(--rule);
 	}
 	.comparebar a[aria-disabled='true'] {
 		pointer-events: none;
 		opacity: 0.6;
 	}
+	.cmp-names {
+		font-size: 0.9rem;
+	}
+	.cmp-names .inline {
+		color: var(--ink);
+	}
 	.cmp-actions {
 		display: flex;
 		align-items: center;
-		gap: 12px;
+		gap: 16px;
 	}
-	.page {
-		padding-top: 40px;
-	}
-	.stats {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px 22px;
-		margin: 14px 0 0;
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-	.stats b {
-		color: var(--ink);
-		font-weight: 500;
-	}
-	.types {
-		margin-top: 28px;
-		padding: 14px 0;
-		border-block: 1px solid var(--line);
-	}
-	/* One row per area: its name, then its families as chips. */
-	.types :global(.types-root) {
-		display: grid;
-		gap: 8px;
-	}
-	.area {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px;
-	}
-	.area-name {
-		flex: 0 0 104px;
-		font-size: 0.66rem;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--c, var(--muted));
-	}
-	.chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		min-width: 0;
-		flex: 1;
-	}
-	/* Narrow screens: the area's name above, its chips in one row that scrolls sideways. */
-	@media (max-width: 640px) {
-		.area-name {
-			flex-basis: 100%;
-			margin-top: 4px;
-		}
-		.chips {
-			flex-wrap: nowrap;
-			overflow-x: auto;
-			scrollbar-width: none;
-			margin-inline: -24px;
-			padding-inline: 24px;
-		}
-	}
-	.types :global(.all),
-	.types :global(.type) {
-		display: inline-flex;
-		align-items: center;
-		gap: 7px;
-		padding: 5px 12px 5px 6px;
-		border: 1px solid var(--line-strong);
-		border-radius: 999px;
-		font: inherit;
-		font-size: 0.88rem;
-		background: none;
-		color: var(--ink);
-		cursor: pointer;
-		white-space: nowrap;
-		transition:
-			background 0.15s,
-			border-color 0.15s;
-	}
-	.types :global(.all) {
-		padding-left: 12px;
-		font-weight: 500;
-	}
-	.types :global(.all[data-state='on']) {
-		border-color: var(--ink);
-		background: var(--ink);
-		color: var(--bg);
-	}
-	.types :global(.all[data-state='on'] .n) {
-		color: inherit;
-		opacity: 0.7;
-	}
-	.types :global(.type:hover) {
-		border-color: var(--c);
-	}
-	.types :global(.type[data-state='on']) {
-		border-color: var(--c);
-		background: color-mix(in srgb, var(--c) 16%, transparent);
-	}
-	.types :global(.type .code) {
-		padding: 1px 6px;
-		border-radius: 999px;
-		font-size: 0.68rem;
-		color: var(--c);
-		background: color-mix(in srgb, var(--c) 14%, transparent);
-	}
-	.types :global(.type[data-state='on'] .code) {
-		background: var(--c);
-		color: #fff;
-	}
-	.types :global(.type.empty:not([data-state='on'])) {
-		border-style: dashed;
-	}
-	.types :global(.type.empty:not([data-state='on']) .t) {
-		color: var(--muted);
-	}
-	.n {
-		color: var(--muted);
-		font-size: 0.78rem;
-	}
-	.summary {
-		margin: 18px 0 0;
-		color: var(--ink-2);
-		max-width: 75ch;
-	}
-	.filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px 18px;
-		align-items: center;
-		margin: 22px 0 18px;
-		padding-top: 18px;
-		border-top: 1px solid var(--line);
-	}
-	.filters :global(.group) {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-	}
-	.filters :global(.chip) {
-		font: inherit;
-		font-size: 0.85rem;
-		padding: 5px 11px;
-		border-radius: 999px;
-		border: 1px solid var(--line);
-		background: none;
-		color: var(--ink);
-		cursor: pointer;
-	}
-	.filters :global(.chip .mono) {
-		color: var(--muted);
-		font-size: 0.75rem;
-		margin-left: 3px;
-	}
-	.filters :global(.chip[data-state='on']),
-	.filters .chip.on {
-		border-color: var(--signal);
-		background: color-mix(in srgb, var(--signal) 14%, transparent);
-	}
-	.filters :global(.chip[data-disabled]) {
-		opacity: 0.4;
-		cursor: default;
-	}
-	.link {
-		font: inherit;
-		font-size: 0.85rem;
-		background: none;
-		border: 0;
-		padding: 0;
-		color: var(--ink-2);
-		text-decoration: underline;
-		cursor: pointer;
-	}
-	.table-wrap {
-		overflow-x: auto;
-	}
-	.entries {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.92rem;
-	}
-	thead th {
-		text-align: left;
-		font-family: var(--font-mono);
-		font-size: 0.68rem;
-		font-weight: 500;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
-		padding: 14px 12px 12px;
-		border-bottom: 1px solid var(--line);
-		white-space: nowrap;
-	}
-	thead th.num {
-		text-align: right;
-	}
-	.sort {
-		font: inherit;
-		letter-spacing: inherit;
-		text-transform: inherit;
-		color: inherit;
-		background: none;
-		border: 0;
-		padding: 0;
-		cursor: pointer;
-		display: inline-flex;
-		gap: 5px;
-		align-items: center;
-	}
-	.sort:hover,
-	.sort.on {
-		color: var(--ink);
-	}
-	.arrow {
-		opacity: 0.4;
-	}
-	.sort.on .arrow {
-		opacity: 1;
-		color: var(--signal);
-	}
-	.rating {
-		white-space: nowrap;
-		text-align: right;
-	}
-	.rating a {
-		font-weight: 600;
-		color: var(--ink);
-		text-decoration: none;
-	}
-	.rating a:hover {
-		color: var(--signal);
-	}
-	.rk {
-		display: block;
-		color: var(--muted);
-		font-size: 0.7rem;
-		margin-top: 2px;
-	}
-	.band th {
-		display: table-cell;
-		text-align: left;
-		padding: 10px 12px;
-		font-size: 0.95rem;
-		font-weight: 600;
-		border-bottom: 1px solid var(--line);
-		background: color-mix(in srgb, var(--ink) 4%, transparent);
-	}
-	.band .mono {
-		color: var(--muted);
-		font-size: 0.8rem;
-		font-weight: 400;
-		margin-left: 4px;
-	}
-	td {
-		padding: 12px;
-		border-bottom: 1px solid var(--line);
-		vertical-align: middle;
-	}
-	tbody tr:not(.band):hover td {
-		background: color-mix(in srgb, var(--ink) 3%, transparent);
-	}
-	tr.dim td {
-		opacity: 0.6;
-	}
-	.name {
-		min-width: 260px;
-		max-width: 480px;
-		position: relative;
-		padding-left: 52px;
-	}
-	.mark {
-		position: absolute;
-		left: 12px;
-		top: 50%;
-		translate: 0 -50%;
-		display: flex;
-	}
-	.nm {
-		font-weight: 600;
-		color: var(--ink);
-		text-decoration: none;
-	}
-	.nm:hover {
-		text-decoration: underline;
-	}
-	/* Every row two lines tall: the name, then its maker and family. */
-	.nm,
-	.sub {
-		display: block;
-		max-width: 270px;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	.sub {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		margin-top: 3px;
-		height: 20px;
-	}
-	.by {
-		color: var(--muted);
-		font-size: 0.82rem;
-		min-width: 0;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	tbody tr:not(.band) td {
-		height: 64px;
-		box-sizing: border-box;
-	}
-	.by a {
-		color: inherit;
-	}
-	.series {
-		flex-shrink: 0;
-		line-height: 16px;
-		font: inherit;
-		font-size: 0.72rem;
-		padding: 0 7px;
-		border: 1px dashed color-mix(in srgb, var(--ink) 30%, transparent);
-		border-radius: 999px;
-		background: none;
-		color: var(--ink-2);
-		cursor: pointer;
-		vertical-align: 1px;
-	}
-	.series:hover,
-	.series.here {
-		border-style: solid;
-		border-color: var(--signal);
-	}
-	td :global(.badge) {
-		font-size: 0.62rem;
-		padding: 1px 7px;
-		white-space: nowrap;
-	}
-	.date {
-		white-space: nowrap;
-		font-size: 0.82rem;
-	}
-	.date .note {
-		display: block;
-		color: var(--muted);
-		font-size: 0.7rem;
-		margin-top: 2px;
-	}
-	.exp {
-		color: var(--signal);
-		font-weight: 600;
-	}
-	.st-research,
-	.st-discontinued {
-		color: var(--muted);
-	}
-	.caps {
-		display: flex;
-		flex-wrap: nowrap;
-		overflow: hidden;
-		gap: 4px;
-		max-width: 270px;
-	}
-	.caps > :global(*) {
-		flex-shrink: 0;
-	}
-	.caps > .cap {
-		flex-shrink: 1;
-		min-width: 3.5em;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	.cap {
-		font: inherit;
-		font-size: 0.76rem;
-		padding: 2px 9px;
-		border-radius: 999px;
-		border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
-		background: color-mix(in srgb, var(--c) 10%, transparent);
-		color: var(--ink-2);
-		cursor: pointer;
-		white-space: nowrap;
-	}
-	.cap.here {
-		border-color: var(--c);
-		color: var(--ink);
-	}
-	.cap.more {
-		display: inline-block;
-		border-color: var(--line-strong);
-		background: none;
-		color: var(--muted);
-		cursor: help;
-	}
-	.sr {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-	}
-	.none p {
-		margin: 0;
-	}
-	.none p + p {
-		margin-top: 6px;
-	}
-	.muted {
-		color: var(--muted);
-	}
-	.small {
-		font-size: 0.9rem;
-	}
-	/* Narrower screens drop the columns the filters above already cover. */
+
 	@media (max-width: 1100px) {
-		.c-kind {
+		.cols,
+		.cat > li {
+			grid-template-columns: minmax(0, 1fr) 110px 104px 130px;
+		}
+		.cols > :nth-child(3),
+		.wcell {
 			display: none;
 		}
 	}
-	@media (max-width: 960px) {
-		.c-caps {
+	@media (max-width: 720px) {
+		.alab {
 			display: none;
 		}
-	}
-	@media (max-width: 640px) {
-		.c-caps,
-		.c-kind {
+		.cols {
 			display: none;
 		}
-		.name {
-			min-width: 200px;
+		.cat > li {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 4px 12px;
+		}
+		.pick,
+		.does-cell,
+		.date {
+			display: none;
+		}
+		.selects {
+			width: 100%;
 		}
 	}
 </style>

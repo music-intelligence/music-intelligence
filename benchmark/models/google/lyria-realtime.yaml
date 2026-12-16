@@ -4,7 +4,7 @@ vendor: google
 name: Lyria RealTime
 series: Lyria RealTime
 weights: closed
-capabilities: [ F10 ]
+capabilities: [ I2 ]
 kind: model
 url: https://deepmind.google/models/lyria/lyria-realtime/
 description: A live instrumental music model that streams 48 kHz stereo. The Gemini API exposes

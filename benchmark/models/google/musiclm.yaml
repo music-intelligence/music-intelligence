@@ -5,7 +5,7 @@ name: MusicLM
 status: research
 weights: closed
 capabilities:
-  - F1
+  - C1
 url: https://google-research.github.io/seanet/musiclm/examples/
 description: Google Research’s hierarchical text-to-music model. The research demonstrated long
   audio and conditioning on hummed or whistled melodies. Google offered a public sign-up through AI

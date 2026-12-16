@@ -4,8 +4,8 @@ vendor: stepfun
 name: StepAudio 3 Gen
 weights: closed
 capabilities:
-  - F3
-  - F4
+  - C3
+  - C4
 series: StepAudio 3
 status: preview
 url: https://stepaudiollm.github.io/step-audio-3-gen/

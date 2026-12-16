@@ -5,7 +5,7 @@ name: MANTA 1
 series: MANTA
 weights: closed
 capabilities:
-  - F1
+  - C1
 url: https://www.loudly.com/
 description: >-
   Loudly’s first song model with vocals: describe a song, add your lyrics or let Loudly write them,

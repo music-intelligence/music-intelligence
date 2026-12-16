@@ -4,7 +4,7 @@ vendor: alibaba
 name: ThinkSound
 weights: open
 capabilities:
-  - F4
+  - C4
 url: https://github.com/FunAudioLLM/ThinkSound
 description: A video- and text-to-audio model that reasons step by step (chain of thought) about
   what should be heard before generating it.

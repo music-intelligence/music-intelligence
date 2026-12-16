@@ -5,7 +5,7 @@ name: HappyShrimp 1.0
 status: preview
 weights: closed
 capabilities:
-  - F1
+  - C1
 url: https://www.alibabacloud.com/blog/603466
 description: Alibaba Token Hub’s beta song generator for text-to-song, supplied lyrics and
   instrumentals. The beta announcement identifies the model as HappyShrimp 1.0.

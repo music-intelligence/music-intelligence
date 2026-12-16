@@ -3,7 +3,7 @@ id: becruily/mel-band-roformer-vocals
 vendor: becruily
 name: Mel-Band RoFormer Vocals (becruily)
 weights: open
-capabilities: [ F5 ]
+capabilities: [ M1 ]
 kind: model
 url: https://huggingface.co/becruily/mel-band-roformer-vocals
 description: A Mel-Band RoFormer trained by becruily to separate vocals from a song. The

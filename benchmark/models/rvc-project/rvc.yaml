@@ -4,7 +4,7 @@ vendor: rvc-project
 name: RVC (Retrieval-based Voice Conversion)
 weights: open
 capabilities:
-  - F3
+  - C3
 url: https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI
 description: "Retrieval-based voice conversion for recorded voice and singing: models trained on a target
   voice, with pitch extraction, converting a performance to that voice. Trained and run with the RVC WebUI."

@@ -3,7 +3,7 @@ id: fluidsynth/fluidsynth
 vendor: fluidsynth
 name: FluidSynth
 weights: open
-capabilities: [ F1 ]
+capabilities: [ C1 ]
 kind: library
 url: https://www.fluidsynth.org/
 description: A real-time software synthesizer that renders MIDI with SoundFont instruments,

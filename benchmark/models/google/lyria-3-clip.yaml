@@ -6,7 +6,7 @@ series: Lyria 3
 status: preview
 weights: closed
 capabilities:
-  - F1
+  - C1
 released: "2026-02-18" # Google opened the initial Lyria 3 beta in Gemini
 url: https://ai.google.dev/gemini-api/docs/music-generation
 description: The 30-second Lyria 3 model for music from text or images. Google initially offered it

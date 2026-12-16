@@ -164,7 +164,7 @@
 				{#if gained}You've already earned <strong class="xp">+{gained} XP</strong>: level {me.xp.level}, {me.xp.title}.{:else}Your profile is set
 					up.{/if}
 			</p>
-			<div class="first card">
+			<div class="first card float">
 				{#if me.votes === 0}
 					<p class="eyebrow">First thing to do</p>
 					<p>

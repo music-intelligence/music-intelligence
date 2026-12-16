@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Separate the vocal out of a song for MIB's F5 vocal-separation task.
+"""Separate the vocal out of a song for MIB's M1 vocal-separation task.
 
 One adapter for the open separators MIB runs locally:
 

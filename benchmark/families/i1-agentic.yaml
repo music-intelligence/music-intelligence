@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../packages/schemas/family.json
+code: I1
+slug: agentic
+title: Agentic music production
+area: interact
+status: preparation
+phase: Phase 4
+order: 9
+summary: >-
+  Agents that operate DAWs and tools to build editable projects.
+spec: agentic
+tracks:
+  - Project creation
+  - Revision
+  - Tool use

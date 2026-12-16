@@ -81,10 +81,12 @@
 
 <Seo title="Join as a judge" description="Join the Music Intelligence Benchmark as a judge: listen to blind battles between music AI systems, shape public rankings and discover your own taste." />
 
-<div class="auth wrap">
-	<div class="card box">
-		<p class="eyebrow">Become a judge</p>
+<div class="auth-split">
+	<div class="auth-copy">
+		<p class="d-kicker"><span>Become a judge</span></p>
 		<h1>{guest ? 'Register to keep your votes' : 'Create your account'}</h1>
+	</div>
+	<div class="auth-form">
 		{#if guest}
 			<p class="keep">
 				{#if guest.votes}Your {guest.votes} guest vote{guest.votes === 1 ? '' : 's'} and battle history move to the new account. After
@@ -142,10 +144,10 @@
 			</form>
 		{/if}
 		{#if !via && data.providers.length}
-			<p class="or"><span>or</span></p>
+			<p class="auth-or"><span>or</span></p>
 			<SocialButtons providers={data.providers} {next} />
 		{/if}
-		<p class="switch">Already have an account? <a href="/signin{next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}">Sign in</a></p>
+		<p class="auth-switch">Already have an account? <a href="/signin{next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}">Sign in</a></p>
 	</div>
 </div>
 
@@ -153,23 +155,12 @@
 	.keep {
 		font-weight: 600;
 	}
-	.auth {
-		display: grid;
-		place-items: center;
-		padding-top: 64px;
-	}
-	.box {
-		width: min(460px, 100%);
-		padding: 32px;
-	}
-	h1 {
-		font-size: 2.4rem;
-	}
 	.muted {
 		color: var(--ink-2);
 	}
 	form {
-		margin-top: 22px;
+		display: grid;
+		gap: 8px;
 	}
 	.field {
 		position: relative;
@@ -184,28 +175,10 @@
 	.field input {
 		padding-left: 30px;
 	}
+	.hint {
+		margin: 0;
+	}
 	.submit {
-		width: 100%;
-		margin-top: 16px;
-	}
-	.or {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		margin: 20px 0 14px;
-		color: var(--muted);
-		font-size: 0.85rem;
-	}
-	.or::before,
-	.or::after {
-		content: '';
-		flex: 1;
-		height: 1px;
-		background: var(--line);
-	}
-	.switch {
-		margin: 20px 0 0;
-		font-size: 0.92rem;
-		color: var(--muted);
+		margin-top: 8px;
 	}
 </style>

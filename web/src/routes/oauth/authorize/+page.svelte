@@ -36,25 +36,31 @@
 
 <Seo title="Connect an app" noindex />
 
-<div class="auth wrap">
-	<div class="card box">
-		<p class="eyebrow">Connect an app</p>
+<div class="auth-split">
+	<div class="auth-copy">
+		<p class="d-kicker"><span>Connect an app</span>{#if data.client?.redirectHost}<span>{data.client.redirectHost}</span>{/if}</p>
 		{#if data.guest}
 			<h1>Sign in first</h1>
-			<p class="muted">You're voting as a guest. To connect an app, register or sign in with your own account.</p>
+			<p class="d-desc">You're voting as a guest. To connect an app, register or sign in with your own account.</p>
+		{:else if data.problem}
+			<h1>This request can't be used</h1>
+		{:else}
+			<h1>{appName} wants to judge battles</h1>
+			<p class="d-desc">
+				It will be able to deal you blind battles, get both songs, and vote with a written reason, as the account you choose. Nothing else: not your profile,
+				settings or passkeys. After you approve, you go back to <strong>{data.client?.redirectHost}</strong>.
+			</p>
+		{/if}
+	</div>
+	<div class="auth-form">
+		{#if data.guest}
 			<div class="row">
 				<a class="btn btn-primary" href="/signup?next={encodeURIComponent(page.url.pathname + page.url.search)}">Register</a>
 				<a class="btn" href="/signin?next={encodeURIComponent(page.url.pathname + page.url.search)}">Sign in</a>
 			</div>
 		{:else if data.problem}
-			<h1>This request can't be used</h1>
 			<p class="error" role="alert">{data.problem}</p>
 		{:else}
-			<h1>{appName} wants to judge battles</h1>
-			<p class="muted">
-				It will be able to deal you blind battles, get both songs, and vote with a written reason, as the account you choose. Nothing
-				else: not your profile, settings or passkeys. After you approve, you go back to <strong>{data.client?.redirectHost}</strong>.
-			</p>
 
 			<fieldset>
 				<legend>Vote as</legend>
@@ -88,31 +94,20 @@
 </div>
 
 <style>
-	.auth {
-		display: grid;
-		place-items: center;
-		padding-top: 64px;
-	}
-	.box {
-		width: min(520px, 100%);
-		padding: 32px;
-	}
-	h1 {
-		font-size: 2rem;
-	}
-	.muted {
-		color: var(--ink-2);
-	}
 	fieldset {
 		border: 0;
 		padding: 0;
-		margin: 18px 0 8px;
+		margin: 0;
 		display: grid;
 		gap: 8px;
 	}
 	legend {
-		font-weight: 600;
-		margin-bottom: 8px;
+		margin-bottom: 10px;
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
 	}
 	.hint {
 		color: var(--muted);
@@ -121,6 +116,19 @@
 	.row {
 		display: flex;
 		gap: 10px;
-		margin-top: 16px;
+	}
+	/* The account choice as a ruled list, not boxes. */
+	.auth-form :global(.choice-card) {
+		padding: 12px 0;
+		border: 0;
+		border-top: 1px solid var(--line);
+		border-radius: 0;
+		background: none;
+	}
+	.auth-form :global(.choice-card[data-state='checked']) {
+		background: none;
+	}
+	.auth-form :global(.choice-cards) {
+		gap: 0;
 	}
 </style>

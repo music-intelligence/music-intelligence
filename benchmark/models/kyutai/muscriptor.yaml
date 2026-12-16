@@ -3,7 +3,7 @@ id: kyutai/muscriptor
 vendor: kyutai
 name: MuScriptor
 weights: open
-capabilities: [ F8 ]
+capabilities: [ U1 ]
 kind: model
 url: https://github.com/muscriptor/muscriptor
 licence: MIT code; CC BY-NC 4.0 weights

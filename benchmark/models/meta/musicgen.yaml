@@ -4,7 +4,7 @@ vendor: meta
 name: MusicGen
 weights: open
 capabilities:
-  - F1
+  - C1
 url: https://github.com/facebookresearch/audiocraft/blob/main/docs/MUSICGEN.md
 description: Meta’s instrumental music model, distributed with AudioCraft. A Transformer predicts
   EnCodec tokens from a text description, with some checkpoints supporting melody conditioning or

@@ -4,8 +4,8 @@ vendor: moises
 name: Moises
 weights: closed
 capabilities:
-  - F5
-  - F8
+  - M1
+  - U1
 url: https://moises.ai
 description: A practice and production app with stem separation, chord and key detection, and tempo or pitch
   changes for playback.

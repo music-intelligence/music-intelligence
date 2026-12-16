@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../packages/schemas/family.json
+code: C2
+slug: composition
+title: Symbolic composition
+area: create
+status: preparation
+phase: Phase 2
+order: 2
+summary: >-
+  Music written as notation: melodies, harmony, counterpoint, orchestration, algorithmic composition and synth patches.
+spec: composition
+tracks:
+  - Melody
+  - Harmony
+  - Rhythm
+  - Polyphony
+  - Orchestration
+  - Lead sheets

@@ -16,8 +16,8 @@ var nvidiaSMI = regexp.MustCompile(`(NVIDIA [^,\n"\\]+), (\d+) MiB`)
 type systemSpeed struct {
 	system
 	Where string `json:"where"` // hosted | local | remote-gpu
-	// What its takes did: the benchmark family of their task (F1 music generation,
-	// F5 source separation…), so the page compares like with like.
+	// What its takes did: the benchmark family of their task (C1 music generation,
+	// M1 stem separation…), so the page compares like with like.
 	Family      string `json:"family"`
 	FamilyTitle string `json:"familyTitle"`
 	FamilySort  int    `json:"familySort"`

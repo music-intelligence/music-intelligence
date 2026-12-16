@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Reference-scored results (F8): accuracy against an answer key per system and condition,
+	// Reference-scored results (U1): accuracy against an answer key per system and condition,
 	// with 95% bootstrap intervals over items. Not a rating and not a ranking from votes.
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';

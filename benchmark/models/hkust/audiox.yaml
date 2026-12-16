@@ -4,8 +4,8 @@ vendor: hkust
 name: AudioX
 weights: open
 capabilities:
-  - F1
-  - F4
+  - C1
+  - C4
 url: https://huggingface.co/HKUSTAudio/AudioX
 licence: CC BY-NC 4.0
 description: "A unified diffusion transformer for anything-to-audio and music: text, video and audio

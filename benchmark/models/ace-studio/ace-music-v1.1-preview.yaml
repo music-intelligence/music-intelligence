@@ -6,8 +6,8 @@ series: ACE Music v1
 weights: closed
 status: preview
 capabilities:
-  - F1
-  - F6
+  - C1
+  - M2
 url: https://acemusic.ai/acemusic-v1-1-preview/
 description: A hosted preview that plans in ABC notation before rendering audio. It can generate
   from supplied lyrics, a melody or score, and re-render music after score edits.

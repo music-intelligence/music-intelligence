@@ -4,7 +4,7 @@ vendor: tencent
 name: SongGeneration (LeVo)
 series: LeVo
 weights: open
-capabilities: [ F1 ] # what it does: benchmark family codes
+capabilities: [ C1 ] # what it does: benchmark family codes
 released: "2025-06-16" # SongGeneration (LeVo) README: series released
 url: https://github.com/levo-demo/LeVo
 licence: LeVo licence (Tencent)

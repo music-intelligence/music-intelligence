@@ -4,8 +4,8 @@ vendor: surrey
 name: AudioLDM 2
 weights: open
 capabilities:
-  - F1
-  - F4
+  - C1
+  - C4
 url: https://audioldm.github.io/audioldm2/
 description: A latent-diffusion model for speech, music and sound from text through a shared
   'language of audio' representation; an earlier open baseline, also in Hugging Face diffusers.

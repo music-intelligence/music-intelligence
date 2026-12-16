@@ -6,7 +6,7 @@ series: Suno v5
 status: discontinued
 weights: closed
 capabilities:
-  - F1
+  - C1
 released: "2025-09-23" # Suno release announcement
 url: https://suno.com/release-notes
 description: An update to long-form arrangement, vocals and control. Suno retired this model with

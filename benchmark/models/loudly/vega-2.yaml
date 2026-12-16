@@ -5,7 +5,7 @@ name: VEGA 2
 series: VEGA
 weights: closed
 capabilities:
-  - F1
+  - C1
 url: https://www.loudly.com/
 description: >-
   Loudly’s in-house model for instrumental music, the second VEGA generation. Pick a genre (and

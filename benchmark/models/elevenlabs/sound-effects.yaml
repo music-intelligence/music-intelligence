@@ -4,7 +4,7 @@ vendor: elevenlabs
 name: ElevenLabs Sound Effects v2
 series: ElevenLabs Sound Effects
 weights: closed
-capabilities: [ F4 ]
+capabilities: [ C4 ]
 kind: model
 url: https://elevenlabs.io/sound-effects
 description: Text-driven effects, ambience and musical samples with an optional target duration and

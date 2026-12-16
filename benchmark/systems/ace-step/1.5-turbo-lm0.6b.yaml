@@ -44,15 +44,15 @@ generate:
     checks:
       - { path: /health, at: data.loaded_model, equals: acestep-v15-turbo }
   by_task:
-    f1-text-to-song:
+    c1-text-to-song:
       submit:
         path: /release_task
         json: { sample_mode: true, sample_query: "{{prompt}}", thinking: true, vocal_language: unknown, task_type: text2music, model: acestep-v15-turbo, lm_model_path: acestep-5Hz-lm-0.6B, audio_format: flac, batch_size: 1, lm_backend: mlx, use_random_seed: true }
-    f1-native-instrumental:   # its own instrumental switch: lyrics "[Instrumental]"
+    c1-native-instrumental:   # its own instrumental switch: lyrics "[Instrumental]"
       submit:
         path: /release_task
         json: { prompt: "{{prompt}}", lyrics: "[Instrumental]", thinking: true, vocal_language: unknown, task_type: text2music, model: acestep-v15-turbo, lm_model_path: acestep-5Hz-lm-0.6B, audio_format: flac, batch_size: 1, lm_backend: mlx, use_random_seed: true }
-    f1-lyrics-to-song:
+    c1-lyrics-to-song:
       submit:
         path: /release_task
         json: { prompt: "{{prompt}}", lyrics: "{{lyrics}}", thinking: true, vocal_language: unknown, task_type: text2music, model: acestep-v15-turbo, lm_model_path: acestep-5Hz-lm-0.6B, audio_format: flac, batch_size: 1, lm_backend: mlx, use_random_seed: true }

@@ -4,8 +4,8 @@ vendor: riffusion
 name: Riffusion (original)
 weights: open
 capabilities:
-  - F4
-  - F10
+  - C4
+  - I2
 url: https://github.com/riffusion/riffusion-hobby
 description: The original 2022 Riffusion project fine-tuned Stable Diffusion on spectrogram images
   and reconstructed short audio clips. The demo interpolates between seeds and prompts to produce

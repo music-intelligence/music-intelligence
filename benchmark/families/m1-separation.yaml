@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../packages/schemas/family.json
+code: M1
+slug: separation
+title: Stem separation
+area: manipulate
+status: active
+phase: Phase 1 · new
+order: 5
+summary: >-
+  Demixing recordings into stems against known references, with listening tests by producers.
+spec: separation
+tracks:
+  - Four-stem
+  - Six-stem
+  - Target extraction

@@ -4,7 +4,7 @@ vendor: muse-authors
 name: Muse
 weights: open
 capabilities:
-  - F1
+  - C1
 released: "2026-01-11" # Muse README: all datasets and models fully open-sourced on 2026.01.11
 url: https://github.com/yuhui1038/Muse
 description: >-

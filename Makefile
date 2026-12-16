@@ -6,6 +6,9 @@ PG_DATA   := .data/postgres
 PG_PORT   ?= 54329
 export DATABASE_URL ?= postgres://mib@localhost:$(PG_PORT)/mib?sslmode=disable
 export MEDIA_DIR    ?= $(CURDIR)/.data/media
+# Local secrets for the API (gitignored), e.g. DISCORD_BOT_TOKEN for the chat's Discord bridge.
+-include .env
+export DISCORD_BOT_TOKEN DISCORD_BRIDGE
 
 .PHONY: help setup db-init db-start db-stop migrate sync api web spec ratings validate check
 

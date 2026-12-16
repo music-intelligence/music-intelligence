@@ -4,7 +4,7 @@ vendor: minimax
 name: MiniMax Music 3
 series: MiniMax Music 3
 weights: open
-capabilities: [ F1 ] # what it does: benchmark family codes
+capabilities: [ C1 ] # what it does: benchmark family codes
 released: "2026-07-16" # MiniMax API release log: music-3.0; open weights followed on 2026-08-13
 url: https://huggingface.co/MiniMaxAI/MiniMax-Music3
 licence: MiniMax-Music3 Community License

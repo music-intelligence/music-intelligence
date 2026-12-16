@@ -5,7 +5,7 @@ name: Amadeus (Amadeus-S)
 status: available
 weights: open
 capabilities:
-  - F2
+  - C2
 url: https://github.com/lingyu123-su/Amadeus
 description: The downloadable Amadeus-S checkpoint for text-to-MIDI generation. The framework
   generates notes autoregressively and uses bidirectional discrete diffusion for note attributes.

@@ -5,7 +5,7 @@ name: MOSS-SoundEffect v2.0
 series: MOSS-SoundEffect v2
 weights: open
 capabilities:
-  - F4
+  - C4
 released: "2026-05-26" # OpenMOSS release log
 url: https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0
 description: A diffusion model for sound effects, ambience and short musical sounds from English or

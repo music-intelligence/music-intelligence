@@ -41,7 +41,7 @@ order: 50
 
 **Modality gap**: The difference in accuracy between symbolic and audio versions of the same musical question.
 
-**Model family**: Models of one line that share a name in the catalog, such as Suno v6, v6 mini and v6 wild. Not to be confused with a benchmark family (F1–F10).
+**Model family**: Models of one line that share a name in the catalog, such as Suno v6, v6 mini and v6 wild. Not to be confused with a benchmark family (C1–I2).
 
 **MUSHRA**: A multi-stimulus listening test with a hidden reference and anchors (ITU-R BS.1534).
 

@@ -326,3 +326,33 @@ func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"entries": entries})
 }
+
+// GET /api/counts: how many entries each directory lists (models, makers, online providers,
+// apps you run yourself), for the sidebar on every page. Small and cheap, unlike the lists.
+// An app is a service with a local, hybrid or installed kind, as the web app's isLocalService.
+func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
+	var c struct {
+		Models    int `json:"models"`
+		Makers    int `json:"makers"`
+		Providers int `json:"providers"`
+		Apps      int `json:"apps"`
+		// Battles that can be dealt: pairs of songs for the same brief by two
+		// different systems, in the active benchmarks people vote in.
+		Battles int `json:"battles"`
+	}
+	err := s.db.QueryRow(r.Context(), `SELECT
+		(SELECT count(*) FROM models m JOIN vendors v ON v.id = m.vendor_id),
+		(SELECT count(*) FROM vendors),
+		(SELECT count(*) FROM services WHERE NOT coalesce(meta->'kinds' ?| ARRAY['local','hybrid','installed'], false)),
+		(SELECT count(*) FROM services WHERE coalesce(meta->'kinds' ?| ARRAY['local','hybrid','installed'], false)),
+		(SELECT count(*) FROM outputs a
+			JOIN outputs b ON b.experiment_id = a.experiment_id AND b.brief_id = a.brief_id AND b.id > a.id AND b.system_id <> a.system_id
+			JOIN experiments e ON e.id = a.experiment_id
+			WHERE e.status = 'active' AND `+votable("e")+` AND a.system_id = ANY(e.systems) AND b.system_id = ANY(e.systems))`).
+		Scan(&c.Models, &c.Makers, &c.Providers, &c.Apps, &c.Battles)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, c)
+}
