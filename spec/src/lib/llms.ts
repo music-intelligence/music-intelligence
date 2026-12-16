@@ -18,7 +18,7 @@ export function plain(doc: Doc, site: URL): string {
 export async function index(site: URL): Promise<string> {
   const docs = await getDocs();
   const lines = [
-    '# Music Intelligence: specification',
+    '# Music Intelligence Specification',
     '',
     `> ${SUMMARY}`,
     '',
@@ -39,7 +39,7 @@ export async function index(site: URL): Promise<string> {
 
 export async function full(site: URL): Promise<string> {
   const docs = await getDocs();
-  const out = [`# Music Intelligence: specification ${VERSION} (${VERSION_DATE})`, '', `> ${SUMMARY}`, ''];
+  const out = [`# Music Intelligence Specification ${VERSION} (${VERSION_DATE})`, '', `> ${SUMMARY}`, ''];
   for (const d of docs) {
     out.push(`---`, '', `# ${d.data.title}`, '', `Source: ${new URL(href(d) + '/', site).href}`, '', `> ${d.data.description}`, '', plain(d, site), '');
   }

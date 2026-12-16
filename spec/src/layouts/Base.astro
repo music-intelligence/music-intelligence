@@ -1,12 +1,10 @@
 ---
+// The document: head, metadata and the theme. The page shell (sidebar, top bar) is Docs.astro.
 import '@fontsource-variable/inter-tight';
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import '../styles/figures.css';
-import Logo from '../components/Logo.astro';
-import { url, BASE, VERSION, REPO, APP, DISCORD } from '../lib/nav';
+import { url, APP } from '../lib/nav';
 
 interface Props {
   title: string;
@@ -22,7 +20,6 @@ const {
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = `${APP}/og.png`;
 const ld = jsonld ? JSON.stringify(jsonld).replace(/</g, '\\u003c') : '';
-const path = Astro.url.pathname.slice(BASE.length).replace(/\/$/, '') || '/';
 ---
 
 <!doctype html>
@@ -37,7 +34,7 @@ const path = Astro.url.pathname.slice(BASE.length).replace(/\/$/, '') || '/';
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href={url('/sitemap.xml')} />
     <link rel="alternate" type="text/markdown" title="llms.txt" href={url('/llms.txt')} />
-    <meta property="og:site_name" content="Music Intelligence" />
+    <meta property="og:site_name" content="Music Intelligence Specification" />
     <meta property="og:type" content={jsonld ? 'article' : 'website'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -49,67 +46,17 @@ const path = Astro.url.pathname.slice(BASE.length).replace(/\/$/, '') || '/';
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
-    <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0d10" media="(prefers-color-scheme: dark)" />
     {ld && <script type="application/ld+json" set:html={ld} />}
     <script is:inline>
+      // The same choice as the app's (one key for both sites).
       const t = localStorage.getItem('mib-theme');
       if (t) document.documentElement.dataset.theme = t;
     </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="header-inner">
-        <a href={url('/')} class="brand">
-          <Logo />
-          <span class="brand-name">Music Intelligence <em>Benchmark</em></span>
-          <span class="version">{VERSION} draft</span>
-        </a>
-        <nav class="top-nav" aria-label="Primary">
-          <a href={url('/spec/introduction')} aria-current={path.startsWith('/spec') && path !== '/spec/roadmap' ? 'page' : undefined}>Specification</a>
-          <a href={url('/spec/roadmap')} aria-current={path === '/spec/roadmap' ? 'page' : undefined}>Roadmap</a>
-          <a href={APP} class="app" rel="external">Vote &amp; leaderboards <span aria-hidden="true">↗</span></a>
-          <a href={REPO} class="gh" rel="external" aria-label="Source code on GitHub" title="Source code on GitHub"
-            ><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg
-          ></a>
-          <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"
-              ><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"
-              ></circle><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path></svg
-            >
-          </button>
-        </nav>
-      </div>
-    </header>
-    <main id="main">
-      <slot />
-    </main>
-    <footer class="site-footer">
-      <div class="footer-inner">
-        <div class="footer-brand">
-          <Logo />
-          <span>Music Intelligence · {VERSION} draft · an open specification · <a href={url('/spec/governance#licences')}>text CC BY 4.0, code MIT</a></span>
-        </div>
-        <ul class="footer-links">
-          <li><a href={APP}>Vote &amp; leaderboards</a></li>
-          <li><a href={url('/spec/changelog')}>Changelog</a></li>
-          <li><a href={url('/spec/roadmap')}>Roadmap</a></li>
-          <li><a href={url('/spec/governance')}>Openness</a></li>
-          <li><a href={REPO}>Source on GitHub</a></li>
-          <li><a href={DISCORD}>Discord</a></li>
-        </ul>
-      </div>
-    </footer>
-    <script is:inline>
-      document.querySelector('.theme-toggle')?.addEventListener('click', () => {
-        const root = document.documentElement;
-        const current =
-          root.dataset.theme ||
-          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        const next = current === 'dark' ? 'light' : 'dark';
-        root.dataset.theme = next;
-        localStorage.setItem('mib-theme', next);
-      });
-    </script>
+    <slot />
   </body>
 </html>

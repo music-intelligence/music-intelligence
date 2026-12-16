@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Docs from '../../layouts/Docs.astro';
-import { getDocs, href, url, PARTS, AREA, REPO, APP, VERSION, type Doc } from '../../lib/nav';
+import { getDocs, href, url, PARTS, AREA, AREA_LABEL, REPO, APP, VERSION, type Doc } from '../../lib/nav';
 
 export async function getStaticPaths() {
   const docs = await getDocs();
@@ -24,7 +24,7 @@ const editUrl = doc.filePath ? `${REPO}/edit/main/${doc.filePath.replace(/^\.\//
 ---
 
 <Docs
-  title={`${doc.data.title} · Music Intelligence`}
+  title={`${doc.data.title} · Music Intelligence Specification`}
   description={doc.data.description}
   current={doc.id}
   toc={toc}
@@ -38,33 +38,21 @@ const editUrl = doc.filePath ? `${REPO}/edit/main/${doc.filePath.replace(/^\.\//
     inLanguage: 'en',
     version: VERSION,
     license: 'https://creativecommons.org/licenses/by/4.0/',
-    isPartOf: { '@type': 'CreativeWork', name: 'Music Intelligence specification', url: new URL('/spec/introduction', Astro.site).href },
+    isPartOf: { '@type': 'CreativeWork', name: 'Music Intelligence Specification', url: new URL('/spec/introduction', Astro.site).href },
     publisher: { '@type': 'Organization', name: 'Music Intelligence', url: APP },
   }}
 >
   <header class="doc-head">
+    <p class="kicker">
+      <span>{part.label}</span>
+      {doc.data.code && <span class:list={['kcode', `tone-${AREA[doc.data.code]}`]}>{doc.data.code}</span>}
+      {doc.data.code && <span>{AREA_LABEL[AREA[doc.data.code]]}</span>}
+      {doc.data.phase && <span>{doc.data.phase}</span>}
+    </p>
     <h1>{doc.data.title}</h1>
     <p class="lede">{doc.data.description}</p>
-    {
-      (doc.data.code || doc.data.phase) && (
-        <dl class="meta">
-          {doc.data.code && (
-            <div>
-              <dt class="sr-only">Family</dt>
-              <dd class:list={['chip', AREA[doc.data.code]]}>{doc.data.code}</dd>
-            </div>
-          )}
-          {doc.data.phase && (
-            <div>
-              <dt class="sr-only">Planned</dt>
-              <dd class="chip phase">{doc.data.phase}</dd>
-            </div>
-          )}
-        </dl>
-      )
-    }
   </header>
-  <div class="prose">
+  <div class:list={['prose', { numbered: doc.id !== 'changelog' }]}>
     <Content />
   </div>
   <p class="doc-edit">

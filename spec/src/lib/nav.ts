@@ -25,8 +25,16 @@ export const AREA: Record<string, 'create' | 'manipulate' | 'understand' | 'inte
   I2: 'interact',
 };
 
+/** An area's name, as the app writes it. */
+export const AREA_LABEL: Record<'create' | 'manipulate' | 'understand' | 'interact', string> = {
+  create: 'Create',
+  manipulate: 'Manipulate',
+  understand: 'Understand',
+  interact: 'Interact',
+};
+
 /** Current specification version. Bump the patch number and add a changelog entry with every change. */
-export const VERSION = 'v0.145';
+export const VERSION = 'v0.146';
 export const VERSION_DATE = '16 December 2026';
 export const REPO = 'https://github.com/music-intelligence/music-intelligence-benchmark';
 /** The community on Discord. */

@@ -7,6 +7,13 @@ order: 51
 
 MIB has one version number for the specification and the site: every published change, to either, raises it by one step (v0.10 → v0.11 → v0.12). This page lists the changes to the **specification**; the site, its benchmarks and data have [their own changelog](https://musicintelligence.xyz/changelog), so some numbers are skipped here. The full history of every edit is in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.146 · 16 December 2026
+
+**Specification site**
+- The site takes the app's design: white and quiet (or dark), signal blue, one typeface, open ruled layouts. Every chapter is listed in a sidebar on the left, under the title, **Music Intelligence Specification**, and a highlighted **App** button that leads to the benchmark itself; a slim top bar shows where you are, the version and the light/dark switch. On phones the sidebar opens as a drawer.
+- Chapters open with a plain line of what they are (part, family code in its area's colour, area, phase) instead of pills, number their sections in signal blue, and show tables, notes and figures on hairlines instead of in boxes. Previous and next sit on one ruled line.
+- Page titles read "Chapter · Music Intelligence Specification".
+
 ## v0.144 · 16 December 2026
 
 **Specification**
