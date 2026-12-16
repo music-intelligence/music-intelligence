@@ -471,6 +471,7 @@
 					<a href="/vendors">Vendors</a>
 					<a href="/data">Data</a>
 					<a href="/inference">Inference</a>
+					<a href="/brand">Brand</a>
 					<a href={PUBLIC_SPEC_URL + '/governance'} rel="external">Openness</a>
 					<a href={PUBLIC_SPEC_URL + '/governance#licences'} rel="external" title="Data and specification CC BY 4.0, code MIT">Licence</a>
 					<a href={GITHUB_URL} rel="external noopener">GitHub</a>

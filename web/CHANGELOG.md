@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.145 · 16 December 2026
+
+**Brand**
+- A new Brand page at [/brand](https://musicintelligence.xyz/brand), linked from the footer: the Music Intelligence logo for light and dark backgrounds, stacked and horizontal, as SVG and PNG, solid or transparent, one by one or all in one zip, plus the brand colors to copy, the typefaces and a short description. `/branding` leads there too.
+
 ## v0.144 · 16 December 2026
 
 One release, three parts: the whole site is rebuilt in a simpler design, community chat arrives, and the benchmarks get new codes. Everything below is that redesign, grouped by what it touches.

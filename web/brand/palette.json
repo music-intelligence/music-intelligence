@@ -1,0 +1,4 @@
+{
+	"light": { "background": "#FFFFFF", "ink": "#0F1729", "signal": "#2563EB" },
+	"dark": { "background": "#0C0D10", "ink": "#EEF0F3", "signal": "#4D8BFF" }
+}
