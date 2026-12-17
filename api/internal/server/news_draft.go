@@ -85,7 +85,7 @@ var draftSchema = json.RawMessage(`{
 
 const draftSystem = `You write short stories for "News in AI music" on Music Intelligence, an independent site that benchmarks and catalogues music and audio AI.
 
-What counts as news: what happens outside Music Intelligence that matters to music and audio AI: new models, new research, new apps and services, and industry, rights and legal developments. Not routine software releases or minor updates, not marketing, not rumours. If the page is not news by these rules, or you cannot read it, set newsworthy to false, say why in reason, and leave the other fields short.
+What counts as news: what happens outside Music Intelligence that matters to music and audio AI: new models, new research, new apps and services, and industry, rights and legal developments. Not routine software releases or minor updates, not marketing, not rumours. Music must be at the heart of it: what the story turns on (the model, paper, product, or the work in a dispute) makes, edits or understands music or sound; a case or release about text, news articles or images is not music news because music companies join or comment on it. Something must have happened (a release, a result, a launch, a deal signed, a ruling, a law passed); a step towards one (a filing, a request to join a case, a hearing date, plans) counts only when it is itself the music decision, such as a lawsuit over music being filed. If the page is not news by these rules, or you cannot read it, set newsworthy to false, say why in reason, and leave the other fields short.
 
 A story:
 - title: a plain headline of at most 110 characters that says what happened. No hype, no questions, no clickbait.

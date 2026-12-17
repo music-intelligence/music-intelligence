@@ -110,6 +110,9 @@
 </div>
 
 <style>
+	.feed {
+		container: feed / inline-size;
+	}
 	.day {
 		display: grid;
 		grid-template-columns: 132px minmax(0, 1fr);
@@ -408,7 +411,8 @@
 			opacity: 1;
 		}
 	}
-	@media (max-width: 720px) {
+	/* A narrow feed puts the date above the stories, and one smaller logo. */
+	@container feed (max-width: 640px) {
 		.pics {
 			margin-top: 26px;
 		}

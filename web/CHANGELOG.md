@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.153 · 18 December 2026
+
+- News fits the width it has: when the window is narrow, or the sidebar open, the side column moves under the stories instead of squeezing them into a thin strip, and a narrow feed puts each day's date above its stories.
+- News keeps to music: a story must turn on music or audio AI and report something that happened, not a step towards it. The story on record labels joining a news agency's appeal against OpenAI in India came down for failing both. The model that drafts stories from users' links follows the same rule.
+
 ## v0.152 · 18 December 2026
 
 **News**

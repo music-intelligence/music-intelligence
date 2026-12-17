@@ -169,7 +169,15 @@ For now, News carries only **outside news that matters**:
 - **New apps and services**: products that make, edit or understand music in a new way, and notable launches by the makers already in the catalog.
 - **Industry, rights and the law**: deals, lawsuits, rulings, regulation and licensing that change who may train on or sell music.
 
-It leaves out routine software releases (a bug-fix version, a small feature), marketing without anything new behind it, and rumours. Music Intelligence's own changes are not news: they go in the [changelog](/spec/changelog) and the site's own changelog. Every story names and links its source, gives facts as that source reported them, and says when a claim is the maker's own.
+It leaves out routine software releases (a bug-fix version, a small feature), marketing without anything new behind it, and rumours.
+
+**Music has to be at the heart of the story, not at its edge.** Before a story goes in, it passes three tests:
+
+- **Is it about music or audio AI?** What the story turns on (the model, the paper, the product, the work in dispute) makes, edits or understands music or sound. A case about news articles, text or images is not music news because music companies take part in it or comment on it, nor is a general AI model's release because it can also hum.
+- **Did something happen?** A release, a result, a launch, a deal signed, a ruling, a law passed. A step towards one (a filing, a request to join a case, a hearing date, an announcement of plans) is covered only when it is itself the music decision, such as a lawsuit over music being filed; otherwise News waits for the outcome.
+- **Would the logo fit?** The story shows the logos of what it is about. When the only maker or catalog entry a story could show is not a music-AI one, it is usually not a music story.
+
+An example of what fails: record labels asking to join a news agency's appeal against an AI company over news articles. It names music companies and could one day matter for music, but the case is about text and nothing was decided; it waits until a court rules on training with music. Music Intelligence's own changes are not news: they go in the [changelog](/spec/changelog) and the site's own changelog. Every story names and links its source, gives facts as that source reported them, and says when a claim is the maker's own.
 
 Stories are **hypertext**: what a story names is linked in its own words. A model, maker, provider or app in the catalog links to its profile; anything else it names (a paper, a product, a court filing, an announcement) links to that thing's own page, and only links that were checked to work. Links don't count toward a short story's 1,000 characters, only their words do. A story about something in the catalog shows it as a card under the text (the model, maker, provider or app, with its logo and what it is), never as a recommendation in the text itself. In the feed, a story shows the logos of what it is about, and only those: never the logo of a rival or anything else it merely mentions.
 

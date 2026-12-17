@@ -150,7 +150,9 @@
 </div>
 
 <style>
+	/* The layout follows the width the page actually has (the sidebar may be open or folded), not the window's. */
 	.news {
+		container: news / inline-size;
 		padding-top: 36px;
 		padding-bottom: 64px;
 	}
@@ -455,13 +457,15 @@
 		margin: 8px 0 0;
 		color: var(--ink-2);
 	}
-	@media (max-width: 1100px) {
+	/* Below ~1020px of page width the side column would squeeze the stories to a narrow strip,
+	   so it moves under the feed. */
+	@container news (max-width: 1100px) {
 		.paper {
 			grid-template-columns: minmax(0, 1fr) 250px;
 			gap: 0 32px;
 		}
 	}
-	@media (max-width: 900px) {
+	@container news (max-width: 1020px) {
 		.paper {
 			grid-template-columns: 1fr;
 		}

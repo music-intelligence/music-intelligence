@@ -7,6 +7,12 @@ order: 51
 
 MIB has one version number for the specification and the site: every published change, to either, raises it by one step (v0.10 → v0.11 → v0.12). This page lists the changes to the **specification**; the site, its benchmarks and data have [their own changelog](https://musicintelligence.xyz/changelog), so some numbers are skipped here. The full history of every edit is in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.153 · 18 December 2026
+
+**Specification**
+
+- [News](/spec/catalog#news) keeps to music: a story must turn on music or audio AI and report something that happened, not a step towards it, and the logos it can show are a check on that. An example shows what fails.
+
 ## v0.152 · 18 December 2026
 
 **Specification**
