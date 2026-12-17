@@ -4,6 +4,7 @@ vendor: bytedance
 name: BS-RoFormer
 status: research
 weights: closed
+released: "2023-09-05" # paper on arXiv (2309.02612); no official weights
 capabilities:
   - M1
 url: https://arxiv.org/abs/2309.02612

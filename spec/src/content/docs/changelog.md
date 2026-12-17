@@ -7,6 +7,11 @@ order: 51
 
 MIB has one version number for the specification and the site: every published change, to either, raises it by one step (v0.10 → v0.11 → v0.12). This page lists the changes to the **specification**; the site, its benchmarks and data have [their own changelog](https://musicintelligence.xyz/changelog), so some numbers are skipped here. The full history of every edit is in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.152 · 18 December 2026
+
+**Specification**
+- [Catalog profiles](/spec/catalog#news) gains **News**: short stories (at most 1,000 characters, each with its source) on outside news that matters: new models, new research, new apps and services, and industry, rights and the law. Routine software releases, marketing and rumours are left out, and Music Intelligence's own changes go in the changelogs instead. [Vision & ecosystem](/spec/vision) lists News beside the Catalog. A story shows what it covers in the catalog as cards, and every story has a discussion for registered judges. Stories are hypertext: what they name links to its profile in the catalog or to its own page elsewhere. News keeps the catalog complete: what a story is about is added before it is published. Judges post and vote on links at News › Links; the best become stories, credited to whoever posted them.
+
 ## v0.148 · 16 December 2026
 
 **Specification site**

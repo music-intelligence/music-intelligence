@@ -4,6 +4,7 @@ vendor: mureka
 name: Mureka V9
 series: Mureka V9
 weights: closed
+released: "2026-03-27" # Mureka's V9 launch post; API model mureka-9 on 9 April
 capabilities:
   - C1
 url: https://www.mureka.ai/blog_en/what-is-mureka.html

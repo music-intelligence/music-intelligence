@@ -3,6 +3,7 @@ id: omni2sound-authors/omni2sound
 vendor: omni2sound-authors
 name: Omni2Sound
 weights: pending
+released: "2026-01-06" # paper on arXiv (2601.02731); weights pending
 capabilities:
   - C4
 status: research

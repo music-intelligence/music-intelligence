@@ -3,6 +3,7 @@ id: declare-lab/tango-2
 vendor: declare-lab
 name: Tango 2
 weights: open
+released: "2024-04-13" # weights on Hugging Face (declare-lab/tango2)
 capabilities:
   - C4
 series: Tango

@@ -3,6 +3,7 @@ id: meta/demucs
 vendor: meta
 name: Demucs
 weights: open
+released: "2022-12-07" # demucs 4.0.0 (Hybrid Transformer) on PyPI
 capabilities: [ M1 ]
 kind: model
 url: https://github.com/facebookresearch/demucs

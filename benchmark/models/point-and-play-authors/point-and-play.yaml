@@ -3,6 +3,7 @@ id: point-and-play-authors/point-and-play
 vendor: point-and-play-authors
 name: Point-and-Play
 weights: pending
+released: "2026-10-14" # paper on arXiv (2610.19445); weights pending
 capabilities:
   - C4
 status: research

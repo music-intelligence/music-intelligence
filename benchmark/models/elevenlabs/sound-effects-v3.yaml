@@ -3,6 +3,7 @@ id: elevenlabs/sound-effects-v3
 vendor: elevenlabs
 name: ElevenLabs Sound Effects v3
 weights: closed
+released: "2026-10-29" # ElevenLabs blog: SFX v3 announced
 capabilities:
   - C4
 series: ElevenLabs Sound Effects

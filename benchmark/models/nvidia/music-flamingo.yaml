@@ -3,6 +3,7 @@ id: nvidia/music-flamingo
 vendor: nvidia
 name: Music Flamingo
 weights: open
+released: "2025-11-13" # arXiv 2511.10289 with the model
 capabilities:
   - U1
 url: https://research.nvidia.com/labs/adlr/MF/

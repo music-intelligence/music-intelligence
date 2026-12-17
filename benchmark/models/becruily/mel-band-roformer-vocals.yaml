@@ -3,6 +3,7 @@ id: becruily/mel-band-roformer-vocals
 vendor: becruily
 name: Mel-Band RoFormer Vocals (becruily)
 weights: open
+released: "2024-12-27" # Hugging Face repository created
 capabilities: [ M1 ]
 kind: model
 url: https://huggingface.co/becruily/mel-band-roformer-vocals

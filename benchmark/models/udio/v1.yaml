@@ -4,6 +4,7 @@ vendor: udio
 name: Udio v1
 series: Udio v1
 weights: closed
+released: "2024-04-10" # Udio press release: public launch at udio.com
 capabilities:
   - C1
   - M2

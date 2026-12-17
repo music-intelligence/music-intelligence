@@ -3,6 +3,7 @@ id: tencent/hunyuanvideo-foley
 vendor: tencent
 name: HunyuanVideo-Foley
 weights: open
+released: "2025-08-21" # weights on Hugging Face (tencent/HunyuanVideo-Foley)
 capabilities:
   - C4
 url: https://github.com/Tencent-Hunyuan/HunyuanVideo-Foley

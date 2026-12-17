@@ -3,6 +3,7 @@ id: stepfun/stepaudio-3-gen
 vendor: stepfun
 name: StepAudio 3 Gen
 weights: closed
+released: "2026-09-11" # technical report (arXiv 2609.12945) with the API preview
 capabilities:
   - C3
   - C4

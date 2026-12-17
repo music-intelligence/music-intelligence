@@ -2,7 +2,8 @@
 // Built from the API (cached for a minute), so new models and judges appear
 // without a deploy; specification pages come from the build.
 import { PUBLIC_SPEC_URL } from '$app/env/public';
-import { APP_TYPE, AREA_LABEL, SERVICE_KIND, isLocalService, seriesHref, serviceHref } from '#lib/api.ts';
+import { APP_TYPE, AREA_LABEL, NEWS_SECTIONS, SERVICE_KIND, api, isLocalService, seriesHref, serviceHref, type NewsItem } from '#lib/api.ts';
+import { plain } from '#lib/markdown.ts';
 import { siteData } from '#lib/server/site.ts';
 import type { SearchItem } from '#lib/search.ts';
 import { DISCORD_URL } from '#lib/components/Seo.svelte';
@@ -16,6 +17,8 @@ export async function GET({ fetch }) {
 
 	const page = (t: string, href: string, sub: string, terms = '') => items.push({ kind: 'page', title: t, href, sub, terms });
 	page('Battle', '/battle', 'Listen to two tracks and vote', 'vote listen arena play');
+	page('News', '/news', 'Short news on music AI, each story with its source', 'news articles stories press journal newspaper rss feed headlines');
+	page('Links', '/news/links', 'What users found about music AI, voted up; the best become News stories', 'links submit post vote hacker news tips leads');
 	page('Benchmarks', '/benchmarks', 'All benchmarks and their leaderboards', 'leaderboards rankings');
 	page('Models', '/models', 'Every music AI model and library', 'catalog list libraries');
 	page('Providers', '/providers', 'Where to use the models online: services and APIs, with prices', 'services api apis platforms aggregators pricing price buy online where');
@@ -41,6 +44,19 @@ export async function GET({ fetch }) {
 	items.push({ kind: 'page', title: 'Specification', href: PUBLIC_SPEC_URL.replace(/\/spec\/?$/, '') || PUBLIC_SPEC_URL, sub: 'The open specification: methods, benchmarks and rules', terms: 'specification spec methodology method docs documentation', external: true });
 	items.push({ kind: 'page', title: 'Source code', href: 'https://github.com/music-intelligence/music-intelligence-benchmark', sub: 'On GitHub, MIT licence', terms: 'github code repository open source', external: true });
 	items.push({ kind: 'page', title: 'Discord', href: DISCORD_URL, sub: 'Talk to the editors and other judges', terms: 'chat community help', external: true });
+
+	// News stories, newest first: found by their headline, standfirst and section.
+	const news = await api<{ items: NewsItem[] }>('/news?limit=80', {}, fetch).catch(() => ({ items: [] as NewsItem[] }));
+	for (const n of news.items) {
+		const date = n.publishedAt ? new Date(n.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+		items.push({
+			kind: 'page',
+			title: n.title,
+			href: `/news/${n.slug}`,
+			sub: ['News', NEWS_SECTIONS[n.section], date].filter(Boolean).join(' · '),
+			terms: `news ${n.kind === 'article' ? 'article' : 'brief'} ${plain(n.dek)}`.slice(0, 400)
+		});
+	}
 
 	for (const f of d.families) {
 		const board = d.boards.find((b) => b.family.code === f.code)?.board;

@@ -3,6 +3,7 @@ id: declare-lab/tangoflux
 vendor: declare-lab
 name: TangoFlux
 weights: open
+released: "2024-12-24" # weights on Hugging Face (declare-lab/TangoFlux)
 capabilities:
   - C4
 series: Tango

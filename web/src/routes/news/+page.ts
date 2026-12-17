@@ -1,0 +1,17 @@
+import { error } from '@sveltejs/kit';
+import { api, NEWS_SECTIONS, type NewsItem, type NewsLink, type NewsSection } from '#lib/api.ts';
+import { newsPics } from '#lib/news.ts';
+
+export async function load({ fetch, url }) {
+	const s = url.searchParams.get('section');
+	if (s && !(s in NEWS_SECTIONS)) error(404, 'No such section');
+	const section = (s as NewsSection | null) ?? null;
+	const q = section ? `&section=${section}` : '';
+	const [articles, briefs, links] = await Promise.all([
+		api<{ items: NewsItem[] }>(`/news?kind=article&limit=6${q}`, {}, fetch),
+		api<{ items: NewsItem[] }>(`/news?kind=brief&limit=30${q}`, {}, fetch),
+		api<{ items: NewsLink[] }>(`/links?limit=8`, {}, fetch).catch(() => ({ items: [] as NewsLink[] }))
+	]);
+	const pics = await newsPics(briefs.items, fetch);
+	return { section, articles: articles.items, briefs: briefs.items, links: links.items, pics, source: { json: `/news?kind=brief${q}` } };
+}

@@ -3,6 +3,7 @@ id: xiaomi/midashenglm-gen
 vendor: xiaomi
 name: MiDashengLM-Gen
 weights: open
+released: "2026-08-12" # weights on Hugging Face (mispeech/midashenglm-gen)
 capabilities:
   - C3
   - C4

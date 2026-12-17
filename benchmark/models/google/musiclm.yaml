@@ -4,6 +4,7 @@ vendor: google
 name: MusicLM
 status: research
 weights: closed
+released: "2023-05-10" # AI Test Kitchen sign-ups opened (Google blog)
 capabilities:
   - C1
 url: https://google-research.github.io/seanet/musiclm/examples/

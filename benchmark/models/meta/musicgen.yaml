@@ -3,6 +3,7 @@ id: meta/musicgen
 vendor: meta
 name: MusicGen
 weights: open
+released: "2023-06-08" # weights on Hugging Face and AudioCraft, same day
 capabilities:
   - C1
 url: https://github.com/facebookresearch/audiocraft/blob/main/docs/MUSICGEN.md

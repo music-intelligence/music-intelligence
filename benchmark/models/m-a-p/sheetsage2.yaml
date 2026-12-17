@@ -3,6 +3,7 @@ id: m-a-p/sheetsage2
 vendor: m-a-p
 name: SheetSage2
 weights: open
+released: "2026-09-09" # Hugging Face repository created
 capabilities:
   - U1
 url: https://huggingface.co/m-a-p/SheetSage2

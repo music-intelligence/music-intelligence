@@ -4,6 +4,7 @@ vendor: m-a-p
 name: YuE
 series: YuE
 weights: open
+released: "2025-01-26" # weights on Hugging Face (m-a-p/YuE-s1-7B-anneal-en-cot)
 capabilities:
   - C1
 url: https://github.com/multimodal-art-projection/YuE/tree/YuE-v1

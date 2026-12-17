@@ -301,3 +301,94 @@ export async function render(card: Card): Promise<Uint8Array> {
 
 export const pngResponse = (png: Uint8Array) =>
 	new Response(png as BodyInit, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400' } });
+
+// ── A News story: its section in its colour, the headline, the date; waveforms drawn from its address ──
+
+export interface NewsCard {
+	section: string;
+	/** A hex colour for the section (the CSS tokens' dark values). */
+	tone: string;
+	title: string;
+	kind: 'article' | 'brief';
+	/** "17 December 2026 · 6 min read". */
+	meta: string;
+	seed: string;
+	address: string;
+}
+
+function waves(seed: string, tone: string): Node {
+	let s = 2166136261;
+	for (let i = 0; i < seed.length; i++) s = Math.imul(s ^ seed.charCodeAt(i), 16777619);
+	const r = () => {
+		s += 0x6d2b79f5;
+		let t = s;
+		t = Math.imul(t ^ (t >>> 15), t | 1);
+		t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+	const W = 1200;
+	const H = 630;
+	const paths = Array.from({ length: 6 }, (_, k) => {
+		const y0 = H * (0.55 + (0.4 * k) / 6);
+		const parts = Array.from({ length: 3 }, () => ({ f: 0.6 + r() * 4, a: 8 + r() * 40, p: r() * Math.PI * 2 }));
+		let d = '';
+		for (let x = 0; x <= W; x += 10) {
+			const t = x / W;
+			const y = y0 + Math.sin(Math.PI * t) ** 1.5 * parts.reduce((acc, q) => acc + q.a * Math.sin(q.f * Math.PI * 2 * t + q.p), 0);
+			d += `${x === 0 ? 'M' : 'L'}${x},${y.toFixed(1)}`;
+		}
+		return { type: 'path', props: { d, fill: 'none', stroke: tone, strokeWidth: 2.5, strokeOpacity: 0.12 + r() * 0.3 } };
+	});
+	return { type: 'svg', props: { width: W, height: H, viewBox: `0 0 ${W} ${H}`, style: { position: 'absolute', left: 0, top: 0 }, children: paths } };
+}
+
+function newsLayout(n: NewsCard): Node {
+	const len = n.title.length;
+	const size = len <= 40 ? 80 : len <= 70 ? 66 : len <= 100 ? 56 : 46;
+	return h(
+		'div',
+		{
+			position: 'relative',
+			width: 1200,
+			height: 630,
+			boxSizing: 'border-box',
+			flexDirection: 'column',
+			justifyContent: 'space-between',
+			padding: '64px 80px 60px',
+			backgroundColor: C.bg,
+			color: C.ink,
+			fontFamily: 'Inter Tight'
+		},
+		waves(n.seed, n.tone),
+		h(
+			'div',
+			{ alignItems: 'center', justifyContent: 'space-between', paddingBottom: 22, borderBottom: `2px solid ${C.ink}` },
+			h('div', { alignItems: 'center', gap: 14, fontSize: 28, fontWeight: 600 }, mark(), h('div', { letterSpacing: -0.6 }, 'Music Intelligence')),
+			h('div', { fontSize: 40, fontWeight: 760, letterSpacing: -1.6 }, 'News')
+		),
+		h(
+			'div',
+			{ flexDirection: 'column', gap: 22 },
+			label(n.kind === 'brief' ? `${n.section} · Short news` : n.section, n.tone, 22),
+			h('div', { fontSize: size, fontWeight: 700, letterSpacing: -size * 0.035, lineHeight: 1.05, maxWidth: 1040 }, n.title)
+		),
+		h(
+			'div',
+			{ justifyContent: 'space-between', alignItems: 'flex-end', gap: 40 },
+			h('div', { fontSize: 28, color: C.ink2 }, n.meta),
+			h('div', { fontFamily: 'JetBrains Mono', fontSize: 24, color: C.muted }, n.address)
+		)
+	);
+}
+
+export async function renderNews(card: NewsCard): Promise<Uint8Array> {
+	const key = JSON.stringify(card);
+	const hit = cache.get(key);
+	if (hit) return hit;
+	await setup();
+	const svg = await satori(newsLayout(card) as never, { width: 1200, height: 630, fonts });
+	const png = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
+	if (cache.size > 400) cache.delete(cache.keys().next().value!);
+	cache.set(key, png);
+	return png;
+}

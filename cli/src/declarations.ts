@@ -232,6 +232,10 @@ class Loader {
 			if (where.length && !sv.app_type) err(`${sv._path}: installed software (local, hybrid or installed) needs an app_type`);
 			if (where.length > 1) err(`${sv._path}: use one of local, hybrid and installed`);
 		}
+		// Every model has a date: released when it is out (the catalog's newest-first lists and
+		// charts skip a model without one), expected when it is only announced.
+		const undated = [...b.models.values()].filter((m) => (m.status === 'announced' ? !m.expected : !m.released)).map((m) => m.id);
+		if (undated.length) warn(`${undated.length} models have no release date (released, or expected when announced): ${undated.join(', ')}`);
 		for (const m of b.models.values()) {
 			if (!b.vendors.has(m.vendor)) err(`${m._path}: unknown vendor ${m.vendor} (add benchmark/vendors/${m.vendor}.yaml)`);
 			else if (!String(m.id).startsWith(m.vendor + '/')) err(`${m._path}: id must start with its vendor, ${m.vendor}/`);

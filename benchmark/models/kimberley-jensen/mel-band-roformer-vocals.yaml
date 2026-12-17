@@ -3,6 +3,7 @@ id: kimberley-jensen/mel-band-roformer-vocals
 vendor: kimberley-jensen
 name: Mel-Band RoFormer Vocals
 weights: open
+released: "2024-08-06" # Hugging Face and GitHub, same day
 capabilities: [ M1 ]
 kind: model
 url: https://github.com/KimberleyJensen/Mel-Band-Roformer-Vocal-Model

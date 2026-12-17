@@ -3,6 +3,7 @@ id: declare-lab/mustango
 vendor: declare-lab
 name: Mustango
 weights: open
+released: "2023-11-14" # arXiv 2311.08355 and GitHub, same day
 capabilities:
   - C1
   - C4

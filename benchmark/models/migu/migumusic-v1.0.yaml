@@ -3,6 +3,7 @@ id: migu/migumusic-v1.0
 vendor: migu
 name: MiguMusic V1.0
 status: available
+released: "2026-12-05" # launched as MGC Music at the China AI Conference (RouteNote, Pandaily)
 weights: closed
 capabilities:
   - C1

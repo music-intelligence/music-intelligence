@@ -3,6 +3,7 @@ id: ircam/rave
 vendor: ircam
 name: RAVE
 weights: open
+released: "2021-11-09" # arXiv 2111.05011, with code
 capabilities:
   - C4
   - I2

@@ -3,6 +3,7 @@ id: sony/woosh
 vendor: sony
 name: Woosh
 weights: open
+released: "2026-03-16" # first release of SonyResearch/Woosh on GitHub
 capabilities:
   - C4
 url: https://github.com/SonyResearch/Woosh

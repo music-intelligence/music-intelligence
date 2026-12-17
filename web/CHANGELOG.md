@@ -6,6 +6,33 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.152 · 18 December 2026
+
+**News**
+- A new page, **News in AI music**, at [/news](https://musicintelligence.xyz/news): outside news on new models, research, apps, and the deals and rulings that matter, as short stories: each one a few lines with its source, read whole in the feed without opening it. The newest story is set larger; the rest follow by the day, with the day pinned on the left as you scroll, and a mark on what is new since your last visit. Sections: Models, Research, Apps, Industry, Rights & law and Culture. What counts as news is set out in the [specification](https://spec.musicintelligence.xyz/spec/catalog#news).
+- Every story also has its own page to share, with its own link preview image, and a button in the feed copies its link.
+- Stories are hypertext: what a story names is linked in its words, to its page in the catalogue or, for papers, products and court filings, to their own page (marked ↗). Link addresses don't count toward the 1,000 characters.
+- Stories show the logos of what they are about beside them in the feed, up to three, and never the logo of something they only mention.
+- **Links**: judges post links to what they found about music AI and vote on others', as on Hacker News, at [/news/links](https://musicintelligence.xyz/news/links), with Top and New lists and a discussion for each. The same page posted twice counts as one link with two votes. The best become stories, credited to whoever posted the link, who earns 50 XP. The News front page shows the top links in its side column.
+- A story can't be published while it names a catalogue page that doesn't exist: what a story is about goes into the catalogue first.
+- A story's page shows what it covers in the catalogue as cards: the model, maker, provider or app, with its logo and a line about it.
+- **Discussion** under every story: registered judges comment in the chat's Markdown, with links to the site shown as chips; guests can read along. Each story in the feed links to its discussion with the number of comments. You can remove your own comments.
+- Long reads can come later: when there are some, they sit in a column beside the feed, and open on their own page with a standfirst, the reading time, pull quotes and a contents list.
+- Follow News in a feed reader: [/news/rss.xml](https://musicintelligence.xyz/news/rss.xml).
+- News is in the sidebar under Overview, with a dot while there are stories you haven't seen, and its stories are in search.
+- The first stories cover 3 to 17 December: Google's Lyria 4, Suno v6.1, Migu's MGC Music, LALAL.AI's Cepheus, the GroovaScore benchmark, YouTube's new rules for fully AI tracks, PRS for Music joining Koda's case against Suno, and the labels' challenge to OpenAI's training win in India. Each was checked at its source.
+
+**Catalogue**
+- 58 models gained their release date, each with its source (Hugging Face, GitHub, arXiv, PyPI or the maker's announcement), so they appear in Latest releases on the Models page and in the charts over time: among them Migu's MGC Music, LALAL.AI's Cepheus, Gemini 3.8 Flash, ElevenLabs SFX v3, Soundverse v9 and Udio. `mib validate` now lists every model still without one (34, mostly long-running apps whose first day couldn't be confirmed).
+- [Cepheus](https://musicintelligence.xyz/models/lalal/cepheus), LALAL.AI's new voice-isolation model (15 December), has its own entry.
+- Migu Music has its logo.
+- [DeFormer](https://musicintelligence.xyz/models/meta/deformer), Meta FAIR's 12-stem music separation model (16 December, non-commercial weights), has its own entry.
+- [monody](https://musicintelligence.xyz/providers/monody): a DAW for Windows and macOS with an AI assistant that arranges and writes parts as editable notes, plus stem splitting, audio to MIDI and mastering. Its assistant runs on OpenAI models, and no music model of its own is named, so it lists no catalog models yet.
+
+**Admin**
+- Admin › News is the team's desk: every story by status (draft, scheduled, published), and an editor that starts on a short story, a picker for the catalogue items a story covers, a queue of judges' links with Draft with AI (a model reads the page and drafts a short story to review, and says what the catalogue lacks), Write it and Pass, with a live preview, a 1,000-character count for the text and the line under it, Markdown links and scheduling. ⌘S saves.
+- API: `GET /api/news` (by kind and section, paged with `before`; short stories come whole) and `GET /api/news/{slug}`; editors also have `GET`, `POST`, `PUT` and `DELETE` under `/api/admin/news`. A story's discussion is at `GET /api/news/{slug}/comments`; judges post there and remove with `DELETE /api/news/comments/{id}`. Links: `GET /api/links?sort=top|new`, `GET /api/links/{id}`, `POST /api/links` {url, title?, note?}, `POST /api/links/{id}/vote` {vote}, `DELETE /api/links/{id}` and `GET`/`POST /api/links/{id}/comments`; editors have `GET /api/admin/news/links`, `PATCH /api/admin/news/links/{id}` and `POST /api/admin/news/links/{id}/draft`. A story carries `lead` when it came from a link. Drafting needs `ANTHROPIC_API_KEY` on the API; links with `NEWS_DRAFT_VOTES` votes (3 by default) are drafted by themselves, up to six a day. `GET /api/counts` gives `newsAt`, when the newest story went out.
+
 ## v0.151 · 16 December 2026
 
 **Speed**

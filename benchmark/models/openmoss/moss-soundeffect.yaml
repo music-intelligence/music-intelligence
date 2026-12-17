@@ -4,6 +4,7 @@ vendor: openmoss
 name: MOSS-SoundEffect
 series: MOSS-SoundEffect
 weights: open
+released: "2026-02-08" # weights on Hugging Face (OpenMOSS-Team/MOSS-SoundEffect)
 capabilities:
   - C4
 url: https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect

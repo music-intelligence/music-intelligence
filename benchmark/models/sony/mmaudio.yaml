@@ -3,6 +3,7 @@ id: sony/mmaudio
 vendor: sony
 name: MMAudio
 weights: open
+released: "2024-12-10" # weights on Hugging Face (hkchengrex/MMAudio)
 capabilities:
   - C4
 url: https://github.com/hkchengrex/MMAudio

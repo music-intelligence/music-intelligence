@@ -3,6 +3,7 @@ id: meanaudio-authors/meanaudio
 vendor: meanaudio-authors
 name: MeanAudio
 weights: open
+released: "2025-08-17" # weights on Hugging Face (AndreasXi/MeanAudio)
 capabilities:
   - C4
 url: https://meanaudio.github.io

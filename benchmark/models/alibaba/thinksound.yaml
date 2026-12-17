@@ -3,6 +3,7 @@ id: alibaba/thinksound
 vendor: alibaba
 name: ThinkSound
 weights: open
+released: "2025-07-01" # weights on Hugging Face (FunAudioLLM/ThinkSound)
 capabilities:
   - C4
 url: https://github.com/FunAudioLLM/ThinkSound

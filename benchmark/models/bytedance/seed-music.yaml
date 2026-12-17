@@ -4,6 +4,7 @@ vendor: bytedance
 name: Seed-Music
 status: research
 weights: closed
+released: "2024-09-13" # paper on arXiv (2409.09214); no public model
 capabilities:
   - C1
   - C3

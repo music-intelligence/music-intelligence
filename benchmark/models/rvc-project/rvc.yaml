@@ -3,6 +3,7 @@ id: rvc-project/rvc
 vendor: rvc-project
 name: RVC (Retrieval-based Voice Conversion)
 weights: open
+released: "2023-03-27" # GitHub repository created
 capabilities:
   - C3
 url: https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI

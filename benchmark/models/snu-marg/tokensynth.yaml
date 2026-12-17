@@ -3,6 +3,7 @@ id: snu-marg/tokensynth
 vendor: snu-marg
 name: TokenSynth
 weights: open
+released: "2025-02-13" # arXiv 2502.08939; tokensynth on PyPI the day before
 capabilities:
   - C4
 series: TokenSynth

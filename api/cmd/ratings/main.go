@@ -10,8 +10,8 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/music-intelligence/music-intelligence-benchmark/api/internal/ratings"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/music-intelligence/music-intelligence-benchmark/api/internal/ratings"
 )
 
 func main() {

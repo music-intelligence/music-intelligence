@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"time"
 )
 
 // Vendors and models. A system (what battles rate) is a variant of a model; the
@@ -341,6 +342,8 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 		// Battles that can be dealt: pairs of songs for the same brief by two
 		// different systems, in the active benchmarks people vote in.
 		Battles int `json:"battles"`
+		// When the newest News story went out (none: null), for the sidebar's "new" mark.
+		NewsAt *time.Time `json:"newsAt"`
 	}
 	err := s.db.QueryRow(r.Context(), `SELECT
 		(SELECT count(*) FROM models m JOIN vendors v ON v.id = m.vendor_id),
@@ -355,8 +358,9 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 				JOIN experiments e ON e.id = a.experiment_id
 				WHERE e.status = 'active' AND `+votable("e")+` AND a.system_id = ANY(e.systems)
 				GROUP BY 1, 2, 3) per
-			GROUP BY experiment_id, brief_id) pairs)`).
-		Scan(&c.Models, &c.Makers, &c.Providers, &c.Apps, &c.Battles)
+			GROUP BY experiment_id, brief_id) pairs),
+		(SELECT max(published_at) FROM news WHERE status = 'published' AND published_at <= now())`).
+		Scan(&c.Models, &c.Makers, &c.Providers, &c.Apps, &c.Battles, &c.NewsAt)
 	if err != nil {
 		s.internal(w, err)
 		return

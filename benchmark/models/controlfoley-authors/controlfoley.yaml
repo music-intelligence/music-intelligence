@@ -3,6 +3,7 @@ id: controlfoley-authors/controlfoley
 vendor: controlfoley-authors
 name: ControlFoley
 weights: open
+released: "2026-04-16" # arXiv 2604.15086
 capabilities:
   - C4
 url: https://yjx-research.github.io/ControlFoley/

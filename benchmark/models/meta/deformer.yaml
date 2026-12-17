@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../../packages/schemas/model.json
+id: meta/deformer
+vendor: meta
+name: DeFormer
+weights: open
+released: "2026-12-16" # arXiv 2612.27220, with code (facebookresearch/DeFormer) and weights (facebook/DeFormer)
+capabilities: [ M1 ]
+kind: model
+url: https://facebookresearch.github.io/DeFormer/
+licence: CC BY-NC 4.0 (code and weights)
+description: Meta FAIR and the Hebrew University of Jerusalem's music source separation model that splits a
+  stereo mix into 12 instrument-family stems in one pass, instead of the usual four (drums, bass, vocals,
+  other). It separates inside a shared latent, with joint attention between the stem streams, on top of
+  SCNet's encoder and decoder. The authors report 6.59 dB mean cSDR over the 12 stems on their own
+  held-out set, 1.06 dB ahead of the best of four baselines they retrained for 12 stems; no independent
+  results yet. Research preview, for non-commercial use.
+access: [ weights, source ]
+features:
+  local-inference:
+    status: yes
+    source: https://github.com/facebookresearch/DeFormer
+  source-separation:
+    status: yes
+    source: https://github.com/facebookresearch/DeFormer
+  stereo:
+    status: yes
+    source: https://github.com/facebookresearch/DeFormer
+links:
+  - label: Code
+    url: https://github.com/facebookresearch/DeFormer
+    type: repo
+  - label: Weights
+    url: https://huggingface.co/facebook/DeFormer
+    type: repo
+  - label: Paper
+    url: https://arxiv.org/abs/2612.27220
+    type: paper
+specs:
+  parameters:
+    value: 155.8M (paper model); DeFormer-S 46.0M, DeFormer-M 152.5M
+    source: https://github.com/facebookresearch/DeFormer
+  architecture:
+    value: "Separation at the latent bottleneck of SCNet's band-split encoder: one stream per stem with joint
+      time and frequency attention between streams, and one shared decoder. Stems: drums, bass, vocals,
+      piano, acoustic guitar, electric guitar, wind, pitched percussion, keys, sitar, SFX, strings."
+    source: https://facebookresearch.github.io/DeFormer/

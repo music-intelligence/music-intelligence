@@ -4,6 +4,7 @@ vendor: loudly
 name: VEGA 2
 series: VEGA
 weights: closed
+released: "2026-03-12" # Loudly blog: live for all subscribers
 capabilities:
   - C1
 url: https://www.loudly.com/

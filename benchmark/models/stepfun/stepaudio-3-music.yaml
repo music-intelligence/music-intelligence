@@ -4,6 +4,7 @@ vendor: stepfun
 name: StepAudio 3 Music
 status: preview
 weights: closed
+released: "2026-09-11" # technical report (arXiv 2609.16034) with the API preview
 capabilities:
   - C1
   - M2

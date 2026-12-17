@@ -52,6 +52,7 @@
 		['Takes', '/admin/takes', 'Every take with its battle results', 'admin takes songs outputs samples'],
 		['Planner', '/admin/planner', 'What each experiment still needs generated', 'admin generation plan todo'],
 		['Users', '/admin/users', 'Accounts and judges', 'admin accounts people'],
+		['News desk', '/admin/news', 'Write, schedule and publish News stories', 'admin news articles briefs write publish editor stories press'],
 		['System', '/admin/system', 'API and web processes: CPU, memory, database, jobs, requests', 'admin system server cpu memory ram database health metrics status uptime load disk']
 	];
 	const me = $derived(page.data.me as Me | null | undefined);

@@ -3,6 +3,7 @@ id: meta/audiogen
 vendor: meta
 name: AudioGen
 weights: open
+released: "2023-07-26" # weights on Hugging Face (facebook/audiogen-medium)
 capabilities:
   - C4
 url: https://github.com/facebookresearch/audiocraft/blob/main/docs/AUDIOGEN.md

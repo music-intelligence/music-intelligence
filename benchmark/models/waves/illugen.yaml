@@ -3,6 +3,7 @@ id: waves/illugen
 vendor: waves
 name: ILLUGEN
 weights: closed
+released: "2025-05-27" # Waves press release (Clyne Media)
 capabilities:
   - C4
 url: https://www.waves.com/illugen

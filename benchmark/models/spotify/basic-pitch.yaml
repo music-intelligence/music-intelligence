@@ -3,6 +3,7 @@ id: spotify/basic-pitch
 vendor: spotify
 name: Basic Pitch
 weights: open
+released: "2022-05-12" # basic-pitch 0.0.1 on PyPI
 capabilities: [ U1 ]
 url: https://github.com/spotify/basic-pitch
 licence: Apache-2.0

@@ -3,6 +3,7 @@ id: ezaudio-authors/ezaudio
 vendor: ezaudio-authors
 name: EzAudio
 weights: open
+released: "2024-10-18" # weights on Hugging Face (OpenSound/EzAudio)
 capabilities:
   - C4
 url: https://huggingface.co/OpenSound/EzAudio

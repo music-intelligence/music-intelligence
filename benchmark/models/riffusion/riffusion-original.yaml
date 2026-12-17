@@ -3,6 +3,7 @@ id: riffusion/riffusion-original
 vendor: riffusion
 name: Riffusion (original)
 weights: open
+released: "2022-12-13" # weights on Hugging Face (riffusion/riffusion-model-v1)
 capabilities:
   - C4
   - I2

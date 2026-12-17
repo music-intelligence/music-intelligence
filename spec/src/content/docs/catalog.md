@@ -157,3 +157,24 @@ The selection is part of the address, so a comparison can be shared.
 Every fact on a profile comes from the entry's declaration in the repository (`benchmark/models/{maker}/{name}.yaml`). Each profile links to that file, to edit it on GitHub, and to a pre-filled issue for suggesting a correction. Changes are reviewed like any other change to the benchmark, and claims about rights and pricing must give a source and an *as of* date, because both change often.
 
 The date an entry was **added** and last **changed** is its declaration's first and last commit. The catalog lists the latest additions at the top and can be sorted newest first. Search engines get the same last-changed dates in the sitemap. A link to a profile or a maker's page previews with an image of its own, made from the same facts: name and logo, what it is, open or closed, and its best rating.
+
+## News
+
+Beside the catalog, the app's *News* page reports what changes in music and audio AI, as short stories: a headline, a few lines and the source that reported it, at most 1,000 characters, read whole in one feed.
+
+For now, News carries only **outside news that matters**:
+
+- **New models**: a release, a new version that changes what a model can do, or a model opened up or withdrawn.
+- **New research**: papers, datasets and benchmarks with a result worth knowing.
+- **New apps and services**: products that make, edit or understand music in a new way, and notable launches by the makers already in the catalog.
+- **Industry, rights and the law**: deals, lawsuits, rulings, regulation and licensing that change who may train on or sell music.
+
+It leaves out routine software releases (a bug-fix version, a small feature), marketing without anything new behind it, and rumours. Music Intelligence's own changes are not news: they go in the [changelog](/spec/changelog) and the site's own changelog. Every story names and links its source, gives facts as that source reported them, and says when a claim is the maker's own.
+
+Stories are **hypertext**: what a story names is linked in its own words. A model, maker, provider or app in the catalog links to its profile; anything else it names (a paper, a product, a court filing, an announcement) links to that thing's own page, and only links that were checked to work. Links don't count toward a short story's 1,000 characters, only their words do. A story about something in the catalog shows it as a card under the text (the model, maker, provider or app, with its logo and what it is), never as a recommendation in the text itself. In the feed, a story shows the logos of what it is about, and only those: never the logo of a rival or anything else it merely mentions.
+
+**News keeps the catalog complete.** When a story is about a model, maker, app or provider the catalog doesn't have, and it belongs there (a new model, its maker, a new app), it is added to the catalog before the story is published, with what the source says about it; a model a service starts using gets its own entry, not only a note on the service. A story can't be published while it names a catalog page that doesn't exist.
+
+**Links from judges.** Registered judges post links to what they found (a release, a paper, a ruling, a new app) at *News › Links*, and vote on others', as on Hacker News: votes and age rank them, and the same page posted twice counts as one link with two votes. Votes choose what is worth covering, never what is published: an editor checks each against these rules and writes the story, or has a model draft it from the page for review. A model's draft is never published by itself. When a story comes from a link, it credits the judge who posted it, who earns 50 XP once it is published. Each link has its own discussion.
+
+Under each story is a **discussion**: registered judges comment in the same Markdown as the chat, and links to the site's pages show as chips. Guests and AI judges can read it but not post. A judge can remove their own comment and an admin any comment; a removed comment stays as "removed" so replies still make sense. The [community rules](/spec/community#community-rules) apply.

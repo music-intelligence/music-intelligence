@@ -40,6 +40,10 @@ type Config struct {
 	// The chat's Discord bridge (discord.go): a bot token, and which channels to link ("public:public").
 	DiscordToken  string
 	DiscordBridge string
+	// Drafting News stories from posted links (news_draft.go): off without a key. Links with
+	// at least NewsDraftVotes votes are drafted automatically (when Jobs is on).
+	AnthropicKey   string
+	NewsDraftVotes int
 }
 
 type Server struct {
@@ -56,6 +60,8 @@ type Server struct {
 	discord *discordBridge
 	// links: fetches the chat's link previews, one at a time (linkpreview.go).
 	links *linkFetcher
+	// drafter: drafts News stories from posted links; nil without an Anthropic key.
+	drafter *newsDrafter
 	// mon: process and request metrics for the admin System page (system.go).
 	mon *monitor
 	// cache: public answers kept for a few seconds (shared.go).
@@ -83,6 +89,14 @@ func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
 	helpers, stop := context.WithCancel(ctx)
 	s.stop = stop
 	s.links = newLinkFetcher(s)
+	s.drafter = newNewsDrafter(cfg.AnthropicKey, cfg.NewsDraftVotes)
+	if s.drafter != nil && cfg.Jobs {
+		s.bg.Add(1)
+		go func() {
+			defer s.bg.Done()
+			s.draftLoop(helpers)
+		}()
+	}
 	s.bg.Add(1)
 	go func() {
 		defer s.bg.Done()
@@ -155,6 +169,29 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/experiments", s.shared(15*time.Second, s.listExperiments))
 	mux.HandleFunc("GET /api/experiments/{id}", s.getExperiment)
 	mux.HandleFunc("GET /api/experiments/{id}/leaderboard", s.shared(10*time.Second, s.getLeaderboard))
+
+	// News: articles and short news on music AI (news.go).
+	mux.HandleFunc("GET /api/news", s.shared(30*time.Second, s.listNews))
+	mux.HandleFunc("GET /api/news/{slug}", s.shared(30*time.Second, s.getNews))
+	mux.HandleFunc("GET /api/news/{slug}/comments", s.listComments(s.storyThread))
+	mux.HandleFunc("POST /api/news/{slug}/comments", s.requireUser(s.postComment(s.storyThread)))
+	// Links judges post for News, with votes and a discussion; the best become stories (news_links.go).
+	mux.HandleFunc("GET /api/links", s.listNewsLinks)
+	mux.HandleFunc("POST /api/links", s.requireUser(s.postNewsLink))
+	mux.HandleFunc("GET /api/links/{id}", s.getNewsLink)
+	mux.HandleFunc("DELETE /api/links/{id}", s.requireUser(s.deleteNewsLink))
+	mux.HandleFunc("POST /api/links/{id}/vote", s.requireUser(s.voteNewsLink))
+	mux.HandleFunc("GET /api/links/{id}/comments", s.listComments(s.linkThread))
+	mux.HandleFunc("POST /api/links/{id}/comments", s.requireUser(s.postComment(s.linkThread)))
+	mux.HandleFunc("GET /api/admin/news/links", s.requireAdmin(s.adminNewsLinks))
+	mux.HandleFunc("PATCH /api/admin/news/links/{id}", s.requireAdmin(s.adminSetNewsLink))
+	mux.HandleFunc("POST /api/admin/news/links/{id}/draft", s.requireAdmin(s.adminDraftNewsLink))
+	mux.HandleFunc("DELETE /api/news/comments/{id}", s.requireUser(s.deleteNewsComment))
+	mux.HandleFunc("GET /api/admin/news", s.requireAdmin(s.adminListNews))
+	mux.HandleFunc("POST /api/admin/news", s.requireAdmin(s.adminSaveNews))
+	mux.HandleFunc("GET /api/admin/news/{id}", s.requireAdmin(s.adminGetNews))
+	mux.HandleFunc("PUT /api/admin/news/{id}", s.requireAdmin(s.adminSaveNews))
+	mux.HandleFunc("DELETE /api/admin/news/{id}", s.requireAdmin(s.adminDeleteNews))
 
 	// Ideas: what to build next, with upvotes (ideas.go).
 	mux.HandleFunc("GET /api/ideas", s.listIdeas)

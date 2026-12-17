@@ -3,6 +3,7 @@ id: snu-marg/livesynth
 vendor: snu-marg
 name: LiveSynth
 weights: pending
+released: "2026-10-09" # paper on arXiv (2610.13054); weights pending
 capabilities:
   - C4
   - I2

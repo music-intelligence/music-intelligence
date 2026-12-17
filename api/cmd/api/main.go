@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -39,6 +40,9 @@ func main() {
 		// The chat's Discord bridge: off without a token.
 		DiscordToken:  os.Getenv("DISCORD_BOT_TOKEN"),
 		DiscordBridge: os.Getenv("DISCORD_BRIDGE"),
+		// News drafts from posted links: off without a key.
+		AnthropicKey:   os.Getenv("ANTHROPIC_API_KEY"),
+		NewsDraftVotes: atoi(os.Getenv("NEWS_DRAFT_VOTES")),
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -69,4 +73,10 @@ func env(k, def string) string {
 		return v
 	}
 	return def
+}
+
+// atoi: a number from the environment, or 0.
+func atoi(s string) int {
+	n, _ := strconv.Atoi(s)
+	return n
 }

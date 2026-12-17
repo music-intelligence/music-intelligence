@@ -4,6 +4,7 @@ vendor: stability
 name: Stable Audio Open 1.0
 series: Stable Audio Open
 weights: open
+released: "2024-06-05" # Stability AI announcement
 capabilities: [ C4 ]
 kind: model
 url: https://huggingface.co/stabilityai/stable-audio-open-1.0

@@ -3,6 +3,7 @@ id: hkust/audiox
 vendor: hkust
 name: AudioX
 weights: open
+released: "2025-04-02" # weights on Hugging Face (HKUSTAudio/AudioX)
 capabilities:
   - C1
   - C4

@@ -4,6 +4,7 @@ vendor: alibaba
 name: HappyShrimp 1.0
 status: preview
 weights: closed
+released: "2026-08-18" # beta announced (Alibaba Cloud blog)
 capabilities:
   - C1
 url: https://www.alibabacloud.com/blog/603466

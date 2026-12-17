@@ -3,6 +3,7 @@ id: anysynth-authors/anysynth
 vendor: anysynth-authors
 name: AnySynth
 weights: pending
+released: "2026-07-13" # paper on arXiv (2607.11143); no public model
 capabilities:
   - C4
 status: research

@@ -3,6 +3,7 @@ id: amaai-lab/text2midi
 vendor: amaai-lab
 name: Text2midi
 weights: open
+released: "2024-12-21" # arXiv 2412.16526, with code and weights
 capabilities:
   - C2
 url: https://github.com/AMAAI-Lab/Text2midi

@@ -175,6 +175,8 @@ export interface DirCounts {
 	apps: number;
 	/** Battles that can be dealt now: song pairs for the same brief, across active benchmarks. */
 	battles: number;
+	/** When the newest News story went out. */
+	newsAt?: string | null;
 }
 
 export interface FamilyLeaderboard {
@@ -698,6 +700,77 @@ export class ApiError extends Error {
 type Fetch = typeof fetch;
 
 /** Call the API. Pass SvelteKit's `fetch` inside load functions. */
+// ── News (/news): articles and short news (news.go) ───────────
+export type NewsKind = 'article' | 'brief';
+export type NewsSection = 'models' | 'research' | 'apps' | 'industry' | 'rights' | 'culture';
+export interface NewsItem {
+	id: number;
+	kind: NewsKind;
+	slug: string;
+	title: string;
+	/** An article's standfirst; a brief's whole text. */
+	dek: string;
+	/** Markdown; only on a single piece. */
+	body?: string;
+	/** What it covers in the catalogue: pages of this site (/models/google/lyria-4, /vendors/lalal). */
+	related: string[];
+	/** Comments in its discussion. */
+	comments: number;
+	words: number;
+	section: NewsSection;
+	sourceName?: string;
+	sourceUrl?: string;
+	imageUrl?: string;
+	imageCaption?: string;
+	featured: boolean;
+	status: 'draft' | 'published';
+	publishedAt: string | null;
+	updatedAt: string;
+	author: { username: string; name?: string; avatarUrl: string | null; kind: string; admin?: boolean } | null;
+	/** The judge whose posted link it came from, credited under it. */
+	lead?: { link: number; username: string; name?: string };
+}
+/** A link a judge posted for News (/news/links), with votes, as on Hacker News. */
+export interface NewsLink {
+	id: number;
+	url: string;
+	title: string;
+	site: string;
+	note?: string;
+	/** open: in the queue; drafted: a story is being written; covered: it became one; passed: not news. */
+	status: 'open' | 'drafted' | 'covered' | 'passed';
+	votes: number;
+	voted: boolean;
+	mine: boolean;
+	comments: number;
+	createdAt: string;
+	author: { username: string; name?: string; avatarUrl: string | null; kind: string; admin?: boolean };
+	/** The published story it became. */
+	story?: { slug: string; title: string };
+	/** Editors only: the model's view, and the draft story. */
+	aiNote?: string;
+	newsId?: number;
+}
+export const NEWS_SECTIONS: Record<NewsSection, string> = {
+	models: 'Models',
+	research: 'Research',
+	apps: 'Apps',
+	industry: 'Industry',
+	rights: 'Rights & law',
+	culture: 'Culture'
+};
+/** Each section's colour: the benchmark areas' tones, and the signal blue for apps. */
+export const NEWS_TONE: Record<NewsSection, string> = {
+	models: 'var(--create)',
+	research: 'var(--understand)',
+	apps: 'var(--signal)',
+	industry: 'var(--manipulate)',
+	rights: 'var(--interact)',
+	culture: 'var(--ink-2)'
+};
+/** Minutes to read, at 230 words a minute; at least one. */
+export const readingMinutes = (words: number) => Math.max(1, Math.round(words / 230));
+
 export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}, f: Fetch = fetch): Promise<T> {
 	const { json, ...rest } = init;
 	const headers = new Headers(rest.headers);

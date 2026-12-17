@@ -3,6 +3,7 @@ id: surrey/audioldm-2
 vendor: surrey
 name: AudioLDM 2
 weights: open
+released: "2023-08-21" # weights on Hugging Face (cvssp/audioldm2)
 capabilities:
   - C1
   - C4

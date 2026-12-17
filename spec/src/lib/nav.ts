@@ -34,7 +34,7 @@ export const AREA_LABEL: Record<'create' | 'manipulate' | 'understand' | 'intera
 };
 
 /** Current specification version. Bump the patch number and add a changelog entry with every change. */
-export const VERSION = 'v0.151';
+export const VERSION = 'v0.152';
 export const VERSION_DATE = '16 December 2026';
 export const REPO = 'https://github.com/music-intelligence/music-intelligence-benchmark';
 /** The community on Discord. */

@@ -3,6 +3,7 @@ id: sigsep/open-unmix
 vendor: sigsep
 name: Open-Unmix
 weights: open
+released: "2019-08-30" # first release of open-unmix-pytorch on GitHub
 capabilities: [ M1 ]
 kind: model
 url: https://github.com/sigsep/open-unmix-pytorch

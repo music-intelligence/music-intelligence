@@ -112,7 +112,7 @@
     "released": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-      "description": "The day the model first became publicly usable (weights published, or the app/API opened to the public), YYYY-MM-DD, quoted. A YAML comment beside it names the source. Leave it out when no date can be confirmed; charts over release date then skip the model."
+      "description": "The day the model first became publicly usable (weights published, or the app/API opened to the public), YYYY-MM-DD, quoted. A YAML comment beside it names the source. Every model needs one (or expected, while announced): `mib validate` lists those without, and the catalog's Latest releases and charts over release date skip them. For a paper-only research entry, the day the paper was posted. Leave it out only while no day can be confirmed, never guess one."
     },
     "expected": {
       "type": "string",

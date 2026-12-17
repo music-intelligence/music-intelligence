@@ -3,6 +3,7 @@ id: google/ddsp
 vendor: google
 name: DDSP
 weights: open
+released: "2020-01-14" # arXiv 2001.04643 and magenta/ddsp, same day
 capabilities:
   - C4
 url: https://github.com/magenta/ddsp

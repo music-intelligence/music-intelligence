@@ -3,6 +3,7 @@ id: royalcities/foundation-1
 vendor: royalcities
 name: Foundation-1
 weights: open
+released: "2026-03-16" # weights on Hugging Face (RoyalCities/Foundation-1)
 capabilities:
   - C4
 url: https://huggingface.co/RoyalCities/Foundation-1

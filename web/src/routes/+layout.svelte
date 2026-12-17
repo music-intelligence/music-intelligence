@@ -40,6 +40,8 @@
 	import PlannerIcon from '~icons/iconoir/kanban-board';
 	import UsersIcon from '~icons/iconoir/group';
 	import SystemIcon from '~icons/iconoir/cpu';
+	import NewsIcon from '~icons/iconoir/journal';
+	import NewsDeskIcon from '~icons/iconoir/edit-pencil';
 	import SidebarIcon from '~icons/iconoir/sidebar-collapse';
 	import UserIcon from '~icons/iconoir/user-circle';
 	import MoonIcon from '~icons/iconoir/half-moon';
@@ -49,7 +51,7 @@
 
 	let { data, children } = $props();
 
-	type Item = { href: string; label: string; icon: Component; count?: keyof DirCounts; unread?: boolean };
+	type Item = { href: string; label: string; icon: Component; count?: 'models' | 'providers' | 'apps'; unread?: boolean; fresh?: boolean };
 	type Group = { title?: string; items: Item[] };
 
 	const guest = $derived(data.me?.kind === 'guest');
@@ -87,10 +89,21 @@
 		return Math.floor(n / 1000).toLocaleString('en') + 'k+';
 	}
 
+	// News: a dot beside it while a story is newer than the last front page this device saw (news/+page.svelte).
+	let newsSeen = $state<number | null>(null);
+	$effect(() => {
+		void page.url.pathname;
+		newsSeen = Number(localStorage.getItem('news-seen')) || 0;
+	});
+	const newsFresh = $derived(
+		newsSeen !== null && !!data.counts?.newsAt && +new Date(data.counts.newsAt) > newsSeen && !page.url.pathname.startsWith('/news')
+	);
+
 	const groups = $derived<Group[]>([
 		{
 			items: [
-				{ href: '/', label: 'Overview', icon: HomeIcon }
+				{ href: '/', label: 'Overview', icon: HomeIcon },
+				{ href: '/news', label: 'News', icon: NewsIcon, fresh: true }
 			]
 		},
 		{
@@ -122,6 +135,7 @@
 							{ href: '/admin/takes', label: 'Takes', icon: TakesIcon },
 							{ href: '/admin/planner', label: 'Planner', icon: PlannerIcon },
 							{ href: '/admin/users', label: 'Users', icon: UsersIcon },
+							{ href: '/admin/news', label: 'News', icon: NewsDeskIcon },
 							{ href: '/admin/system', label: 'System', icon: SystemIcon }
 						]
 					}
@@ -361,6 +375,7 @@
 								{#if it.unread && chat.unread}<span class="unread mono" class:ping={chat.mentionCount > 0} aria-label="{chat.unread} unread{chat.mentionCount ? `, ${chat.mentionCount} mentioning you` : ''}"
 										>{chat.mentionCount ? '@' : ''}{chat.unread > 99 ? '99+' : chat.unread}</span
 									>{/if}
+								{#if it.fresh && newsFresh}<span class="fresh-dot" title="New stories since you last looked" aria-label="New stories"></span>{/if}
 							</a>
 						{/each}
 					</div>
@@ -982,6 +997,20 @@
 		}
 	}
 	/* Unread in the chat: a filled badge; with an @ when someone mentioned you. */
+	.fresh-dot {
+		width: 7px;
+		height: 7px;
+		margin-left: auto;
+		border-radius: 50%;
+		background: var(--signal);
+		box-shadow: 0 0 0 3px var(--signal-soft);
+	}
+	.collapsed .fresh-dot {
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		margin: 0;
+	}
 	.unread {
 		margin-left: auto;
 		min-width: 20px;

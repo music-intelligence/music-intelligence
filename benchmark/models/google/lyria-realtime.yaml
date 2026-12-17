@@ -4,6 +4,7 @@ vendor: google
 name: Lyria RealTime
 series: Lyria RealTime
 weights: closed
+released: "2025-05-20" # Google I/O: in the Gemini API as lyria-realtime-exp (TechCrunch)
 capabilities: [ I2 ]
 kind: model
 url: https://deepmind.google/models/lyria/lyria-realtime/

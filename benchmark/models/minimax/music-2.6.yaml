@@ -4,6 +4,7 @@ vendor: minimax
 name: MiniMax Music 2.6
 series: MiniMax Music 2
 weights: closed
+released: "2026-04-10" # MiniMax news: Music 2.6 released
 capabilities: [ C1 ]
 url: https://platform.minimax.io/docs/api-reference/music-generation
 description: >-

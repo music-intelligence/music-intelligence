@@ -4,6 +4,7 @@ vendor: m-a-p
 name: MERT v2 FullSong
 series: MERT2
 weights: open
+released: "2026-09-09" # Hugging Face repository created
 capabilities:
   - U1
 url: https://huggingface.co/m-a-p/MERT-v2-FullSong
