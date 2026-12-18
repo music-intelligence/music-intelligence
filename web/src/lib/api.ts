@@ -1492,13 +1492,13 @@ export interface ServiceVideo {
 	vertical?: boolean;
 	poster: string;
 }
-export const DEVICE_TYPE: Record<DeviceType, { label: string; plural: string; lede: string }> = {
-	instrument: { label: 'Synth or instrument', plural: 'Synths & instruments', lede: 'Keyboards, synthesizers and other instruments whose sound comes from a trained model.' },
-	sampler: { label: 'Sampler or groovebox', plural: 'Samplers & grooveboxes', lede: 'Gear that generates samples, or takes recordings apart, as you build a beat.' },
-	effects: { label: 'Effects or amp', plural: 'Effects & amps', lede: 'Pedals and processors that capture real amps, reshape a sound or build effects from words.' },
-	dj: { label: 'DJ gear', plural: 'DJ gear', lede: 'Decks and controllers that separate tracks into stems themselves.' },
-	controller: { label: 'Controller', plural: 'Controllers', lede: 'Gear that learns to turn your movement or playing into control of other sounds.' },
-	other: { label: 'Other', plural: 'Other', lede: 'Music gear that fits none of these.' }
+export const DEVICE_TYPE: Record<DeviceType, { label: string; plural: string; lede: string; /** For the site search. */ words: string }> = {
+	instrument: { label: 'Synth or instrument', plural: 'Synths & instruments', lede: 'Keyboards, synthesizers and other instruments whose sound comes from a trained model.', words: 'synth synthesizer instrument keyboard' },
+	sampler: { label: 'Sampler or groovebox', plural: 'Samplers & grooveboxes', lede: 'Gear that generates samples, or takes recordings apart, as you build a beat.', words: 'sampler groovebox drum machine beats' },
+	effects: { label: 'Effects or amp', plural: 'Effects & amps', lede: 'Pedals and processors that capture real amps, reshape a sound or build effects from words.', words: 'guitar bass pedal effects fx amp modeller' },
+	dj: { label: 'DJ gear', plural: 'DJ gear', lede: 'Decks and controllers that separate tracks into stems themselves.', words: 'dj controller deck mixer stems' },
+	controller: { label: 'Controller', plural: 'Controllers', lede: 'Gear that learns to turn your movement or playing into control of other sounds.', words: 'controller midi gestures' },
+	other: { label: 'Other', plural: 'Other', lede: 'Music gear that fits none of these.', words: '' }
 };
 export const DEVICE_STATUS: Record<DeviceStatus, { label: string; tip: string }> = {
 	shipping: { label: 'On sale', tip: 'You can buy it now' },

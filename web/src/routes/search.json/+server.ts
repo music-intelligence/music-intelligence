@@ -101,7 +101,7 @@ export async function GET({ fetch }) {
 				href: serviceHref(s),
 				logo: s.logo,
 				sub: `${DEVICE_TYPE[dv.type].label} · ${DEVICE_STATUS[dv.status].label}`,
-				terms: [s.id, ...(s.meta.authors ?? []).map((a) => a.name), ...(dv.models ?? []), dv.engine ?? '', dv.ai, 'hardware device gear'].join(' ')
+				terms: [s.id, ...(s.meta.authors ?? []).map((a) => a.name), ...(dv.models ?? []), dv.engine ?? '', s.meta.description, dv.ai, DEVICE_TYPE[dv.type].words, 'hardware device gear'].join(' ')
 			});
 			continue;
 		}
@@ -171,6 +171,6 @@ export async function GET({ fetch }) {
 	}
 
 	return new Response(JSON.stringify(items), {
-		headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60, stale-while-revalidate=600' }
+		headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' }
 	});
 }

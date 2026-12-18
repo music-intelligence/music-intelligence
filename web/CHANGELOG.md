@@ -6,6 +6,12 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.172 · 19 December 2026
+
+- [Hardware](/hardware) shows the latest devices beside its title, and what can be pre-ordered, as Models does. What gets in is a link to the specification.
+- The site search finds new entries within about a minute. Before, a browser could go on using an old copy for more than ten.
+- Devices are found by more words, such as *guitar*, *synth* or *drum machine*, and can be mentioned in the chat with `$`.
+
 ## v0.171 · 19 December 2026
 
 - Providers is now called [Services](/services), since most of what it lists is a maker's own service. Old links lead to the new pages. `GET /api/counts` gives `services`, and keeps `providers` as its older name.

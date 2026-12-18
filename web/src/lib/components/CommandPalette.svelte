@@ -23,8 +23,8 @@
 	let mac = $state(true);
 
 	/** The index loads on first use (or on hovering the button, to be ready), and again
-	 * when the palette opens after five minutes, so a tab left open finds new models. */
-	const STALE_MS = 5 * 60_000;
+	 * when the palette opens after a minute, so a tab left open finds new entries. */
+	const STALE_MS = 60_000;
 	let loading: Promise<void> | null = null;
 	let loadedAt = 0;
 	function load() {
@@ -171,7 +171,7 @@
 						<Listbox.Input
 							bind:ref={inputEl}
 							autoHighlight
-							placeholder="Search models, benchmarks, services, apps, makers…"
+							placeholder="Search models, benchmarks, apps, hardware, makers…"
 							value={query}
 							oninput={(e: Event) => (query = (e.currentTarget as HTMLInputElement).value)}
 							onkeydown={(e: KeyboardEvent) => {

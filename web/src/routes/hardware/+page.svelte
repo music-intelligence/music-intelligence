@@ -9,10 +9,12 @@
 	import Select from '#lib/components/ui/Select.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import SearchIcon from '~icons/iconoir/search';
+	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
 	import { DEVICE_RUNS, DEVICE_STATUS, DEVICE_TYPE, devicePrice, deviceRuns, hardwareListed, partialDate, serviceHref, type Device, type DeviceRuns, type DeviceStatus, type DeviceType, type Service } from '#lib/api.ts';
 
+	const SPEC_RULE = `${PUBLIC_SPEC_URL}/directory#hardware`;
 	let { data } = $props();
 	const dev = (s: Service) => s.meta.device as Device;
 	const devices = $derived(data.devices.filter((s) => s.meta.device));
@@ -78,6 +80,19 @@
 		own = false;
 		q = '';
 	}
+	/** The side column, as on Models: the newest on sale, then what can be pre-ordered. */
+	const newest = (st: DeviceStatus, n: number) =>
+		devices
+			.filter((s) => dev(s).status === st && dev(s).released)
+			.sort((a, b) => dev(b).released!.localeCompare(dev(a).released!))
+			.slice(0, n);
+	const latest = $derived(newest('shipping', 4));
+	const next = $derived(newest('pre-order', 3));
+	/** "2026-01-23" → "23 Jan 2026", as far as the date is known. */
+	const shortDate = (d: string) => {
+		const [y, m, dd] = d.split('-');
+		return new Date(Date.UTC(+y, m ? +m - 1 : 0, dd ? +dd : 1)).toLocaleDateString('en-GB', { day: dd ? 'numeric' : undefined, month: m ? 'short' : undefined, year: 'numeric', timeZone: 'UTC' }).replace('Sept', 'Sep');
+	};
 	const onDevice = $derived(devices.filter((s) => dev(s).runs?.includes('device')).length);
 	const onSale = $derived(devices.filter((s) => dev(s).status === 'shipping').length);
 </script>
@@ -98,10 +113,19 @@
 			{ value: onSale, label: 'on sale' }
 		]}
 	>
-		{#snippet lede()}Instruments, samplers, pedals and other music gear in which trained models do something musical. For software, see <a href="/apps">Apps</a>.{/snippet}
+		{#snippet lede()}Instruments, samplers, pedals and other music gear in which trained models do something musical (<a href={SPEC_RULE}>what gets in</a>). For software, see <a href="/apps">Apps</a>.{/snippet}
 		{#snippet aside()}
-			<p class="tag">What gets in</p>
-			<p class="rule">A trained model makes, changes or analyses music on the device, or the device can’t do its main job without one, and a source says so. Arpeggiators, randomisers and ordinary effects stay out, however clever.</p>
+			{#each [{ h: 'Latest devices', list: latest }, { h: 'Pre-order', list: next }].filter((g) => g.list.length) as g (g.h)}
+				<p class="tag">{g.h}</p>
+				<ul class="d-bars">
+					{#each g.list as s (s.id)}
+						<li>
+							<a href={serviceHref(s)}><MakerLogo logo={s.logo} name={s.name} size={22} /><span>{s.name}</span></a>
+							<span class="v">{shortDate(dev(s).released!)}</span>
+						</li>
+					{/each}
+				</ul>
+			{/each}
 		{/snippet}
 	</DirectoryHead>
 
@@ -202,12 +226,6 @@
 </div>
 
 <style>
-	.rule {
-		margin: 8px 0 0;
-		font-size: 0.9rem;
-		line-height: 1.55;
-		color: var(--ink-2);
-	}
 	.narrow {
 		display: flex;
 		flex-wrap: wrap;
