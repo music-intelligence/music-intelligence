@@ -59,6 +59,22 @@
 	const oldestMin = $derived(sys.jobs.oldestQueued ? (Date.now() - Date.parse(sys.jobs.oldestQueued)) / 60000 : 0);
 	const load = $derived(sys.host.load);
 
+	// Backups: the newest should be under a day and a half old once there is a timer.
+	const bk = $derived(sys.backups);
+	const newest = $derived(bk?.files[0]);
+	const newestHours = $derived(newest ? (Date.parse(sys.now) - Date.parse(newest.at)) / 3_600_000 : Infinity);
+	const bkExpected = $derived(!!bk?.timer || !!bk?.files.length);
+	const bkFailed = $derived(!!bk?.timer?.lastResult && bk.timer.lastResult !== 'success');
+	const ago = (iso: string) => {
+		const s = (Date.parse(sys.now) - Date.parse(iso)) / 1000;
+		return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min ago` : s < 172_800 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`;
+	};
+	const inTime = (iso: string) => {
+		const s = (Date.parse(iso) - Date.parse(sys.now)) / 1000;
+		return s < 60 ? 'now' : s < 3600 ? `in ${Math.round(s / 60)} min` : `in ${Math.round(s / 3600)} h`;
+	};
+	const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
+
 	// Response times per endpoint: the costliest (most total time) first; a filter narrows them.
 	let epQuery = $state('');
 	let epAll = $state(false);
@@ -82,7 +98,10 @@
 			sys.host.memTotal && sys.host.memAvailable / sys.host.memTotal < 0.1 ? 'the host has under 10% memory free' : '',
 			...sys.host.disks.map((d) => (d.total && d.free / d.total < 0.1 ? `${d.path} has under 10% disk free` : '')),
 			load && load[0] > p.cpus ? `load ${load[0].toFixed(2)} is above the ${p.cpus} CPUs` : '',
-			!web ? 'the web process did not answer' : ''
+			!web ? 'the web process did not answer' : '',
+			bkExpected && !newest ? 'there is no database backup yet' : '',
+			bkExpected && newest && newestHours > 36 ? `the newest database backup is ${Math.round(newestHours)} h old` : '',
+			bkFailed ? `the last backup run failed (${bk.timer?.lastResult})` : ''
 		].filter(Boolean)
 	);
 	let tick = $state(0);
@@ -96,7 +115,7 @@
 <svelte:head><title>Admin · System · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
-	<PageHead title="System" summary="The API and web processes, their host, the database, jobs, requests and the chat.">
+	<PageHead title="System" summary="The API and web processes, their host, the database and its backups, jobs, requests and the chat.">
 		{#snippet actions()}
 			<span class="live mono" class:bad={failed}><i aria-hidden="true"></i>{failed ? 'Not updating' : `Updated ${since} s ago`}</span>
 			<button class="btn btn-sm" onclick={refresh}>Refresh</button>
@@ -234,6 +253,42 @@
 					{/each}
 				</tbody>
 			</table>
+		</section>
+
+		<section class="sec">
+			<h2>Backups</h2>
+			{#if bkExpected}
+				<dl>
+					<dt>Newest</dt>
+					<dd class:bad={!newest || newestHours > 36}>
+						{#if newest}{ago(newest.at)} <span class="muted">· {bytes(newest.bytes)} · {when(newest.at)}</span>{:else}None yet{/if}
+					</dd>
+					<dt>Kept</dt><dd>{bk.files.length} backup{bk.files.length === 1 ? '' : 's'}, {bytes(bk.total)} <span class="muted">· {bk.keepDays} days, never fewer than 3</span></dd>
+					{#if bk.timer}
+						<dt>Next run</dt><dd>{bk.timer.next ? `${inTime(bk.timer.next)}` : 'Not scheduled'}{#if bk.timer.next}<span class="muted"> · {when(bk.timer.next)}</span>{/if}</dd>
+						<dt>Last run</dt>
+						<dd class:bad={bkFailed}>
+							{#if bk.timer.lastRun}{bkFailed ? `Failed (${bk.timer.lastResult})` : 'Succeeded'} <span class="muted">· {ago(bk.timer.lastRun)}</span>{:else}<span class="muted">Not since the server started</span>{/if}
+						</dd>
+					{:else}
+						<dt>Timer</dt><dd class="muted">No mib-backup timer on this host</dd>
+					{/if}
+					<dt>Folder</dt><dd class="mono">{bk.dir}</dd>
+				</dl>
+				{#if bk.files.length > 1}
+					<table class="tbl">
+						<thead><tr><th>Recent</th><th class="r">Size</th></tr></thead>
+						<tbody>
+							{#each bk.files.slice(0, 5) as f (f.name)}
+								<tr><td class="mono">{f.name}</td><td class="r mono">{bytes(f.bytes)}</td></tr>
+							{/each}
+						</tbody>
+					</table>
+				{/if}
+				<p class="eps-foot muted">zstd-compressed pg_dump. <span class="mono">mib backup</span> makes one now; <span class="mono">mib backup pull</span> copies one here.</p>
+			{:else}
+				<p class="muted">No backups on this host. On the server a timer makes one daily (<span class="mono">deploy/backup.sh</span>).</p>
+			{/if}
 		</section>
 
 		<section class="sec">

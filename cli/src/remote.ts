@@ -133,7 +133,10 @@ function upload(r: Remote) {
 export function deploy() {
 	const r = config();
 	console.error(`→ deploying main to ${r.ssh}:${r.dir}`);
-	onServer(r, `exec bash ${JSON.stringify(r.dir + '/repo/deploy/deploy.sh')}`, true);
+	// Pull first, so the deploy.sh that runs is the new one (bash reads a script as it goes,
+	// so one that pulls a new copy of itself would go on with the old).
+	const repo = JSON.stringify(r.dir + '/repo');
+	onServer(r, `set -e; git -C ${repo} fetch --quiet origin main && git -C ${repo} reset --quiet --hard origin/main\nexec bash ${JSON.stringify(r.dir + '/repo/deploy/deploy.sh')}`, true);
 }
 
 /** The server's database backups (deploy/backup.sh; the mib-backup timer makes one daily).

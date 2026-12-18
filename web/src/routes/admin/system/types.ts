@@ -30,7 +30,16 @@ export interface ApiSystem {
 	requests: { total: number; '4xx': number; '5xx': number };
 	endpoints: Endpoint[];
 	chat: { sockets: number; people: number; guests: number; readers: number; discord: boolean };
+	backups: Backups;
 	series: Sample[];
+}
+/** Database backups (deploy/backup.sh); timer is null where there is no mib-backup timer. */
+export interface Backups {
+	dir: string;
+	keepDays: number;
+	files: { name: string; bytes: number; at: string }[];
+	total: number;
+	timer: { next: string | null; lastRun: string | null; lastResult: string } | null;
 }
 export interface WebProcess {
 	pid: number; node: string; os: string; uptime: number; cpu: number; cpuUser: number; cpuSystem: number;

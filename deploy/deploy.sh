@@ -12,7 +12,14 @@ export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
 cd "$REPO"
 git fetch --quiet origin main
+BEFORE=$(git hash-object deploy/deploy.sh)
 git reset --quiet --hard origin/main
+# Bash goes on reading the copy of this script it opened, so if the pull changed it,
+# start again with the new one (once: the second run finds nothing to pull).
+if [ "$(git hash-object deploy/deploy.sh)" != "$BEFORE" ] && [ -z "${MIB_DEPLOY_AGAIN:-}" ]; then
+  echo "deploy.sh changed: running the new one"
+  MIB_DEPLOY_AGAIN=1 exec bash "$REPO/deploy/deploy.sh"
+fi
 echo "main at $(git log --oneline -1)"
 
 set -a; . "$APP/mib.env"; set +a

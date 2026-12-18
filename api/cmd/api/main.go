@@ -19,10 +19,12 @@ import (
 func main() {
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	cfg := server.Config{
-		Listen:      env("LISTEN", "127.0.0.1:8787"),
-		DatabaseURL: env("DATABASE_URL", "postgres://mib@localhost:54329/mib?sslmode=disable"),
-		MediaDir:    env("MEDIA_DIR", "../.data/media"),
-		SchemaDir:   env("SCHEMA_DIR", ""),
+		Listen:         env("LISTEN", "127.0.0.1:8787"),
+		DatabaseURL:    env("DATABASE_URL", "postgres://mib@localhost:54329/mib?sslmode=disable"),
+		MediaDir:       env("MEDIA_DIR", "../.data/media"),
+		SchemaDir:      env("SCHEMA_DIR", ""),
+		BackupDir:      env("BACKUP_DIR", ""),
+		BackupKeepDays: func() int { n, _ := strconv.Atoi(env("BACKUP_KEEP_DAYS", "14")); return n }(),
 		// mib's local generation manifests, so editors see takes made but not imported yet.
 		GenerationDir: env("GENERATION_DIR", "../generation"),
 		RPID:          env("RP_ID", "localhost"),

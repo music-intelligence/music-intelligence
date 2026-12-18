@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.157 · 18 December 2026
+
+- Admin › System shows the database backups: the newest and its age, how many are kept, the timer's next run and whether the last one worked. It asks for a look when the newest backup is over 36 hours old or a run failed.
+- `mib deploy` updates the server's checkout before it starts the deploy script, so a change to the script takes effect in the deploy that ships it.
+
 ## v0.156 · 18 December 2026
 
 - Daily database backups: a timer on the server dumps the database every night and compresses it with zstd (about 1.5 MB a day now), keeping two weeks. `mib backup` makes one now, lists them, copies one to your machine or restores one.

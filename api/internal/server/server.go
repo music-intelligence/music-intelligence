@@ -44,7 +44,12 @@ type Config struct {
 	// Drafting News stories from posted links (news_draft.go): off without a key. Links with
 	// at least NewsDraftVotes votes are drafted automatically (when Jobs is on).
 	// SchemaDir: packages/schemas, the JSON schemas catalog edits are checked against.
-	SchemaDir      string
+	SchemaDir string
+	// BackupDir: where deploy/backup.sh leaves the database backups, for the System page
+	// (default: backups beside MEDIA_DIR, so <app>/data/backups on the server).
+	BackupDir string
+	// BackupKeepDays: how long backup.sh keeps them (BACKUP_KEEP_DAYS, default 14).
+	BackupKeepDays int
 	AnthropicKey   string
 	NewsDraftVotes int
 }
