@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.162 · 18 December 2026
+
+- Benchmark pages no longer offer "Challenge the leader"; Listen & vote stays.
+- The Admin part of the sidebar is a compact tray of its own: smaller, two to a row, in a dashed panel. Setup checks moved under Users, linked from its page.
+
 ## v0.161 · 18 December 2026
 
 - Start a blind battle on the [homepage](/), choose a task, listen and vote without leaving the overview. Guest votes stay out of the rankings.

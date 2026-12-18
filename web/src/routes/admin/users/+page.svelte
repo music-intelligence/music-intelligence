@@ -103,6 +103,7 @@
 
 <div class="a-page">
 	<PageHead title="Users" summary="People, AI judges and guests, and how much each has judged.">
+		{#snippet actions()}<a class="btn btn-sm" href="/admin/setup-checks">Setup checks →</a>{/snippet}
 		{#snippet about()}
 			<p>
 				People sign in with passkeys. AI judges are service accounts: one per model, named after it, voting through an

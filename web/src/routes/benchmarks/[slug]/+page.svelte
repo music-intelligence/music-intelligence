@@ -68,8 +68,6 @@
 	]);
 
 	const ratedOverall = $derived(ratedCount(overall));
-	const leader = $derived(overall.find((r) => r.rank === 1 && r.rating != null));
-	const challenges = $derived(leader && ratedOverall >= 2 ? listeningChoices(experiments, [], leader.system) : []);
 	const progress = $derived(!!board?.rows.some((r) => r.rating != null && systems[r.system]?.released));
 	const scoredBoards = $derived(referenceBoards.filter((r) => r.rows.length));
 	/** By task only says something new when there is more than one task. */
@@ -131,7 +129,7 @@
 				<p class="lede">{f.summary}</p>
 				{#if live}
 					<div class="actions">
-						<ListenLink choices={listeningChoices(experiments)} {challenges} label="Listen & vote" />
+						<ListenLink choices={listeningChoices(experiments)} label="Listen & vote" />
 						{#if board && f.status === 'active' && ratedOverall >= 2}
 							<ShareBoard
 								slug={f.slug}

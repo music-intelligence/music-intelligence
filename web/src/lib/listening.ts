@@ -12,7 +12,7 @@ export function isListeningTest(e: Experiment) {
 
 /** Only combine variants in the same live experiment. The server still decides which
  * pairs share a brief and are available to this particular listener. */
-export function listeningChoices(experiments: Experiment[], models: Model[] = [], leader?: string): ListeningChoice[] {
+export function listeningChoices(experiments: Experiment[], models: Model[] = []): ListeningChoice[] {
 	const choices = new Map<string, ListeningChoice>();
 	for (const e of experiments) {
 		if (!isListeningTest(e)) continue;
@@ -24,7 +24,7 @@ export function listeningChoices(experiments: Experiment[], models: Model[] = []
 			choices.set(href, { href, task: e.taskId, label: pair ? `${pair} · ${e.task}` : e.task });
 		}
 		if (!models.length) {
-			if (!leader || e.systems.includes(leader)) add(leader ? [leader] : []);
+			add([]);
 			continue;
 		}
 		const active = models.map((m) => m.variants.map((v) => v.id).filter((id) => e.systems.includes(id)));

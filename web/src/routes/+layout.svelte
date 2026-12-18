@@ -36,7 +36,6 @@
 	import VotesIcon from '~icons/iconoir/clock-rotate-right';
 	import AdminIcon from '~icons/iconoir/dashboard-speed';
 	import AdminBattlesIcon from '~icons/iconoir/flash';
-	import SetupIcon from '~icons/iconoir/headset-help';
 	import BriefsIcon from '~icons/iconoir/page';
 	import TakesIcon from '~icons/iconoir/music-double-note';
 	import PlannerIcon from '~icons/iconoir/kanban-board';
@@ -55,7 +54,7 @@
 	let { data, children } = $props();
 
 	type Item = { href: string; label: string; icon: Component; count?: 'models' | 'providers' | 'apps'; unread?: boolean; fresh?: boolean };
-	type Group = { title?: string; href?: string; items: Item[] };
+	type Group = { title?: string; href?: string; admin?: boolean; items: Item[] };
 
 	const guest = $derived(data.me?.kind === 'guest');
 	/** A guest shows as signed in once it has voted; before that it is just a visitor trying a battle. */
@@ -132,10 +131,10 @@
 			? [
 					{
 						title: 'Admin',
+						admin: true,
 						items: [
 							{ href: '/admin', label: 'Overview', icon: AdminIcon },
 							{ href: '/admin/battles', label: 'Battles', icon: AdminBattlesIcon },
-							{ href: '/admin/setup-checks', label: 'Setup checks', icon: SetupIcon },
 							{ href: '/admin/briefs', label: 'Briefs', icon: BriefsIcon },
 							{ href: '/admin/takes', label: 'Takes', icon: TakesIcon },
 							{ href: '/admin/planner', label: 'Planner', icon: PlannerIcon },
@@ -163,8 +162,11 @@
 	const current = (path: string) => (path === '/' ? page.url.pathname === '/' : page.url.pathname === path || page.url.pathname.startsWith(path + '/'));
 	// /battles (your votes) is not /battle.
 	// /admin (its overview) is only /admin itself.
+	// Setup checks live under Users.
 	const on = (href: string) =>
-		href === '/admin' ? page.url.pathname === '/admin' : current(href) && !(href === '/battle' && page.url.pathname.startsWith('/battles'));
+		href === '/admin'
+			? page.url.pathname === '/admin'
+			: (current(href) || (href === '/admin/users' && current('/admin/setup-checks'))) && !(href === '/battle' && page.url.pathname.startsWith('/battles'));
 
 	/** The top bar's trail: the section this page belongs to, then the page's own heading when it is deeper in. */
 	const section = $derived(
@@ -371,7 +373,7 @@
 					</div>
 				{/if}
 				{#if g.items.length}
-					<div class="group">
+					<div class="group" class:admin={g.admin}>
 						{#if g.title && g.href}
 							{@render groupLink(g.href, g.title, 'Overview')}
 						{:else if g.title}
@@ -719,6 +721,40 @@
 	.group {
 		display: grid;
 		gap: 2px;
+	}
+	/* Admin: a tool tray, not a section of the site. Small, two to a row, on its own panel. */
+	.group.admin {
+		grid-template-columns: 1fr 1fr;
+		gap: 1px 4px;
+		margin-top: 4px;
+		padding: 8px 6px 6px;
+		border: 1px dashed var(--line-strong);
+		border-radius: 10px;
+	}
+	.group.admin .gtitle {
+		grid-column: 1 / -1;
+		padding-inline: 6px;
+	}
+	.sidebar nav .group.admin a {
+		gap: 7px;
+		padding: 5px 6px;
+		border-radius: 6px;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	.sidebar nav .group.admin a :global(svg) {
+		width: 14px;
+		height: 14px;
+	}
+	.sidebar nav .group.admin a:hover,
+	.sidebar nav .group.admin a.on {
+		color: var(--ink);
+	}
+	.collapsed .group.admin {
+		grid-template-columns: 1fr;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
 	}
 	.gtitle {
 		margin: 0 0 4px;

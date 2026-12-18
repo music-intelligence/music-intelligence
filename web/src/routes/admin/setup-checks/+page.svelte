@@ -41,7 +41,7 @@
 <svelte:head><title>Admin · Setup checks · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
-	<PageHead title="Setup checks" summary="Checks judges ran on their listening setup, and the votes made under them.">
+	<PageHead title="Setup checks" crumbs={[{ href: '/admin/users', label: 'Users' }]} summary="Checks judges ran on their listening setup, and the votes made under them.">
 		{#snippet actions()}<a class="btn btn-sm" href="/setup-check">Open the setup check →</a>{/snippet}
 		{#snippet about()}
 			<p>

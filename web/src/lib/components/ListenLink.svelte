@@ -2,14 +2,9 @@
 	import Headset from '~icons/iconoir/headset';
 	import type { ListeningChoice } from '#lib/listening.ts';
 
-	let { choices, label, challenges = [] }: {
-		choices: ListeningChoice[];
-		label: string;
-		challenges?: ListeningChoice[];
-	} = $props();
+	let { choices, label }: { choices: ListeningChoice[]; label: string } = $props();
 	let selected = $state('');
 	const choice = $derived(choices.find((c) => c.href === selected) ?? choices[0]);
-	const challenge = $derived(challenges.find((c) => c.task === choice?.task));
 </script>
 
 {#if choice}
@@ -22,9 +17,6 @@
 			</select>
 		{/if}
 		<a class="btn btn-signal" href={choice.href} title={choice.label}><Headset aria-hidden="true" />{label}</a>
-		{#if challenge}
-			<a class="d-link" href={challenge.href} title={challenge.label}>Challenge the leader →</a>
-		{/if}
 	</div>
 {/if}
 
