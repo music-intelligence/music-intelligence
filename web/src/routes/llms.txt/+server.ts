@@ -36,6 +36,7 @@ export async function GET({ fetch, url }) {
 		`- [Our mission](${o}/about): why we pair technical tests with blind listening and what we’re building next`,
 		`- [Benchmarks](${o}/benchmarks): every benchmark and its current ranking`,
 		...live.map((b) => `- [${b.family.title} benchmark](${o}/benchmarks/${b.family.slug}): ${b.family.summary}`),
+		`- [Benchmarks elsewhere](${o}/benchmarks/elsewhere): music AI benchmarks run by others, what each measures and how it is scored, kept apart from our rankings`,
 		`- [Directory](${o}/directory): music AI models, makers, providers and apps`,
 		`- [Models](${o}/models): ${d.catalog.length} music AI models and libraries, released or announced, with open-weight status and ratings`,
 		`- [Providers](${o}/providers): ${d.services.filter((s) => !isLocalService(s)).length} online services and APIs that offer the models, with prices`,

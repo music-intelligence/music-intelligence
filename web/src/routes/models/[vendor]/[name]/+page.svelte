@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resultsFor, SCORED_BY, fmtDate } from '#lib/elsewhere.ts';
 	import ListenLink from '#lib/components/ListenLink.svelte';
 	import { listeningChoices } from '#lib/listening.ts';
 	import CatalogCorrect from '#lib/components/CatalogCorrect.svelte';
@@ -260,10 +261,13 @@
 	});
 
 	// The section bar: every section this model has, numbered in order.
+	// Where other people's benchmarks placed it: their numbers, never mixed with ours.
+	const elsewhere = $derived(resultsFor(m.id));
 	const sections = $derived(
 		(
 			[
 				['benchmarks', 'Performance', true],
+				['elsewhere', 'Elsewhere', elsewhere.length > 0],
 				['capabilities', 'Capabilities', capGroups.length > 0],
 				['services', 'Where to use it', data.services.length > 0],
 				['specs', 'Specs', specRows.length > 0 || prof.observed.length > 0],
@@ -568,6 +572,33 @@
 			</ul>
 		{/if}
 	</section>
+
+	<!-- ── Other people's benchmarks ── -->
+	{#if elsewhere.length}
+		<section class="d-sec" id="elsewhere">
+			<header class="d-head">
+				<p class="n mono">{num('elsewhere')}</p>
+				<h2>Elsewhere</h2>
+				<p class="aside">Other benchmarks’ published results, as they report them. <a href="/benchmarks/elsewhere">All of them →</a></p>
+			</header>
+			<ul class="else">
+				{#each elsewhere as x (x.entry.id + x.board.label)}
+					<li>
+						<span class="eb">
+							<a href="/benchmarks/elsewhere#{x.entry.id}">{x.entry.name}</a>
+							<span class="el">{x.board.label}{x.row.name.toLowerCase() !== m.name.toLowerCase() ? ` · as “${x.row.name}”` : ''}</span>
+						</span>
+						<span class="ep" aria-label="Rank {x.rank} of {x.of}"><b>{x.rank}</b><span>of {x.of}</span></span>
+						<span class="epos" aria-hidden="true">
+							{#each Array(x.of) as _, k (k)}<i class:me={k + 1 === x.rank}></i>{/each}
+						</span>
+						<span class="es"><b class="mono">{x.row.score}</b> <span>{x.board.metric}{x.board.unit === 'score' ? '' : x.board.unit === '%' ? ', %' : `, ${x.board.unit}`}</span></span>
+						<span class="ew mono">{x.entry.scoredBy.map((s) => SCORED_BY[s]).join(' + ')} · {fmtDate(x.board.date)}{#if x.row.own} · <span class="own">its makers’ own model</span>{/if}</span>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 
 	<!-- ── Capabilities ── -->
 	{#if capGroups.length}
@@ -1422,6 +1453,93 @@
 		}
 		.kv > div {
 			grid-template-columns: 110px minmax(0, 1fr);
+		}
+	}
+	/* Elsewhere: one line per outside ranking, its place shown as a row of dots. */
+	.else {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.else li {
+		display: grid;
+		grid-template-columns: minmax(0, 1.3fr) 4.5rem minmax(0, 1fr) minmax(0, 1.2fr);
+		align-items: center;
+		gap: 4px 20px;
+		padding: 14px 0;
+		border-top: 1px solid var(--line);
+	}
+	.else li:first-child {
+		border-top: 0;
+	}
+	.eb {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.eb a {
+		font-weight: 650;
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.eb a:hover {
+		color: var(--signal-ink);
+	}
+	.el {
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	.ep {
+		display: flex;
+		align-items: baseline;
+		gap: 5px;
+	}
+	.ep b {
+		font-size: 1.5rem;
+		letter-spacing: -0.03em;
+	}
+	.ep span {
+		font-size: 0.78rem;
+		color: var(--muted);
+	}
+	.epos {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 3px;
+	}
+	.epos i {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--line-strong);
+	}
+	.epos i.me {
+		background: var(--signal);
+		box-shadow: 0 0 0 2px var(--signal-soft);
+	}
+	.es {
+		font-size: 0.82rem;
+		color: var(--muted);
+	}
+	.es b {
+		font-size: 0.95rem;
+		color: var(--ink);
+	}
+	.ew {
+		grid-column: 1 / -1;
+		font-size: 0.68rem;
+		color: var(--muted);
+	}
+	.ew .own {
+		color: var(--create);
+	}
+	@media (max-width: 760px) {
+		.else li {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+		.epos,
+		.es {
+			grid-column: 1 / -1;
 		}
 	}
 </style>

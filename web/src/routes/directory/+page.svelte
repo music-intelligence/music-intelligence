@@ -5,6 +5,7 @@
 	import Compare from '~icons/iconoir/git-compare';
 	import Speed from '~icons/iconoir/dashboard-speed';
 	import History from '~icons/iconoir/clock-rotate-right';
+	import Elsewhere from '~icons/iconoir/open-book';
 
 	let { data } = $props();
 
@@ -18,7 +19,8 @@
 	const tools = [
 		{ href: '/compare', title: 'Compare models', icon: Compare, text: 'See up to four models side by side.' },
 		{ href: '/inference', title: 'Inference speed', icon: Speed, text: 'Check run times, hardware and memory use.' },
-		{ href: '/history', title: 'Directory changes', icon: History, text: 'Trace additions and edits back to their sources.' }
+		{ href: '/history', title: 'Directory changes', icon: History, text: 'Trace additions and edits back to their sources.' },
+		{ href: '/benchmarks/elsewhere', title: 'Benchmarks elsewhere', icon: Elsewhere, text: 'Other people’s music AI benchmarks and how each scores.' }
 	];
 </script>
 
@@ -133,7 +135,7 @@
 	}
 	.tools > div {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: repeat(2, 1fr);
 		gap: 24px;
 		padding-top: 14px;
 	}

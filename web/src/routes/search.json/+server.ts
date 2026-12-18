@@ -20,6 +20,7 @@ export async function GET({ fetch }) {
 	page('News', '/news', 'Short news on music AI, each story with its source', 'news articles stories press journal newspaper rss feed headlines');
 	page('Links', '/news/links', 'What users found about music AI, voted up; the best become News stories', 'links submit post vote hacker news tips leads');
 	page('Benchmarks', '/benchmarks', 'All benchmarks and their leaderboards', 'leaderboards rankings');
+	page('Benchmarks elsewhere', '/benchmarks/elsewhere', 'Music AI benchmarks run by others: what each measures and how it is scored', 'other external third party benchmarks wildsongbench groovascore songeval muchomusic mmau marble musdb moisesdb leaderboards');
 	page('Directory', '/directory', 'Explore music AI models, makers, providers and apps', 'catalog overview tools services software libraries vendors');
 	page('Models', '/models', 'Every music AI model and library', 'catalog list libraries');
 	page('Providers', '/providers', 'Where to use the models online: services and APIs, with prices', 'services api apis platforms aggregators pricing price buy online where');

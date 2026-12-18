@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '#lib/components/Seo.svelte';
 	import { AREA_LABEL, systemName, type Area } from '#lib/api.ts';
+	import { ELSEWHERE } from '#lib/elsewhere.ts';
 	let { data } = $props();
 
 	const areas: Area[] = ['create', 'manipulate', 'understand', 'interact'];
@@ -61,12 +62,55 @@
 			{/if}
 		{/each}
 	</div>
+
+	<!-- Other people's benchmarks: listed beside ours, never merged into our rankings. -->
+	<a class="elsewhere" href="/benchmarks/elsewhere">
+		<span class="mono">Elsewhere</span>
+		<span class="et">Benchmarks elsewhere</span>
+		<span class="ed">{ELSEWHERE.length} music AI benchmarks run by others, from {ELSEWHERE.slice(0, 3).map((e) => e.name).join(', ')} to MUSDB18: what each measures and how it is scored.</span>
+		<span class="ea" aria-hidden="true">→</span>
+	</a>
 </div>
 
 <style>
 	.page {
 		padding-top: 48px;
 		padding-bottom: 32px;
+	}
+	.elsewhere {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: baseline;
+		gap: 4px 18px;
+		margin-top: 48px;
+		padding: 18px 0;
+		border-top: 1px solid var(--line-strong);
+		border-bottom: 1px solid var(--line);
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.elsewhere .mono {
+		font-size: 0.66rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.et {
+		font-size: 1.1rem;
+		font-weight: 650;
+	}
+	.ed {
+		grid-column: 2;
+		font-size: 0.88rem;
+		color: var(--muted);
+	}
+	.ea {
+		grid-row: 1;
+		grid-column: 3;
+		color: var(--signal-ink);
+	}
+	.elsewhere:hover .et {
+		color: var(--signal-ink);
 	}
 	.areas {
 		display: grid;

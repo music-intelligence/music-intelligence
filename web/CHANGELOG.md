@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.165 · 18 December 2026
+
+- [Benchmarks elsewhere](/benchmarks/elsewhere): the published results of other music AI benchmarks, as rankings with bars, beside what each is and how it scores. WildSongBench, GroovaScore (songs with vocals and instrumentals, by experts), MuChoMusic, MMAU and MMAU-Pro on music questions, TTA-Bench, MoisesDB and the 2023 Sound Demixing Challenge, with SongEval, MARBLE and MUSDB18-HQ listed as datasets. Each says what to weigh, such as makers ranking their own model; human, random, oracle and baseline references show as dashed, unranked rows. Linked from Benchmarks and the Directory; never mixed into our ratings.
+- Model pages gain an Elsewhere section where outside benchmarks rank the model: its place in each (say 7th of 17 on WildSongBench), the score, how it was scored and when. A result links to a model only when the names match exactly.
+
 ## v0.164 · 18 December 2026
 
 - [Apps](/apps) opens with a choice of kind: Studios, Instruments & plugins, Utilities, Singing & voice, and Engines & workflows, each with what it covers and how many there are. Pick one to see only those apps (its address, such as [/apps?type=voice](/apps?type=voice), can be shared), or keep All. Workflow tools now sit with the engines.
