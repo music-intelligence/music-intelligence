@@ -153,6 +153,55 @@ func TestCatalogEdit(t *testing.T) {
 	if code, _ := call("DELETE", "/api/admin/catalog/vendor/"+vendor, key, map[string]any{}); code != 204 {
 		t.Fatalf("delete vendor: %d", code)
 	}
+	// Hardware: the kind and its facts go together, and a related app shows on both pages.
+	app := map[string]any{"id": "zz-test-app", "name": "ZZ App", "url": "https://example.com", "kinds": []string{"local"}, "app_type": "effects",
+		"access": []string{"plugin"}, "plugin_formats": []string{"vst3"}, "description": "A test app.", "verified": "2026-12-19", "offers": []any{}}
+	dev := map[string]any{"id": "zz-test-device", "name": "ZZ Pedal", "url": "https://example.com", "kinds": []string{"official", "device"},
+		"related": []string{"zz-test-app"}, "description": "A test pedal.", "verified": "2026-12-19", "offers": []any{}}
+	defer func() {
+		_, _ = srv.db.Exec(ctx, `DELETE FROM services WHERE id IN ('zz-test-app', 'zz-test-device')`)
+		_, _ = srv.db.Exec(ctx, `DELETE FROM catalog_revisions WHERE item_id IN ('zz-test-app', 'zz-test-device')`)
+	}()
+	put := func(id string, d map[string]any) (int, map[string]any) {
+		return call("PUT", "/api/admin/catalog/service/"+id, key, map[string]any{"doc": d, "source": "test"})
+	}
+	if code, out := put("zz-test-app", app); code != 200 {
+		t.Fatalf("create app: %d %v", code, out)
+	}
+	if code, _ := put("zz-test-device", dev); code != 400 {
+		t.Fatalf("device without its facts saved: %d", code)
+	}
+	dev["device"] = map[string]any{"type": "effects", "status": "shipping", "ai": "Plays captures.", "source": "https://example.com", "runs": []string{"device"}}
+	dev["kinds"] = []string{"device", "local"}
+	if code, _ := put("zz-test-device", dev); code != 400 {
+		t.Fatalf("a device that is also local software saved: %d", code)
+	}
+	dev["kinds"] = []string{"official", "device"}
+	ev := map[string]any{"processor": map[string]any{"source": "https://example.com"}}
+	dev["device"].(map[string]any)["evidence"] = ev
+	if code, _ := put("zz-test-device", dev); code != 400 {
+		t.Fatalf("evidence for a fact it doesn't state saved: %d", code)
+	}
+	delete(ev, "processor")
+	ev["runs"] = map[string]any{"source": "https://example.com", "says": "It runs on the pedal."}
+	dev["videos"] = []any{map[string]any{"url": "https://www.youtube.com/watch?v=9UBZNX5Usq8", "title": "A demo", "poster": "none.jpg"}}
+	if code, _ := put("zz-test-device", dev); code != 400 {
+		t.Fatalf("a video without its cover saved: %d", code)
+	}
+	delete(dev, "videos")
+	if code, out := put("zz-test-device", dev); code != 200 {
+		t.Fatalf("create device: %d %v", code, out)
+	}
+	for id, other := range map[string]string{"zz-test-app": "zz-test-device", "zz-test-device": "zz-test-app"} {
+		_, sv := call("GET", "/api/services/"+id, "", nil)
+		rel, _ := sv["related"].([]any)
+		if len(rel) != 1 || rel[0].(map[string]any)["id"] != other {
+			t.Fatalf("%s related: %v", id, sv["related"])
+		}
+	}
+	if code, _ := call("DELETE", "/api/admin/catalog/service/zz-test-app", key, map[string]any{}); code != 409 {
+		t.Fatalf("deleted an app a device names: %d", code)
+	}
 	res, err := http.Get(ts.URL + "/api/catalog/history?kind=model&id=" + model)
 	if err != nil {
 		t.Fatal(err)

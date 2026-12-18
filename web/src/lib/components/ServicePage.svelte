@@ -1,5 +1,5 @@
 <script lang="ts">
-	// One service, for /providers/<id> and /apps/<id>: what it is, how it is used
+	// One service, for /services/<id> and /apps/<id>: what it is, how it is used
 	// and what it charges, then every catalog model it offers with its name there,
 	// price, status and source.
 	import CatalogCorrect from '#lib/components/CatalogCorrect.svelte';
@@ -8,7 +8,7 @@
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import ScreenshotGallery from '#lib/components/ScreenshotGallery.svelte';
-	import { APP_TYPE, BACKEND_LABEL, LOCAL_ACCESS, OFFER_LEVEL, PLATFORM_LABEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceText, type Service, type ServiceOffer } from '#lib/api.ts';
+	import { APP_TYPE, BACKEND_LABEL, LOCAL_ACCESS, OFFER_LEVEL, PLATFORM_LABEL, PLUGIN_FORMAT, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceText, serviceHref, type Service, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
@@ -40,13 +40,13 @@
 	const num = (id: string) => String(sections.findIndex(([x]) => x === id) + 1).padStart(2, '0');
 </script>
 
-<Seo title={local ? `${s.name}: run music AI models on your own machine` : `${s.name}: music AI models offered`} description={s.meta.description} />
+<Seo title={local ? `${s.name}: music AI ${s.meta.access?.includes('plugin') ? 'plugin' : 'app'}` : `${s.name}: music AI models offered`} description={s.meta.description} />
 
 <div class="wrap d-page">
 	<header class="d-hero">
 		<div>
 			<p class="d-kicker">
-				{#if local}<a href="/apps">App</a>{:else}<a href="/providers">Provider</a>{/if}{#each s.meta.kinds as k (k)}<Tip text={SERVICE_KIND[k].tip}><span>{SERVICE_KIND[k].label}</span></Tip>{/each}
+				{#if local}<a href="/apps">App</a>{:else}<a href="/services">Service</a>{/if}{#each s.meta.kinds as k (k)}<Tip text={SERVICE_KIND[k].tip}><span>{SERVICE_KIND[k].label}</span></Tip>{/each}
 			</p>
 			<div class="d-titled">
 				<MakerLogo logo={s.logo} name={s.name} size={64} />
@@ -83,6 +83,8 @@
 			<div><dt>Type</dt><dd>{APP_TYPE[s.meta.app_type].label}{s.meta.kinds.includes('hybrid') ? ', hybrid' : s.meta.kinds.includes('local') ? ', fully local' : ''}</dd></div>
 		{/if}
 		{#if s.meta.platforms?.length}<div><dt>Runs on</dt><dd>{s.meta.platforms.map((p) => PLATFORM_LABEL[p]).join(', ')}</dd></div>{/if}
+		{#if s.meta.plugin_formats?.length}<div><dt>Plugin formats</dt><dd>{s.meta.plugin_formats.map((f) => PLUGIN_FORMAT[f]).join(', ')}</dd></div>{/if}
+		{#if s.related?.length}<div><dt>Works with hardware</dt><dd>{#each s.related as r, i (r.id)}{i ? ', ' : ''}<a href={serviceHref(r)}>{r.name}</a>{/each}</dd></div>{/if}
 		{#if s.meta.backends?.length}<div><dt>Hardware</dt><dd>{s.meta.backends.map((b) => BACKEND_LABEL[b]).join(', ')}</dd></div>{/if}
 		{#if s.meta.release}
 			<div>
@@ -140,7 +142,7 @@
 				{/each}
 			</ul>
 		{:else}
-			<p class="d-note">No catalog model is matched to this service yet.</p>
+			<p class="d-note">{local ? 'It uses a model of its own, or its maker doesn’t name one, so no catalog model is matched to it.' : 'No catalog model is matched to this service yet.'}</p>
 		{/if}
 	</section>
 

@@ -1,11 +1,11 @@
 ---
 title: Catalog profiles
-description: What a catalog entry's page shows, where each fact comes from, and how capabilities, specs and community signals are kept apart from results.
+description: What a model's page shows, where each fact comes from, and how capabilities, specs and community signals are kept apart from results.
 part: delivery
 order: 40.5
 ---
 
-The [vision](/spec/vision) names the **Catalog** as one of Music Intelligence's four pillars: every model, app, plugin and library in music AI, whether released, announced or research only. A catalog entry's page is its **profile**. A profile answers *what is it, what can it do, how do I use it, and how good is it?* in one place, and it says where each answer comes from.
+The [vision](/spec/vision) names the **Catalog** as one of Music Intelligence's four pillars: the models, makers, services, apps and hardware in music AI. [The directory](/spec/directory) says what it lists and what gets in. This page covers its core, the models: a model's page is its **profile**. A profile answers *what is it, what can it do, how do I use it, and how good is it?* in one place, and it says where each answer comes from.
 
 The registry, described in [Systems & access](/spec/systems-and-access#the-registry), records exactly what was tested. The catalog describes the product. Each entry on a leaderboard is a system in the registry, and each system belongs to one catalog entry as a *variant*.
 
@@ -170,7 +170,7 @@ For now, News carries only **outside news that matters**:
 
 - **New models**: a release, a new version that changes what a model can do, or a model opened up or withdrawn.
 - **New research**: papers, datasets and benchmarks with a result worth knowing.
-- **New apps and services**: products that make, edit or understand music in a new way, and notable launches by the makers already in the catalog.
+- **New apps, hardware and services**: products that make, edit or understand music in a new way, and notable launches by the makers already in the catalog.
 - **Industry, rights and the law**: deals, lawsuits, rulings, regulation and licensing that change who may train on or sell music.
 
 It leaves out routine software releases (a bug-fix version, a small feature), marketing without anything new behind it, and rumours.
@@ -183,9 +183,9 @@ It leaves out routine software releases (a bug-fix version, a small feature), ma
 
 An example of what fails: record labels asking to join a news agency's appeal against an AI company over news articles. It names music companies and could one day matter for music, but the case is about text and nothing was decided; it waits until a court rules on training with music. Music Intelligence's own changes are not news: they go in the [changelog](/spec/changelog) and the site's own changelog. Every story names and links its source, gives facts as that source reported them, and says when a claim is the maker's own.
 
-Stories are **hypertext**: what a story names is linked in its own words. A model, maker, provider or app in the catalog links to its profile; anything else it names (a paper, a product, a court filing, an announcement) links to that thing's own page, and only links that were checked to work. Links don't count toward a short story's 1,000 characters, only their words do. A story about something in the catalog shows it as a card under the text (the model, maker, provider or app, with its logo and what it is), never as a recommendation in the text itself. In the feed, a story shows the logos of what it is about, and only those: never the logo of a rival or anything else it merely mentions.
+Stories are **hypertext**: what a story names is linked in its own words. A model, maker, service, app or device in the catalog links to its page; anything else it names (a paper, a product, a court filing, an announcement) links to that thing's own page, and only links that were checked to work. Links don't count toward a short story's 1,000 characters, only their words do. A story about something in the catalog shows it as a card under the text (the model, maker, service, app or device, with its logo and what it is), never as a recommendation in the text itself. In the feed, a story shows the logos of what it is about, and only those: never the logo of a rival or anything else it merely mentions.
 
-**News keeps the catalog complete.** When a story is about a model, maker, app or provider the catalog doesn't have, and it belongs there (a new model, its maker, a new app), it is added to the catalog before the story is published, with what the source says about it; a model a service starts using gets its own entry, not only a note on the service. A story can't be published while it names a catalog page that doesn't exist.
+**News keeps the catalog complete.** When a story is about a model, maker, app, device or service the catalog doesn't have, and it belongs there (a new model, its maker, a new app), it is added to the catalog before the story is published, with what the source says about it; a model a service starts using gets its own entry, not only a note on the service. A story can't be published while it names a catalog page that doesn't exist.
 
 **Links from judges.** Registered judges post links to what they found (a release, a paper, a ruling, a new app) at *News › Links*, and vote on others', as on Hacker News: votes and age rank them, and the same page posted twice counts as one link with two votes. Votes choose what is worth covering, never what is published: an editor checks each against these rules and writes the story, or has a model draft it from the page for review. A model's draft is never published by itself. When a story comes from a link, it credits the judge who posted it, who earns 50 XP once it is published. Each link has its own discussion.
 

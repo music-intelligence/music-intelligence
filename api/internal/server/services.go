@@ -7,7 +7,7 @@ import (
 )
 
 // Services: where people can use music AI models (a maker's own service, a
-// hosting platform, an aggregator, an app or a local runtime), and which catalog
+// hosting platform, an aggregator, an app, a local runtime or a hardware device), and which catalog
 // models each offers. Edited in the catalog (catalog_edit.go) since v0.154.
 
 type service struct {
@@ -17,6 +17,15 @@ type service struct {
 	// Its logo file in /logos: its own, else (for a maker's own service) its vendor's.
 	Logo   *string `json:"logo"`
 	Offers []offer `json:"offers"`
+	// The device's apps or the app's devices (one service only): the same product in another form.
+	Related []relatedService `json:"related,omitempty"`
+}
+
+type relatedService struct {
+	ID    string          `json:"id"`
+	Name  string          `json:"name"`
+	Kinds json.RawMessage `json:"kinds"`
+	Logo  *string         `json:"logo"`
 }
 
 // offer is one catalog model on one service, with the model's own facts for
@@ -127,7 +136,32 @@ func (s *Server) getService(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	if sv.Related, err = s.relatedServices(ctx, sv.ID); err != nil {
+		s.internal(w, err)
+		return
+	}
 	writeJSON(w, http.StatusOK, sv)
+}
+
+// relatedServices: named by this service, or naming it.
+func (s *Server) relatedServices(ctx context.Context, id string) ([]relatedService, error) {
+	rows, err := s.db.Query(ctx, `SELECT s.id, s.name, coalesce(s.meta->'kinds', '[]'), coalesce(s.meta->>'logo', v.meta->>'logo')
+		FROM services s LEFT JOIN vendors v ON v.id = s.meta->>'vendor'
+		WHERE s.meta->'related' ? $1 OR (SELECT me.meta->'related' ? s.id FROM services me WHERE me.id = $1)
+		ORDER BY lower(s.name)`, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []relatedService
+	for rows.Next() {
+		var x relatedService
+		if err := rows.Scan(&x.ID, &x.Name, &x.Kinds, &x.Logo); err != nil {
+			return nil, err
+		}
+		out = append(out, x)
+	}
+	return out, rows.Err()
 }
 
 // modelServices: the services offering one model, for its page.

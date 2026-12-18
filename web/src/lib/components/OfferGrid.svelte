@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Which service offers which model: one row per model (or per model family,
 	// folded until opened), one column per service. The header row and the model
-	// column stay in view while the grid scrolls. Used by /providers (with a
+	// column stay in view while the grid scrolls. Used by /services (with a
 	// makers' own column and a prices view) and by /apps.
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import Switch from '#lib/components/ui/Switch.svelte';

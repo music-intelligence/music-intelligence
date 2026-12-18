@@ -2,7 +2,7 @@
 // Markdown for language models, with the current leaders of each live benchmark.
 // The full rankings and catalog are in /llms-full.txt.
 import { PROVISIONAL, SPEC_ROOT, SUMMARY, boardNote, rankingTable, siteData } from '#lib/server/site.ts';
-import { isLocalService } from '#lib/api.ts';
+import { hardwareListed, isDevice, isLocalService, isOnlineService } from '#lib/api.ts';
 
 export async function GET({ fetch, url }) {
 	const d = await siteData(fetch);
@@ -37,10 +37,11 @@ export async function GET({ fetch, url }) {
 		`- [Benchmarks](${o}/benchmarks): every benchmark and its current ranking`,
 		...live.map((b) => `- [${b.family.title} benchmark](${o}/benchmarks/${b.family.slug}): ${b.family.summary}`),
 		`- [Benchmarks elsewhere](${o}/benchmarks/elsewhere): music AI benchmarks run by others, what each measures and how it is scored, kept apart from our rankings`,
-		`- [Directory](${o}/directory): music AI models, makers, providers and apps`,
+		`- [Directory](${o}/directory): music AI models, makers, services and apps`,
 		`- [Models](${o}/models): ${d.catalog.length} music AI models and libraries, released or announced, with open-weight status and ratings`,
-		`- [Providers](${o}/providers): ${d.services.filter((s) => !isLocalService(s)).length} online services and APIs that offer the models, with prices`,
-		`- [Apps](${o}/apps): ${d.services.filter(isLocalService).length} apps, plugins and engines to run the models on your own machine`,
+		`- [Services](${o}/services): ${d.services.filter(isOnlineService).length} online services and APIs that offer the models, with prices`,
+		`- [Apps](${o}/apps): ${d.services.filter(isLocalService).length} apps, DAW plugins and engines you install`,
+		...(hardwareListed(d.services.filter(isDevice).length) ? [`- [Hardware](${o}/hardware): ${d.services.filter(isDevice).length} synths, samplers, pedals and other music gear with trained models in them`] : []),
 		`- Model families: ${o}/model-families/{name} (e.g. ${o}/model-families/suno-v6): every model in a family with ratings, battles within and against other families, capabilities and history`,
 		`- [Compare](${o}/compare?m=suno/v6,ace-studio/ace-step-1.5-turbo): any two to four models side by side (ratings, head-to-head battles, capabilities, specs); set ?m= to their ids`,
 		`- [Makers](${o}/vendors): the companies and labs behind them`,

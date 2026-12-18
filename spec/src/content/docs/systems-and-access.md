@@ -9,7 +9,7 @@ A result is only meaningful if it is clear **exactly which system produced it**,
 
 ## The registry
 
-The registry identifies **exactly what was tested**. It is not a product directory.
+The registry identifies **exactly what was tested**. It is not [the directory](/spec/directory), which lists what exists, tested or not.
 
 ### Registry entries
 

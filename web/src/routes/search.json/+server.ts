@@ -2,7 +2,7 @@
 // Built from the API (cached for a minute), so new models and judges appear
 // without a deploy; specification pages come from the build.
 import { PUBLIC_SPEC_URL } from '$app/env/public';
-import { APP_TYPE, AREA_LABEL, NEWS_SECTIONS, SERVICE_KIND, api, isLocalService, seriesHref, serviceHref, type NewsItem } from '#lib/api.ts';
+import { APP_TYPE, AREA_LABEL, DEVICE_STATUS, DEVICE_TYPE, NEWS_SECTIONS, SERVICE_KIND, api, hardwareListed, isDevice, isLocalService, seriesHref, serviceHref, type NewsItem } from '#lib/api.ts';
 import { plain } from '#lib/markdown.ts';
 import { siteData } from '#lib/server/site.ts';
 import type { SearchItem } from '#lib/search.ts';
@@ -21,10 +21,11 @@ export async function GET({ fetch }) {
 	page('Links', '/news/links', 'What users found about music AI, voted up; the best become News stories', 'links submit post vote hacker news tips leads');
 	page('Benchmarks', '/benchmarks', 'All benchmarks and their leaderboards', 'leaderboards rankings');
 	page('Benchmarks elsewhere', '/benchmarks/elsewhere', 'Music AI benchmarks run by others: what each measures and how it is scored', 'other external third party benchmarks wildsongbench groovascore songeval muchomusic mmau marble musdb moisesdb leaderboards');
-	page('Directory', '/directory', 'Explore music AI models, makers, providers and apps', 'catalog overview tools services software libraries vendors');
+	page('Directory', '/directory', 'Explore music AI models, makers, services and apps', 'catalog overview tools services software libraries vendors');
 	page('Models', '/models', 'Every music AI model and library', 'catalog list libraries');
-	page('Providers', '/providers', 'Where to use the models online: services and APIs, with prices', 'services api apis platforms aggregators pricing price buy online where');
+	page('Services', '/services', 'Where to use the models online: services and APIs, with prices', 'services providers api apis platforms aggregators pricing price buy online where');
 	page('Apps', '/apps', 'Software to run the models on your own machine', 'local offline desktop plugins vst daw studios engines install run');
+	if (hardwareListed(d.services.filter(isDevice).length)) page('Hardware', '/hardware', 'Synths, samplers, pedals and other music gear with AI in it', 'devices gear synthesizer eurorack pedal amp guitar groovebox keyboard');
 	page('Setup check', '/setup-check', 'Check your headphones or speakers before judging', 'headphones speakers stereo audio test bass compression');
 	page('Compare', '/compare', 'Models side by side', 'versus vs');
 	page('Judges', '/judges', 'The judges leaderboard, XP, the Discord and how to take part', 'judges leaderboard xp discord people join');
@@ -89,9 +90,21 @@ export async function GET({ fetch }) {
 		});
 	}
 
-	// Providers and apps: found by their name, what they are and the models they offer,
+	// Services and apps: found by their name, what they are and the models they offer,
 	// so "suno" also finds the places that offer Suno.
 	for (const s of d.services) {
+		const dv = s.meta.device;
+		if (dv) {
+			items.push({
+				kind: 'hardware',
+				title: s.name,
+				href: serviceHref(s),
+				logo: s.logo,
+				sub: `${DEVICE_TYPE[dv.type].label} · ${DEVICE_STATUS[dv.status].label}`,
+				terms: [s.id, ...(s.meta.authors ?? []).map((a) => a.name), ...(dv.models ?? []), dv.engine ?? '', dv.ai, 'hardware device gear'].join(' ')
+			});
+			continue;
+		}
 		const local = isLocalService(s);
 		const models = [...new Set(s.offers.filter((o) => o.meta.status !== 'removed').map((o) => o.modelName))];
 		const makers = [...new Set(s.offers.map((o) => o.vendorName))];
@@ -99,12 +112,12 @@ export async function GET({ fetch }) {
 			? (s.meta.app_type ? APP_TYPE[s.meta.app_type].label : 'App')
 			: s.meta.kinds.filter((k) => k !== 'local' && k !== 'hybrid' && k !== 'installed').map((k) => SERVICE_KIND[k]?.label ?? k).join(', ');
 		items.push({
-			kind: local ? 'app' : 'provider',
+			kind: local ? 'app' : 'service',
 			title: s.name,
 			href: serviceHref(s),
 			logo: s.logo,
 			sub: [what, models.length ? `${models.length} model${models.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '),
-			terms: [s.id, ...makers, ...models, ...(s.meta.access ?? []), s.meta.access?.includes('plugin') ? 'vst au daw' : '', local ? 'app local' : 'provider service online'].join(' '),
+			terms: [s.id, ...makers, ...models, ...(s.meta.access ?? []), s.meta.access?.includes('plugin') ? 'vst au daw' : '', local ? 'app local' : 'service provider online'].join(' '),
 			boost: Math.min(models.length, 5)
 		});
 	}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Every maker in the catalog: a directory page like Models, Providers and Apps.
+	// Every maker in the catalog: a directory page like Models, Services and Apps.
 	import Seo from '#lib/components/Seo.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import DirectoryHead from '#lib/components/DirectoryHead.svelte';

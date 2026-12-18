@@ -78,7 +78,7 @@ var draftSchema = json.RawMessage(`{
     "related": {"type": "array", "items": {"type": "string"}},
     "missing": {"type": "array", "items": {
       "type": "object", "additionalProperties": false, "required": ["name", "kind", "url"],
-      "properties": {"name": {"type": "string"}, "kind": {"type": "string", "enum": ["model", "maker", "app", "provider"]}, "url": {"type": "string"}}
+      "properties": {"name": {"type": "string"}, "kind": {"type": "string", "enum": ["model", "maker", "app", "hardware", "service"]}, "url": {"type": "string"}}
     }}
   }
 }`)
@@ -92,7 +92,7 @@ A story:
 - text: two to four sentences, at most 900 characters of visible text: what happened, who did it, and why it matters. Give facts as the source reports them, and attribute claims a company makes about itself ("the company says"). Say when results are unpublished or untested. Never promote, recommend or compare favourably on anyone's behalf.
 - The text is hypertext in Markdown: link what it names, in its own words. Something in the catalogue list links to its page there, by the path given (for example [Lyria 4](/models/google/lyria-4)). Anything else it names (a paper, a product page, a court filing) links to that thing's own page, using only addresses you saw in pages you fetched. Do not link the source itself in the text: it is shown under the story.
 - related: the catalogue paths of what the story is about (its subjects, at most four), from the list only, most important first. Things it merely mentions in passing (a rival, a comparison) are not related.
-- missing: models, makers, apps or providers the story is about that the catalogue list does not have but should, each with its official page. The editors add them before publishing.
+- missing: models, makers, apps, hardware or services the story is about that the catalogue list does not have but should, each with its official page. The editors add them before publishing.
 - source_name: the publication or organisation of the source page, as it calls itself.
 - reason: one or two sentences on why this is (or isn't) news, and anything the editor should check.
 
@@ -103,8 +103,9 @@ func (s *Server) catalogueIndex(ctx context.Context) (string, error) {
 	rows, err := s.db.Query(ctx, `
 		SELECT '/models/' || m.id, m.name || ' (' || v.name || ' model)' FROM models m JOIN vendors v ON v.id = m.vendor_id
 		UNION ALL SELECT '/vendors/' || id, name || ' (maker)' FROM vendors
-		UNION ALL SELECT CASE WHEN coalesce(meta->'kinds', '[]'::jsonb) ?| array['local', 'hybrid', 'installed'] THEN '/apps/' ELSE '/providers/' END || id,
-			name || ' (app or service)' FROM services
+		UNION ALL SELECT CASE WHEN coalesce(meta->'kinds', '[]'::jsonb) ? 'device' THEN '/hardware/'
+			WHEN coalesce(meta->'kinds', '[]'::jsonb) ?| array['local', 'hybrid', 'installed'] THEN '/apps/' ELSE '/services/' END || id,
+			name || ' (app, service or device)' FROM services
 		ORDER BY 1`)
 	if err != nil {
 		return "", err

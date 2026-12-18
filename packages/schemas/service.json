@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mib.dev/schemas/service.json",
-  "title": "Service: a place where people can use music AI models (the maker's own, a hosting platform, an aggregator, an app or a local runtime)",
+  "title": "Service: a place where people can use music AI models (the maker's own, a hosting platform, an aggregator, an app, a local runtime or a hardware device)",
   "description": "A service is not a model and not a model maker: it is where models are used. It lists the catalog models it offers by their Music Intelligence ids. Leave out what is not known; never fill a gap by guessing.",
   "type": "object",
   "additionalProperties": false,
@@ -18,7 +18,7 @@
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
-      "description": "Address of the service page: /services/<id>"
+      "description": "Address of its page: /services/<id>, /apps/<id> or /hardware/<id>"
     },
     "name": {
       "type": "string",
@@ -49,10 +49,11 @@
           "app",
           "local",
           "hybrid",
-          "installed"
+          "installed",
+          "device"
         ]
       },
-      "description": "official: a model maker's own service; platform: hosts and runs models from many makers through an API; aggregator: one app or API in front of several makers' models; app: a creative app built on others' models; local: software to run models on your own machine; hybrid: software you install whose AI runs (some or all of it) in the maker's cloud. local and hybrid services are listed under Apps. installed: software you install whose sources don't say where its AI runs (listed under Apps without a Local or Hybrid badge)."
+      "description": "official: a model maker's own service; platform: hosts and runs models from many makers through an API; aggregator: one app or API in front of several makers' models; app: a creative app built on others' models; local: software to run models on your own machine; hybrid: software you install whose AI runs (some or all of it) in the maker's cloud. local and hybrid services are listed under Apps. installed: software you install whose sources don't say where its AI runs (listed under Apps without a Local or Hybrid badge). device: a physical instrument, pedal or other music hardware in which trained models do something musical (listed under Hardware; needs the device object, and never goes with local, hybrid or installed)."
     },
     "app_type": {
       "enum": [
@@ -61,9 +62,10 @@
         "instrument",
         "engine",
         "workflow",
-        "utility"
+        "utility",
+        "effects"
       ],
-      "description": "For installed software, what kind it is. studio: a full app for making music, with its own interface; voice: singing synthesis or voice conversion; instrument: a model you play live, or a plugin that generates or transcribes inside a DAW; engine: a backend that loads and runs models, used from a command line, an API or by other apps; workflow: a node or graph editor for building pipelines; utility: a tool for one job, such as stem separation, mastering, or giving an AI agent a sound studio."
+      "description": "For installed software, what kind it is. studio: a full app for making music, with its own interface; voice: singing synthesis or voice conversion; instrument: a model you play live, or a plugin that generates or transcribes inside a DAW; engine: a backend that loads and runs models, used from a command line, an API or by other apps; workflow: a node or graph editor for building pipelines; effects: neural amps, captures, tone transfer and other trained audio effects; utility: a tool for one job, such as stem separation, mastering, or giving an AI agent a sound studio."
     },
     "built_on": {
       "type": "array",
@@ -73,6 +75,337 @@
         "pattern": "^[a-z0-9-]+$"
       },
       "description": "Other services (by id) whose engine this one runs models through, such as audio.cpp."
+    },
+    "related": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "For a device: apps (by id) that are the same product as software or belong to it, such as a pedal's plugin. Each shows on the other's page."
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "status",
+        "ai",
+        "source"
+      ],
+      "description": "For a device: what the hardware is, and what its trained models do. One entry per product line, never one per capture, preset or colour.",
+      "properties": {
+        "type": {
+          "enum": [
+            "instrument",
+            "sampler",
+            "effects",
+            "dj",
+            "controller",
+            "other"
+          ],
+          "description": "instrument: a synthesizer, keyboard or other instrument you play; sampler: a sampler or groovebox; effects: a pedal, amp or effects processor; dj: DJ gear; controller: drives other instruments; other: anything else."
+        },
+        "status": {
+          "enum": [
+            "shipping",
+            "pre-order",
+            "prototype",
+            "diy",
+            "discontinued"
+          ],
+          "description": "shipping: on sale; pre-order: announced or crowdfunded, not delivered yet; prototype: shown, not for sale; diy: plans and code to build it yourself; discontinued: no longer made."
+        },
+        "ai": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What its trained models do, in a sentence or two."
+        },
+        "source": {
+          "type": "string",
+          "format": "uri",
+          "description": "Where that is documented: the maker's page or manual, or a credible report. A bare claim of \"AI\" is not enough."
+        },
+        "runs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "device",
+              "companion",
+              "cloud"
+            ]
+          },
+          "description": "Where its trained models run. device: on the hardware itself; companion: on a connected phone or computer; cloud: on a server. Leave out when no source says."
+        },
+        "runs_note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What runs where, when it is more than one place or needs a word."
+        },
+        "engine": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The model or engine as a source names it. Leave out when it is not named."
+        },
+        "own_models": {
+          "type": "boolean",
+          "description": "Whether you can load or train models of your own on it. Leave out when not known."
+        },
+        "own_models_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "models": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The products in the line that have it."
+        },
+        "released": {
+          "type": "string",
+          "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$",
+          "description": "When it went on sale, or was first shown for a prototype: a year, a month or a day, as far as a source confirms."
+        },
+        "processor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The chip or computer it runs on, as stated."
+        },
+        "connections": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Audio, MIDI and other connections, in a line."
+        },
+        "price": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency",
+            "source",
+            "as_of"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "enum": [
+                "USD",
+                "EUR",
+                "GBP"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Conditions: from, kit only, add-on sold separately"
+            },
+            "source": {
+              "type": "string",
+              "format": "uri"
+            },
+            "as_of": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        },
+        "specs": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Other facts worth knowing (display, sequencer, storage, size, training data), each with its source.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value",
+              "source"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "format": "uri"
+              },
+              "says": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What that page says, in our own words"
+              }
+            }
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "description": "Where each of the facts above comes from, by field. ai and price carry their own source.",
+          "properties": {
+            "status": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What that page says, in our own words"
+                }
+              }
+            },
+            "runs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What that page says, in our own words"
+                }
+              }
+            },
+            "engine": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What that page says, in our own words"
+                }
+              }
+            },
+            "own_models": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What that page says, in our own words"
+                }
+              }
+            },
+            "models": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What that page says, in our own words"
+                }
+              }
+            },
+            "released": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What that page says, in our own words"
+                }
+              }
+            },
+            "processor": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What that page says, in our own words"
+                }
+              }
+            },
+            "connections": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What that page says, in our own words"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "description": {
       "type": "string",
@@ -207,6 +540,23 @@
       },
       "description": "For software: the operating systems it supports."
     },
+    "plugin_formats": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "vst2",
+          "vst3",
+          "au",
+          "aax",
+          "clap",
+          "lv2",
+          "ara"
+        ]
+      },
+      "description": "For software with plugin among its access: the plugin formats its maker states."
+    },
     "backends": {
       "type": "array",
       "uniqueItems": true,
@@ -262,7 +612,7 @@
     "screenshots": {
       "type": "array",
       "minItems": 1,
-      "description": "Pictures of it in use, uploaded to the catalog (mib catalog upload screenshot <id> <file>). The one marked featured shows on the Apps page; all show on its own page.",
+      "description": "Pictures of it in use (for a device, photographs of it), uploaded to the catalog (mib catalog upload screenshot <id> <file>). The one marked featured shows on the Apps page; all show on its own page.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -287,6 +637,54 @@
           },
           "featured": {
             "type": "boolean"
+          }
+        }
+      }
+    },
+    "videos": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Videos of it, on YouTube, best first. Nothing loads from YouTube until someone opens one, so each shows a cover picture uploaded to the catalog (as a screenshot).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "title",
+          "poster"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "pattern": "^https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{11}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it shows"
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The channel it is on"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Its length"
+          },
+          "vertical": {
+            "type": "boolean",
+            "description": "An upright video (a Short)"
+          },
+          "poster": {
+            "type": "string",
+            "pattern": "^[a-z0-9._-]+\\.(png|webp|jpg)$",
+            "description": "Its cover: the file name mib catalog upload screenshot printed"
           }
         }
       }

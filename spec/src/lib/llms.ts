@@ -2,7 +2,7 @@
 import { getDocs, href, PARTS, VERSION, VERSION_DATE, APP, REPO, DISCORD, type Doc } from './nav';
 
 export const SUMMARY =
-  'The open specification of Music Intelligence, an independent ecosystem for exploring and advancing musical intelligence. Its flagship is a benchmark of music AI: ten benchmark families in four areas, blind pairwise listening tests judged by people, Bradley–Terry rankings with 95% intervals, publication gates, and rules for independence from the providers it ranks. Around it: a catalog of models, providers and apps, a community of judges, a Lab, open data and tools, and research.';
+  'The open specification of Music Intelligence, an independent ecosystem for exploring and advancing musical intelligence. Its flagship is a benchmark of music AI: ten benchmark families in four areas, blind pairwise listening tests judged by people, Bradley–Terry rankings with 95% intervals, publication gates, and rules for independence from the providers it ranks. Around it: a catalog of models, services, apps and hardware, a community of judges, a Lab, open data and tools, and research.';
 
 /** A page's Markdown, made readable on its own: MDX imports and figure components
  * removed, site-relative links made absolute. */

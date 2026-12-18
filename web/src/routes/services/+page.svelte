@@ -13,19 +13,19 @@
 	import { GITHUB_URL } from '#lib/components/Seo.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceShort, priceText, serviceHref, type Service, type ServiceAccess, type ServiceKind, type ServiceOffer } from '#lib/api.ts';
+	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, isOnlineService, offerLevel, priceShort, priceText, serviceHref, type Service, type ServiceAccess, type ServiceKind, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 	let { data } = $props();
-	const providers = $derived(data.services.filter((s) => !isLocalService(s)));
+	const services = $derived(data.services.filter(isOnlineService));
 	const apps = $derived(data.services.filter(isLocalService).length);
 
 	const KINDS: (ServiceKind | 'all')[] = ['all', 'official', 'platform', 'aggregator', 'app'];
 	let kind = $state<ServiceKind | 'all'>('all');
 	let model = $state('');
 	let q = $state('');
-	// How you reach it (API, Web, MCP…): each one picked narrows the list to providers offering all of them.
+	// How you reach it (API, Web, MCP…): each one picked narrows the list to services offering all of them.
 	let ways = $state<ServiceAccess[]>([]);
 	const toggleWay = (a: ServiceAccess) => (ways = ways.includes(a) ? ways.filter((x) => x !== a) : [...ways, a]);
 	const hasWays = (s: Service, need: ServiceAccess[]) => need.every((a) => s.meta.access?.includes(a));
@@ -33,27 +33,27 @@
 
 	const live = (o: ServiceOffer) => o.meta.status !== 'removed';
 	const count = (s: Service) => s.offers.filter(live).length;
-	const kindCount = (k: ServiceKind | 'all') => providers.filter((s) => k === 'all' || s.meta.kinds.includes(k)).length;
-	// The ways some provider offers, most common first; counts follow the kind filter and the other picked ways.
+	const kindCount = (k: ServiceKind | 'all') => services.filter((s) => k === 'all' || s.meta.kinds.includes(k)).length;
+	// The ways some service offers, most common first; counts follow the kind filter and the other picked ways.
 	const WAYS = $derived.by(() => {
 		const n = new Map<ServiceAccess, number>();
-		for (const s of providers) for (const a of s.meta.access ?? []) n.set(a, (n.get(a) ?? 0) + 1);
+		for (const s of services) for (const a of s.meta.access ?? []) n.set(a, (n.get(a) ?? 0) + 1);
 		return [...n.keys()].sort((a, b) => n.get(b)! - n.get(a)!);
 	});
 	const wayCount = (a: ServiceAccess) =>
-		providers.filter((s) => (kind === 'all' || s.meta.kinds.includes(kind)) && hasWays(s, ways.includes(a) ? ways : [...ways, a])).length;
-	const official = $derived(providers.filter((s) => s.meta.kinds.includes('official')));
+		services.filter((s) => (kind === 'all' || s.meta.kinds.includes(kind)) && hasWays(s, ways.includes(a) ? ways : [...ways, a])).length;
+	const official = $derived(services.filter((s) => s.meta.kinds.includes('official')));
 
 	// Every model offered somewhere, for the model filter.
 	const models = $derived.by(() => {
 		const m = new Map<string, ServiceOffer>();
-		for (const s of providers) for (const o of s.offers) if (!m.has(o.model)) m.set(o.model, o);
+		for (const s of services) for (const o of s.offers) if (!m.has(o.model)) m.set(o.model, o);
 		return [...m.values()].sort((a, b) => a.vendorName.localeCompare(b.vendorName) || a.modelName.localeCompare(b.modelName));
 	});
 	const modelOptions = $derived([{ value: '', label: 'Any model' }, ...models.map((o) => ({ value: o.model, label: `${o.vendorName} · ${o.modelName}` }))]);
 
 	const shown = $derived(
-		providers
+		services
 			.filter((s) => kind === 'all' || s.meta.kinds.includes(kind))
 			.filter((s) => hasWays(s, ways))
 			.filter((s) => !model || s.offers.some((o) => o.model === model && live(o)))
@@ -67,7 +67,7 @@
 
 	// The grid: one column per third-party service of the chosen kind, after the makers' own.
 	const thirdParty = $derived(
-		providers
+		services
 			.filter((s) => !s.meta.kinds.includes('official') && s.offers.length && (kind === 'all' || kind === 'official' || s.meta.kinds.includes(kind)))
 			.sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name))
 	);
@@ -75,14 +75,14 @@
 
 	// The side column: the third-party services offering the most catalog models.
 	const most = $derived(
-		providers
+		services
 			.filter((s) => !s.meta.kinds.includes('official'))
 			.sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name))
 			.slice(0, 5)
 	);
 	const mostMax = $derived(Math.max(1, ...most.map(count)));
 
-	/** A provider's cheapest dollar price, preferring per-song and per-generation prices (comparable), then any. */
+	/** A service's cheapest dollar price, preferring per-song and per-generation prices (comparable), then any. */
 	function cheapest(s: Service) {
 		const ps = s.offers.filter((o) => live(o) && o.meta.price?.currency === 'USD').map((o) => o.meta.price!);
 		const whole = ps.filter((p) => p.per === 'song' || p.per === 'generation' || p.per === 'run');
@@ -145,13 +145,13 @@
 
 <div class="wrap d-page">
 	<DirectoryHead
-		on="providers"
-		title="Providers"
+		on="services"
+		title="Services"
 		stats={[
-			{ value: providers.length, label: 'online services' },
+			{ value: services.length, label: 'online services' },
 			{ value: models.length, label: 'catalog models offered' },
-			{ value: providers.filter((s) => s.meta.pricing?.free).length, label: 'with a free tier' },
-			{ value: providers.filter((s) => testedCount(s) > 0).length, label: 'tested by Music Intelligence' }
+			{ value: services.filter((s) => s.meta.pricing?.free).length, label: 'with a free tier' },
+			{ value: services.filter((s) => testedCount(s) > 0).length, label: 'tested by Music Intelligence' }
 		]}
 	>
 		{#snippet lede()}Makers, platforms, aggregators and apps offering the <a href="/models">catalog models</a> online, with prices and the day Music Intelligence checked. To run them yourself, see <a href="/apps">Apps</a>.{/snippet}
@@ -172,8 +172,8 @@
 	<section class="d-sec" id="all">
 		<header class="d-head">
 			<p class="n">01</p>
-			<h2>All providers</h2>
-			<p class="aside"><b>{shown.length}</b> of {providers.length}</p>
+			<h2>All services</h2>
+			<p class="aside"><b>{shown.length}</b> of {services.length}</p>
 		</header>
 
 		<div class="d-filter" role="group" aria-label="Kind of service">
@@ -185,7 +185,7 @@
 		<div class="narrow">
 			<label class="search">
 				<SearchIcon aria-hidden="true" />
-				<input type="text" role="searchbox" placeholder="Search providers or the models they offer" bind:value={q} aria-label="Search providers and models" />
+				<input type="text" role="searchbox" placeholder="Search services or the models they offer" bind:value={q} aria-label="Search services and models" />
 			</label>
 			<div class="selects d-quiet">
 				<Select label="Offers" value={model} options={modelOptions} onchange={(v) => (model = v)} />
@@ -201,7 +201,7 @@
 		</div>
 
 		{#if shown.length}
-			<div class="cols" aria-hidden="true"><span>Provider</span><span>Models offered</span><span>Use via</span><span class="r">From</span><span class="r">Tested</span><span class="r">Checked</span></div>
+			<div class="cols" aria-hidden="true"><span>Service</span><span>Models offered</span><span>Use via</span><span class="r">From</span><span class="r">Tested</span><span class="r">Checked</span></div>
 			{#each sections as g (g.label)}
 				{#if g.rows.length}
 					<h3 class="grp-h"><span>{g.label}</span><span class="cnt">{g.rows.length}</span></h3>
@@ -231,7 +231,7 @@
 				{/if}
 			{/each}
 		{:else}
-			<p class="nothing">No provider matches. <button class="clear" onclick={() => ((kind = 'all'), (ways = []), (model = ''), (q = ''))}>Clear filters</button></p>
+			<p class="nothing">No service matches. <button class="clear" onclick={() => ((kind = 'all'), (ways = []), (model = ''), (q = ''))}>Clear filters</button></p>
 		{/if}
 		<p class="d-note">“From” is its cheapest stated dollar price for one song, generation or run. “Tested” counts the models Music Intelligence generates through it for its own benchmark.</p>
 	</section>
@@ -239,13 +239,13 @@
 	<section class="d-sec" id="grid">
 		<header class="d-head">
 			<p class="n">02</p>
-			<h2>Which provider offers which model</h2>
+			<h2>Which service offers which model</h2>
 		</header>
 		<OfferGrid
 			cols={thirdParty}
 			{official}
 			prices
-			note="Models offered outside their maker’s own service{kind !== 'all' && kind !== 'official' ? `, by ${SERVICE_KIND[kind].label.toLowerCase()} providers` : ''}."
+			note="Models offered outside their maker’s own service{kind !== 'all' && kind !== 'official' ? `, by ${SERVICE_KIND[kind].label.toLowerCase()} services` : ''}."
 		/>
 	</section>
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// What a story covers in the catalogue: a card for each model, maker, provider or app,
+	// What a story covers in the catalogue: a card for each model, maker, service or app,
 	// with its logo, what it is and a line about it, linking to its page.
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import type { SearchItem } from '#lib/search.ts';
@@ -10,8 +10,9 @@
 	const KIND: Partial<Record<SearchItem['kind'], string>> = {
 		model: 'Model',
 		family: 'Model family',
-		provider: 'Provider',
+		service: 'Service',
 		app: 'App',
+		hardware: 'Hardware',
 		maker: 'Maker',
 		benchmark: 'Benchmark'
 	};

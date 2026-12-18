@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The editor's picker for what a story covers in the catalogue: search the site's
-	// models, families, makers, providers, apps and benchmarks, and pick up to eight.
+	// models, families, makers, services, apps and benchmarks, and pick up to eight.
 	// Stored as their addresses (/models/google/lyria-4); shown as cards on the story.
 	import { onMount } from 'svelte';
 	import { Combobox, createListCollection } from '@ark-ui/svelte/combobox';
@@ -12,7 +12,7 @@
 
 	let { value = $bindable() }: { value: string[] } = $props();
 	const MAX = 8;
-	const KINDS = new Set(['model', 'family', 'maker', 'provider', 'app', 'benchmark']);
+	const KINDS = new Set(['model', 'family', 'maker', 'service', 'app', 'hardware', 'benchmark']);
 
 	onMount(() => site.load());
 	const byHref = $derived(new Map((site.items ?? []).map((i) => [i.href, i])));
@@ -51,7 +51,7 @@
 		>
 			<Combobox.Label class="visually-hidden">Find a model, maker or app</Combobox.Label>
 			<Combobox.Control>
-				<Combobox.Input placeholder="Find a model, maker, provider or app…" />
+				<Combobox.Input placeholder="Find a model, maker, service or app…" />
 			</Combobox.Control>
 			<Portal>
 				<Combobox.Positioner>

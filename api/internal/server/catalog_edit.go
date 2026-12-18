@@ -388,6 +388,11 @@ func (s *Server) checkService(ctx context.Context, id string, d catalogDoc, bad 
 			featured++
 		}
 	}
+	for _, x := range dlist(d, "videos") {
+		if f := dstr(dobj(x), "poster"); !s.mediaExists("catalog/screenshots/" + id + "/" + f) {
+			bad("video cover %s has not been uploaded", f)
+		}
+	}
 	if featured > 1 {
 		bad("only one screenshot can be featured")
 	}
@@ -407,6 +412,31 @@ func (s *Server) checkService(ctx context.Context, id string, d catalogDoc, bad 
 	}
 	if len(where) > 1 {
 		bad("use one of local, hybrid and installed")
+	}
+	device := slices.Contains(dlist(d, "kinds"), any("device"))
+	if device != (d["device"] != nil) {
+		bad("the device kind and the device object go together")
+	}
+	if device && len(where) > 0 {
+		bad("a device is not local, hybrid or installed: device.runs says where its AI runs")
+	}
+	dv := dobj(d["device"])
+	for k := range dobj(dv["evidence"]) {
+		// A note alone can need evidence too (own models planned, where it runs in words).
+		if dv[k] == nil && dv[k+"_note"] == nil {
+			bad("device.evidence names %s, which the device doesn't state", k)
+		}
+	}
+	if d["plugin_formats"] != nil && !slices.Contains(dlist(d, "access"), any("plugin")) {
+		bad("plugin_formats needs plugin among its access")
+	}
+	if d["related"] != nil && !device {
+		bad("related goes on the device, and shows on both pages")
+	}
+	for _, r := range dlist(d, "related") {
+		if r == id || !s.exists(ctx, `SELECT EXISTS (SELECT 1 FROM services WHERE id = $1)`, r) {
+			bad("related names unknown service %v", r)
+		}
 	}
 	return nil
 }
@@ -947,7 +977,7 @@ func (s *Server) adminCatalogDelete(w http.ResponseWriter, r *http.Request) {
 	q := map[string]string{
 		"vendor":  `SELECT 'model ' || id FROM models WHERE vendor_id = $1 UNION ALL SELECT 'service ' || id FROM services WHERE doc->>'vendor' = $1`,
 		"model":   `SELECT 'system ' || id FROM systems WHERE model_id = $1 UNION ALL SELECT 'service ' || service_id FROM service_offers WHERE model_id = $1 UNION ALL SELECT 'model ' || id FROM models WHERE doc->'relations' @> jsonb_build_array(jsonb_build_object('model', $1::text))`,
-		"service": `SELECT 'system ' || id FROM systems WHERE meta->>'service' = $1 UNION ALL SELECT 'service ' || id FROM services WHERE doc->'built_on' ? $1`,
+		"service": `SELECT 'system ' || id FROM systems WHERE meta->>'service' = $1 UNION ALL SELECT 'service ' || id FROM services WHERE doc->'built_on' ? $1 OR doc->'related' ? $1`,
 	}[kind]
 	rows, err := s.db.Query(ctx, q, id)
 	if err != nil {
@@ -1154,7 +1184,7 @@ type catalogChange struct {
 	catalogRevision
 	Logo   *string         `json:"logo"`            // the maker's logo, for the row
 	Vendor *string         `json:"vendor"`          // the maker's id (models and services)
-	Kinds  json.RawMessage `json:"kinds,omitempty"` // a service's kinds: whether it shows under Apps or Providers
+	Kinds  json.RawMessage `json:"kinds,omitempty"` // a service's kinds: whether it shows under Services, Apps or Hardware
 }
 
 func (s *Server) catalogChanges(w http.ResponseWriter, r *http.Request) {

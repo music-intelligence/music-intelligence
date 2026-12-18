@@ -36,7 +36,7 @@ Keep at most the few stories that pass every rule above. Zero is a fine result.
 
 ## 3. Fill the catalogue first
 
-A story's subjects must have catalogue pages before it is saved. For each model, maker, provider or app a story is *about*:
+A story's subjects must have catalogue pages before it is saved. For each model, maker, service, app or device a story is *about*:
 
 ```bash
 ./mib remote catalog get model suno/v6 > /tmp/m.yaml      # exists? (404 if not)

@@ -3,7 +3,7 @@
 	import ListenLink from '#lib/components/ListenLink.svelte';
 	import { listeningChoices } from '#lib/listening.ts';
 	import CatalogCorrect from '#lib/components/CatalogCorrect.svelte';
-	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceText, serviceHref } from '#lib/api.ts';
+	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isDevice, isLocalService, isOnlineService, offerLevel, priceText, serviceHref } from '#lib/api.ts';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { CHECKS, rateText } from '#lib/checks.ts';
 	import { formatLine } from '#lib/audioFormat.ts';
@@ -639,10 +639,10 @@
 			<header class="d-head">
 				<p class="n mono">{num('services')}</p>
 				<h2>Where to use it</h2>
-				<p class="aside"><a href="/providers">All providers</a> · <a href="/apps">All apps</a></p>
+				<p class="aside"><a href="/services">All services</a> · <a href="/apps">All apps</a></p>
 			</header>
 			<p class="d-note lead">Where Music Intelligence has checked that {m.name} is offered, with the price as stated. Others may offer it too.</p>
-			{#each [{ h: 'Online', list: data.services.filter((x) => !isLocalService(x)) }, { h: 'Apps you install', list: data.services.filter(isLocalService) }].filter((g) => g.list.length) as g (g.h)}
+			{#each [{ h: 'Online', list: data.services.filter(isOnlineService) }, { h: 'Apps you install', list: data.services.filter(isLocalService) }, { h: 'Hardware', list: data.services.filter(isDevice) }].filter((g) => g.list.length) as g (g.h)}
 				<h3 class="mono d-grp">{g.h}</h3>
 				<ul class="offers">
 					{#each g.list as sv (sv.id)}

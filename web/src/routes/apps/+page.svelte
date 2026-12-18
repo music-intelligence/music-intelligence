@@ -4,7 +4,7 @@
 	// the catalog models it offers. Two groups: programs that run the models on
 	// your own machine, and hybrid apps, installed but rendering in the maker's
 	// cloud. Then a grid of which app runs which model. Online services are
-	// under /providers.
+	// under /services.
 	import Seo from '#lib/components/Seo.svelte';
 	import SearchIcon from '~icons/iconoir/search';
 	import Select from '#lib/components/ui/Select.svelte';
@@ -15,7 +15,7 @@
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
-	import { APP_TYPE, BACKEND_LABEL, LOCAL_ACCESS, PLATFORM_LABEL, isLocalService, screenshotSrc, offerLevel, serviceHref, type AppType, type Service, type ServiceOffer } from '#lib/api.ts';
+	import { APP_TYPE, BACKEND_LABEL, LOCAL_ACCESS, PLATFORM_LABEL, PLUGIN_FORMAT, isLocalService, screenshotSrc, offerLevel, serviceHref, type AppType, type Service, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
@@ -32,6 +32,7 @@
 	const CATS: Record<Cat, { title: string; lede: string }> = {
 		studio: { title: APP_TYPE.studio.plural, lede: APP_TYPE.studio.lede },
 		instrument: { title: APP_TYPE.instrument.plural, lede: APP_TYPE.instrument.lede },
+		effects: { title: APP_TYPE.effects.plural, lede: APP_TYPE.effects.lede },
 		utility: { title: APP_TYPE.utility.plural, lede: APP_TYPE.utility.lede },
 		voice: { title: APP_TYPE.voice.plural, lede: APP_TYPE.voice.lede },
 		engine: { title: 'Engines & workflows', lede: 'Backends that load the weights and run the models, and node editors for building your own pipelines out of them.' }
@@ -71,6 +72,17 @@
 
 	// Filters: where its AI runs, what it runs on, and a search over apps and their models.
 	type Where = 'all' | 'local' | 'hybrid';
+	// Plugins are a format, not a kind of app: a filter across all the kinds (/apps?plugins).
+	const plugin = (s: Service) => !!s.meta.access?.includes('plugin');
+	const formats = (s: Service) => (s.meta.plugin_formats ?? []).map((f) => PLUGIN_FORMAT[f]).join(', ');
+	let plugins = $state(page.url.searchParams.has('plugins'));
+	function togglePlugins(on = !plugins) {
+		plugins = on;
+		const url = new URL(page.url.href);
+		if (on) url.searchParams.set('plugins', '');
+		else url.searchParams.delete('plugins');
+		replaceState(url, {});
+	}
 	const RUNS: { id: Where; label: string; test: (s: Service) => boolean }[] = [
 		{ id: 'all', label: 'All', test: () => true },
 		{ id: 'local', label: 'Fully local', test: (s) => local(s) && !hybrid(s) },
@@ -87,6 +99,7 @@
 		const t = q.trim().toLowerCase();
 		return (
 			RUNS.find((r) => r.id === where)!.test(s) &&
+			(!plugins || plugin(s)) &&
 			(!platform || (s.meta.platforms ?? []).includes(platform as never)) &&
 			(!t || s.name.toLowerCase().includes(t) || s.offers.some((o) => o.modelName.toLowerCase().includes(t) || o.vendorName.toLowerCase().includes(t)))
 		);
@@ -107,7 +120,7 @@
 	const featured = (s: Service) => s.meta.screenshots?.find((x) => x.featured) ?? s.meta.screenshots?.[0];
 </script>
 
-<Seo title="Apps to run music AI models on your own machine" description="Software you install to use music AI models: open-source programs that run them locally, and hybrid apps that render in the cloud, with what each runs and how you use it." />
+<Seo title="Music AI apps and DAW plugins" description="Software you install to make music with AI: programs that run open models locally, hybrid apps that render in the cloud, and VST, AU and AAX plugins for your DAW, with what each runs and how you use it." />
 
 <div class="wrap d-page">
 	<DirectoryHead
@@ -117,10 +130,11 @@
 			{ value: apps.length, label: 'apps' },
 			{ value: apps.filter(local).length, label: 'fully local' },
 			{ value: apps.filter(hybrid).length, label: 'hybrid' },
+			{ value: apps.filter(plugin).length, label: 'DAW plugins' },
 			{ value: apps.filter((s) => tested(s) > 0).length, label: 'used by Music Intelligence' }
 		]}
 	>
-		{#snippet lede()}Software you install to run the <a href="/models">catalog models</a> yourself, offline or rendering in the maker’s cloud. To use them online instead, see <a href="/providers">Providers</a>.{/snippet}
+		{#snippet lede()}Software you install to make music with AI: apps that run the <a href="/models">catalog models</a>, and studios and DAW plugins with models of their own. To use them online instead, see <a href="/services">Services</a>.{/snippet}
 		{#snippet aside()}
 			<p class="tag">Runs the most catalog models</p>
 			<ul class="d-bars">
@@ -158,10 +172,11 @@
 			{/each}
 		</div>
 
-		<div class="d-filter" role="group" aria-label="Where its AI runs">
+		<div class="d-filter" role="group" aria-label="Where its AI runs, and plugins">
 			{#each RUNS as r (r.id)}
 				<button type="button" aria-pressed={where === r.id} onclick={() => (where = r.id)}>{r.label}<span class="n">{pool.filter(r.test).length}</span></button>
 			{/each}
+			<button type="button" class="plug" aria-pressed={plugins} onclick={() => togglePlugins()}>DAW plugins<span class="n">{pool.filter(plugin).length}</span></button>
 		</div>
 		<div class="narrow">
 			<label class="search">
@@ -206,6 +221,7 @@
 										<dl class="facts">
 											<div><dt>AI runs</dt><dd>{#if hybrid(s)}<span class="hy">In the maker’s cloud</span>{:else if local(s)}<span class="lo">On your machine</span>{:else}<span class="none">Not stated</span>{/if}</dd></div>
 											{#if s.meta.access?.length}<div><dt>Use it as</dt><dd>{s.meta.access.map((a) => LOCAL_ACCESS[a]).filter(Boolean).join(', ')}</dd></div>{/if}
+											{#if formats(s)}<div><dt>Plugin formats</dt><dd>{formats(s)}</dd></div>{/if}
 											{#if s.meta.platforms?.length}<div><dt>Runs on</dt><dd>{s.meta.platforms.map((x) => PLATFORM_LABEL[x] ?? x).join(', ')}</dd></div>{/if}
 											{#if s.meta.backends?.length}<div><dt>Hardware</dt><dd>{s.meta.backends.map((b) => BACKEND_LABEL[b] ?? b).join(', ')}</dd></div>{/if}
 											{#if s.meta.licence}<div><dt>Licence</dt><dd>{s.meta.licence}</dd></div>{/if}
@@ -266,7 +282,7 @@
 				{/if}
 			{/each}
 		{:else}
-			<p class="nothing">No app matches. <button class="clear" onclick={() => ((where = 'all'), (platform = ''), (q = ''))}>Clear filters</button></p>
+			<p class="nothing">No app matches. <button class="clear" onclick={() => ((where = 'all'), (platform = ''), (q = ''), togglePlugins(false))}>Clear filters</button></p>
 		{/if}
 	</section>
 
@@ -276,7 +292,7 @@
 				<p class="n">02</p>
 				<h2>Which app runs which model</h2>
 			</header>
-			<OfferGrid cols={apps} note="Catalog models each app offers." />
+			<OfferGrid cols={apps.filter((s) => s.offers.some(live))} note="Catalog models each app offers." />
 		</section>
 	{/if}
 
@@ -327,6 +343,9 @@
 		box-shadow: none;
 		font-size: 0.95rem;
 		outline: none;
+	}
+	.plug {
+		margin-left: 14px;
 	}
 	.selects {
 		display: flex;

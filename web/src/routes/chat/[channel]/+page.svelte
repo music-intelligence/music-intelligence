@@ -330,7 +330,7 @@
 				.slice(0, 6)
 				.map((a) => ({ label: '@' + a.username, insert: '@' + a.username + ' ', author: a, hint: a.name || (a.kind === 'guest' ? 'guest' : undefined) }));
 		}
-		// $name: a model, provider, app, benchmark… on the site (up to three words).
+		// $name: a model, service, app, benchmark… on the site (up to three words).
 		const hash = before.match(/(?:^|\s)\$([^\s$][^$\n]{0,40})$/);
 		if (hash && hash[1].trim().split(/\s+/).length <= 3) {
 			void site.items; // re-run when the index arrives
@@ -605,7 +605,7 @@
 						<div><dt><code>- item</code> / <code>1. item</code></dt><dd>lists</dd></div>
 						<div><dt><code>[text](https://…)</code></dt><dd>a link</dd></div>
 						<div><dt><code>@name</code> · <code>:fire:</code></dt><dd>mention · emoji</dd></div>
-						<div><dt><code>$suno</code></dt><dd>a model, provider, app or benchmark</dd></div>
+						<div><dt><code>$suno</code></dt><dd>a model, service, app or benchmark</dd></div>
 					</dl>
 				{/if}
 			{:else}

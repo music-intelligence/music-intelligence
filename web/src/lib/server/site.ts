@@ -12,7 +12,7 @@ export interface SiteData {
 	vendors: Vendor[];
 	/** People and AI judges with a profile. */
 	judges: (JudgeRow & { ai: boolean })[];
-	/** Providers and apps. */
+	/** Services and apps. */
 	services: Service[];
 	/** The benchmark tasks (experiments) the API lists. */
 	experiments: Experiment[];

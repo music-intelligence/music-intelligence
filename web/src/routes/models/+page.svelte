@@ -223,7 +223,7 @@
 			{ value: ratedCount, label: 'rated by ear' }
 		]}
 	>
-		{#snippet lede()}Every model for making, editing and understanding music, released or announced. To use one, see <a href="/providers">Providers</a> and <a href="/apps">Apps</a>.{/snippet}
+		{#snippet lede()}Every model for making, editing and understanding music, released or announced. To use one, see <a href="/services">Services</a> and <a href="/apps">Apps</a>.{/snippet}
 		{#snippet aside()}
 			<p class="tag">Latest releases</p>
 			<ul class="d-bars">

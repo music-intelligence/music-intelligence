@@ -7,13 +7,17 @@
 	import History from '~icons/iconoir/clock-rotate-right';
 	import Elsewhere from '~icons/iconoir/open-book';
 
+	import { hardwareListed } from '#lib/api.ts';
+
 	let { data } = $props();
+	const dirs = $derived(DIRS.filter((d) => d.id !== 'hardware' || hardwareListed(data.counts?.hardware)));
 
 	const descriptions = {
 		models: 'Explore models and libraries for making, editing and understanding music. Check capabilities, licences and benchmark results.',
 		makers: 'Meet the companies, research labs and communities behind the models. See what each has released and how it performs.',
-		providers: 'Find websites and APIs that offer a model online. Compare prices and see when we last checked each offer.',
-		apps: 'Browse studios, plugins and tools you can install. See which models run on your machine and which use the cloud.'
+		services: 'Find websites and APIs that offer a model online. Compare prices and see when we last checked each offer.',
+		apps: 'Browse studios, plugins and tools you can install. See which models run on your machine and which use the cloud.',
+		hardware: 'See the synths, samplers and pedals with trained models in them. Check what the AI does and whether it runs on the device.'
 	};
 
 	const tools = [
@@ -26,7 +30,7 @@
 
 <Seo
 	title="Music AI directory"
-	description="Explore music AI models, the people who make them, the providers that offer them online and the apps you can install. Compare features, prices and performance."
+	description="Explore music AI models, the people who make them, the services that offer them online and the apps you can install. Compare features, prices and performance."
 />
 
 <div class="wrap page">
@@ -36,7 +40,7 @@
 
 	<section>
 		<h2>Browse</h2>
-		{#each DIRS as dir (dir.id)}
+		{#each dirs as dir (dir.id)}
 			<a href={dir.href} class="row {dir.id}">
 				<span class="art" aria-hidden="true"></span>
 				<div>
@@ -112,11 +116,14 @@
 	}
 	.models { --c: var(--create); }
 	.makers { --c: var(--manipulate); }
-	.providers { --c: var(--understand); }
+	.services { --c: var(--understand); }
 	.apps { --c: var(--interact); }
 	.makers .art { background-position: right top; }
-	.providers .art { background-position: left bottom; }
+	.services .art { background-position: left bottom; }
 	.apps .art { background-position: right bottom; }
+	.hardware { --c: var(--create); }
+	/* The print has four quadrants; hardware shows the one it shares with apps, mirrored. */
+	.hardware .art { background-position: right bottom; scale: -1 1; }
 	.count {
 		color: var(--c);
 		font-size: 1.1rem;

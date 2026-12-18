@@ -1,15 +1,15 @@
-// Mentions of the site in the chat: "$" suggests models, providers, apps,
+// Mentions of the site in the chat: "$" suggests models, services, apps,
 // benchmarks and more (the search index, /search.json), and a link to one of
 // those pages shows as a chip with its logo and name instead of a bare URL.
 // The message keeps the plain link, so it reads the same on Discord.
 import { search, type SearchItem, type SearchKind } from '#lib/search.ts';
 
 /** What can be mentioned: things with a page of their own, not site sections or other sites. */
-export const MENTION_KINDS: SearchKind[] = ['model', 'family', 'provider', 'app', 'maker', 'benchmark', 'task', 'judge'];
+export const MENTION_KINDS: SearchKind[] = ['model', 'family', 'service', 'app', 'maker', 'benchmark', 'task', 'judge'];
 export const MENTION_LABEL: Partial<Record<SearchKind, string>> = {
 	model: 'Model',
 	family: 'Family',
-	provider: 'Provider',
+	service: 'Service',
 	app: 'App',
 	maker: 'Maker',
 	benchmark: 'Benchmark',
@@ -56,9 +56,9 @@ class SiteIndex {
 		}
 		const here = typeof location !== 'undefined' ? location.host : '';
 		if (u.host !== here && !SITE_HOSTS.includes(u.host)) return null;
-		const path = u.pathname.replace(/\/$/, '') + u.hash;
+		const path = u.pathname.replace(/\/$/, '').replace(/^\/providers(?=\/|$)/, '/services') + u.hash;
 		const item = this.#byPath.get(path) ?? this.#byPath.get(u.pathname.replace(/\/$/, '')) ?? null;
-		if (!item && !/^\/(models|providers|apps|vendors|benchmarks|model-families|u)\//.test(u.pathname)) return null;
+		if (!item && !/^\/(models|services|apps|vendors|benchmarks|model-families|u)\//.test(u.pathname)) return null;
 		return { item, path };
 	}
 }

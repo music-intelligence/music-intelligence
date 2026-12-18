@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { api, ApiError, serviceHref, type Service } from '#lib/api.ts';
 
-/** One service, for /providers/<id> and /apps/<id>; the wrong one sends on to the right one. */
+/** One service, for /services/<id>, /apps/<id> and /hardware/<id>; the wrong one sends on to the right one. */
 export async function load({ fetch, params, url }) {
 	let service: Service;
 	try {

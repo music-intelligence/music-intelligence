@@ -7,6 +7,11 @@ order: 51
 
 MIB has one version number for the specification and the site: every published change, to either, raises it by one step (v0.10 → v0.11 → v0.12). This page lists the changes to the **specification**; the site, its benchmarks and data have [their own changelog](https://musicintelligence.xyz/changelog), so some numbers are skipped here. The full history of every edit is in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.171 · 19 December 2026
+
+- New page: [The directory](/spec/directory). It sets out what Models, Makers, Services, Apps and Hardware list, what gets in, how sure an offer is (tested, documented, advertised, removed), and how entries are sourced and dated. Services was called Providers: in this specification, a *provider* is now only a company or lab whose systems are tested. Music hardware is new: it gets in when a trained model does something musical in it and a source documents that. Plugins are a format across the kinds of app.
+- [Catalog profiles](/spec/catalog) now covers model pages, corrections and News. The [introduction](/spec/introduction), [vision](/spec/vision) and [Systems & access](/spec/systems-and-access) point to the new page.
+
 ## v0.163 · 18 December 2026
 
 - The specification's tab icon is the current Music Intelligence logo, in place of the old bar mark. Its local development server shows an amber one.

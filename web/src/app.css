@@ -800,7 +800,7 @@ th.num {
 	color: var(--signal-ink);
 }
 
-/* ══ Detail pages: a model, maker, model family, provider or app ═══════════
+/* ══ Detail pages: a model, maker, model family, service or app ═══════════
    One layout: identity on the left with the headline answer beside it, a
    hairline datasheet, a numbered section bar (SectionBar) and numbered sections. */
 .d-page {
@@ -1310,7 +1310,7 @@ a.d-verdict:hover .d-v-place b {
 	}
 }
 
-/* ══ Directory pages (Models, Providers, Apps): the homepage's side column and numbers ══ */
+/* ══ Directory pages (Models, Services, Apps): the homepage's side column and numbers ══ */
 .d-aside {
 	padding: 4px 0 4px 32px;
 	border-left: 1px solid var(--line);

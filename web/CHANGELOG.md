@@ -6,6 +6,14 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.171 · 19 December 2026
+
+- Providers is now called [Services](/services), since most of what it lists is a maker's own service. Old links lead to the new pages. `GET /api/counts` gives `services`, and keeps `providers` as its older name.
+- New directory, [Hardware](/hardware): synths, samplers, pedals and other music gear with trained models in it. It opens in a detailed view (what the AI does, where it runs, the model or engine, whether it takes your own models, price), with a table view, a switcher by kind like the one on Apps, and filters for status and where the AI runs. Each device has a page with its facts, pictures, videos and links to its apps. Small numbers beside the facts lead to a Sources section, which says which page each one comes from and what it says there. Videos play from YouTube, and nothing loads from it until you open one. It joins the menus and search engines once ten devices are listed.
+- [Apps](/apps) has a DAW plugins filter across every kind of app, and a new kind, Effects & amps, for neural amps, captures and tone transfer. App pages show the plugin formats a maker states (VST2, VST3, AU, AAX, CLAP, LV2, ARA).
+- Hardware is in the site search, News, llms.txt, the directory's changes and model pages.
+- What gets in, and what doesn't, is in the [specification](https://spec.musicintelligence.xyz/spec/directory).
+
 ## v0.170 · 18 December 2026
 
 - Rankings mark fixed-length models with a short FL tag instead of “Fixed length”, so model names show in full; the tooltip still explains it.

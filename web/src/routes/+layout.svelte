@@ -3,7 +3,7 @@
 	import type { Component } from 'svelte';
 	import { page, navigating, updated } from '$app/state';
 	import { afterNavigate, beforeNavigate, goto, invalidateAll } from '$app/navigation';
-	import { api, type DirCounts } from '#lib/api.ts';
+	import { hardwareListed, api, type DirCounts } from '#lib/api.ts';
 	import { isAuthPage, safeNext } from '#lib/passkeys.ts';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import Logo from '#lib/components/Logo.svelte';
@@ -21,8 +21,9 @@
 	import BattleIcon from '~icons/iconoir/headset';
 	import BenchIcon from '~icons/iconoir/stats-up-square';
 	import ModelsIcon from '~icons/iconoir/database';
-	import ProvidersIcon from '~icons/iconoir/globe';
+	import ServicesIcon from '~icons/iconoir/globe';
 	import AppsIcon from '~icons/iconoir/view-grid';
+	import HardwareIcon from '~icons/iconoir/electronics-chip';
 	import JudgesIcon from '~icons/iconoir/trophy';
 	import XpIcon from '~icons/iconoir/medal';
 	import SettingsIcon from '~icons/iconoir/settings';
@@ -54,7 +55,7 @@
 
 	let { data, children } = $props();
 
-	type Item = { href: string; label: string; icon: Component; count?: 'models' | 'providers' | 'apps'; unread?: boolean; fresh?: boolean };
+	type Item = { href: string; label: string; icon: Component; count?: 'models' | 'services' | 'apps' | 'hardware'; unread?: boolean; fresh?: boolean };
 	type Group = { title?: string; href?: string; admin?: boolean; items: Item[] };
 
 	const guest = $derived(data.me?.kind === 'guest');
@@ -114,8 +115,9 @@
 			href: '/directory',
 			items: [
 				{ href: '/models', label: 'Models', icon: ModelsIcon, count: 'models' },
-				{ href: '/providers', label: 'Providers', icon: ProvidersIcon, count: 'providers' },
-				{ href: '/apps', label: 'Apps', icon: AppsIcon, count: 'apps' }
+				{ href: '/services', label: 'Services', icon: ServicesIcon, count: 'services' },
+				{ href: '/apps', label: 'Apps', icon: AppsIcon, count: 'apps' },
+				...(hardwareListed(data.counts?.hardware) ? [{ href: '/hardware', label: 'Hardware', icon: HardwareIcon, count: 'hardware' as const }] : [])
 			]
 		},
 		{
@@ -510,7 +512,7 @@
 					<a href="/rules">Rules</a>
 					<a href="/vendors">Vendors</a>
 					<a href="/data">Data</a>
-					<a href="/history" title="Every change to the models, makers, providers and apps">Directory changes</a>
+					<a href="/history" title="Every change to the models, makers, services and apps">Directory changes</a>
 					<a href="/inference">Inference</a>
 					<a href="/brand">Brand</a>
 					<a href={PUBLIC_SPEC_URL + '/governance'} rel="external">Openness</a>

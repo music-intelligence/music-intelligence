@@ -171,8 +171,9 @@ export interface FamilyBoard {
 export interface DirCounts {
 	models: number;
 	makers: number;
-	providers: number;
+	services: number;
 	apps: number;
+	hardware: number;
 	/** Battles that can be dealt now: song pairs for the same brief, across active benchmarks. */
 	battles: number;
 	/** When the newest News story went out. */
@@ -674,7 +675,7 @@ export type Idea = {
 export const IDEA_AREAS: Record<IdeaArea, string> = {
 	battles: 'Battles',
 	benchmarks: 'Benchmarks',
-	catalog: 'Models & providers',
+	catalog: 'Models & services',
 	site: 'Site',
 	data: 'Data & API',
 	community: 'Community'
@@ -1382,7 +1383,7 @@ export const seriesSlug = (name: string) =>
 export const seriesHref = (name: string) => `/model-families/${seriesSlug(name)}`;
 
 /** Where people can use music AI models (GET /services): a maker's own service, a platform, an aggregator, an app or a local runtime. */
-export type ServiceKind = 'official' | 'platform' | 'aggregator' | 'app' | 'local' | 'hybrid' | 'installed';
+export type ServiceKind = 'official' | 'platform' | 'aggregator' | 'app' | 'local' | 'hybrid' | 'installed' | 'device';
 export type ServiceAccess = 'web' | 'desktop' | 'mobile' | 'plugin' | 'api' | 'mcp' | 'cli' | 'local';
 export interface OfferMeta {
 	/** What the service calls it: its model id or endpoint. */
@@ -1423,6 +1424,12 @@ export interface Service {
 		app_type?: AppType;
 		/** Services whose engine it runs models through. */
 		built_on?: string[];
+		/** For plugins: the formats the maker states. */
+		plugin_formats?: PluginFormat[];
+		/** For hardware: what it is and what its trained models do. */
+		device?: Device;
+		/** For hardware: its apps in the catalog (both ways, with names, in Service.related). */
+		related?: string[];
 		description: string;
 		access?: ServiceAccess[];
 		pricing?: { model?: string; free?: boolean; summary?: string; source: string; as_of: string };
@@ -1436,11 +1443,86 @@ export interface Service {
 		release?: { version: string; date?: string; url: string; prerelease?: boolean };
 		/** Files in /screenshots/<id>/; the featured one shows on the Apps page. */
 		screenshots?: { file: string; caption: string; source: string; featured?: boolean }[];
+		/** On YouTube; each cover is a file beside the screenshots. */
+		videos?: ServiceVideo[];
 		note?: string;
 		verified: string;
 	};
 	offers: ServiceOffer[];
+	/** The same product in another form (GET /services/{id} only): a device's apps, an app's devices. */
+	related?: { id: string; name: string; kinds: ServiceKind[]; logo: string | null }[];
 }
+export type PluginFormat = 'vst2' | 'vst3' | 'au' | 'aax' | 'clap' | 'lv2' | 'ara';
+export const PLUGIN_FORMAT: Record<PluginFormat, string> = { vst2: 'VST2', vst3: 'VST3', au: 'AU', aax: 'AAX', clap: 'CLAP', lv2: 'LV2', ara: 'ARA' };
+export type DeviceType = 'instrument' | 'sampler' | 'effects' | 'dj' | 'controller' | 'other';
+export type DeviceStatus = 'shipping' | 'pre-order' | 'prototype' | 'diy' | 'discontinued';
+export type DeviceRuns = 'device' | 'companion' | 'cloud';
+/** A piece of music hardware with trained models in it (packages/schemas/service.json, device). */
+export interface Device {
+	type: DeviceType;
+	status: DeviceStatus;
+	/** What its trained models do. */
+	ai: string;
+	/** Where that is documented. */
+	source: string;
+	runs?: DeviceRuns[];
+	runs_note?: string;
+	engine?: string;
+	own_models?: boolean;
+	own_models_note?: string;
+	models?: string[];
+	released?: string;
+	processor?: string;
+	connections?: string;
+	price?: { amount: number; currency: 'USD' | 'EUR' | 'GBP'; note?: string; source: string; as_of: string };
+	/** Other facts, each with its source. */
+	specs?: { label: string; value: string; source: string; says?: string }[];
+	/** Where each fact above comes from, by field. */
+	evidence?: Partial<Record<DeviceFact, { source: string; says?: string }>>;
+}
+export type DeviceFact = 'status' | 'runs' | 'engine' | 'own_models' | 'models' | 'released' | 'processor' | 'connections';
+
+/** A YouTube video of a service, app or device. */
+export interface ServiceVideo {
+	url: string;
+	title: string;
+	by?: string;
+	date?: string;
+	seconds?: number;
+	vertical?: boolean;
+	poster: string;
+}
+export const DEVICE_TYPE: Record<DeviceType, { label: string; plural: string; lede: string }> = {
+	instrument: { label: 'Synth or instrument', plural: 'Synths & instruments', lede: 'Keyboards, synthesizers and other instruments whose sound comes from a trained model.' },
+	sampler: { label: 'Sampler or groovebox', plural: 'Samplers & grooveboxes', lede: 'Gear that generates samples, or takes recordings apart, as you build a beat.' },
+	effects: { label: 'Effects or amp', plural: 'Effects & amps', lede: 'Pedals and processors that capture real amps, reshape a sound or build effects from words.' },
+	dj: { label: 'DJ gear', plural: 'DJ gear', lede: 'Decks and controllers that separate tracks into stems themselves.' },
+	controller: { label: 'Controller', plural: 'Controllers', lede: 'Gear that learns to turn your movement or playing into control of other sounds.' },
+	other: { label: 'Other', plural: 'Other', lede: 'Music gear that fits none of these.' }
+};
+export const DEVICE_STATUS: Record<DeviceStatus, { label: string; tip: string }> = {
+	shipping: { label: 'On sale', tip: 'You can buy it now' },
+	'pre-order': { label: 'Pre-order', tip: 'Announced or crowdfunded, not delivered yet' },
+	prototype: { label: 'Prototype', tip: 'Shown, but not for sale' },
+	diy: { label: 'DIY', tip: 'Plans and code to build it yourself' },
+	discontinued: { label: 'Discontinued', tip: 'No longer made' }
+};
+export const DEVICE_RUNS: Record<DeviceRuns, { label: string; tip: string }> = {
+	device: { label: 'On the device', tip: 'Its trained models run on the hardware itself' },
+	companion: { label: 'On a phone or computer', tip: 'Its trained models run on a phone or computer connected to it' },
+	cloud: { label: 'In the cloud', tip: 'Its trained models run on a server' }
+};
+/** Where a device's AI runs, in words. */
+export const deviceRuns = (d: Device) => d.runs?.map((r, i) => (i ? DEVICE_RUNS[r].label.toLowerCase() : DEVICE_RUNS[r].label)).join(' and ') ?? 'Not stated';
+/** A device's price, as its source states it: "$299", "€1,499". */
+export const devicePrice = (p: NonNullable<Device['price']>) =>
+	new Intl.NumberFormat('en', { style: 'currency', currency: p.currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: Number.isInteger(p.amount) ? 0 : 2 }).format(p.amount);
+/** A date known to the day, the month or the year ("2024", "July 2024", "11 July 2024"). */
+export const partialDate = (d: string) =>
+	d.length === 4 ? d : new Date(`${d.length === 7 ? `${d}-01` : d}T00:00:00Z`).toLocaleDateString('en-GB', { day: d.length === 7 ? undefined : 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+/** Hardware joins the menus, the sitemap and search once it lists this many devices. */
+export const HARDWARE_MIN = 10;
+export const hardwareListed = (n: number | undefined) => (n ?? 0) >= HARDWARE_MIN;
 export interface OfferPrice {
 	amount: number;
 	currency: 'USD' | 'credits';
@@ -1484,19 +1566,23 @@ export const SERVICE_KIND: Record<ServiceKind, { label: string; tip: string }> =
 	app: { label: 'Creative app', tip: 'A creative app built on other makers’ models' },
 	local: { label: 'Local', tip: 'Software to run models on your own machine' },
 	hybrid: { label: 'Hybrid', tip: 'Software you install whose AI runs in the maker’s cloud' },
-	installed: { label: 'Installed app', tip: 'Software you install; its maker doesn’t say whether its AI runs on your machine or in the cloud' }
+	installed: { label: 'Installed app', tip: 'Software you install; its maker doesn’t say whether its AI runs on your machine or in the cloud' },
+	device: { label: 'Hardware', tip: 'A physical instrument, pedal or other music hardware with trained models in it' }
 };
-/** Software you install (local, hybrid with its AI in the cloud, or installed with that unstated): listed under Apps, every other service under Providers. */
+/** Software you install (local, hybrid with its AI in the cloud, or installed with that unstated): listed under Apps, hardware under Hardware, every other service under Services. */
 export const isLocalService = (s: { meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => (s.meta?.kinds ?? s.kinds ?? []).some((k) => k === 'local' || k === 'hybrid' || k === 'installed');
-/** A service's page: /apps/<id> for local software, /providers/<id> for the rest. */
-export const serviceHref = (s: { id: string; meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => `${isLocalService(s) ? '/apps' : '/providers'}/${s.id}`;
+export const isDevice = (s: { meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => (s.meta?.kinds ?? s.kinds ?? []).includes('device');
+export const isOnlineService = (s: { meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => !isLocalService(s) && !isDevice(s);
+/** A service's page: /hardware/<id> for a device, /apps/<id> for local software, /services/<id> for the rest. */
+export const serviceHref = (s: { id: string; meta?: { kinds: ServiceKind[] }; kinds?: ServiceKind[] }) => `${isDevice(s) ? '/hardware' : isLocalService(s) ? '/apps' : '/services'}/${s.id}`;
 /** How you use a program on your own machine (local: it runs there, which goes without saying on Apps). */
 export const LOCAL_ACCESS: Partial<Record<ServiceAccess, string>> = { desktop: 'Desktop app', plugin: 'DAW plugin', web: 'Web UI', cli: 'Command line', api: 'HTTP API', mobile: 'Mobile' };
-export type AppType = 'studio' | 'voice' | 'instrument' | 'engine' | 'workflow' | 'utility';
+export type AppType = 'studio' | 'voice' | 'instrument' | 'effects' | 'engine' | 'workflow' | 'utility';
 export const APP_TYPE: Record<AppType, { label: string; plural: string; lede: string }> = {
 	studio: { label: 'Studio', plural: 'Studios', lede: 'Apps for making music, with their own interface: write, generate, compare and edit.' },
 	voice: { label: 'Singing & voice', plural: 'Singing & voice', lede: 'Singing synthesis from a score and lyrics, and voice conversion that makes a recording sing in another voice.' },
 	instrument: { label: 'Instrument or plugin', plural: 'Instruments & plugins', lede: 'Models you play live, and plugins that generate, sample or transcribe inside your DAW.' },
+	effects: { label: 'Effect or amp', plural: 'Effects & amps', lede: 'Neural amps and captures, tone transfer and other trained audio effects, mostly as DAW plugins.' },
 	engine: { label: 'Engine', plural: 'Engines', lede: 'Backends that load the weights and run the models, from a command line, an API or inside other apps.' },
 	workflow: { label: 'Workflow tool', plural: 'Workflow tools', lede: 'Node editors for building your own pipelines out of models and steps.' },
 	utility: { label: 'Utility', plural: 'Utilities', lede: 'Tools for one job: separating stems, mastering, or giving an AI agent a sound studio.' }

@@ -1,7 +1,7 @@
 // Every public page, for search engines. Built from the API on each request
 // (cached for an hour), so new models and benchmarks appear without a deploy.
 import { siteData } from '#lib/server/site.ts';
-import { api, seriesHref, serviceHref, type Service } from '#lib/api.ts';
+import { api, hardwareListed, isDevice, seriesHref, serviceHref, type Service } from '#lib/api.ts';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -28,8 +28,9 @@ export async function GET({ fetch, url }) {
 		{ path: '/models', priority: 0.8, changefreq: 'weekly' },
 		{ path: '/compare', priority: 0.6, changefreq: 'weekly' },
 		{ path: '/vendors', priority: 0.6, changefreq: 'weekly' },
-		{ path: '/providers', priority: 0.6, changefreq: 'weekly' },
+		{ path: '/services', priority: 0.6, changefreq: 'weekly' },
 		{ path: '/apps', priority: 0.6, changefreq: 'weekly' },
+		...(hardwareListed(services.filter(isDevice).length) ? [{ path: '/hardware', priority: 0.6, changefreq: 'weekly' }] : []),
 		{ path: '/data', priority: 0.6, changefreq: 'daily' },
 		{ path: '/inference', priority: 0.6, changefreq: 'daily' },
 		{ path: '/judges', priority: 0.5, changefreq: 'daily' },

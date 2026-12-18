@@ -234,7 +234,7 @@ type newsInput struct {
 var slugJunk = regexp.MustCompile(`[^a-z0-9]+`)
 
 // newsRelated: a catalogue page a story can show as a card.
-var newsRelated = regexp.MustCompile(`^/(models/[a-z0-9._-]+/[a-z0-9._-]+|(vendors|providers|apps|model-families|benchmarks)/[a-z0-9._-]+)$`)
+var newsRelated = regexp.MustCompile(`^/(models/[a-z0-9._-]+/[a-z0-9._-]+|(vendors|services|apps|hardware|model-families|benchmarks)/[a-z0-9._-]+)$`)
 
 // newsSlug: "Suno's v6, heard blind" → "sunos-v6-heard-blind".
 func newsSlug(title string) string {
@@ -303,8 +303,11 @@ func (in *newsInput) check() string {
 	related := []string{}
 	for _, p := range in.Related {
 		p = strings.TrimRight(strings.TrimSpace(p), "/")
+		if id, ok := strings.CutPrefix(p, "/providers/"); ok { // the name of /services until v0.171
+			p = "/services/" + id
+		}
 		if !newsRelated.MatchString(p) {
-			return "Catalogue items are pages of this site: /models/…, /vendors/…, /providers/…, /model-families/… or /benchmarks/…."
+			return "Catalogue items are pages of this site: /models/…, /vendors/…, /services/…, /apps/…, /hardware/…, /model-families/… or /benchmarks/…."
 		}
 		if !seen[p] {
 			seen[p] = true
@@ -402,7 +405,7 @@ func (s *Server) adminDeleteNews(w http.ResponseWriter, r *http.Request) {
 }
 
 // missingRelated: the catalogue pages a story names that the catalogue doesn't have.
-// Models, makers, providers and apps are checked; family and benchmark pages are left
+// Models, makers, services, apps and devices are checked; family and benchmark pages are left
 // to the editor.
 func (s *Server) missingRelated(ctx context.Context, related []string) ([]string, error) {
 	var missing []string
@@ -417,7 +420,7 @@ func (s *Server) missingRelated(ctx context.Context, related []string) ([]string
 			q = `SELECT EXISTS (SELECT 1 FROM models WHERE id = $1)`
 		case "vendors":
 			q = `SELECT EXISTS (SELECT 1 FROM vendors WHERE id = $1)`
-		case "providers", "apps":
+		case "services", "apps", "hardware":
 			q = `SELECT EXISTS (SELECT 1 FROM services WHERE id = $1)`
 		default:
 			continue

@@ -330,15 +330,17 @@ func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"entries": entries})
 }
 
-// GET /api/counts: how many entries each directory lists (models, makers, online providers,
-// apps you run yourself), for the sidebar on every page. Small and cheap, unlike the lists.
-// An app is a service with a local, hybrid or installed kind, as the web app's isLocalService.
+// GET /api/counts: how many entries each directory lists (models, makers, online services,
+// apps you run yourself, hardware), for the sidebar on every page. Small and cheap, unlike the lists.
+// A device is a service with the device kind, an app one with a local, hybrid or installed kind, as the web app's serviceDir.
 func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 	var c struct {
 		Models    int `json:"models"`
 		Makers    int `json:"makers"`
-		Providers int `json:"providers"`
+		Services  int `json:"services"`
+		Providers int `json:"providers"` // the older name of services
 		Apps      int `json:"apps"`
+		Hardware  int `json:"hardware"`
 		// Battles that can be dealt: pairs of songs for the same brief by two
 		// different systems, in the active benchmarks people vote in.
 		Battles int `json:"battles"`
@@ -348,8 +350,9 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 	err := s.db.QueryRow(r.Context(), `SELECT
 		(SELECT count(*) FROM models m JOIN vendors v ON v.id = m.vendor_id),
 		(SELECT count(*) FROM vendors),
-		(SELECT count(*) FROM services WHERE NOT coalesce(meta->'kinds' ?| ARRAY['local','hybrid','installed'], false)),
+		(SELECT count(*) FROM services WHERE NOT coalesce(meta->'kinds' ?| ARRAY['local','hybrid','installed','device'], false)),
 		(SELECT count(*) FROM services WHERE coalesce(meta->'kinds' ?| ARRAY['local','hybrid','installed'], false)),
+		(SELECT count(*) FROM services WHERE coalesce(meta->'kinds' ? 'device', false)),
 		-- Pairs of outputs by different systems for one brief: counted per brief from how
 		-- many each system has, (n² − Σ nₛ²) / 2, instead of joining every pair.
 		(SELECT coalesce(sum(p), 0)::bigint FROM (
@@ -360,10 +363,11 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 				GROUP BY 1, 2, 3) per
 			GROUP BY experiment_id, brief_id) pairs),
 		(SELECT max(published_at) FROM news WHERE status = 'published' AND published_at <= now())`).
-		Scan(&c.Models, &c.Makers, &c.Providers, &c.Apps, &c.Battles, &c.NewsAt)
+		Scan(&c.Models, &c.Makers, &c.Services, &c.Apps, &c.Hardware, &c.Battles, &c.NewsAt)
 	if err != nil {
 		s.internal(w, err)
 		return
 	}
+	c.Providers = c.Services
 	writeJSON(w, http.StatusOK, c)
 }

@@ -1,11 +1,11 @@
 <script lang="ts">
 	// Latest directory changes: a changelog for the catalog. Every addition, edit and removal
-	// of a maker, model, provider or app, newest first, grouped by day, with who made it and
+	// of a maker, model, service, app or device, newest first, grouped by day, with who made it and
 	// its source. Each row opens that entry's own history, where the fields before and after are.
 	import Seo from '#lib/components/Seo.svelte';
 	import Ago from '#lib/components/Ago.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
-	import { api, catalogPage, serviceHref, type CatalogChange, type CatalogChanges } from '#lib/api.ts';
+	import { api, catalogPage, isDevice, isLocalService, serviceHref, type CatalogChange, type CatalogChanges } from '#lib/api.ts';
 	import { GITHUB_URL } from '#lib/components/Seo.svelte';
 
 	let { data } = $props();
@@ -40,13 +40,13 @@
 	const FILTERS = [
 		{ kind: null, label: 'All' },
 		{ kind: 'model', label: 'Models' },
-		{ kind: 'service', label: 'Providers & apps' },
+		{ kind: 'service', label: 'Services, apps & hardware' },
 		{ kind: 'vendor', label: 'Makers' }
 	] as const;
 	const ACTION = { create: 'Added', update: 'Changed', delete: 'Removed', import: 'Moved' } as const;
 
-	const isApp = (c: CatalogChange) => !!c.kinds && serviceHref({ id: c.itemId, kinds: c.kinds }).startsWith('/apps');
-	const what = (c: CatalogChange) => (c.kind === 'model' ? 'Model' : c.kind === 'vendor' ? 'Maker' : isApp(c) ? 'App' : 'Provider');
+	const place = (c: CatalogChange) => (!c.kinds ? 'Service' : isDevice({ kinds: c.kinds }) ? 'Hardware' : isLocalService({ kinds: c.kinds }) ? 'App' : 'Service');
+	const what = (c: CatalogChange) => (c.kind === 'model' ? 'Model' : c.kind === 'vendor' ? 'Maker' : place(c));
 	const href = (c: CatalogChange) =>
 		c.action === 'delete' ? null : c.kind === 'service' && c.kinds ? serviceHref({ id: c.itemId, kinds: c.kinds }) : catalogPage(c.kind, c.itemId);
 	const who = (c: CatalogChange) => c.byName || c.by || 'an editor';
@@ -61,7 +61,7 @@
 	const FIELD: Record<string, string> = {
 		released: 'release date', description: 'description', name: 'name', logo: 'logo', url: 'website', links: 'links',
 		pricing: 'pricing', offers: 'models offered', terms: 'licence', features: 'features', specs: 'specs', status: 'status',
-		access: 'access', capabilities: 'capabilities', relations: 'related models', screenshots: 'screenshots', platforms: 'platforms',
+		access: 'access', capabilities: 'capabilities', relations: 'related models', screenshots: 'pictures', videos: 'videos', device: 'device facts', platforms: 'platforms',
 		weights: 'weights', verified: 'checked date'
 	};
 	const fields = (c: CatalogChange) => c.changed.filter((k) => k !== 'verified' || c.changed.length === 1).map((k) => FIELD[k] ?? k);
@@ -88,7 +88,7 @@
 
 <Seo
 	title="Latest directory changes"
-	description="Every change to the Music Intelligence directory of AI music models, makers, providers and apps, newest first: what changed, who changed it and the source it came from."
+	description="Every change to the Music Intelligence directory of AI music models, makers, services and apps, newest first: what changed, who changed it and the source it came from."
 />
 
 <div class="wrap d-page">
@@ -96,7 +96,7 @@
 		<p class="d-kicker"><a href="/directory">Directory</a><span>Changes</span></p>
 		<h1>Latest directory changes</h1>
 		<p class="d-desc">
-			Every addition, edit and removal in the directory of <a href="/models">models</a>, <a href="/vendors">makers</a>, <a href="/providers">providers</a> and
+			Every addition, edit and removal in the directory of <a href="/models">models</a>, <a href="/vendors">makers</a>, <a href="/services">services</a> and
 			<a href="/apps">apps</a>, newest first, with who made it and the source it came from. Open a change to see the fields before and after.
 		</p>
 		<p class="counts mono">

@@ -38,7 +38,7 @@ export async function load({ fetch, params, parent }) {
 		return { ...res, allFamilies, siblings, registry, catalog, source };
 	} catch (e) {
 		if (!(e instanceof ApiError && e.status === 404)) throw e;
-		// An app or service that used to be a catalog entry: on to its page under Providers or Apps.
+		// An app or service that used to be a catalog entry: on to its page under Services or Apps.
 		const to = (moved.models as Record<string, string>)[`${params.vendor}/${params.name}`];
 		if (to) redirect(308, to);
 		// A model folded into another (a hosted API merged into its model's entry)

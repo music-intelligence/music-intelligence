@@ -10,7 +10,7 @@ order: 1
 It brings together everything needed to answer *what can music AI do, how well, and for whom?*, and to move that answer forward in the open:
 
 - **Benchmarks**, the flagship: controlled experiments and blind listening that measure what systems can do, with honest uncertainty, from a single drum hit to a full song, an editable DAW project or a live performance.
-- **Catalog**: a map of every model, family, provider and app in music and audio AI, with what each can do, how to use or run it, and how open it is.
+- **Catalog**: a map of the models, makers, services, apps and hardware in music and audio AI, with what each can do, how to use or run it, and how open it is.
 - **Community**: the listeners, musicians, producers and researchers who judge blind, talk, propose what to build next and grow a musical identity of their own.
 - **Lab**: your own comparisons, on your own briefs, judged blind.
 - **Open data and tools**: vote data, results, a public API, an MCP server for AI judges and the code itself, published for anyone to check and build on.
@@ -27,7 +27,7 @@ Proprietary and open-weight systems are tested on the same tasks under declared 
 
 | Question | Covers |
 | --- | --- |
-| **What exists, and how can it be used?** | Models, providers and apps; their openness, terms and cost to run |
+| **What exists, and how can it be used?** | Models, services, apps and hardware; their openness, terms and cost to run |
 | **What can AI create?** | Songs, voices, instruments, samples and musical ideas |
 | **How precisely can it be directed?** | Instructions, musical constraints, editing and controls |
 | **How well can it recover or improve music?** | Stems, mixing, restoration and production |
@@ -61,6 +61,6 @@ Comparing generalist and specialist systems on controlled musical tasks shows wh
 
 - **Not a single leaderboard.** Rankings are one part of a wider ecosystem, and there is no overall "best music AI" score.
 - **Not a generation service.** It generates music only to compare systems: for experiments, and in the [Lab](/spec/lab) within a limited allowance. It never sells generation or resells a provider's service.
-- **Not a product directory.** The catalog maps what exists and what each system can do; it takes no listing fees and gives no recommendations beyond what blind results show.
+- **Not a marketplace.** [The directory](/spec/directory) maps what exists and what each system can do; it takes no listing fees and gives no recommendations beyond what blind results show.
 - **Not a popularity contest.** Judges' votes measure blind preference on controlled tasks, not brand loyalty.
 - **Not a copyright authority.** Similarity screening flags cases for review; it does not decide infringement.

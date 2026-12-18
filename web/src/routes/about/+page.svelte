@@ -18,7 +18,7 @@
 		},
 		{
 			href: '/directory', title: 'Directory',
-			text: 'Compare music AI models, meet their makers and find out how to use them through online providers or apps you can install.'
+			text: 'Compare music AI models, meet their makers and find out how to use them through online services or apps you can install.'
 		},
 		{
 			href: '/data', title: 'Open data',

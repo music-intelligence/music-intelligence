@@ -1,1 +1,1 @@
-export { load } from '../providers/+page.ts';
+export { load } from '../services/+page.ts';

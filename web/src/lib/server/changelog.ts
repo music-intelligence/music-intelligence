@@ -111,7 +111,7 @@ const GROUP_ALIASES: Record<string, string> = {
 	website: 'Site',
 	platform: 'Site',
 	repository: 'Site',
-	services: 'Providers & Apps',
+	services: 'Services & Apps',
 	'sound generation battles': 'Sound generation',
 	'vocal separation': 'Separation',
 	'vocal separation (f5)': 'Separation',
