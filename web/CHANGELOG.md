@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.158 · 18 December 2026
+
+- Admin › System reads the backup timer's next run correctly on the server (systemd writes that date out in words).
+
 ## v0.157 · 18 December 2026
 
 - Admin › System shows the database backups: the newest and its age, how many are kept, the timer's next run and whether the last one worked. It asks for a look when the newest backup is over 36 hours old or a run failed.

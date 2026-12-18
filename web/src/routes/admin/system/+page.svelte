@@ -268,7 +268,7 @@
 						<dt>Next run</dt><dd>{bk.timer.next ? `${inTime(bk.timer.next)}` : 'Not scheduled'}{#if bk.timer.next}<span class="muted"> · {when(bk.timer.next)}</span>{/if}</dd>
 						<dt>Last run</dt>
 						<dd class:bad={bkFailed}>
-							{#if bk.timer.lastRun}{bkFailed ? `Failed (${bk.timer.lastResult})` : 'Succeeded'} <span class="muted">· {ago(bk.timer.lastRun)}</span>{:else}<span class="muted">Not since the server started</span>{/if}
+							{#if bk.timer.lastRun}{bkFailed ? `Failed (${bk.timer.lastResult})` : 'Succeeded'} <span class="muted">· {ago(bk.timer.lastRun)}</span>{:else}<span class="muted">The timer hasn't run yet</span>{/if}
 						</dd>
 					{:else}
 						<dt>Timer</dt><dd class="muted">No mib-backup timer on this host</dd>

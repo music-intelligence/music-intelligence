@@ -100,12 +100,20 @@ func backupTimerState(ctx context.Context) *backupTimer {
 	return t
 }
 
-// unixStamp reads systemd's "@1734567890" (--timestamp=unix).
+// unixStamp reads a systemd time: "@1734567890" (--timestamp=unix), or, for the
+// properties where systemd ignores that option, "Sat 2026-12-19 03:25:16 UTC".
 func unixStamp(x string) *time.Time {
-	n, err := strconv.ParseInt(strings.TrimPrefix(x, "@"), 10, 64)
-	if err != nil || n <= 0 {
+	if n, err := strconv.ParseInt(strings.TrimPrefix(x, "@"), 10, 64); err == nil {
+		if n <= 0 {
+			return nil
+		}
+		t := time.Unix(n, 0).UTC()
+		return &t
+	}
+	t, err := time.Parse("Mon 2006-01-02 15:04:05 MST", x)
+	if err != nil || t.IsZero() {
 		return nil
 	}
-	t := time.Unix(n, 0).UTC()
+	t = t.UTC()
 	return &t
 }
