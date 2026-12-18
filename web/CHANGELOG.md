@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.156 · 18 December 2026
+
+- Daily database backups: a timer on the server dumps the database every night and compresses it with zstd (about 1.5 MB a day now), keeping two weeks. `mib backup` makes one now, lists them, copies one to your machine or restores one.
+
 ## v0.155 · 18 December 2026
 
 - The catalogue's YAML is gone from the repository: the database holds it, and its history before the move stays in git. A new copy of the project fills its catalogue from the site's [/api/data/catalog.json](https://musicintelligence.xyz/api/data/catalog.json) on its first sync.

@@ -9,7 +9,7 @@ import { callTool, experimentsFor, generate, listTools, login, logoutSystem, mis
 import { server } from './server.ts';
 import { web } from './web.ts';
 import { judgeMcp, judgePrompt } from './judge.ts';
-import { deploy, remote } from './remote.ts';
+import { backup, deploy, remote } from './remote.ts';
 import * as catalog from './catalog_edit.ts';
 import { draft as newsDraft, recent as newsRecent } from './news.ts';
 import { ask, makeItems, score } from './understand.ts';
@@ -106,6 +106,10 @@ Server (settings in remote.env)
   remote <command…>                run a command against the server's database, then upload new
                                    audio: mib remote import <experiment> (or --all), mib remote ratings
   deploy                           update the server to the latest main and restart it
+  backup [list | pull [file] | restore <file>]
+                                   the server's database backups, zstd-compressed (a timer
+                                   makes one daily, kept 14 days): none now, list them, copy
+                                   one to .data/backups here, or restore one (asks first)
   web [--login <username>]         this checkout's web app on :5174 against the server's API and
                                    data, to test front-end changes; --login prints a sign-in link
                                    for it (passkeys only work on the real domain)
@@ -244,6 +248,8 @@ async function main(argv: string[]) {
 			return loginLink(need(rest[0], '<username>'));
 		case 'deploy':
 			return deploy();
+		case 'backup':
+			return backup(rest);
 		case 'web':
 			return web(o.login);
 		case 'judge-prompt':

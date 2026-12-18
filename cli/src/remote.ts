@@ -6,12 +6,14 @@
 //                           generation manifests, so `mib remote import <exp>`
 //                           publishes what was generated here.
 //   mib deploy              updates the server to the latest main and restarts it.
+//   mib backup [list|pull|restore <file>]
+//                           the server's database backups (deploy/backup.sh).
 //
 // Settings come from remote.env at the repository root (git-ignored; see
 // remote.env.example). The database password never leaves the server: it is read
 // from the server's mib.env over SSH for each run.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer, connect } from 'node:net';
 import { join } from 'node:path';
 import { fail, mediaDir, repoRoot } from './env.ts';
@@ -132,4 +134,33 @@ export function deploy() {
 	const r = config();
 	console.error(`→ deploying main to ${r.ssh}:${r.dir}`);
 	onServer(r, `exec bash ${JSON.stringify(r.dir + '/repo/deploy/deploy.sh')}`, true);
+}
+
+/** The server's database backups (deploy/backup.sh; the mib-backup timer makes one daily).
+ *  No argument backs up now; list lists them; pull copies the newest (or a named one) to
+ *  .data/backups here; restore <file> restores one on the server, after asking. */
+export function backup(args: string[]) {
+	const r = config();
+	const script = r.dir + '/repo/deploy/backup.sh';
+	const [what, file] = args;
+	if (!what || what === 'now') {
+		console.error(`→ backing up the database on ${r.ssh}`);
+		onServer(r, `exec bash ${JSON.stringify(script)}`, true);
+	} else if (what === 'list') {
+		onServer(r, `exec bash ${JSON.stringify(script)} list`, true);
+	} else if (what === 'pull') {
+		const dir = r.dir + '/data/backups';
+		const name = file || onServer(r, `ls -1t ${JSON.stringify(dir)}/mib-*.dump.zst 2>/dev/null | head -1 | xargs -r basename`).trim();
+		if (!name || !/^mib-[\w.:-]+\.dump\.zst$/.test(name)) fail(name ? `not a backup name: ${name}` : 'no backups on the server yet: mib backup');
+		const to = join(repoRoot(), '.data', 'backups');
+		mkdirSync(to, { recursive: true });
+		const res = spawnSync('rsync', ['-a', '--partial', `${r.ssh}:${dir}/${name}`, `${to}/`], { stdio: 'inherit' });
+		if (res.status !== 0) fail('copying the backup failed');
+		console.log(`pulled ${join(to, name)}`);
+	} else if (what === 'restore') {
+		if (!file) fail('which backup? mib backup list');
+		// A terminal, so backup.sh can ask before it replaces the database.
+		const res = spawnSync('ssh', ['-t', r.ssh, 'bash', script, 'restore', file], { stdio: 'inherit' });
+		if (res.status !== 0) process.exitCode = res.status ?? 1;
+	} else fail('usage: mib backup [list | pull [file] | restore <file>]');
 }

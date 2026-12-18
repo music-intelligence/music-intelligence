@@ -1,0 +1,9 @@
+[Unit]
+Description=MIB database backup (zstd)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash @APP@/repo/deploy/backup.sh
+Nice=10
+IOSchedulingClass=idle

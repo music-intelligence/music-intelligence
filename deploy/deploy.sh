@@ -24,7 +24,7 @@ echo "· web"; (cd web && pnpm install --frozen-lockfile && pnpm build >/dev/nul
 
 UNITS="$HOME/.config/systemd/user"
 mkdir -p "$UNITS"
-for f in deploy/systemd/*.service; do
+for f in deploy/systemd/*.service deploy/systemd/*.timer; do
   sed "s#@APP@#$APP#g; s#@BUN@#$(command -v bun)#g" "$f" > "$UNITS/$(basename "$f")"
 done
 # The separate Bun worker is gone: the API rates votes itself since v0.20.
@@ -34,8 +34,11 @@ if [ -f "$UNITS/mib-worker.service" ]; then
 fi
 systemctl --user daemon-reload
 systemctl --user enable --quiet mib-api mib-web
+# The daily database backup (deploy/backup.sh).
+systemctl --user enable --now --quiet mib-backup.timer
 systemctl --user restart mib-api mib-web
 sleep 2
 systemctl --user --no-pager --lines=0 status mib-api mib-web | grep -E "●|Active:"
+systemctl --user list-timers mib-backup.timer --no-pager | sed -n 2p | awk '{print "next backup:", $1, $2, $3, $4}'
 curl -fsS "http://${LISTEN}/api/health" >/dev/null && echo "api ok"
 curl -fsS -o /dev/null "http://${HOST}:${PORT}/" && echo "web ok"

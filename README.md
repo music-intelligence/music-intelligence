@@ -221,6 +221,13 @@ Everything lives in one folder on the server, `/corn/music-intelligence-benchmar
   `sudo bash repo/deploy/server-setup.sh` (PostgreSQL 18, the database, `mib.env`)
   and `bash repo/deploy/deploy.sh`.
 - **Deploy** the latest main: `./mib deploy`.
+- **Backups**: the `mib-backup` timer dumps the database daily at about 03:15 UTC to
+  `data/backups/mib-<time>.dump.zst` (pg_dump, compressed with zstd level 19; kept
+  14 days, never fewer than the newest 3). `./mib backup` makes one now, `./mib backup list`
+  lists them, `./mib backup pull` copies the newest to `.data/backups` here, and
+  `./mib backup restore <file>` restores one on the server after asking. Settings:
+  `BACKUP_DIR`, `BACKUP_KEEP_DAYS`, `BACKUP_ZSTD_LEVEL` in `mib.env`. Audio in
+  `data/media` is not in them.
 - **Publish generated songs**: `./mib remote import <experiment>` (or `--all` for
   every experiment) imports into the server's database through an SSH tunnel, then
   uploads the new audio. Any command

@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily MIB database backup
+
+[Timer]
+OnCalendar=*-*-* 03:15:00 UTC
+RandomizedDelaySec=15m
+# A backup missed while the server was off runs when it is back.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
