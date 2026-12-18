@@ -39,7 +39,7 @@
 			<p class="d-desc">Every change to the site, its benchmarks, catalog and data, grouped by day, newest first. Open a version to read it; long entries fold the rest under View more.</p>
 			<div class="d-actions">
 				<a class="d-link" href="{PUBLIC_SPEC_URL}/changelog" rel="external">Specification changelog ↗</a>
-				<a class="d-link" href="https://github.com/music-intelligence/music-intelligence-benchmark/commits/main" rel="external noopener">Every commit on GitHub ↗</a>
+				<a class="d-link" href="https://github.com/music-intelligence/music-intelligence/commits/main" rel="external noopener">Every commit on GitHub ↗</a>
 			</div>
 		</div>
 		{#if latest}

@@ -82,7 +82,7 @@ Judges agree to this together with the [community rules](/spec/community#communi
 | **This specification** (text and figures) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | **Benchmark declarations**: families, tasks, protocols, briefs and their lyrics, system and model descriptions | CC BY 4.0 |
 | **Data and results**: vote data releases, leaderboards, ratings | CC BY 4.0 |
-| **Code**: the web app, API, command line and schemas | [MIT](https://github.com/music-intelligence/music-intelligence-benchmark/blob/main/LICENSE) |
+| **Code**: the web app, API, command line and schemas | [MIT](https://github.com/music-intelligence/music-intelligence/blob/main/LICENSE) |
 | **Generated audio** | The output licence of the system that made it; Music Intelligence does not relicense it |
 | **Vendor and model logos** | Their owners; shown only to identify them |
 

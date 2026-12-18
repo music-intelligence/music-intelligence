@@ -18,7 +18,7 @@ import (
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/music-intelligence/music-intelligence-benchmark/api/internal/ratings"
+	"github.com/music-intelligence/music-intelligence/api/internal/ratings"
 )
 
 type Config struct {

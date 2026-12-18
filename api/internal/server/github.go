@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	githubRepo  = "music-intelligence/music-intelligence-benchmark"
+	githubRepo  = "music-intelligence/music-intelligence"
 	githubEvery = 15 * time.Minute
 )
 

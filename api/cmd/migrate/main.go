@@ -9,7 +9,7 @@ import (
 	"os"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/music-intelligence/music-intelligence-benchmark/api/internal/migrate"
+	"github.com/music-intelligence/music-intelligence/api/internal/migrate"
 )
 
 func main() {

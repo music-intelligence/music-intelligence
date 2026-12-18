@@ -21,6 +21,7 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -1129,6 +1130,10 @@ func jsonEqual(x, y json.RawMessage) bool {
 // catalogHistory: an entry's public history (GET /api/catalog/history?kind=model&id=suno/v5).
 func (s *Server) catalogHistory(w http.ResponseWriter, r *http.Request) {
 	kind, id := r.URL.Query().Get("kind"), r.URL.Query().Get("id")
+	if id == "" {
+		s.catalogChanges(w, r)
+		return
+	}
 	if _, ok := catKinds[kind]; !ok && kind != "registry" {
 		writeErr(w, http.StatusBadRequest, "bad_request", "Say which entry: ?kind=model&id=vendor/name.")
 		return
@@ -1139,6 +1144,63 @@ func (s *Server) catalogHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": list})
+}
+
+// catalogChanges: the latest changes across the directory (GET /api/catalog/history with no
+// id), newest first, for the public "Latest directory changes" page. ?kind= narrows it to
+// vendors, models or services; ?before=<revision id> pages back. The one-time import from
+// git is left out: it is not a change.
+type catalogChange struct {
+	catalogRevision
+	Logo   *string         `json:"logo"`            // the maker's logo, for the row
+	Vendor *string         `json:"vendor"`          // the maker's id (models and services)
+	Kinds  json.RawMessage `json:"kinds,omitempty"` // a service's kinds: whether it shows under Apps or Providers
+}
+
+func (s *Server) catalogChanges(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	kind := q.Get("kind")
+	if _, ok := catKinds[kind]; !ok && kind != "" {
+		writeErr(w, http.StatusBadRequest, "bad_request", "kind is vendor, model or service.")
+		return
+	}
+	before, _ := strconv.ParseInt(q.Get("before"), 10, 64)
+	const limit = 60
+	rows, err := s.db.Query(r.Context(), `
+		SELECT r.id, r.kind, r.item_id, coalesce(r.after->>'name', r.before->>'name', r.item_id), r.action, u.username, u.display_name, u.kind,
+			r.source, r.note, r.created_at, coalesce(r.before, 'null'), coalesce(r.after, 'null'),
+			coalesce(v.doc->>'logo', coalesce(r.after, r.before)->>'logo'), CASE WHEN r.kind = 'vendor' THEN NULL ELSE coalesce(r.after, r.before)->>'vendor' END,
+			CASE WHEN r.kind = 'service' THEN coalesce(r.after, r.before)->'kinds' END
+		FROM catalog_revisions r
+		LEFT JOIN users u ON u.id = r.user_id
+		LEFT JOIN vendors v ON v.id = CASE WHEN r.kind = 'vendor' THEN r.item_id ELSE coalesce(coalesce(r.after, r.before)->>'vendor', r.item_id) END
+		WHERE r.action <> 'import' AND r.kind <> 'registry' AND ($1 = '' OR r.kind = $1) AND ($2 = 0 OR r.id < $2)
+		ORDER BY r.id DESC LIMIT $3`, kind, before, limit+1)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (catalogChange, error) {
+		var c catalogChange
+		var b, a []byte
+		err := row.Scan(&c.ID, &c.Kind, &c.ItemID, &c.Name, &c.Action, &c.By, &c.ByName, &c.ByKind, &c.Source, &c.Note, &c.At, &b, &a, &c.Logo, &c.Vendor, &c.Kinds)
+		c.Changed = changedKeys(b, a)
+		return c, err
+	})
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	var next *int64
+	if len(list) > limit {
+		list = list[:limit]
+		next = &list[limit-1].ID
+	}
+	var counts struct{ Day, Week, Month int }
+	_ = s.db.QueryRow(r.Context(), `SELECT count(*) FILTER (WHERE created_at > now() - interval '1 day'),
+		count(*) FILTER (WHERE created_at > now() - interval '7 days'), count(*) FILTER (WHERE created_at > now() - interval '30 days')
+		FROM catalog_revisions WHERE action <> 'import' AND kind <> 'registry'`).Scan(&counts.Day, &counts.Week, &counts.Month)
+	writeJSON(w, http.StatusOK, map[string]any{"items": list, "next": next, "counts": map[string]int{"day": counts.Day, "week": counts.Week, "month": counts.Month}})
 }
 
 // catalogRevisionGet: one revision with the document before and after.

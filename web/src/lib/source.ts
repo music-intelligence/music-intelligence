@@ -2,7 +2,7 @@
 // the public API path the page is built from, and the file (or folder) in the
 // repository that declares it. A page's loader returns it as `source`; the
 // layout shows the buttons.
-export const REPO = 'https://github.com/music-intelligence/music-intelligence-benchmark';
+export const REPO = 'https://github.com/music-intelligence/music-intelligence';
 
 export interface PageSource {
 	/** The API path, without /api (e.g. /models/suno/v5). */

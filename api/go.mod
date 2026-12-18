@@ -1,4 +1,4 @@
-module github.com/music-intelligence/music-intelligence-benchmark/api
+module github.com/music-intelligence/music-intelligence/api
 
 go 1.27.3
 

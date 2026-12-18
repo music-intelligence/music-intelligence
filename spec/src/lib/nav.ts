@@ -34,15 +34,15 @@ export const AREA_LABEL: Record<'create' | 'manipulate' | 'understand' | 'intera
 };
 
 /** Current specification version. Bump the patch number and add a changelog entry with every change. */
-export const VERSION = 'v0.158';
+export const VERSION = 'v0.159';
 export const VERSION_DATE = '18 December 2026';
-export const REPO = 'https://github.com/music-intelligence/music-intelligence-benchmark';
+export const REPO = 'https://github.com/music-intelligence/music-intelligence';
 /** The community on Discord. */
 export const DISCORD = 'https://discord.gg/XmbGCnyQmA';
 /** The benchmark app: listening battles and leaderboards. */
 export const APP = 'https://musicintelligence.xyz';
 
-/** Site base path without trailing slash, e.g. '/music-intelligence-benchmark'. */
+/** Site base path without trailing slash, e.g. '/music-intelligence'. */
 export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 /** Prefix an absolute site path with the base path. */

@@ -490,6 +490,7 @@
 					<a href="/rules">Rules</a>
 					<a href="/vendors">Vendors</a>
 					<a href="/data">Data</a>
+					<a href="/history" title="Every change to the models, makers, providers and apps">Directory changes</a>
 					<a href="/inference">Inference</a>
 					<a href="/brand">Brand</a>
 					<a href={PUBLIC_SPEC_URL + '/governance'} rel="external">Openness</a>

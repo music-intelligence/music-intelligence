@@ -13,7 +13,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/music-intelligence/music-intelligence-benchmark/api/internal/ratings"
+	"github.com/music-intelligence/music-intelligence/api/internal/ratings"
 )
 
 // maxComment matches the battles.comment check in the database.

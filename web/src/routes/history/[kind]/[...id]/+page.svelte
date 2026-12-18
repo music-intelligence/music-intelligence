@@ -25,10 +25,13 @@
 
 <svelte:head><title>History of {data.name} · Music Intelligence</title><meta name="robots" content="noindex" /></svelte:head>
 
-<div class="d-page hist-page">
-	<p class="d-kicker">{CATALOG_KINDS[data.kind]} history</p>
-	<h1>{#if href}<a href={href}>{data.name}</a>{:else}{data.name}{/if}</h1>
-	<p class="lede muted">Every change to this entry, newest first, with who made it and the source it came from. {#if deleted}It has been deleted.{/if}</p>
+<div class="wrap d-page">
+	<header class="hist-head">
+		<p class="d-kicker"><span>{CATALOG_KINDS[data.kind]}</span><span>History</span></p>
+		<h1>{#if href}<a href={href}>{data.name}</a>{:else}{data.name}{/if}</h1>
+		<p class="d-desc">Every change to this entry, newest first, with who made it and the source it came from. Open a change to see what it was.{#if deleted} It has been deleted.{/if}</p>
+		{#if href}<a class="back" href={href}>← Back to {data.name}</a>{/if}
+	</header>
 
 	<ol class="hist">
 		{#each data.items as r (r.id)}
@@ -54,23 +57,36 @@
 </div>
 
 <style>
-	.hist-page {
-		max-width: 860px;
+	.hist-head {
+		margin-bottom: 36px;
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(2.4rem, 5vw, 3.8rem);
 	}
 	h1 a {
 		color: inherit;
 		text-decoration: none;
 	}
-	.lede {
-		margin: 8px 0 28px;
+	.back {
+		display: inline-block;
+		margin-top: 16px;
+		font-size: 0.86rem;
+		color: var(--muted);
+		text-decoration: none;
+	}
+	.back:hover {
+		color: var(--ink);
 	}
 	.hist {
+		max-width: 860px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
+		border-bottom: 1px solid var(--line);
 	}
 	.hist li {
-		padding: 12px 0;
+		padding: 14px 0;
 		border-top: 1px solid var(--line);
 		font-size: 0.9rem;
 	}

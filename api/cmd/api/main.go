@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/music-intelligence/music-intelligence-benchmark/api/internal/server"
+	"github.com/music-intelligence/music-intelligence/api/internal/server"
 )
 
 func main() {

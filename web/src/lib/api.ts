@@ -1541,6 +1541,17 @@ export interface CatalogRevision {
 	before?: Record<string, unknown> | null;
 	after?: Record<string, unknown> | null;
 }
+/** One change on the "Latest directory changes" page (GET /catalog/history with no id). */
+export interface CatalogChange extends CatalogRevision {
+	logo: string | null;
+	vendor: string | null;
+	kinds?: ServiceKind[] | null;
+}
+export interface CatalogChanges {
+	items: CatalogChange[];
+	next: number | null;
+	counts: { day: number; week: number; month: number };
+}
 /** Where an entry is shown on the site. */
 export function catalogPage(kind: CatalogEntryKind, id: string): string | null {
 	if (kind === 'model') return `/models/${id}`;

@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	export const SITE_NAME = 'Music Intelligence';
-	export const GITHUB_URL = 'https://github.com/music-intelligence/music-intelligence-benchmark';
+	export const GITHUB_URL = 'https://github.com/music-intelligence/music-intelligence';
 	/** The community: questions, ideas and news. */
 	export const DISCORD_URL = 'https://discord.gg/XmbGCnyQmA';
 	/** Trim a text to a search-snippet length, at a word boundary. */

@@ -42,7 +42,7 @@ export async function GET({ fetch }) {
 	page('Join', '/signup', 'Create an account so your votes count', 'sign up register account');
 	// Personal and admin pages are added in the browser, from the signed-in account.
 	items.push({ kind: 'page', title: 'Specification', href: PUBLIC_SPEC_URL.replace(/\/spec\/?$/, '') || PUBLIC_SPEC_URL, sub: 'The open specification: methods, benchmarks and rules', terms: 'specification spec methodology method docs documentation', external: true });
-	items.push({ kind: 'page', title: 'Source code', href: 'https://github.com/music-intelligence/music-intelligence-benchmark', sub: 'On GitHub, MIT licence', terms: 'github code repository open source', external: true });
+	items.push({ kind: 'page', title: 'Source code', href: 'https://github.com/music-intelligence/music-intelligence', sub: 'On GitHub, MIT licence', terms: 'github code repository open source', external: true });
 	items.push({ kind: 'page', title: 'Discord', href: DISCORD_URL, sub: 'Talk to the editors and other judges', terms: 'chat community help', external: true });
 
 	// News stories, newest first: found by their headline, standfirst and section.

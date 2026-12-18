@@ -6,6 +6,12 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.159 · 18 December 2026
+
+- [Latest directory changes](/history), linked from the footer: every addition, edit and removal of a model, maker, provider or app, newest first and grouped by day, with who made it, what changed and its source. Filter by kind, and open any row for that entry's full history.
+- The source repository is now [music-intelligence/music-intelligence](https://github.com/music-intelligence/music-intelligence) on GitHub (it was music-intelligence-benchmark; old links redirect).
+- A catalogue entry's history page sits in the site's usual frame, with margins, the usual heading and a link back to the entry, instead of running against the sidebar.
+
 ## v0.158 · 18 December 2026
 
 - Admin › System reads the backup timer's next run correctly on the server (systemd writes that date out in words).
