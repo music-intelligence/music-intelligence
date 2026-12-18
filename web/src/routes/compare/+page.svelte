@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ListenLink from '#lib/components/ListenLink.svelte';
+	import { listeningChoices } from '#lib/listening.ts';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { CHECKS, rateText } from '#lib/checks.ts';
 	// Compare up to four catalog entries side by side: their ratings on shared
@@ -38,6 +40,7 @@
 	const entry = (id: string) => data.catalog.find((e: CatalogEntry) => e.id === id);
 	const metaOf = (i: number) => picked[i].model.meta as Record<string, any>;
 	const n = $derived(picked.length);
+	const matches = $derived(n >= 2 ? listeningChoices(data.listening, picked.map((p) => p.model)) : []);
 
 	// What each licence allows, use by use. Closed models have no weights licence, but
 	// their terms still say whether outputs may be used commercially (rights).
@@ -231,6 +234,11 @@
 				Up to {data.max} models: how they rank in blind listening tests, how they did against each other, and what each can do. Claims come from the makers
 				unless Music Intelligence saw them in its own experiments.
 			</p>
+			{#if matches.length}
+				<div class="d-actions"><ListenLink choices={matches} label="Hear the difference" /></div>
+			{:else if n >= 2}
+				<p class="d-note">These models don’t share a live listening test yet.</p>
+			{/if}
 		</div>
 	</header>
 

@@ -249,16 +249,18 @@
 				{' '}Drawn from the first {MIN_VOTES} votes: before that, ratings rest on too few to mean much.{/if}
 		</p>
 
-		<table class="visually-hidden">
-			<caption>{label(focus)} over time</caption>
-			<thead><tr><th>When</th><th>Votes</th><th>Rank</th><th>Rating</th><th>95% interval</th></tr></thead>
-			<tbody>
-				{#each pts as p (p.at)}
-					{@const r = p.rows.find((r) => r.system === focus)}
-					{#if r}<tr><td>{whenFmt.format(p.t)}</td><td>{p.votes}</td><td>{r.rank ?? '–'}</td><td>{fmt(r.rating)}</td><td>{r.ci_low != null && r.ci_high != null ? `${fmt(r.ci_low)}–${fmt(r.ci_high)}` : ''}</td></tr>{/if}
-				{/each}
-			</tbody>
-		</table>
+		<div class="visually-hidden">
+			<table>
+				<caption>{label(focus)} over time</caption>
+				<thead><tr><th>When</th><th>Votes</th><th>Rank</th><th>Rating</th><th>95% interval</th></tr></thead>
+				<tbody>
+					{#each pts as p (p.at)}
+						{@const r = p.rows.find((r) => r.system === focus)}
+						{#if r}<tr><td>{whenFmt.format(p.t)}</td><td>{p.votes}</td><td>{r.rank ?? '–'}</td><td>{fmt(r.rating)}</td><td>{r.ci_low != null && r.ci_high != null ? `${fmt(r.ci_low)}–${fmt(r.ci_high)}` : ''}</td></tr>{/if}
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	</div>
 {/if}
 

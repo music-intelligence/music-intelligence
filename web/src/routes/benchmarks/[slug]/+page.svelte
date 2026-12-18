@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ListenLink from '#lib/components/ListenLink.svelte';
+	import { listeningChoices } from '#lib/listening.ts';
 	import Seo from '#lib/components/Seo.svelte';
 	import { page } from '$app/state';
 	import Ago from '#lib/components/Ago.svelte';
@@ -66,6 +68,8 @@
 	]);
 
 	const ratedOverall = $derived(ratedCount(overall));
+	const leader = $derived(overall.find((r) => r.rank === 1 && r.rating != null));
+	const challenges = $derived(leader && ratedOverall >= 2 ? listeningChoices(experiments, [], leader.system) : []);
 	const progress = $derived(!!board?.rows.some((r) => r.rating != null && systems[r.system]?.released));
 	const scoredBoards = $derived(referenceBoards.filter((r) => r.rows.length));
 	/** By task only says something new when there is more than one task. */
@@ -127,7 +131,7 @@
 				<p class="lede">{f.summary}</p>
 				{#if live}
 					<div class="actions">
-						<a class="btn btn-signal" href="/battle">Listen &amp; vote</a>
+						<ListenLink choices={listeningChoices(experiments)} {challenges} label="Listen & vote" />
 						{#if board && f.status === 'active' && ratedOverall >= 2}
 							<ShareBoard
 								slug={f.slug}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import MusicText from '#lib/components/MusicText.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { page } from '$app/state';
@@ -26,7 +27,14 @@
 	 * was on in this browser comes back, else the next is dealt. voted: that battle
 	 * was already voted on and the judge was looking at its reveal.
 	 */
-	let { initial = null, voted = null }: { initial?: Battle | null; voted?: PublicBattle | null } = $props();
+	let { initial = null, voted = null, inlineTask = null }: {
+		initial?: Battle | null;
+		voted?: PublicBattle | null;
+		/** On the homepage, an empty string resumes the usual battle, otherwise start this task. */
+		inlineTask?: string | null;
+	} = $props();
+	const embedded = $derived(inlineTask !== null);
+	let arena: HTMLDivElement;
 
 	// svelte-ignore state_referenced_locally
 	let battle = $state<Battle | null>(initial);
@@ -85,6 +93,7 @@
 	/** New preferences deal a new battle that follows them, like New battle: an unanswered one is put back, not skipped. */
 	function setPrefs(next_: BattlePrefs) {
 		if (loading || sending) return;
+		linkFailed = temporaryMatch = false;
 		prefs = next_;
 		savePrefs(next_);
 		leave('put-back');
@@ -156,7 +165,6 @@
 		lyricsOpen = false;
 		notationOpen = false;
 		taste = null;
-		clearBattleState();
 		try {
 			// No experiment chosen: the server mixes every active one, by how much of each the judge hasn't heard.
 			await loadCategories();
@@ -165,8 +173,12 @@
 			// report a position: start the new songs from the beginning, with nothing heard.
 			resetPlayback();
 			battle = fresh;
+			// A shortcut can return the same pending battle. Keep its listening progress.
+			const saved = page.data.me && loadBattleState(page.data.me.username, fresh.id);
+			if (saved && !saved.voted) restore(saved);
+			else clearBattleState();
 			// Each battle has its own address, so it can be reloaded, shared or looked up.
-			replaceState(battleHref(battle.id), {});
+			if (!embedded) replaceState(battleHref(battle.id), {});
 		} catch (e) {
 			battle = null;
 			message = e instanceof ApiError ? e.message : 'Could not load the next battle.';
@@ -342,6 +354,7 @@
 	function onkeydown(e: KeyboardEvent) {
 		if (!battle || e.metaKey || e.ctrlKey || e.altKey) return;
 		const t = e.target as HTMLElement;
+		if (embedded && (!arena.contains(t) || (e.key === ' ' || e.key === 'Enter') && t.closest('button, a, summary, [role=slider]'))) return;
 		if (t.closest('input, textarea, select, [contenteditable]')) return;
 		const current = lastSide === 'b' ? playerB : playerA;
 		// In step: Space plays all three, 0 1 2 switch which is heard, arrows move all three.
@@ -416,42 +429,61 @@
 
 	let resumed = false;
 
-	/**
-	 * A battle link (/battle?task=…&model=…, see linkFor): its settings become this browser's
-	 * preferences before the first battle, which is then a new one that follows them.
-	 */
-	let linkApplied: Promise<boolean> | null = null;
-	function applyLink(): Promise<boolean> {
-		return (linkApplied ??= (async () => {
-			const want = linkRequest(page.url.searchParams);
-			if (!want) return false;
-			await loadCategories();
-			const task = want.task && categories.some((c) => c.id === want.task) ? want.task : undefined;
-			const next_: BattlePrefs = { weights: want.weights ?? 'all', tasks: task ? [task] : [], systems: [], versus: [], stems: !!want.stems };
-			if (task && (want.model || want.systems.length)) {
-				try {
-					const o = await api<BattleOptions>('/battles/options', { method: 'POST', json: { tasks: [task], ...(want.weights ? { weights: want.weights } : {}) } });
-					next_.systems = o.systems
-						.filter((s) => (want.model && s.model === want.model) || want.systems.includes(s.id))
-						.map((s) => ({ id: s.id, name: s.name, variant: s.variant }));
-					// Opponents by system id or by model (every variant of it).
-					if (next_.systems.length)
-						next_.versus = o.systems
-							.filter((s) => want.versus.includes(s.id) || (!!s.model && want.versus.includes(s.model)))
-							.map((s) => ({ id: s.id, name: s.name, variant: s.variant }));
-				} catch {
-					/* counts unavailable: the category alone still applies */
-				}
+	// Shared preference links persist. Homepage and directory shortcuts apply only
+	// to this visit. A stale or unresolved shortcut must never deal an unrelated pair.
+	let linkFailed = $state(false);
+	let temporaryMatch = $state(false);
+	async function applyLink() {
+		const params = embedded ? new URLSearchParams(inlineTask ? { task: inlineTask } : {}) : page.url.searchParams;
+		const want = linkRequest(params);
+		if (!want) return false;
+		const temporary = embedded || params.get('temporary') === '1';
+		await loadCategories();
+		const task = want.task && categories.some((c) => c.id === want.task) ? want.task : undefined;
+		const next_: BattlePrefs = { weights: want.weights ?? 'all', tasks: task ? [task] : [], systems: [], versus: [], stems: !!want.stems };
+		if (task && (want.model || want.systems.length)) {
+			try {
+				const o = await api<BattleOptions>('/battles/options', { method: 'POST', json: { tasks: [task], ...(want.weights ? { weights: want.weights } : {}) } });
+				const focus = (s: BattleOptions['systems'][number]) => ({ id: s.id, name: s.name, variant: s.variant });
+				next_.systems = o.systems
+					.filter((s) => (want.model && s.model === want.model) || want.systems.includes(s.id))
+					.map(focus);
+				if (next_.systems.length)
+					next_.versus = o.systems
+						.filter((s) => want.versus.includes(s.id) || (!temporary && !!s.model && want.versus.includes(s.model)))
+						.map(focus);
+			} catch {
+				/* For saved preference links the category alone still applies. */
 			}
-			prefs = next_;
-			savePrefs(next_);
-			return true;
-		})());
+		}
+		if (temporary && (!task || ((want.model || want.systems.length) && !next_.systems.length) || (want.versus.length && !next_.versus.length))) {
+			linkFailed = true;
+			message = 'This matchup is unavailable. Try again or choose another battle.';
+			return false;
+		}
+		prefs = next_;
+		temporaryMatch = temporary;
+		if (!temporary) savePrefs(next_);
+		return true;
 	}
+	function retryLink() {
+		if (!page.data.me) return;
+		categoriesLoaded = null;
+		start(page.data.me.username);
+	}
+
 	/** The first battle on screen: the one in the address, else an unfinished one left in this browser, else a new one. */
 	async function start(user: string) {
 		resumed = true;
-		if (!battle && (await applyLink())) return next();
+		if (!battle) {
+			loading = true;
+			linkFailed = false;
+			message = null;
+			const requested = await applyLink();
+			loading = false;
+			if (linkFailed) return;
+			if (requested) return next();
+		}
 		if (battle) {
 			const st = loadBattleState(user, battle.id);
 			if (voted) {
@@ -469,7 +501,7 @@
 				if (pb.mine && pb.battle && pb.status === 'open') {
 					battle = pb.battle;
 					restore(st);
-					replaceState(battleHref(pb.id), {});
+					if (!embedded) replaceState(battleHref(pb.id), {});
 					return;
 				}
 			} catch {
@@ -558,8 +590,14 @@
 		else if (page.data.me && !battle && !loading && !message) next();
 	});
 
+	// The homepage mounts the arena only after an explicit start or task click.
+	onMount(() => {
+		if (embedded && needWelcome) startGuest();
+	});
+
 	/** No account: try battles as a guest. The banner says plainly that its votes don't count. */
 	async function startGuest() {
+		message = null;
 		startingGuest = true;
 		try {
 			await api('/guest', { method: 'POST' });
@@ -583,10 +621,12 @@
 <svelte:window {onkeydown} onpagehide={flush} />
 <svelte:document onvisibilitychange={() => document.visibilityState === 'hidden' && flush()} />
 
-<svelte:head><title>Blind battle · Music Intelligence</title></svelte:head>
+<svelte:head>{#if !embedded}<title>Blind battle · Music Intelligence</title>{/if}</svelte:head>
 
-<div class="wrap page">
-	{#if needWelcome}
+<div bind:this={arena} class:wrap={!embedded} class:page={!embedded} class:embedded>
+	{#if needWelcome && embedded && !message}
+		<BattleSkeleton label="Starting your first battle…" />
+	{:else if needWelcome}
 	<GuestWelcome onstart={startGuest} busy={startingGuest} error={message} />
 	{:else if needIntro}
 	<BattleIntro onagree={agree} busy={introBusy} error={introError} />
@@ -633,8 +673,17 @@
 	{:else if message && !battle}
 		<div class="notice"><p>{message}</p></div>
 		<div class="retry">
-			<button class="btn" onclick={next}>Try again</button>
-			{#if !isDefault(prefs, categories)}<button class="btn" onclick={() => setPrefs({ ...DEFAULT_PREFS })}>Reset preferences</button>{/if}
+			{#if linkFailed}
+				<button class="btn" onclick={retryLink}>Try again</button>
+				<a class="btn" href="/battle" data-sveltekit-reload>All battles</a>
+			{:else}
+				<button class="btn" onclick={next}>Try again</button>
+			{/if}
+			{#if temporaryMatch}
+				<a class="btn" href="/battle" data-sveltekit-reload>Back to my usual battles</a>
+			{:else if !linkFailed && !isDefault(prefs, categories)}
+				<button class="btn" onclick={() => setPrefs({ ...DEFAULT_PREFS })}>Reset preferences</button>
+			{/if}
 		</div>
 	{:else if battle}
 		<!-- Rebuilt per battle: the separated mix's player and the lyrics' scroll start fresh. -->
@@ -901,6 +950,32 @@
 		display: flex;
 		gap: 10px;
 		flex-wrap: wrap;
+	}
+	.embedded {
+		max-width: 1040px;
+		margin-inline: auto;
+	}
+	.embedded :global(.guest) {
+		margin-bottom: 4px;
+	}
+	.embedded :global(.prefs-bar) {
+		margin-bottom: 16px;
+	}
+	.embedded .bar {
+		position: static;
+	}
+	.embedded .lyrics-text:not(.open) {
+		display: none;
+	}
+	.embedded .lyrics {
+		padding-top: 8px;
+		margin-top: 8px;
+	}
+	.embedded .brief {
+		margin-block: 18px 24px;
+	}
+	.embedded .prompt {
+		font-size: 1.15rem;
 	}
 	.page {
 		padding-top: 32px;

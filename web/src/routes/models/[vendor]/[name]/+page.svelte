@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ListenLink from '#lib/components/ListenLink.svelte';
+	import { listeningChoices } from '#lib/listening.ts';
 	import CatalogCorrect from '#lib/components/CatalogCorrect.svelte';
 	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceText, serviceHref } from '#lib/api.ts';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
@@ -389,6 +391,7 @@
 			</div>
 			{#if meta.description}<p class="d-desc">{meta.description}</p>{/if}
 			<div class="d-actions">
+				<ListenLink choices={listeningChoices(data.listening, [m])} label="Listen blind" />
 				<a class="btn btn-primary" href="/compare?m={m.id}">Compare with others</a>
 				<a class="d-link" href="#community">{comm.mine?.status ? 'Your status: ' + INTEREST.find((i) => i.id === comm.mine?.status)?.label : 'Used it? Say so →'}</a>
 			</div>

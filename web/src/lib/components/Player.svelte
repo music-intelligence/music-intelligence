@@ -78,6 +78,7 @@
 	let loaded = $state<[number, number][]>([]);
 	/** Asked to play, but waiting for audio to arrive. */
 	let waiting = $state(false);
+	let failed = $state(false);
 	let last: number | null = null; // position at the previous tick while playing
 	let frame = 0;
 
@@ -92,11 +93,13 @@
 		audio?.pause();
 	}
 	export function play() {
-		audio?.play();
+		audio?.play().catch((e) => {
+			if (e.name !== 'AbortError') failed = true;
+		});
 	}
 	export function toggle() {
 		if (!audio) return;
-		if (audio.paused) audio.play();
+		if (audio.paused) play();
 		else audio.pause();
 	}
 	export function seekBy(seconds: number) {
@@ -145,7 +148,14 @@
 		if (!audio.paused) frame = requestAnimationFrame(tick);
 	}
 
-	$effect(() => () => cancelAnimationFrame(frame));
+	$effect(() => {
+		const track = audio;
+		return () => {
+			cancelAnimationFrame(frame);
+			track?.pause();
+			if (sounding?.audio === track) sounding = null;
+		};
+	});
 	$effect(() => {
 		if (audio) audio.muted = muted;
 	});
@@ -163,7 +173,7 @@
 		audio.currentTime = ratio(e) * length;
 		time = audio.currentTime;
 		if (onseek) onseek(audio.currentTime);
-		else audio.play();
+		else play();
 	}
 	function onpointermove(e: PointerEvent) {
 		hover = ratio(e);
@@ -223,6 +233,11 @@
 		bind:this={audio}
 		{src}
 		preload="metadata"
+		onerror={() => {
+			failed = true;
+			waiting = playing = false;
+		}}
+		onloadeddata={() => (failed = false)}
 		onplay={() => {
 			if (sounding && sounding.audio !== audio && !(group && sounding.group === group)) sounding.audio.pause();
 			sounding = audio ? { audio, group } : null;
@@ -316,6 +331,12 @@
 		</div>
 	</div>
 
+	{#if failed}
+		<div role="alert" class="error">
+			Audio unavailable.
+			<button class="btn btn-sm" onclick={() => { failed = false; audio?.load(); }}>Retry {label}</button>
+		</div>
+	{/if}
 	<div class="time mono"><span>{fmt(time)}</span><span>{fmt(length)}</span></div>
 
 	{#if onpick && !locked}

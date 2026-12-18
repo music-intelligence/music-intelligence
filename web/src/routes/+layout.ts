@@ -13,6 +13,7 @@ export async function load({ fetch, depends }) {
 			throw e;
 		})
 	]);
-		const piloting = new Set(experiments.filter((x) => x.experiment.status === 'active').map((x) => x.experiment.familySlug));
-	return { families, me, counts, piloting: [...piloting] };
+	const piloting = new Set(experiments.filter((x) => x.experiment.status === 'active').map((x) => x.experiment.familySlug));
+	const listening = experiments.map(({ experiment }) => experiment).filter((e) => e.status === 'active' && e.kind === 'pairwise');
+	return { families, me, counts, listening, piloting: [...piloting] };
 }

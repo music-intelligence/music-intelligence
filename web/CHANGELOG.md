@@ -6,6 +6,12 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.161 · 18 December 2026
+
+- Start a blind battle on the [homepage](/), choose a task, listen and vote without leaving the overview. Guest votes stay out of the rankings.
+- [Compare models](/compare) now lets you hear two models on a shared task. Model pages offer blind listening, and a benchmark can put you up against its leader. These shortcuts leave your saved battle preferences alone.
+- The player offers a retry if a track fails to load. Rating history fits narrow screens.
+
 ## v0.160 · 18 December 2026
 
 - [Our mission](/about): why Music Intelligence pairs technical tests with blind listening, how it stays independent, and what comes next (playing together, your own listening lab, a map of your taste). In the sidebar under Community and in the footer.

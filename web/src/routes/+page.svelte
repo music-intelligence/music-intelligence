@@ -1,6 +1,10 @@
 <script lang="ts">
 	import Seo, { SITE_NAME, GITHUB_URL, DISCORD_URL } from '#lib/components/Seo.svelte';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
+	import { isListeningTest } from '#lib/listening.ts';
+	import { tick } from 'svelte';
+	import PlayIcon from '~icons/iconoir/play-solid';
+	import BattleSkeleton from '#lib/components/BattleSkeleton.svelte';
 	import { page } from '$app/state';
 	import { AREA_LABEL, seriesHref, systemHref, systemName, type Area } from '#lib/api.ts';
 	import { groupRows } from '#lib/boardGroups.ts';
@@ -10,7 +14,23 @@
 	import ArrowIcon from '~icons/iconoir/arrow-right';
 
 	let { data } = $props();
-	const live = $derived(data.experiments.some((x) => x.experiment.status === 'active'));
+	let arena = $state.raw<Promise<typeof import('#lib/components/BattleArena.svelte')> | null>(null);
+	let inlineTask = $state('');
+	let closeButton = $state<HTMLButtonElement>();
+	let opener = $state<HTMLButtonElement>();
+
+	async function begin(task = '') {
+		inlineTask = task;
+		arena = import('#lib/components/BattleArena.svelte');
+		await tick();
+		closeButton?.focus({ preventScroll: true });
+		window.scrollTo(0, 0);
+	}
+	async function closeBattle() {
+		arena = null;
+		await tick();
+		opener?.focus();
+	}
 	const judge = $derived(data.me && data.me.kind !== 'guest' ? data.me : null);
 	const areas: Area[] = ['create', 'manipulate', 'understand', 'interact'];
 
@@ -30,8 +50,6 @@
 	// The flagship ranking in full, one row per model (its best variant), drawn on one rating scale.
 	const board = $derived(data.board?.board ?? null);
 	const systems = $derived(board?.systems ?? {});
-	const groups = $derived(board ? groupRows(board.rows, board.systems, 'model') : []);
-	const rows = $derived(groups.filter((g) => g.best.rating != null));
 
 	// The hero's side column: which model family leads now (shown by its best-rated member;
 	// ratings are never pooled), and what is open for judging.
@@ -49,11 +67,10 @@
 	const open = $derived(
 		data.experiments
 			.map((x) => x.experiment)
-			.filter((e) => e.status === 'active' && e.kind === 'pairwise')
+			.filter(isListeningTest)
 			.sort((a, b) => b.votes - a.votes)
-			.slice(0, 4)
 	);
-	const maxVotes = $derived(Math.max(1, ...open.map((e) => e.votes)));
+	const live = $derived(open.length > 0);
 
 	const steps = [
 		{ title: 'Same brief', text: 'Two tracks answer one prompt, made under the same rules. No hand-picking.' },
@@ -90,51 +107,67 @@
 	jsonld={siteLd}
 />
 
-<div class="wrap page">
-	<!-- Hero: the question, and the thing you do about it. -->
-	<section class="hero">
-		<div class="intro">
-			<p class="kicker mono"><span class="pulse" aria-hidden="true"></span>Blind listening benchmark</p>
-			<h1>How good is music&nbsp;AI, <span class="hl">really?</span></h1>
-			<p class="sub">Two tracks, one brief, no names. You pick the better one, and {fmt(votes)} votes like yours make an independent ranking.</p>
-			<div class="actions">
-				{#if live}<a class="btn btn-signal" href="/battle"><BattleIcon aria-hidden="true" />{judge ? 'Continue judging' : 'Start a battle'}</a>{/if}
-				<a class="text-link" href="#ranking">See the ranking <ArrowIcon aria-hidden="true" /></a>
+<div class="wrap page" class:playing={!!arena}>
+	{#if arena}
+		<section class="listening" aria-label="Blind battle">
+			<div class="return">
+				<button class="text-link" bind:this={closeButton} onclick={closeBattle}>← Back to overview</button>
 			</div>
-		</div>
+			{#await arena}
+				<BattleSkeleton />
+			{:then module}
+				<module.default {inlineTask} />
+			{:catch}
+				<p role="alert">Couldn’t load the player. <a href="/battle" data-sveltekit-reload>Open the battle page</a></p>
+			{/await}
+		</section>
+	{:else}
+		<section class="hero">
+			<div class="intro">
+				<p class="kicker mono"><span class="pulse" aria-hidden="true"></span>Blind listening benchmark</p>
+				<h1>How good is music&nbsp;AI, <span class="hl">really?</span></h1>
+				<p class="sub">Two tracks, one brief, no names. Listen blind, pick your favourite and find out which model made each track.</p>
+				<div class="actions">
+					{#if live}<button class="btn btn-signal" bind:this={opener} onclick={() => begin()}><BattleIcon aria-hidden="true" />{judge ? 'Continue judging' : 'Start a battle'}</button>{/if}
+					<a class="text-link" href="#ranking">See the ranking <ArrowIcon aria-hidden="true" /></a>
+				</div>
+				{#if live && !judge}<p class="trial">No account needed. Guest votes stay out of the rankings.</p>{/if}
+			</div>
 
-		{#if lead || open.length}
-			<aside class="now" aria-label="The benchmark right now">
-				{#if lead}
-					{@const sys = systems[lead.best.system]}
-					<p class="tag mono">Leading model family · music generation</p>
-					<a class="leader" href={famHref(lead)}>
-						<MakerLogo logo={sys?.logo} name={sys?.provider ?? lead.best.system} size={40} />
-						<span class="ln">{famName(lead)}</span>
-						<span class="lr mono">{Math.round(lead.best.rating!)}</span>
-					</a>
-					{#if sys?.series}<p class="best-of">Best rated: <a href={systemHref(sys, lead.best.system)}>{systemName(sys, lead.best.system)}</a>{lead.members.length > 1 ? `, of ${lead.members.length} rated in the family` : ''}</p>{/if}
-					{#if second}
-						<p class="margin">
-							<strong>+{Math.round(lead.best.rating! - second.best.rating!)}</strong> over {famName(second)}, the next family{clear ? ': a clear lead.' : ', but their intervals still overlap: not settled yet.'}
-						</p>
+			{#if live || lead}
+				<aside class="now" aria-label="The benchmark right now">
+					{#if live}
+						<p class="tag mono">Choose a blind battle</p>
+						<ul class="tasks">
+							{#each open as e (e.id)}
+								<li>
+									<button onclick={() => begin(e.taskId)} aria-label="Start {e.task} battle">
+										<span class="play"><PlayIcon aria-hidden="true" /></span>
+										<span>{e.task}</span>
+										<span class="tv mono">{fmt(e.outputs)} takes</span>
+									</button>
+								</li>
+							{/each}
+						</ul>
+					{:else if lead}
+						{@const sys = systems[lead.best.system]}
+						<p class="tag mono">Leading model family · music generation</p>
+						<a class="leader" href={famHref(lead)}>
+							<MakerLogo logo={sys?.logo} name={sys?.provider ?? lead.best.system} size={40} />
+							<span class="ln">{famName(lead)}</span>
+							<span class="lr mono">{Math.round(lead.best.rating!)}</span>
+						</a>
+						{#if sys?.series}<p class="best-of">Best rated: <a href={systemHref(sys, lead.best.system)}>{systemName(sys, lead.best.system)}</a>{lead.members.length > 1 ? `, of ${lead.members.length} rated in the family` : ''}</p>{/if}
+						{#if second}
+							<p class="margin">
+								<strong>+{Math.round(lead.best.rating! - second.best.rating!)}</strong> over {famName(second)}, the next family{clear ? ': a clear lead.' : ', but their intervals still overlap: not settled yet.'}
+							</p>
+						{/if}
 					{/if}
-				{/if}
-				{#if open.length}
-					<p class="tag mono open-tag">Open for judging</p>
-					<ul class="tasks">
-						{#each open as e (e.id)}
-							<li>
-								<span class="tn">{e.task}</span>
-								<span class="tv mono">{fmt(e.votes)} votes</span>
-								<span class="tb" aria-hidden="true"><i style:width="{(e.votes / maxVotes) * 100}%"></i></span>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			</aside>
-		{/if}
-	</section>
+				</aside>
+			{/if}
+		</section>
+	{/if}
 
 	<!-- The numbers, as one ruled line. -->
 	<dl class="stats" aria-label="Music Intelligence in numbers">
@@ -161,7 +194,10 @@
 			{:else}
 				<p class="unranked">
 					Not ranked yet: {fmt(fv)} vote{fv === 1 ? '' : 's'} so far{nsys ? ` across ${nsys} system${nsys === 1 ? '' : 's'}` : ''}. The ranking appears once enough battles are judged.
-					<a class="text-link" href="/battle">Judge a battle <ArrowIcon aria-hidden="true" /></a>
+					{#if !arena}
+						{@const task = open.find((e) => e.familySlug === b.family.slug)}
+						{#if task}<button class="text-link" onclick={() => begin(task.taskId)}>Judge a battle <ArrowIcon aria-hidden="true" /></button>{/if}
+					{/if}
 				</p>
 			{/if}
 		</section>
@@ -216,12 +252,12 @@
 		</p>
 	</section>
 
-	{#if !judge}
+	{#if !judge && !arena}
 		<section class="join">
 			<h2>Your ears are the benchmark.</h2>
 			<div class="join-cta">
 				<a class="btn btn-signal" href="/signup?next=%2Fbattle">Join the founding jury</a>
-				{#if live}<a class="text-link" href="/battle">or try a battle first <ArrowIcon aria-hidden="true" /></a>{/if}
+				{#if live}<button class="text-link" onclick={() => begin()}>or try a battle first <ArrowIcon aria-hidden="true" /></button>{/if}
 			</div>
 		</section>
 	{/if}
@@ -230,6 +266,9 @@
 <style>
 	.page {
 		padding-top: 56px;
+	}
+	.page.playing {
+		padding-top: 20px;
 	}
 	.text-link {
 		display: inline-flex;
@@ -308,35 +347,72 @@
 		font-size: 0.9rem;
 		color: var(--ink-2);
 	}
-	.open-tag {
-		margin-top: 28px;
+	.trial {
+		margin: 14px 0 0;
+		color: var(--muted);
+		font-size: 0.88rem;
+	}
+	.return {
+		max-width: 1040px;
+		margin: 0 auto 8px;
+	}
+	button.text-link {
+		background: transparent;
+		border: 0;
+		padding: 0;
+		cursor: pointer;
+		font-family: inherit;
+	}
+	button.text-link:hover {
+		text-decoration: underline;
 	}
 	.tasks {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
-	.tasks li {
+	.tasks button {
 		display: grid;
-		grid-template-columns: 1fr auto;
-		gap: 6px 12px;
-		padding: 10px 0;
+		width: 100%;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 12px;
+		padding: 12px 0;
+		background: transparent;
+		border: 0;
 		border-top: 1px solid var(--line);
-		font-size: 0.92rem;
+		font: inherit;
+		font-size: 1.05rem;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		text-align: left;
+		color: var(--ink);
+		cursor: pointer;
+	}
+	.play {
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--signal) 9%, transparent);
+		color: var(--signal-ink);
+	}
+	.play :global(svg) {
+		width: 14px;
+		height: 14px;
+	}
+	.tasks button:is(:hover, :focus-visible) {
+		color: var(--signal-ink);
+	}
+	.tasks button:is(:hover, :focus-visible) .play {
+		background: var(--signal);
+		color: white;
 	}
 	.tv {
 		font-size: 0.76rem;
+		font-weight: 400;
 		color: var(--muted);
-	}
-	.tb {
-		grid-column: 1 / -1;
-		height: 3px;
-		background: var(--surface-2);
-	}
-	.tb i {
-		display: block;
-		height: 100%;
-		background: var(--signal);
 	}
 	@media (max-width: 960px) {
 		.hero {
@@ -344,7 +420,8 @@
 			gap: 40px;
 		}
 		.now {
-			padding-left: 20px;
+			padding-left: 0;
+			border: 0;
 		}
 	}
 	.kicker {
