@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.170 · 18 December 2026
+
+- Rankings mark fixed-length models with a short FL tag instead of “Fixed length”, so model names show in full; the tooltip still explains it.
+
 ## v0.169 · 18 December 2026
 
 - The last gap in a deploy: while the API restarted, pages the web app built on the server could fail for about a second (six errors in the v0.168 deploy). The web app now waits through the restart, trying the API again every tenth of a second for up to 10 s.

@@ -105,7 +105,7 @@
 					/>{/if}
 			{/if}
 			{#if s?.released && it.group?.kind !== 'family' && isNew(s.released)}<Tip text={newTip(s.released)}><span class="flag new mono">New</span></Tip>{/if}
-			{#if s?.meta?.duration === 'requested'}<Tip text={FIXED_LENGTH}><span class="flag mono">Fixed length</span></Tip>{/if}
+			{#if s?.meta?.duration === 'requested'}<Tip text={`Fixed length. ${FIXED_LENGTH}`}><span class="flag mono" aria-label="Fixed length">FL</span></Tip>{/if}
 		</span>
 		{#if it.group?.kind === 'family'}
 			<span class="sub">best: <a href={systemHref(s, r.system)}>{it.group.best}</a> · {it.group.members} models</span>
