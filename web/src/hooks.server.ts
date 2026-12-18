@@ -1,5 +1,6 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { API_ORIGIN, API_URL } from '$app/env/private';
+import { apiFetch } from '#lib/server/apiFetch.ts';
 import { dev } from '$app/env';
 
 // Everything under /api is served by the Go API. Proxying it here keeps the
@@ -43,7 +44,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (API_ORIGIN && headers.get('origin') === event.url.origin) headers.set('origin', API_ORIGIN);
 	const method = event.request.method;
 	const body = method === 'GET' || method === 'HEAD' ? undefined : await event.request.arrayBuffer();
-	const res = await fetch(target, { method, headers, body, redirect: 'manual' });
+	const res = await apiFetch(target, { method, headers, body, redirect: 'manual' });
 	const out = new Headers(res.headers);
 	for (const h of HOP) out.delete(h);
 	return new Response(res.body, { status: res.status, statusText: res.statusText, headers: out });

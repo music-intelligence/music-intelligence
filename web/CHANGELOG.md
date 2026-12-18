@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.169 · 18 December 2026
+
+- The last gap in a deploy: while the API restarted, pages the web app built on the server could fail for about a second (six errors in the v0.168 deploy). The web app now waits through the restart, trying the API again every tenth of a second for up to 10 s.
+
 ## v0.168 · 18 December 2026
 
 - Deploys no longer take the site down. The web app is built in a folder of its own while the old one keeps serving, and the files of the previous release stay, so pages opened before a deploy keep working. The API and the web app restart one after the other, the web app stops in under a second instead of waiting for every open tab (up to 21 s before), and the proxy holds requests during the second or so a restart takes.
