@@ -243,7 +243,7 @@ function briefVars(brief: Brief, supplied: string[]) {
 function jobVars(job: { brief: Brief; supplied: string[]; duration_s?: number; max_duration_s?: number }) {
 	const vars = briefVars(job.brief, job.supplied);
 	if (job.max_duration_s != null) vars.max_duration_s = job.max_duration_s;
-	if (job.duration_s != null) vars.duration_s = job.duration_s;
+	if (job.duration_s != null) (vars.duration_s = job.duration_s), (vars.duration_ms = Math.round(job.duration_s * 1000));
 	return vars;
 }
 
@@ -462,7 +462,7 @@ function target(b: Benchmark, briefId: string, system: string, experiment?: stri
 			const task = b.tasks.get(e.task)!;
 			const supplied: string[] = task.inputs?.supplied ?? [];
 			const cfg = b.systems.get(system)?.generate ? forTask(b.systems.get(system)!.generate, e.task) : undefined;
-			const needs = cfg ? placeholders([cfg.arguments, cfg.submit]).filter((k) => !['id', 'instrumental', 'duration_s', 'max_duration_s', ...expand(supplied)].includes(k)) : [];
+			const needs = cfg ? placeholders([cfg.arguments, cfg.submit]).filter((k) => !['id', 'instrumental', 'duration_s', 'duration_ms', 'max_duration_s', ...expand(supplied)].includes(k)) : [];
 			return `  ${e.id} (${task.title}, systems get: ${supplied.join(' + ')}): ${
 				needs.length
 					? `${system} needs ${needs.join(', ')}, which this task does not supply, so it cannot do ${task.title.toLowerCase()} on its own`
@@ -523,7 +523,7 @@ export async function generate(briefIds: string[], model: string, opts: Generate
 		if (cfg.kind === 'command' && !cfg.run) fail(`${system}: generate.run is not set for ${task} in ${s._path}`);
 		if (cfg.kind !== 'command' && !cfg.server) fail(`${system}: generate.server is not set in ${s._path}`);
 		// A system may only use what the task supplies; anything else would give it more information than the others.
-		const allowed = new Set(['id', 'instrumental', ...expand(job.supplied), ...(job.max_duration_s != null ? ['max_duration_s'] : []), ...(job.duration_s != null ? ['duration_s'] : [])]);
+		const allowed = new Set(['id', 'instrumental', ...expand(job.supplied), ...(job.max_duration_s != null ? ['max_duration_s'] : []), ...(job.duration_s != null ? ['duration_s', 'duration_ms'] : [])]);
 		const extra = placeholders([cfg.arguments, cfg.submit, cfg.run?.command, cfg.poll?.arguments, cfg.download?.arguments, cfg.then?.map((t) => t.arguments)]).filter((k) => !allowed.has(k));
 		if (extra.length) fail(`${system} uses {{${extra.join('}}, {{')}}} for ${task}, which the task does not supply (supplies: ${job.supplied.join(', ')})`);
 	}
@@ -917,6 +917,8 @@ async function generateOne(client: Client, server: unknown, tool: any, s: Data, 
 interface HttpServer {
 	base: string;
 	record: Record<string, unknown>;
+	/** server.headers with ${VAR}s filled in (API keys): sent on every call to the server, never recorded. */
+	headers: Record<string, string>;
 }
 
 /** Every port something listens on at localhost (macOS/Linux lsof). */
@@ -944,29 +946,30 @@ async function httpServer(server: Server, system: string): Promise<HttpServer> {
 	if (!server.url) fail(`${system}: generate.server.url is not set`);
 	const missing = [...server.url!.matchAll(/\$\{([A-Z0-9_]+)\}/g)].map((m) => m[1]).filter((n) => !process.env[n]); // ${VAR:-default} is never missing
 	const base = (missing.length && server.discover ? await discover(server.discover, system) : expandEnv(server.url!, system)).replace(/\/$/, '');
+	const headers = Object.fromEntries(Object.entries(server.headers ?? {}).map(([k, v]) => [k, expandEnv(v, system)]));
 	const info: Record<string, unknown> = {};
 	for (const path of server.info ?? []) {
-		const res = await fetch(base + path).catch((e) => fail(`${system}: ${base} does not answer (${(e as Error).message})`));
+		const res = await fetch(base + path, { headers }).catch((e) => fail(`${system}: ${base} does not answer (${(e as Error).message})`));
 		info[path] = res.ok ? await res.json().catch(async () => await res.text()) : { status: res.status };
 	}
 	for (const c of server.checks ?? []) {
-		const value = get(info[c.path] ?? (await (await fetch(base + c.path)).json()), c.at);
+		const value = get(info[c.path] ?? (await (await fetch(base + c.path, { headers })).json()), c.at);
 		if (value !== c.equals)
 			fail(`${system}: ${c.path} ${c.at} is ${JSON.stringify(value)}, the system is declared with ${JSON.stringify(c.equals)}. Change the app's setting or declare a new system.`);
 	}
 	console.log(`${system}: ${base}`);
-	return { base, record: { url: base, declared_url: server.url, discovered: missing.length > 0, info, checks: server.checks ?? [] } };
+	return { base, headers, record: { url: base, declared_url: server.url, discovered: missing.length > 0, header_names: Object.keys(headers), info, checks: server.checks ?? [] } };
 }
 
-async function httpCall(base: string, method: string, path: string, body?: { json?: unknown; form?: Record<string, unknown> }) {
-	const init: RequestInit = { method };
+async function httpCall(base: string, method: string, path: string, body?: { json?: unknown; form?: Record<string, unknown> }, headers: Record<string, string> = {}) {
+	const init: RequestInit = { method, headers: { ...headers } };
 	if (body?.form) {
 		const fd = new FormData();
 		for (const [k, v] of Object.entries(body.form)) fd.append(k, typeof v === 'string' ? v : JSON.stringify(v));
 		init.body = fd;
 	} else if (body?.json !== undefined) {
 		init.body = JSON.stringify(body.json);
-		init.headers = { 'content-type': 'application/json' };
+		init.headers = { ...headers, 'content-type': 'application/json' };
 	}
 	const url = /^https?:/.test(path) ? path : base + (path.startsWith('/') ? path : '/' + path);
 	const res = await fetch(url, init);
@@ -1022,7 +1025,7 @@ async function generateHttp(server: HttpServer, s: Data, job: Job) {
 	const save = () => writeFileSync(stem + '.json', JSON.stringify(record, null, 2) + '\n');
 	const call = async (method: string, path: string, b?: { json?: unknown; form?: Record<string, unknown> }) => {
 		const t0 = Date.now();
-		const response = await httpCall(server.base, method, path, b);
+		const response = await httpCall(server.base, method, path, b, server.headers);
 		return { response, at: new Date(t0).toISOString(), duration_ms: Date.now() - t0 };
 	};
 

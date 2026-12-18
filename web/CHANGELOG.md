@@ -6,6 +6,12 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.166 · 18 December 2026
+
+- [Mirelo SFX 2.1](/models/mirelo/sfx-2.1) joins the sound-generation pilot (text to sound), through Mirelo's own API: told each brief's length, one stereo 48 kHz WAV per take, with its seed and the credits it cost recorded. Its 32 takes (two for each of the 16 sound briefs) are in.
+- Fuller catalogue pages for [Mirelo](/vendors/mirelo) and its sound models [SFX 2.1](/models/mirelo/sfx-2.1), [SFX 2.0](/models/mirelo/sfx-2.0) and the new [SFX 1.6](/models/mirelo/sfx-1.6): features, specs, pricing in credits a second, output rights and version history, from Mirelo's own pages.
+- Systems generated through an HTTP API can now sign in with a key from the environment (`server.headers`, as `${VAR}`); the key is sent on every call to that API but never recorded, and never sent to the download link. A `{{duration_ms}}` placeholder joins `{{duration_s}}` for APIs that take milliseconds.
+
 ## v0.165 · 18 December 2026
 
 - [Benchmarks elsewhere](/benchmarks/elsewhere): the published results of other music AI benchmarks, as rankings with bars, beside what each is and how it scores. WildSongBench, GroovaScore (songs with vocals and instrumentals, by experts), MuChoMusic, MMAU and MMAU-Pro on music questions, TTA-Bench, MoisesDB and the 2023 Sound Demixing Challenge, with SongEval, MARBLE and MUSDB18-HQ listed as datasets. Each says what to weigh, such as makers ranking their own model; human, random, oracle and baseline references show as dashed, unranked rows. Linked from Benchmarks and the Directory; never mixed into our ratings.

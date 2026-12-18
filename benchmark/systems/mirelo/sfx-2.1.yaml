@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: mirelo/sfx-2.1
+name: Mirelo SFX 2.1
+model: mirelo/sfx-2.1
+provider: Mirelo
+weights: closed
+url: https://mirelo.ai/api-docs
+access: official API
+description: >-
+  Mirelo's SFX 2.1 sound-effects model through Mirelo's own API (v3 text-to-SFX),
+  told each brief's length, one variant per call, stereo 48 kHz WAV, with a
+  random seed that is recorded. No negative prompt (Mirelo calls it experimental
+  for text) and no loop (SFX 2.x refuses it).
+duration: requested        # duration_ms is required: every take is told the brief's length
+configurations:
+  - id: default
+    description: >-
+      model sfx-2.1, the brief's prompt and length, num_variants 1, stereo WAV, random recorded seed;
+      no negative prompt, no loop.
+output_policy:
+  policy: all
+  per_call: 1
+# An API key from https://mirelo.ai/studio/api-keys in MIRELO_API_KEY. Billed in
+# credits per second of audio (stereo on SFX 2.1: 20 a second at the time of
+# writing; GET /v3/models gives the rate in force, recorded with every take).
+# A job is submitted, then polled; its WAV link expires and is fetched at once,
+# without the key (Mirelo: never send it to the download host).
+generate:
+  kind: http
+  server:
+    url: https://api.mirelo.ai
+    headers: { Authorization: "Bearer ${MIRELO_API_KEY}" }
+    info: [/v3/models/sfx-2.1]
+    checks:
+      - { path: /v3/models/sfx-2.1, at: id, equals: sfx-2.1 }
+  submit:
+    path: /v3/text-to-sfx/generations
+    json: { model: sfx-2.1, duration_ms: "{{duration_ms}}", num_variants: 1, seed: "{{seed}}", input: { prompt: "{{prompt}}" }, output: { format: wav, channel_layout: stereo } }
+  # status: queued → running → succeeded; failed, canceled and expired are final.
+  # With one variant, partly succeeded means the variant failed.
+  poll: { each: result.id, path: "/v3/text-to-sfx/generations/{{item}}", status: status, ready: succeeded, failed: [failed, partially_succeeded, canceled, expired], error: errors, interval_s: 2, timeout_s: 600 }
+  download: { each: "result[].result.output.variants[].files.audio.url" }
+  model_version: sfx-2.1
+verified: false            # set true once version, terms and output rights are checked

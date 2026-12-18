@@ -14,6 +14,7 @@ systems:
   - stability/stable-audio-3-small-sfx-f16  # local, audio.cpp (Metal), F16 GGUF
   - royalcities/foundation-1-f16            # local, audio.cpp (Metal), Music Intelligence's F16 GGUF
   - elevenlabs/sound-effects-v3             # ElevenLabs' hosted MCP server, credits per take
+  - mirelo/sfx-2.1                          # Mirelo's API, credits per second of audio
 outputs_per_brief: 2       # two takes, one run each
 selection: all
 seed: 20261208
