@@ -1,7 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: treblo
-name: Treblo
-url: https://treblo.com/
-description: The AI music creation company formerly known as Sonauto.
-logo: treblo.svg
-color: "#faba0c"

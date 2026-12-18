@@ -1,5 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: openmoss
-name: OpenMOSS
-url: https://www.open-moss.com/
-logo: openmoss.png

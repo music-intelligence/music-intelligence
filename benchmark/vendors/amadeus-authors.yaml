@@ -1,4 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: amadeus-authors
-name: Amadeus research team
-url: https://aclanthology.org/2026.acl-long.1898/

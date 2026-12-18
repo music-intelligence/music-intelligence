@@ -99,7 +99,7 @@ export async function remote(args: string[], o: { publicUrl?: string } = {}) {
 		}
 		url.hostname = '127.0.0.1';
 		url.port = String(port);
-		console.log(`→ ${r.ssh} (${env.PUBLIC_URL ?? 'server'}): mib ${args.join(' ')}`);
+		console.error(`→ ${r.ssh} (${env.PUBLIC_URL ?? 'server'}): mib ${args.join(' ')}`);
 		const child = spawnSync('bun', [join(import.meta.dir, 'main.ts'), ...args], {
 			stdio: 'inherit',
 			env: { ...process.env, DATABASE_URL: url.toString(), MIB_PUBLIC_URL: o.publicUrl ?? env.PUBLIC_URL ?? '', MIB_TARGET: r.ssh }
@@ -130,6 +130,6 @@ function upload(r: Remote) {
 /** Bring the server to the latest main: pull, build, migrate, sync, restart. */
 export function deploy() {
 	const r = config();
-	console.log(`→ deploying main to ${r.ssh}:${r.dir}`);
+	console.error(`→ deploying main to ${r.ssh}:${r.dir}`);
 	onServer(r, `exec bash ${JSON.stringify(r.dir + '/repo/deploy/deploy.sh')}`, true);
 }

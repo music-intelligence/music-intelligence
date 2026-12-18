@@ -64,12 +64,12 @@ Every system declares its `output_policy`: which outputs are kept (`all`,
 `mib validate` refuses them. A best-of-N or quantised variant is its own entry,
 and `pipeline` lists every model and tool one generation uses.
 
-A system is a **variant** of a model: `model:` names its file in
-`benchmark/models/<vendor>/`, and `variant:` is the short label that tells
+A system is a **variant** of a model: `model:` names its entry in
+the catalog (`vendor/model`, edited with `mib catalog` or Admin › Catalog), and `variant:` is the short label that tells
 variants apart (`BF16`, `Q8_0`, `LM 0.6B`); leave it out when the model has only
-one. Each model belongs to a vendor in `benchmark/vendors/`. The site has one
+one. Each model belongs to a vendor in the catalog. The site has one
 page per model, listing every variant with its ratings, and one per vendor.
-Write what the model is in the model file's `description`, and how Music Intelligence runs the
+Write what the model is in the model entry's `description`, and how Music Intelligence runs the
 variant (runtime, precision, settings) in the system file's.
 
 Model files also make the site's **Catalog**, which lists apps, plugins and

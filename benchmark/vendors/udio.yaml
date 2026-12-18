@@ -1,5 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: udio
-name: Udio
-url: https://www.udio.com/
-logo: udio.png

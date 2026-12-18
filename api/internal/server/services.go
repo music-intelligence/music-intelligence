@@ -8,7 +8,7 @@ import (
 
 // Services: where people can use music AI models (a maker's own service, a
 // hosting platform, an aggregator, an app or a local runtime), and which catalog
-// models each offers. Loaded by mib sync from benchmark/services.
+// models each offers. Edited in the catalog (catalog_edit.go) since v0.154.
 
 type service struct {
 	ID   string          `json:"id"`

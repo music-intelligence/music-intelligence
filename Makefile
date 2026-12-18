@@ -34,7 +34,7 @@ db-stop: ## Stop the local Postgres
 migrate: ## Apply db/migrations
 	cd api && go run ./cmd/migrate -dir ../db/migrations
 
-validate: ## Validate benchmark/*.yaml against packages/schemas
+validate: ## Validate benchmark/*.yaml against packages/schemas and the catalog
 	./mib validate
 
 sync: ## Load benchmark/*.yaml into the database

@@ -36,16 +36,16 @@ export interface Benchmark {
 	families: Map<string, Data>;
 	vendors: Map<string, Data>;
 	models: Map<string, Data>;
-	/** Where models can be used (benchmark/services). */
+	/** Where models can be used: the catalog's services. */
 	services: Map<string, Data>;
 	systems: Map<string, Data>;
 	protocols: Map<string, Data>;
 	tasks: Map<string, Data>;
 	experiments: Map<string, Data>;
 	taxonomies: Map<string, Data>;
-	/** The capability registry (benchmark/capabilities.yaml): features and specs. */
+	/** The capability registry: features and specs (in the database since v0.154). */
 	capabilities: Data | null;
-	/** The licence registry (benchmark/licences.yaml): what each licence allows. */
+	/** The licence registry: what each licence allows (in the database since v0.154). */
 	licences: Data | null;
 	/** Where the catalog (vendors, models, services, registries) came from: its YAML (before
 	 * v0.154), the database's copy in .data/catalog.json, or nowhere (no database reached yet). */
@@ -143,7 +143,7 @@ class Loader {
 	run(): Benchmark {
 		const b = this.b;
 		this.collect('families', 'family', b.families, 'code');
-		if (existsSync(join(this.root, 'benchmark', 'models'))) {
+		if (existsSync(join(this.root, 'benchmark', 'models')) && yamlFiles(join(this.root, 'benchmark', 'models')).length) {
 			b.catalogFrom = 'yaml';
 			this.collect('vendors', 'vendor', b.vendors);
 			this.collect('models', 'model', b.models);
@@ -168,7 +168,7 @@ class Loader {
 		const b = this.b;
 		const p = catalogCache(this.root);
 		if (!existsSync(p)) {
-			b.warnings.push('the catalog lives in the database: no copy of it here yet, so systems are not checked against their models (run a command with the database reachable)');
+			b.warnings.push('the catalog lives in the database: no copy of it here yet, so systems and tasks are not checked against it (mib catalog pull, or save https://musicintelligence.xyz/api/data/catalog.json as .data/catalog.json)');
 			return;
 		}
 		const c = JSON.parse(readFileSync(p, 'utf8'));
@@ -283,13 +283,13 @@ class Loader {
 			if (!s.service) continue;
 			const sv = b.services.get(s.service);
 			if (!sv && b.catalogFrom === 'none') continue;
-			if (!sv) err(`${s._path}: unknown service ${s.service} (add benchmark/services/${s.service}.yaml first)`);
+			if (!sv) err(`${s._path}: unknown service ${s.service} (add it to the catalog first: mib catalog put service …)`);
 			else if (s.model && !(sv.offers ?? []).some((o: Data) => o.model === s.model))
 				err(`${s._path}: service ${s.service} does not offer ${s.model}; add it to ${sv._path}`);
 		}
 		const variants = new Map<string, Data[]>();
 		for (const s of b.systems.values()) {
-			if (s.model && b.catalogFrom !== 'none' && !b.models.has(s.model)) err(`${s._path}: unknown model ${s.model} (add benchmark/models/${s.model}.yaml)`);
+			if (s.model && b.catalogFrom !== 'none' && !b.models.has(s.model)) err(`${s._path}: unknown model ${s.model} (add it to the catalog first: mib catalog put model …)`);
 			if (s.model) variants.set(s.model, [...(variants.get(s.model) ?? []), s]);
 		}
 		for (const [model, list] of variants) {
@@ -365,7 +365,7 @@ class Loader {
 				}
 			}
 		}
-		const where = (path: string) => `${path} (add it to benchmark/capabilities.yaml)`;
+		const where = (path: string) => `${path} (add it to the capability registry: mib catalog put registry capabilities …)`;
 		for (const m of b.models.values()) {
 			for (const id of Object.keys(m.features ?? {})) if (!features.has(id)) err(`${m._path}: unknown feature ${id} in features; ${where('a known feature id')}`);
 			for (const [id, raw] of Object.entries<any>(m.specs ?? {})) {
@@ -383,8 +383,9 @@ class Loader {
 				else if (r.model === m.id) err(`${m._path}: relation ${r.type} points at itself`);
 			}
 		}
-		for (const t of b.tasks.values())
-			for (const id of t.exercises ?? []) if (!features.has(id)) err(`${t._path}: unknown feature ${id} in exercises; ${where('a known feature id')}`);
+		if (b.catalogFrom !== 'none')
+			for (const t of b.tasks.values())
+				for (const id of t.exercises ?? []) if (!features.has(id)) err(`${t._path}: unknown feature ${id} in exercises; ${where('a known feature id')}`);
 
 		for (const s of b.systems.values()) {
 			const op = s.output_policy;

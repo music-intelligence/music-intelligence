@@ -1,5 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: rvc-project
-name: RVC Project
-url: https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI
-logo: rvc-project.png

@@ -1,7 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: songgen-authors
-name: SongGen research team
-url: https://github.com/LiuZH-19/SongGen
-description: >-
-  The authors of SongGen (Zihan Liu and others, ICML 2025), a single-stage
-  text-to-song transformer.

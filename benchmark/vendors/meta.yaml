@@ -1,7 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: meta
-name: Meta
-url: https://ai.meta.com
-logo: meta.svg
-description: >-
-  Meta's AI research published Demucs, an open source separation model.

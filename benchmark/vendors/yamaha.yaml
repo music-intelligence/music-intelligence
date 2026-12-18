@@ -1,5 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: yamaha
-name: Yamaha
-url: https://www.yamaha.com/
-logo: yamaha.svg

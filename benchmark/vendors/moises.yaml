@@ -1,7 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: moises
-name: Moises
-url: https://moises.ai
-logo: moises.svg
-description: >-
-  Makes Moises, an app for musicians built around stem separation.

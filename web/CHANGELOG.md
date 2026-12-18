@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.155 · 18 December 2026
+
+- The catalogue's YAML is gone from the repository: the database holds it, and its history before the move stays in git. A new copy of the project fills its catalogue from the site's [/api/data/catalog.json](https://musicintelligence.xyz/api/data/catalog.json) on its first sync.
+- `mib remote` prints which server it runs on to the error stream, so `mib remote catalog get … > file` saves only the entry.
+
 ## v0.154 · 18 December 2026
 
 **Catalogue**

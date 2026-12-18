@@ -1,8 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: mtg-upf
-name: Music Technology Group (UPF)
-url: https://www.upf.edu/web/mtg
-logo: mtg-upf.png
-description: >-
-  A research group at Universitat Pompeu Fabra in Barcelona that develops
-  Essentia and other open tools for music analysis.

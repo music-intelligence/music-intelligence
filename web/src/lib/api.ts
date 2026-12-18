@@ -303,7 +303,7 @@ export type CatalogStatus = 'available' | 'preview' | 'announced' | 'research' |
 
 /** How a licence answers one use: allowed, with conditions, ask the maker, not allowed, or unclear. */
 export type TermAnswer = 'yes' | 'conditions' | 'ask' | 'no' | 'unclear';
-/** A model's licence terms, resolved at sync from benchmark/licences.yaml and its own exceptions. */
+/** A model's licence terms, resolved from the licence registry and its own exceptions on each save. */
 export interface ModelTerms {
 	licence: { id: string; name: string; kind: 'permissive' | 'non-commercial' | 'custom'; url: string; summary: string; conditions: string[] };
 	uses: { id: string; group: 'outputs' | 'model'; label: string; definition: string; answer: TermAnswer; note?: string; ref?: string; source?: string; exception?: boolean }[];

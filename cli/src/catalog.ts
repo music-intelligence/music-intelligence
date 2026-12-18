@@ -47,8 +47,10 @@ export async function sync() {
 	// database since v0.154, edited in Admin › Catalog or with `mib catalog`. Sync imports it from
 	// benchmark/ once, into an empty catalog, and never writes it again.
 	const [{ n: owned }] = await sql`SELECT count(*)::int AS n FROM models WHERE doc IS NOT NULL`;
+	// An empty catalog (a new database) is filled once: from the YAML before v0.154, or from
+	// .data/catalog.json, a copy of a catalog (the site's /api/data/catalog.json).
 	const importing = !owned && b.models.size > 0;
-	if (owned && (b.models.size || b.vendors.size || b.services.size))
+	if (owned && b.catalogFrom === 'yaml')
 		console.log('note: benchmark/ still has catalog YAML, but the catalog lives in the database now; the files are not read');
 	await sql.begin(async (tx) => {
 		for (const f of b.families.values()) {
@@ -64,7 +66,7 @@ export async function sync() {
 			await tx`INSERT INTO vendors (id, name, meta) VALUES (${id}, ${name}, ${tx.json(meta)})
 				ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, meta=EXCLUDED.meta`;
 		}
-		const dates = gitDates('benchmark/models');
+		const dates = importing ? gitDates('benchmark/models') : new Map<string, { added: string; updated: string }>();
 		if (importing) for (const m of b.models.values()) {
 			const { id, vendor, name, weights, ...meta } = strip(m);
 			const d = dates.get(rel(m._path));
@@ -287,7 +289,7 @@ async function importCatalog(tx: any, b: Benchmark) {
 			// The derived columns were just written, as sync always did; here, the document and dates.
 			await tx`UPDATE ${tx(table)} SET doc = ${tx.json(doc)}, created_at = ${added}, updated_at = ${updated} WHERE id = ${doc.id}`;
 			await tx`INSERT INTO catalog_revisions (kind, item_id, action, source, note, after, created_at)
-				VALUES (${kind}, ${doc.id}, 'import', ${'git: ' + rel(x._path)}, 'Imported from git, where its history stays', ${tx.json(doc)}, ${updated})`;
+				VALUES (${kind}, ${doc.id}, 'import', ${b.catalogFrom === 'yaml' ? 'git: ' + rel(x._path) : 'copy: .data/catalog.json'}, ${b.catalogFrom === 'yaml' ? 'Imported from git, where its history stays' : 'Imported from a copy of the catalog'}, ${tx.json(doc)}, ${updated})`;
 		}
 	}
 	for (const [id, doc] of [['capabilities', b.capabilities], ['licences', b.licences]] as const) {
@@ -295,7 +297,7 @@ async function importCatalog(tx: any, b: Benchmark) {
 		await tx`INSERT INTO catalog_registries (id, doc) VALUES (${id}, ${tx.json(strip(doc))})
 			ON CONFLICT (id) DO UPDATE SET doc = EXCLUDED.doc, updated_at = now()`;
 		await tx`INSERT INTO catalog_revisions (kind, item_id, action, source, note, after)
-			VALUES ('registry', ${id}, 'import', ${'git: benchmark/' + id + '.yaml'}, 'Imported from git, where its history stays', ${tx.json(strip(doc))})`;
+			VALUES ('registry', ${id}, 'import', ${b.catalogFrom === 'yaml' ? 'git: benchmark/' + id + '.yaml' : 'copy: .data/catalog.json'}, ${b.catalogFrom === 'yaml' ? 'Imported from git, where its history stays' : 'Imported from a copy of the catalog'}, ${tx.json(strip(doc))})`;
 	}
 }
 

@@ -1,8 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: mozart-ai
-name: Mozart AI
-url: https://mozartai.com/
-logo: mozart-ai.png
-description: >-
-  An AI music studio for making songs by chat, on the web and iPhone, with its
-  own song models, Hans 1.0 and Hans 2.0.

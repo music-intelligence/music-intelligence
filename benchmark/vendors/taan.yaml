@@ -1,8 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: taan
-name: Taan AI
-url: https://taan.ai/
-logo: taan.svg
-description: >-
-  The maker of Taan, a music generation model built for scoring video and
-  controlling when musical changes happen.

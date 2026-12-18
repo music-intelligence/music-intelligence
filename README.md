@@ -35,7 +35,7 @@ You need Go, Node with pnpm, Bun, ffmpeg and PostgreSQL 18 (Homebrew `postgresql
 make setup
 ```
 
-`make setup` creates the database, installs dependencies and loads `benchmark/`. Then start everything in one terminal:
+`make setup` creates the database, installs dependencies and loads `benchmark/`. For the catalog, save the site's [`/api/data/catalog.json`](https://musicintelligence.xyz/api/data/catalog.json) as `.data/catalog.json` first: the first sync into an empty database imports it. Then start everything in one terminal:
 
 ```bash
 ./mib server

@@ -1,4 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: ezaudio-authors
-name: EzAudio research team
-url: https://huggingface.co/OpenSound/EzAudio

@@ -1,7 +1,0 @@
-# yaml-language-server: $schema=../../packages/schemas/vendor.json
-id: lalal
-name: LALAL.AI
-url: https://www.lalal.ai
-logo: lalal.png
-description: >-
-  Makes LALAL.AI, a stem separation service.

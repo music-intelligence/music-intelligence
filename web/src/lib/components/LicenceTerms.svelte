@@ -1,6 +1,6 @@
 <script lang="ts">
 	// "Licence": what its weights' licence allows, use by use, in plain words.
-	// Answers come from benchmark/licences.yaml, read from each licence's text, plus
+	// Answers come from the licence registry, read from each licence's text, plus
 	// the model's own exceptions (a maker's extra permission). A summary, never
 	// legal advice: every answer names its section, and the licence is linked.
 	import { LICENCE_KIND, TERM_LABEL, type ModelTerms } from '#lib/api.ts';
