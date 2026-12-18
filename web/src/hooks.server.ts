@@ -1,5 +1,6 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { API_ORIGIN, API_URL } from '$app/env/private';
+import { dev } from '$app/env';
 
 // Everything under /api is served by the Go API. Proxying it here keeps the
 // browser on one origin, which passkeys and the session cookie rely on. In
@@ -25,7 +26,8 @@ const PAGE_HEADERS: Record<string, string> = {
 
 export const handle: Handle = async ({ event, resolve }) => {
 	if (!event.url.pathname.startsWith('/api/')) {
-		const res = await resolve(event);
+		// The dev server marks its tabs with an amber icon, to tell them from the live site.
+		const res = await resolve(event, dev ? { transformPageChunk: ({ html }) => html.replace('/favicon.svg', '/favicon-dev.svg') } : undefined);
 		if (PRIVATE.test(event.url.pathname)) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
 		for (const [k, v] of Object.entries(PAGE_HEADERS)) if (!res.headers.has(k)) res.headers.set(k, v);
 		// Only once served over HTTPS (ORIGIN is https in production, not with `pnpm dev`).

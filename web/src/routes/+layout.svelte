@@ -8,6 +8,7 @@
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import Logo from '#lib/components/Logo.svelte';
 	import { playLogo } from '#lib/playLogo.ts';
+	import { dev } from '$app/env';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import XpMeter from '#lib/components/XpMeter.svelte';
 	import JudgeOnboarding from '#lib/components/JudgeOnboarding.svelte';
@@ -353,6 +354,7 @@
 			<span class="lbl" aria-hidden="true">
 				{#each ['Mu', 'sic', ' In', 'tel', 'li', 'gence'] as beat}<span class="beat">{beat}</span>{/each}
 			</span>
+			{#if dev}<span class="devtag mono" title="Local development server">dev</span>{/if}
 		</a>
 
 		<div class="search"><CommandPalette /></div>
@@ -688,6 +690,21 @@
 		font-size: 1.05rem;
 		letter-spacing: -0.02em;
 		white-space: nowrap;
+	}
+	/* The local dev server, so it is never mistaken for the live site. */
+	.devtag {
+		margin-left: auto;
+		padding: 1px 6px;
+		border-radius: 5px;
+		background: #f59e0b;
+		color: #101114;
+		font-size: 0.66rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.collapsed .devtag {
+		display: none;
 	}
 	.brand .beat {
 		display: inline-block;

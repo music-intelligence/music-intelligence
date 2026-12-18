@@ -7,6 +7,11 @@ order: 51
 
 MIB has one version number for the specification and the site: every published change, to either, raises it by one step (v0.10 → v0.11 → v0.12). This page lists the changes to the **specification**; the site, its benchmarks and data have [their own changelog](https://musicintelligence.xyz/changelog), so some numbers are skipped here. The full history of every edit is in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.163 · 18 December 2026
+
+- The specification's tab icon is the current Music Intelligence logo, in place of the old bar mark. Its local development server shows an amber one.
+- The chapter list in the sidebar no longer shows a standing scrollbar; a faint one appears only while you point at it.
+
 ## v0.159 · 18 December 2026
 
 - The source repository is renamed [music-intelligence/music-intelligence](https://github.com/music-intelligence/music-intelligence) (it was music-intelligence-benchmark). Every link points there; GitHub redirects the old ones.

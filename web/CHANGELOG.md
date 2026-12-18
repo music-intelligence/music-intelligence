@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.163 · 18 December 2026
+
+- The local development server (and the specification's) shows an amber tab icon and a DEV tag beside the logo, so its tabs are never mistaken for the live site. The live site is unchanged.
+
 ## v0.162 · 18 December 2026
 
 - Benchmark pages no longer offer "Challenge the leader"; Listen & vote stays.

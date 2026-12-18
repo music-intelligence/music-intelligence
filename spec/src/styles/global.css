@@ -270,8 +270,14 @@ svg {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  /* Like the site's sidebar: no standing bar; a faint thumb appears only while the list is pointed at. */
   scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-color: transparent transparent;
+  scrollbar-gutter: stable;
+  transition: scrollbar-color 0.2s;
+}
+.side-nav:is(:hover, :focus-within) {
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
 }
 .side-nav .group {
   display: grid;
