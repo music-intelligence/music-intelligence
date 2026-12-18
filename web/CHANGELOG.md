@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.168 · 18 December 2026
+
+- Deploys no longer take the site down. The web app is built in a folder of its own while the old one keeps serving, and the files of the previous release stay, so pages opened before a deploy keep working. The API and the web app restart one after the other, the web app stops in under a second instead of waiting for every open tab (up to 21 s before), and the proxy holds requests during the second or so a restart takes.
+
 ## v0.167 · 18 December 2026
 
 - The homepage no longer opens a battle in place: Continue judging, the blind-battle list and Judge a battle go straight to the [battle page](/battle), a chosen task for that visit only.

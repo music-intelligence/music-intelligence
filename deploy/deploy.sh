@@ -27,7 +27,25 @@ echo "· api"; (cd api && go build -o "$APP/bin/mib-api" ./cmd/api && go build -
 echo "· migrate"; "$APP/bin/mib-migrate" -dir db/migrations
 echo "· cli"; (cd cli && bun install --frozen-lockfile)
 echo "· sync"; bun cli/src/main.ts sync
-echo "· web"; (cd web && pnpm install --frozen-lockfile && pnpm build >/dev/null)
+# The web app is built into a folder of its own while the running site keeps serving the
+# last one; build/ is a link that moves to the new folder only when it is complete. The
+# last release's hashed files are copied in, so pages opened before this deploy can still
+# load the next part of the app. The three newest releases are kept.
+echo "· web"
+RELEASE="releases/$(date -u +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD)"
+(
+  cd web
+  pnpm install --frozen-lockfile
+  mkdir -p releases
+  WEB_BUILD_OUT="$RELEASE" pnpm build >/dev/null
+  if [ -d build/client/_app/immutable ]; then
+    cp -Rn build/client/_app/immutable/. "$RELEASE/client/_app/immutable/"
+  fi
+  # The first time, build/ is still a plain folder: keep it as a release.
+  if [ -d build ] && [ ! -L build ]; then mv build "releases/00000000-000000-before"; fi
+  ln -sfn "$RELEASE" build.next && mv -T build.next build
+  ls -1d releases/*/ | head -n -3 | xargs -r rm -rf
+)
 
 UNITS="$HOME/.config/systemd/user"
 mkdir -p "$UNITS"
@@ -43,8 +61,13 @@ systemctl --user daemon-reload
 systemctl --user enable --quiet mib-api mib-web
 # The daily database backup (deploy/backup.sh).
 systemctl --user enable --now --quiet mib-backup.timer
-systemctl --user restart mib-api mib-web
-sleep 2
+# One at a time, each back before the next stops. While one restarts (about a second),
+# Caddy holds its requests and retries (lb_try_duration), so visitors see no error.
+wait_up() { for _ in $(seq 1 50); do curl -fsS -o /dev/null "$1" && return 0; sleep 0.2; done; echo "$2 did not come back"; return 1; }
+systemctl --user restart mib-api
+wait_up "http://${LISTEN}/api/health" mib-api
+systemctl --user restart mib-web
+wait_up "http://${HOST}:${PORT}/" mib-web
 systemctl --user --no-pager --lines=0 status mib-api mib-web | grep -E "●|Active:"
 systemctl --user list-timers mib-backup.timer --no-pager | sed -n 2p | awk '{print "next backup:", $1, $2, $3, $4}'
 curl -fsS "http://${LISTEN}/api/health" >/dev/null && echo "api ok"

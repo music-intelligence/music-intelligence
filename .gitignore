@@ -1,6 +1,8 @@
 node_modules/
 dist/
-web/build/
+web/build
+web/build.next
+web/releases/
 .astro/
 .svelte-kit/
 .DS_Store

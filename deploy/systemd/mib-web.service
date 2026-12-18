@@ -9,6 +9,8 @@ WorkingDirectory=@APP@/repo/web
 ExecStart=/usr/bin/node server.js
 Restart=always
 RestartSec=3
+# server.js stops within 3 s; this is only the backstop.
+TimeoutStopSec=10
 
 [Install]
 WantedBy=default.target

@@ -22,6 +22,10 @@ function specVersion() {
 }
 const spec = specVersion();
 const BUILT = Date.now().toString(36);
+// Where the server build goes: build/ here; on the server, deploy.sh builds each release in its own
+// folder (web/releases/…) and points build/ at it only once it is complete.
+// @ts-expect-error -- Node's type definitions aren't installed; this file runs in Node.
+const WEB_BUILD_OUT: string = process.env.WEB_BUILD_OUT || 'build';
 
 // The specification's pages, for the site search: each page's id, title and
 // description from its frontmatter.
@@ -66,7 +70,7 @@ export default defineConfig({
 	plugins: [
 		// A build's name is its Music Intelligence version and when it was built, so every deploy counts as new:
 		// open pages notice it (every two minutes, and when the tab comes back) and offer to update.
-		sveltekit({ adapter: adapter(), version: { name: `${spec.version}+${BUILT}`, pollInterval: 120_000 } }),
+		sveltekit({ adapter: adapter({ out: WEB_BUILD_OUT }), version: { name: `${spec.version}+${BUILT}`, pollInterval: 120_000 } }),
 		chatSocket(),
 		Icons({ compiler: 'svelte', scale: 1, customCollections: { mib: FileSystemIconLoader('./src/lib/icons') } })
 	]
