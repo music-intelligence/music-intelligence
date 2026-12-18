@@ -6,6 +6,7 @@
 	import JsonIcon from '~icons/iconoir/code-brackets';
 	import EditIcon from '~icons/iconoir/edit-pencil';
 	import GithubIcon from '~icons/iconoir/github';
+	import HistoryIcon from '~icons/iconoir/clock-rotate-right';
 
 	let { source, small = false }: { source: PageSource; small?: boolean } = $props();
 </script>
@@ -14,7 +15,9 @@
 	{#if source.json}
 		<a class="b" href={jsonUrl(source.json)} target="_blank" rel="noopener nofollow" title="This data as JSON, from the public API"><JsonIcon aria-hidden="true" />JSON</a>
 	{/if}
-	{#if source.file}
+	{#if source.entry}
+		<a class="b" href="/history/{source.entry.kind}/{source.entry.id}" title="Every change to this entry: who, when, and from which source"><HistoryIcon aria-hidden="true" />History</a>
+	{:else if source.file}
 		<a class="b" href={editUrl(source.file)} target="_blank" rel="external noopener" title="Suggest a correction to {source.file} on GitHub"><EditIcon aria-hidden="true" />Edit on GitHub</a>
 	{:else if source.folder}
 		<a class="b" href={folderUrl(source.folder)} target="_blank" rel="external noopener" title="The files this page is built from, in {source.folder}"><GithubIcon aria-hidden="true" />Source on GitHub</a>

@@ -31,11 +31,11 @@
     "logo": {
       "type": "string",
       "pattern": "^[a-z0-9._-]+\\.(svg|png|webp)$",
-      "description": "A logo file in web/static/logos"
+      "description": "A logo uploaded to the catalog (Admin › Catalog or mib catalog upload logo), by its file name"
     },
     "vendor": {
       "type": "string",
-      "description": "Only for a maker's own service: its vendor id from benchmark/vendors (its logo is used when the service has none)"
+      "description": "Only for a maker's own service: its vendor id in the catalog (its logo is used when the service has none)"
     },
     "kinds": {
       "type": "array",
@@ -262,7 +262,7 @@
     "screenshots": {
       "type": "array",
       "minItems": 1,
-      "description": "Pictures of it in use, files in web/static/screenshots/<id>/. The one marked featured shows on the Apps page; all show on its own page.",
+      "description": "Pictures of it in use, uploaded to the catalog (mib catalog upload screenshot <id> <file>). The one marked featured shows on the Apps page; all show on its own page.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -302,7 +302,7 @@
     },
     "offers": {
       "type": "array",
-      "description": "The catalog models it offers, one entry per model (see benchmark/models)",
+      "description": "The catalog models it offers, one entry per model (the catalog's models)",
       "items": {
         "type": "object",
         "additionalProperties": false,

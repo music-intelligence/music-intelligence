@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/santhosh-tekuri/jsonschema/v6"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -42,6 +43,8 @@ type Config struct {
 	DiscordBridge string
 	// Drafting News stories from posted links (news_draft.go): off without a key. Links with
 	// at least NewsDraftVotes votes are drafted automatically (when Jobs is on).
+	// SchemaDir: packages/schemas, the JSON schemas catalog edits are checked against.
+	SchemaDir      string
 	AnthropicKey   string
 	NewsDraftVotes int
 }
@@ -62,6 +65,8 @@ type Server struct {
 	links *linkFetcher
 	// drafter: drafts News stories from posted links; nil without an Anthropic key.
 	drafter *newsDrafter
+	// schemas: the catalog's JSON schemas, by file name (catalog_edit.go); nil if not found.
+	schemas map[string]*jsonschema.Schema
 	// mon: process and request metrics for the admin System page (system.go).
 	mon *monitor
 	// cache: public answers kept for a few seconds (shared.go).
@@ -89,6 +94,11 @@ func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
 	helpers, stop := context.WithCancel(ctx)
 	s.stop = stop
 	s.links = newLinkFetcher(s)
+	if sch, err := catalogSchemas(findSchemaDir(cfg.SchemaDir)); err != nil {
+		log.Warn("catalog schemas not loaded: catalog edits are refused", "err", err)
+	} else {
+		s.schemas = sch
+	}
 	s.drafter = newNewsDrafter(cfg.AnthropicKey, cfg.NewsDraftVotes)
 	if s.drafter != nil && cfg.Jobs {
 		s.bg.Add(1)
@@ -252,6 +262,15 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/me/profile", s.requireUser(s.saveProfile))
 
 	mux.HandleFunc("GET /api/media/{key...}", s.media)
+	// The catalog, edited in the database (catalog_edit.go).
+	mux.HandleFunc("GET /api/admin/catalog", s.requireCatalog(s.adminCatalog))
+	mux.HandleFunc("GET /api/admin/catalog/{kind}/{id...}", s.requireCatalog(s.adminCatalogGet))
+	mux.HandleFunc("PUT /api/admin/catalog/{kind}/{id...}", s.requireCatalog(s.adminCatalogPut))
+	mux.HandleFunc("DELETE /api/admin/catalog/{kind}/{id...}", s.requireCatalog(s.adminCatalogDelete))
+	mux.HandleFunc("POST /api/admin/catalog-media", s.requireCatalog(s.adminCatalogMedia))
+	mux.HandleFunc("GET /api/catalog/history", s.shared(30*time.Second, s.catalogHistory))
+	mux.HandleFunc("GET /api/catalog/revisions/{id}", s.shared(5*time.Minute, s.catalogRevisionGet))
+	mux.HandleFunc("GET /api/data/catalog.json", s.shared(time.Minute, s.catalogExport))
 
 	mux.HandleFunc("GET /api/admin/battles", s.requireAdmin(s.adminBattles))
 	mux.HandleFunc("GET /api/admin/overview", s.requireAdmin(s.adminOverview))

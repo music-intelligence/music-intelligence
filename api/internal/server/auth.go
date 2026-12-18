@@ -215,7 +215,7 @@ func (s *Server) currentUser(r *http.Request) (*user, error) {
 		}
 		var keyID string
 		row := s.db.QueryRow(r.Context(), `SELECT k.id::text, u.id::text, u.username, u.webauthn_id, u.bio, u.avatar_key, u.created_at, u.is_admin, u.kind, u.note, u.display_name, u.invisible
-			FROM api_keys k JOIN users u ON u.id = k.user_id WHERE k.key_hash = $1 AND k.revoked_at IS NULL AND u.kind = 'service'`, hashToken(key))
+			FROM api_keys k JOIN users u ON u.id = k.user_id WHERE k.key_hash = $1 AND k.revoked_at IS NULL AND u.kind = 'service' AND k.scope = 'judge'`, hashToken(key))
 		u := &user{}
 		err := row.Scan(&keyID, &u.ID, &u.Username, &u.WAID, &u.Bio, &u.AvatarKey, &u.CreatedAt, &u.Admin, &u.Kind, &u.Note, &u.Name, &u.Invisible)
 		if isNotFound(err) {

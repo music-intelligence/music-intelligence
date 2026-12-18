@@ -8,7 +8,7 @@
     "logo": {
       "type": "string",
       "pattern": "^[a-z0-9._-]+\\.(svg|png|webp)$",
-      "description": "A logo file in web/static/logos for this system only. Leave it out to use its model's logo, else its vendor's."
+      "description": "A logo in the catalog for this system only. Leave it out to use its model's logo, else its vendor's."
     },
     "id": {
       "type": "string",
@@ -20,7 +20,7 @@
     },
     "model": {
       "type": "string",
-      "description": "The model this system is a variant of (benchmark/models); its page shows every variant"
+      "description": "The model this system is a variant of (in the catalog); its page shows every variant"
     },
     "variant": {
       "type": "string",
@@ -71,7 +71,7 @@
     "service": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]*$",
-      "description": "The service in benchmark/services this system generates through (a maker's own API or app, a platform, a local runtime). That service must offer the system's model; Music Intelligence then shows the offer as tested."
+      "description": "The catalog service this system generates through (a maker's own API or app, a platform, a local runtime). That service must offer the system's model; Music Intelligence then shows the offer as tested."
     },
     "duration": {
       "enum": [

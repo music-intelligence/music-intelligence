@@ -152,7 +152,7 @@
 	</section>
 
 	<p class="d-correct">
-		Every maker comes from a file in <a href="{GITHUB_URL}/tree/main/benchmark/vendors" rel="external noopener" class="mono">benchmark/vendors</a>. Know one that is missing? Add it there or open an issue.
+		Every maker is checked against its sources, and each page keeps the history of its changes. Know one that is missing? <a href="{GITHUB_URL}/issues/new" rel="external noopener">Tell us on GitHub</a>, or take <a href="/api/data/catalog.json">the whole catalog as JSON</a>.
 	</p>
 </div>
 

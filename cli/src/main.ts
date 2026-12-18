@@ -2,7 +2,7 @@
 // mib: Music Intelligence command line.
 import { parseArgs } from 'node:util';
 import { flacAll, generationDir, importOutputs, plan } from './audio.ts';
-import { release, sync, validate } from './catalog.ts';
+import { pullCatalog, release, sync, validate } from './catalog.ts';
 import { scoreMidi } from './score.ts';
 import { CliError, closeDb, db, fail, repoRoot } from './env.ts';
 import { callTool, experimentsFor, generate, listTools, login, logoutSystem, missingBriefs } from './generate.ts';
@@ -10,6 +10,8 @@ import { server } from './server.ts';
 import { web } from './web.ts';
 import { judgeMcp, judgePrompt } from './judge.ts';
 import { deploy, remote } from './remote.ts';
+import * as catalog from './catalog_edit.ts';
+import { draft as newsDraft, recent as newsRecent } from './news.ts';
 import { ask, makeItems, score } from './understand.ts';
 import { randomBytes, createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -70,6 +72,31 @@ AI judges
                                    comes from agents.env (or MIB_API_KEY) and is checked first; the
                                    server is the public site unless --url. --print writes it out
 
+Catalog (vendors, models, services and the registries live in the database; run as
+mib remote catalog … for the site; every save is checked and kept in the public history)
+  catalog list                     every entry, newest change first
+  catalog get <kind> <id>          an entry as YAML: kind is vendor, model, service or registry
+                                   (capabilities, licences)
+  catalog put <kind> <id> <file> --source <url> [--note <text>] [--check]
+                                   create or replace it from YAML or JSON (- reads stdin);
+                                   --check only says what is wrong
+  catalog delete <kind> <id> [--note <text>]
+                                   remove an entry nothing refers to
+  catalog upload logo <file> | screenshot <service> <file>
+                                   store an image; prints the name for logo or screenshots
+  catalog history <kind> <id>      who changed what, when, and from which source
+  catalog key <name>               a service account (e.g. news-desk) that may edit the catalog;
+                                   its key goes to editor.env
+  catalog pull                     copy the catalog to .data/catalog.json for validate
+
+News (run as mib remote news … for the site; nothing here publishes)
+  news recent [--days <n>]         what News has from the last n days (45), and open links from
+                                   users, one JSON line each, to skip what is already covered
+  news draft <file.json> [--dry-run]
+                                   save stories as drafts after the API's checks; skips any whose
+                                   source or address News already has, and names catalogue pages
+                                   still missing. Editors publish in Admin › News
+
 Admin
   admin [username] [--revoke]      let a user open the admin pages (battle log); no name lists admins
   login-link <username>            a one-time sign-in link (30 min) to add a passkey, e.g. after
@@ -108,6 +135,10 @@ async function main(argv: string[]) {
 			condition: { type: 'string' },
 			split: { type: 'string' },
 			'no-write': { type: 'boolean' },
+			days: { type: 'string' },
+			source: { type: 'string' },
+			note: { type: 'string' },
+			check: { type: 'boolean' },
 			help: { type: 'boolean', short: 'h' }
 		}
 	});
@@ -189,6 +220,24 @@ async function main(argv: string[]) {
 		}
 		case 'score':
 			return score(need(rest[0], '<experiment>'), !o['no-write']);
+		case 'catalog': {
+			const [sub, a, b, c] = rest;
+			if (sub === 'list') return catalog.list();
+			if (sub === 'get') return catalog.get(need(a, '<kind>'), need(b, '<id>'));
+			if (sub === 'put') return catalog.put(need(a, '<kind>'), need(b, '<id>'), need(c, '<file>'), { source: o.source, note: o.note, check: o.check });
+			if (sub === 'delete') return catalog.remove(need(a, '<kind>'), need(b, '<id>'), o.note);
+			if (sub === 'upload') return catalog.upload(need(a, 'logo or screenshot'), need(b, '<file>'), c);
+			if (sub === 'history') return catalog.history(need(a, '<kind>'), need(b, '<id>'));
+			if (sub === 'key') return catalog.makeKey(need(a, '<name>'));
+			if (sub === 'pull') return pullCatalog().then(() => console.log('catalog copied to .data/catalog.json'));
+			console.log(HELP);
+			return process.exit(2);
+		}
+		case 'news':
+			if (rest[0] === 'recent') return newsRecent(o.days ? Number(o.days) : 45);
+			if (rest[0] === 'draft') return newsDraft(need(rest[1], '<file.json>'), !!o['dry-run']);
+			console.log('usage: mib news recent [--days <n>] | mib news draft <file.json> [--dry-run]');
+			return process.exit(2);
 		case 'admin':
 			return admin(rest[0], !!o.revoke);
 		case 'login-link':

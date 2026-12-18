@@ -1,6 +1,7 @@
 <script lang="ts">
+	import CatalogCorrect from '#lib/components/CatalogCorrect.svelte';
 	import { page } from '$app/state';
-	import Seo, { GITHUB_URL } from '#lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import SectionBar from '#lib/components/SectionBar.svelte';
 	import Ranking from '#lib/components/Ranking.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
@@ -68,7 +69,6 @@
 		};
 	});
 
-	const yamlPath = $derived(`benchmark/vendors/${v.id}.yaml`);
 
 	// ── Models by family ─────────────────────────────────────────
 	type Group = { name: string | null; members: CatalogEntry[]; others: CatalogEntry[]; latest: string; first: string };
@@ -312,10 +312,7 @@
 		</section>
 	{/if}
 
-	<p class="d-correct">
-		Something wrong or missing? The maker’s facts come from <a href="{GITHUB_URL}/blob/main/{yamlPath}" rel="external noopener" class="mono">{yamlPath}</a>, each model’s from its own file:
-		<a href="{GITHUB_URL}/edit/main/{yamlPath}" rel="external noopener">edit it on GitHub</a>.
-	</p>
+	<CatalogCorrect kind="vendor" id={v.id} name={v.name} lead="Something wrong or missing? Each model has its own page and history." />
 </div>
 
 <style>

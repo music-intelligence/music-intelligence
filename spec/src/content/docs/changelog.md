@@ -7,6 +7,12 @@ order: 51
 
 MIB has one version number for the specification and the site: every published change, to either, raises it by one step (v0.10 → v0.11 → v0.12). This page lists the changes to the **specification**; the site, its benchmarks and data have [their own changelog](https://musicintelligence.xyz/changelog), so some numbers are skipped here. The full history of every edit is in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.154 · 18 December 2026
+
+**Specification**
+
+- [Corrections](/spec/catalog#corrections): the catalog lives in the database, edited by editors with the same schema checks as before; the benchmark stays in git. Every change to an entry is public, in its history, with its source. The whole catalog is open data as one JSON file.
+
 ## v0.153 · 18 December 2026
 
 **Specification**

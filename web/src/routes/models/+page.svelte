@@ -356,13 +356,13 @@
 		{:else}
 			<div class="nothing">
 				<p>{#if filtered || query}Nothing matches these filters{type ? ` in ${type.title}` : ''}.{:else}Nothing listed in {type?.title ?? 'the catalog'} yet.{/if}</p>
-				<p class="d-note">Know something that belongs here? <a href="{GITHUB_URL}/issues/new" rel="external">Suggest it on GitHub</a>.</p>
+				<p class="d-note">Know something that belongs here? <a href="{GITHUB_URL}/issues/new?title={encodeURIComponent('Missing from the catalog: ')}" rel="external">Tell us on GitHub</a>, with a source.</p>
 			</div>
 		{/if}
 	</section>
 
 	<p class="d-correct">
-		Every entry comes from a file in <a href="{GITHUB_URL}/tree/main/benchmark/models" rel="external noopener" class="mono">benchmark/models</a>, with its sources. Tick up to four to compare them side by side.
+		Every entry comes with its sources, and each page keeps the history of its changes (<a href="/api/data/catalog.json">all as JSON</a>). Tick up to four to compare them side by side.
 	</p>
 
 	{#if picked.length}

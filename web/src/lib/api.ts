@@ -1515,3 +1515,36 @@ export const SERVICE_ACCESS: Record<ServiceAccess, string> = {
 	cli: 'CLI',
 	local: 'Local'
 };
+
+// ── The catalog's editing side (Admin › Catalog, v0.154) ─────────────────────
+export type CatalogEntryKind = 'vendor' | 'model' | 'service' | 'registry';
+export const CATALOG_KINDS: Record<CatalogEntryKind, string> = { model: 'Model', vendor: 'Vendor', service: 'Service', registry: 'Registry' };
+export interface CatalogItem {
+	kind: CatalogEntryKind;
+	id: string;
+	name: string;
+	updatedAt: string;
+}
+export interface CatalogRevision {
+	id: number;
+	kind: CatalogEntryKind;
+	itemId: string;
+	name: string;
+	action: 'create' | 'update' | 'delete' | 'import';
+	by: string | null;
+	byName: string | null;
+	byKind: string | null;
+	source: string;
+	note: string;
+	changed: string[];
+	at: string;
+	before?: Record<string, unknown> | null;
+	after?: Record<string, unknown> | null;
+}
+/** Where an entry is shown on the site. */
+export function catalogPage(kind: CatalogEntryKind, id: string): string | null {
+	if (kind === 'model') return `/models/${id}`;
+	if (kind === 'vendor') return `/vendors/${id}`;
+	if (kind === 'service') return `/services/${id}`;
+	return null;
+}

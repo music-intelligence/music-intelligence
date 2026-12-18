@@ -14,5 +14,7 @@ __pycache__/
 /generation
 # AI judge API keys (see agents.env.example)
 agents.env
+# catalog keys for mib catalog (see cli/src/catalog_edit.ts)
+editor.env
 # server address for mib remote / deploy (see remote.env.example)
 remote.env

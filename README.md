@@ -15,14 +15,14 @@ reference-based tests and public leaderboards, across ten benchmark families.
 | [`web/`](web) | Public website: families, listening battles, leaderboards, profiles | SvelteKit |
 | [`api/`](api) | Backend: passkey accounts, matchmaking, votes, results, media | Go |
 | [`cli/`](cli) | `mib` command line and background jobs: sync, generation (MCP servers and local APIs), import, ratings. Run it as `./mib` | TypeScript (Bun) |
-| [`benchmark/`](benchmark) | **The benchmark itself, declared in YAML**: families, systems, briefs, tasks, protocols, experiments | YAML |
+| [`benchmark/`](benchmark) | **The benchmark itself, declared in YAML**: families, systems, briefs, tasks, protocols, experiments. The catalog (vendors, models, services, the capability and licence registries) lives in the database since v0.154: `mib catalog` | YAML |
 | [`packages/schemas/`](packages/schemas) | JSON Schemas for every YAML file | JSON Schema |
 | [`db/migrations/`](db/migrations) | Database schema, plain SQL | PostgreSQL |
 | [`agents/skills/battle/`](agents/skills/battle) | Agent skill for AI judges: deal, listen, vote with a reason | Agent Skills + Python |
 
 How the pieces fit:
 
-- YAML in `benchmark/` is the source of truth. `mib sync` validates it and loads it into Postgres.
+- YAML in `benchmark/` is the source of truth for the benchmark. `mib sync` validates it and loads it into Postgres. The catalog is edited in the database (Admin › Catalog, or `mib catalog get|put|upload|history`), where every save is checked against `packages/schemas` and kept in a public history.
 - The Go API reads Postgres and serves the web app. It never computes statistics.
 - The Go API also rates votes: a vote queues a job in the `jobs` table, and a background loop in the API recomputes the leaderboards (Bradley-Terry with bootstrap intervals, in `api/internal/ratings`). `./mib ratings` runs the same code on demand.
 - Audio and avatars live in `.data/media/` locally, addressed by content hash.
@@ -261,7 +261,7 @@ sign-in is bound to.
 
 ## Common tasks
 
-- **Edit the benchmark:** change YAML in `benchmark/`, then run `make validate` and `make sync`. Editors that support `yaml-language-server` give autocompletion from the schemas.
+- **Edit the benchmark:** change YAML in `benchmark/`, then run `make validate` and `make sync`. **Edit the catalog:** Admin › Catalog, or `mib catalog get model suno/v5 > m.yaml`, edit, `mib catalog put model suno/v5 m.yaml --source <url>` (a key from `mib catalog key <name>`, kept in git-ignored `editor.env`). Editors that support `yaml-language-server` give autocompletion from the schemas.
 - **Change the database:** add `db/migrations/NNNN_name.sql`, then run `make migrate`.
 - **Edit the specification:** see [spec/README.md](spec/README.md). Every spec change gets a changelog entry and a version step.
 
@@ -270,7 +270,8 @@ sign-in is bound to.
 | Variable | Used by | Default |
 | --- | --- | --- |
 | `DATABASE_URL` | api, mib | `postgres://mib@localhost:54329/mib?sslmode=disable` |
-| `MEDIA_DIR` | api, mib | `.data/media` |
+| `MEDIA_DIR` | api, mib, web (catalog logos for link previews) | `.data/media` |
+| `SCHEMA_DIR` | api (checks catalog edits) | `packages/schemas` beside the binary's checkout |
 | `GENERATION_DIR` | api | `generation` (mib's local manifests: the admin brief page shows takes made but not imported yet) |
 | `LISTEN` | api | `127.0.0.1:8787` |
 | `RP_ID`, `ORIGINS` | api (passkeys) | `localhost`, `http://localhost:5173` |

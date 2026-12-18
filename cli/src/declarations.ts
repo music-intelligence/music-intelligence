@@ -47,6 +47,9 @@ export interface Benchmark {
 	capabilities: Data | null;
 	/** The licence registry (benchmark/licences.yaml): what each licence allows. */
 	licences: Data | null;
+	/** Where the catalog (vendors, models, services, registries) came from: its YAML (before
+	 * v0.154), the database's copy in .data/catalog.json, or nowhere (no database reached yet). */
+	catalogFrom: 'yaml' | 'db' | 'none';
 	pools: Map<string, Pool>;
 	errors: string[];
 	warnings: string[];
@@ -87,6 +90,7 @@ class Loader {
 			taxonomies: new Map(),
 			capabilities: null,
 			licences: null,
+			catalogFrom: 'none',
 			pools: new Map(),
 			errors: [],
 			warnings: []
@@ -139,21 +143,40 @@ class Loader {
 	run(): Benchmark {
 		const b = this.b;
 		this.collect('families', 'family', b.families, 'code');
-		this.collect('vendors', 'vendor', b.vendors);
-		this.collect('models', 'model', b.models);
-		this.collect('services', 'service', b.services);
+		if (existsSync(join(this.root, 'benchmark', 'models'))) {
+			b.catalogFrom = 'yaml';
+			this.collect('vendors', 'vendor', b.vendors);
+			this.collect('models', 'model', b.models);
+			this.collect('services', 'service', b.services);
+		} else this.catalogFromCache();
 		this.collect('systems', 'system', b.systems);
 		this.collect('protocols', 'protocol', b.protocols);
 		this.collect('tasks', 'task', b.tasks);
 		this.collect('experiments', 'experiment', b.experiments);
 		this.collect('taxonomy', 'taxonomy', b.taxonomies);
 		const caps = join(this.root, 'benchmark', 'capabilities.yaml');
-		if (existsSync(caps)) b.capabilities = this.load(caps, 'capabilities');
+		if (b.catalogFrom === 'yaml' && existsSync(caps)) b.capabilities = this.load(caps, 'capabilities');
 		const lics = join(this.root, 'benchmark', 'licences.yaml');
-		if (existsSync(lics)) b.licences = this.load(lics, 'licences');
+		if (b.catalogFrom === 'yaml' && existsSync(lics)) b.licences = this.load(lics, 'licences');
 		this.loadPools();
 		this.crossCheck();
 		return b;
+	}
+
+	/** The catalog as the database last had it (refreshCatalog writes the copy). */
+	catalogFromCache() {
+		const b = this.b;
+		const p = catalogCache(this.root);
+		if (!existsSync(p)) {
+			b.warnings.push('the catalog lives in the database: no copy of it here yet, so systems are not checked against their models (run a command with the database reachable)');
+			return;
+		}
+		const c = JSON.parse(readFileSync(p, 'utf8'));
+		for (const [key, map] of [['vendors', b.vendors], ['models', b.models], ['services', b.services]] as const)
+			for (const d of c[key] ?? []) map.set(d.id, { ...d, _path: `catalog ${key.slice(0, -1)} ${d.id}` });
+		b.capabilities = c.registries?.capabilities ? { ...c.registries.capabilities, _path: 'catalog capability registry' } : null;
+		b.licences = c.registries?.licences ? { ...c.registries.licences, _path: 'catalog licence registry' } : null;
+		b.catalogFrom = 'db';
 	}
 
 	loadPools() {
@@ -216,12 +239,14 @@ class Loader {
 			}
 		}
 
+		// The catalog's own rules: checked here while it was YAML; the API checks every save since v0.154.
+		const yaml = b.catalogFrom === 'yaml';
 		// Vendors → models → systems (the variants Music Intelligence rates).
-		for (const x of [...b.vendors.values(), ...b.models.values(), ...b.systems.values(), ...b.services.values()])
+		for (const x of [...(yaml ? [...b.vendors.values(), ...b.models.values(), ...b.services.values()] : []), ...b.systems.values()])
 			if (x.logo && !existsSync(join(repoRoot(), 'web/static/logos', x.logo))) err(`${x._path}: logo ${x.logo} is not in web/static/logos`);
 		// Screenshots: files beside the site's static assets, at most one featured on the Apps page.
 		const b2 = b.services;
-		for (const sv of b.services.values()) {
+		if (yaml) for (const sv of b.services.values()) {
 			const shots = (sv.screenshots ?? []) as { file: string; featured?: boolean }[];
 			for (const sh of shots)
 				if (!existsSync(join(repoRoot(), 'web/static/screenshots', sv.id, sh.file))) err(`${sv._path}: screenshot ${sh.file} is not in web/static/screenshots/${sv.id}`);
@@ -234,9 +259,9 @@ class Loader {
 		}
 		// Every model has a date: released when it is out (the catalog's newest-first lists and
 		// charts skip a model without one), expected when it is only announced.
-		const undated = [...b.models.values()].filter((m) => (m.status === 'announced' ? !m.expected : !m.released)).map((m) => m.id);
+		const undated = [...(yaml ? b.models.values() : [])].filter((m) => (m.status === 'announced' ? !m.expected : !m.released)).map((m) => m.id);
 		if (undated.length) warn(`${undated.length} models have no release date (released, or expected when announced): ${undated.join(', ')}`);
-		for (const m of b.models.values()) {
+		if (yaml) for (const m of b.models.values()) {
 			if (!b.vendors.has(m.vendor)) err(`${m._path}: unknown vendor ${m.vendor} (add benchmark/vendors/${m.vendor}.yaml)`);
 			else if (!String(m.id).startsWith(m.vendor + '/')) err(`${m._path}: id must start with its vendor, ${m.vendor}/`);
 			for (const c of m.capabilities ?? []) if (!b.families.has(c)) err(`${m._path}: unknown family ${c} in capabilities`);
@@ -244,7 +269,7 @@ class Loader {
 			const joined = String(m.name ?? '').match(VERSION_HYPHEN);
 			if (joined) err(`${m._path}: name "${m.name}" joins "${joined[0]}" with a hyphen; write it with a space ("${joined[0].replace('-', ' ')}")`);
 		}
-		for (const sv of b.services.values()) {
+		if (yaml) for (const sv of b.services.values()) {
 			if (sv.vendor && !b.vendors.has(sv.vendor)) err(`${sv._path}: unknown vendor ${sv.vendor}`);
 			const seen = new Set<string>();
 			for (const o of sv.offers ?? []) {
@@ -257,13 +282,14 @@ class Loader {
 		for (const s of b.systems.values()) {
 			if (!s.service) continue;
 			const sv = b.services.get(s.service);
+			if (!sv && b.catalogFrom === 'none') continue;
 			if (!sv) err(`${s._path}: unknown service ${s.service} (add benchmark/services/${s.service}.yaml first)`);
 			else if (s.model && !(sv.offers ?? []).some((o: Data) => o.model === s.model))
 				err(`${s._path}: service ${s.service} does not offer ${s.model}; add it to ${sv._path}`);
 		}
 		const variants = new Map<string, Data[]>();
 		for (const s of b.systems.values()) {
-			if (s.model && !b.models.has(s.model)) err(`${s._path}: unknown model ${s.model} (add benchmark/models/${s.model}.yaml)`);
+			if (s.model && b.catalogFrom !== 'none' && !b.models.has(s.model)) err(`${s._path}: unknown model ${s.model} (add benchmark/models/${s.model}.yaml)`);
 			if (s.model) variants.set(s.model, [...(variants.get(s.model) ?? []), s]);
 		}
 		for (const [model, list] of variants) {
@@ -277,7 +303,7 @@ class Loader {
 		// Downloads: what people can run themselves. Every set its maker publishes and every
 		// set a system runs belong; community sets are capped (two per format, plus any Music Intelligence
 		// runs) so the list stays a guide, with more_downloads pointing to the rest.
-		for (const m of b.models.values()) {
+		if (yaml) for (const m of b.models.values()) {
 			const list: Data[] = m.downloads ?? [];
 			if (list.length && m.weights !== 'open') err(`${m._path}: downloads need open weights`);
 			const ids = new Set<string>();
@@ -296,6 +322,7 @@ class Loader {
 		}
 		for (const s of b.systems.values()) {
 			if (!s.download) continue;
+			if (b.catalogFrom === 'none') continue;
 			const d = (b.models.get(s.model)?.downloads ?? []).find((x: Data) => x.id === s.download.id);
 			if (!d) err(`${s._path}: download ${s.download.id} is not among ${s.model}'s downloads`);
 			else if (!d.precisions.some((p: Data) => p.id === s.download.precision))
@@ -307,13 +334,13 @@ class Loader {
 		const lr = b.licences;
 		const uses = new Set<string>((lr?.uses ?? []).map((u: Data) => u.id));
 		const licences = new Map<string, Data>();
-		for (const l of lr?.licences ?? []) {
+		if (yaml) for (const l of lr?.licences ?? []) {
 			if (licences.has(l.id)) err(`${lr!._path}: duplicate licence ${l.id}`);
 			licences.set(l.id, l);
 			for (const u of uses) if (!l.terms?.[u]) err(`${lr!._path}: licence ${l.id} does not answer ${u}`);
 			for (const u of Object.keys(l.terms ?? {})) if (!uses.has(u)) err(`${lr!._path}: licence ${l.id}: unknown use ${u}`);
 		}
-		for (const m of b.models.values()) {
+		if (yaml) for (const m of b.models.values()) {
 			if (!m.terms) continue;
 			if (m.weights === 'closed') err(`${m._path}: terms describe a weights licence, but its weights are closed`);
 			if (!licences.has(m.terms.licence)) err(`${m._path}: unknown licence ${m.terms.licence} in terms (add it to benchmark/licences.yaml)`);
@@ -460,6 +487,10 @@ class Loader {
 }
 
 export const load = (root = repoRoot()) => new Loader(root).run();
+
+/** The database's catalog, copied for the commands that read it without a connection
+ * (sync and `mib catalog pull` write it). Git-ignored, like the rest of .data. */
+export const catalogCache = (root = repoRoot()) => join(root, '.data', 'catalog.json');
 
 /** Briefs of a release reference such as "lyrics@v1". */
 export function releaseBriefs(b: Benchmark, ref: string): Brief[] {

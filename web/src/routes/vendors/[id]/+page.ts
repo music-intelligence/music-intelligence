@@ -17,7 +17,7 @@ export async function load({ fetch, params, parent }) {
 		const boards = (
 			await Promise.all(slugs.map((slug) => api<FamilyLeaderboard>(`/families/${slug}/leaderboard`, {}, fetch).catch(() => null)))
 		).filter((b): b is FamilyLeaderboard => !!b?.board);
-		return { ...res, entries: catalog.filter((e) => e.vendor === params.id), catalog, boards, allFamilies, source: { json: `/vendors/${params.id}`, file: `benchmark/vendors/${params.id}.yaml` } };
+		return { ...res, entries: catalog.filter((e) => e.vendor === params.id), catalog, boards, allFamilies, source: { json: `/vendors/${params.id}`, entry: { kind: 'vendor' as const, id: params.id } } };
 	} catch (e) {
 		if (e instanceof ApiError && e.status === 404) error(404, 'No such vendor');
 		throw e;

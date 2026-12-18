@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import satori from 'satori';
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
 
-declare const process: { cwd(): string };
+declare const process: { cwd(): string; env: Record<string, string | undefined> };
 
 const require = createRequire(import.meta.url);
 const font = (pkg: string, file: string) => readFileSync(require.resolve(`${pkg}/files/${file}`));
@@ -40,11 +40,13 @@ function setup() {
 // The site's dark palette (app.css).
 const C = { bg: '#0c0d10', ink: '#eef0f3', ink2: '#c4c9d2', muted: '#8a919e', line: '#23262e', signal: '#4d8bff' };
 
-/** A logo file from /logos as a data URL: from static/ in development, the built client in production. */
+/** A logo file from /logos as a data URL: from static/ in development, the built client in production, or media. */
 function logoData(file?: string | null): string | null {
 	if (!file || !/^[\w.-]+\.(png|svg|webp|jpe?g)$/.test(file)) return null;
-	for (const dir of ['static/logos', 'build/client/logos']) {
-		const p = join(process.cwd(), dir, file);
+	// static/ while logos are still in git; the API's media folder for uploaded ones (v0.154).
+	const media = join(process.env.MEDIA_DIR || join(process.cwd(), '..', '.data', 'media'), 'catalog', 'logos');
+	for (const dir of [join(process.cwd(), 'static/logos'), join(process.cwd(), 'build/client/logos'), media]) {
+		const p = join(dir, file);
 		if (!existsSync(p)) continue;
 		const type = file.endsWith('.svg') ? 'image/svg+xml' : file.endsWith('.webp') ? 'image/webp' : file.endsWith('.png') ? 'image/png' : 'image/jpeg';
 		return `data:${type};base64,${base64(readFileSync(p))}`;

@@ -1,9 +1,9 @@
 // validate / sync / release: the declarative benchmark.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { type Benchmark, type Data, load, strip } from './declarations.ts';
+import { type Benchmark, type Data, catalogCache, load, strip } from './declarations.ts';
 import { spawnSync } from 'node:child_process';
-import { db, fail, rel, repoRoot } from './env.ts';
+import { db, fail, mediaDir, rel, repoRoot } from './env.ts';
 
 /** When each declaration under a folder was first and last committed (ISO 8601 time), from git.
  * The catalog shows what is new without a date field in every file; without git, nothing. */
@@ -43,6 +43,13 @@ export async function sync() {
 	const b = validate(true);
 	const sql = db();
 	let n = 0;
+	// The catalog (vendors, models, services, the capability and licence registries) lives in the
+	// database since v0.154, edited in Admin › Catalog or with `mib catalog`. Sync imports it from
+	// benchmark/ once, into an empty catalog, and never writes it again.
+	const [{ n: owned }] = await sql`SELECT count(*)::int AS n FROM models WHERE doc IS NOT NULL`;
+	const importing = !owned && b.models.size > 0;
+	if (owned && (b.models.size || b.vendors.size || b.services.size))
+		console.log('note: benchmark/ still has catalog YAML, but the catalog lives in the database now; the files are not read');
 	await sql.begin(async (tx) => {
 		for (const f of b.families.values()) {
 			await tx`INSERT INTO families (code, slug, title, area, status, phase, sort, summary, spec, tracks)
@@ -52,13 +59,13 @@ export async function sync() {
 					status=EXCLUDED.status, phase=EXCLUDED.phase, sort=EXCLUDED.sort, summary=EXCLUDED.summary,
 					spec=EXCLUDED.spec, tracks=EXCLUDED.tracks`;
 		}
-		for (const v of b.vendors.values()) {
+		if (importing) for (const v of b.vendors.values()) {
 			const { id, name, ...meta } = strip(v);
 			await tx`INSERT INTO vendors (id, name, meta) VALUES (${id}, ${name}, ${tx.json(meta)})
 				ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, meta=EXCLUDED.meta`;
 		}
 		const dates = gitDates('benchmark/models');
-		for (const m of b.models.values()) {
+		if (importing) for (const m of b.models.values()) {
 			const { id, vendor, name, weights, ...meta } = strip(m);
 			const d = dates.get(rel(m._path));
 			if (d) Object.assign(meta, { added: d.added, updated: d.updated });
@@ -68,7 +75,7 @@ export async function sync() {
 				ON CONFLICT (id) DO UPDATE SET vendor_id=EXCLUDED.vendor_id, name=EXCLUDED.name,
 					weights=EXCLUDED.weights, meta=EXCLUDED.meta`;
 		}
-		for (const sv of b.services.values()) {
+		if (importing) for (const sv of b.services.values()) {
 			const { id, name, offers, ...meta } = strip(sv);
 			await tx`INSERT INTO services (id, name, meta) VALUES (${id}, ${name}, ${tx.json(meta)})
 				ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, meta=EXCLUDED.meta`;
@@ -78,13 +85,13 @@ export async function sync() {
 				await tx`INSERT INTO service_offers (service_id, model_id, sort, meta) VALUES (${id}, ${model}, ${i}, ${tx.json(om)})`;
 			}
 		}
-		for (const { id } of await tx`SELECT id FROM services`)
+		if (importing) for (const { id } of await tx`SELECT id FROM services`)
 			if (!b.services.has(id)) {
 				await tx`DELETE FROM services WHERE id = ${id}`;
 				console.log(`removed: services ${id} (no longer in benchmark/)`);
 			}
 		const reg = b.capabilities;
-		if (reg) {
+		if (reg && importing) {
 			const groups: Data[] = reg.groups ?? [];
 			const caps: [string, Data][] = [
 				...(reg.features ?? []).map((x: Data) => ['feature', x] as [string, Data]),
@@ -102,6 +109,7 @@ export async function sync() {
 			await tx`DELETE FROM capabilities WHERE NOT (id = ANY(${caps.map(([, c]) => c.id)}))`;
 			await tx`DELETE FROM capability_groups WHERE NOT (id = ANY(${groups.map((g) => g.id)}))`;
 		}
+		if (importing) await importCatalog(tx, b);
 		for (const s of b.systems.values()) {
 			const { id, name, provider, weights, model, variant, ...meta } = strip(s);
 			await tx`INSERT INTO systems (id, name, provider, weights, model_id, variant, meta)
@@ -178,8 +186,8 @@ export async function sync() {
 	// Declarations that exist only in the database. Systems, models and vendors
 	// nothing refers to are removed (in that order, so a removed system frees its
 	// model); anything with outputs, votes or other rows stays and is reported.
-	const declared = { systems: b.systems, models: b.models, vendors: b.vendors, families: b.families, experiments: b.experiments };
-	const removable = new Set(['systems', 'models', 'vendors']);
+	const declared = { systems: b.systems, families: b.families, experiments: b.experiments };
+	const removable = new Set(['systems']);
 	for (const [table, ids] of Object.entries(declared)) {
 		const col = table === 'families' ? 'code' : 'id';
 		for (const row of await sql`SELECT ${sql(col)} AS id FROM ${sql(table)}`) {
@@ -196,7 +204,42 @@ export async function sync() {
 			console.log(`note: ${table} ${row.id} is in the database but no longer in benchmark/${removable.has(table) ? ' (kept: other rows refer to it)' : ''}`);
 		}
 	}
-	console.log(`synced ${b.families.size} families, ${b.vendors.size} vendors, ${b.models.size} models, ${b.services.size} services, ${b.systems.size} systems, ${b.tasks.size} tasks, ${b.experiments.size} experiments, ${n} briefs`);
+	if (importing) console.log(`imported the catalog into the database: ${b.vendors.size} vendors, ${b.models.size} models, ${b.services.size} services`);
+	if (importing) copyMedia();
+	await pullCatalog();
+	console.log(`synced ${b.families.size} families, ${b.systems.size} systems, ${b.tasks.size} tasks, ${b.experiments.size} experiments, ${n} briefs`);
+}
+
+/** Logos and screenshots, from web/static into the media folder the API serves the catalog's from. */
+function copyMedia() {
+	let n = 0;
+	const copy = (from: string, to: string) => {
+		if (!existsSync(from)) return;
+		mkdirSync(to, { recursive: true });
+		for (const f of readdirSync(from, { withFileTypes: true })) {
+			if (f.isDirectory()) copy(join(from, f.name), join(to, f.name));
+			else if (!existsSync(join(to, f.name))) {
+				copyFileSync(join(from, f.name), join(to, f.name));
+				n++;
+			}
+		}
+	};
+	copy(join(repoRoot(), 'web/static/logos'), join(mediaDir(), 'catalog/logos'));
+	copy(join(repoRoot(), 'web/static/screenshots'), join(mediaDir(), 'catalog/screenshots'));
+	console.log(`copied ${n} logos and screenshots to ${mediaDir()}/catalog`);
+}
+
+/** Copy the database's catalog to .data/catalog.json, for validate and the commands that read models. */
+export async function pullCatalog() {
+	const sql = db();
+	const out: Record<string, unknown> = {};
+	for (const table of ['vendors', 'models', 'services'])
+		out[table] = (await sql`SELECT doc FROM ${sql(table)} WHERE doc IS NOT NULL ORDER BY id`).map((r: any) => r.doc);
+	const regs = await sql`SELECT id, doc FROM catalog_registries`;
+	out.registries = Object.fromEntries(regs.map((r: any) => [r.id, r.doc]));
+	const path = catalogCache();
+	mkdirSync(dirname(path), { recursive: true });
+	writeFileSync(path, JSON.stringify(out));
 }
 
 /** Freeze every brief currently in a pool as the next release. */
@@ -221,6 +264,39 @@ export function release(poolId: string) {
 	mkdirSync(dirname(path), { recursive: true }); // a new pool has no releases folder yet
 	writeFileSync(path, lines.join('\n') + '\n');
 	console.log(`released ${poolId}@${version} with ${pool.items.size} briefs → ${rel(path)}`);
+}
+
+/**
+ * The catalog's move into the database: every vendor, model and service keeps its whole
+ * document (as in its YAML), its first and last commit dates, and an 'import' revision; the
+ * registries become documents. Runs once, into an empty catalog (see sync).
+ */
+async function importCatalog(tx: any, b: Benchmark) {
+	const sets: [string, string, Map<string, Data>][] = [
+		['vendor', 'vendors', b.vendors],
+		['model', 'models', b.models],
+		['service', 'services', b.services]
+	];
+	for (const [kind, table, items] of sets) {
+		const dates = gitDates(`benchmark/${table}`);
+		for (const x of items.values()) {
+			const doc = strip(x);
+			const d = dates.get(rel(x._path));
+			const added = d?.added ?? new Date().toISOString();
+			const updated = d?.updated ?? added;
+			// The derived columns were just written, as sync always did; here, the document and dates.
+			await tx`UPDATE ${tx(table)} SET doc = ${tx.json(doc)}, created_at = ${added}, updated_at = ${updated} WHERE id = ${doc.id}`;
+			await tx`INSERT INTO catalog_revisions (kind, item_id, action, source, note, after, created_at)
+				VALUES (${kind}, ${doc.id}, 'import', ${'git: ' + rel(x._path)}, 'Imported from git, where its history stays', ${tx.json(doc)}, ${updated})`;
+		}
+	}
+	for (const [id, doc] of [['capabilities', b.capabilities], ['licences', b.licences]] as const) {
+		if (!doc) continue;
+		await tx`INSERT INTO catalog_registries (id, doc) VALUES (${id}, ${tx.json(strip(doc))})
+			ON CONFLICT (id) DO UPDATE SET doc = EXCLUDED.doc, updated_at = now()`;
+		await tx`INSERT INTO catalog_revisions (kind, item_id, action, source, note, after)
+			VALUES ('registry', ${id}, 'import', ${'git: benchmark/' + id + '.yaml'}, 'Imported from git, where its history stays', ${tx.json(strip(doc))})`;
+	}
 }
 
 /**

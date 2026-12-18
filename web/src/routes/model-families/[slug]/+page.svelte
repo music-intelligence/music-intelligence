@@ -5,7 +5,7 @@
 	// intervals, what each can do), how they did against each other and
 	// against everyone else, their shared history, and the families they
 	// compete with. Everything is derived from the members' own profiles.
-	import Seo, { GITHUB_URL } from '#lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import { page } from '$app/state';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
@@ -592,11 +592,7 @@
 		</section>
 	{/if}
 
-	<p class="d-correct">
-		A model family groups the catalog entries that share a <span class="mono">series</span> in their declarations. Something wrong or missing? Edit
-		{#each members as m, i (m.model.id)}{i ? ', ' : ''}<a href="{GITHUB_URL}/edit/main/benchmark/models/{m.model.id}.yaml" rel="external noopener" class="mono">{m.model.id}</a>{/each}
-		on GitHub.
-	</p>
+	<p class="d-correct">A model family groups the catalog entries that share a <span class="mono">series</span>. Something wrong or missing? Each member’s page has a correction link and its history: {#each members as m, i (m.model.id)}{i ? ', ' : ''}<a href="/models/{m.model.id}" class="mono">{m.model.id}</a>{/each}.</p>
 </div>
 
 <style>

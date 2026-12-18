@@ -186,8 +186,8 @@
 	{/if}
 
 	<p class="d-correct">
-		Every app comes from a file in <a href="{GITHUB_URL}/tree/main/benchmark/services" rel="external noopener" class="mono">benchmark/services</a>, with its sources; screenshots are credited on
-		each app’s page. Know an app that is missing? Add it there or open an issue.
+		Every app comes with its sources; screenshots are credited on
+		each app’s page. Know an app that is missing? <a href="{GITHUB_URL}/issues/new" rel="external noopener">Tell us on GitHub</a>.
 	</p>
 </div>
 

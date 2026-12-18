@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CatalogCorrect from '#lib/components/CatalogCorrect.svelte';
 	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, offerLevel, priceText, serviceHref } from '#lib/api.ts';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { CHECKS, rateText } from '#lib/checks.ts';
@@ -12,7 +13,7 @@
 	// head-to-head), how Music Intelligence runs it (variants), what judges say about using it
 	// (counts, kept apart from the results), its history, its neighbours and its
 	// resources. Unknown stays unknown: nothing left out is shown as missing.
-	import Seo, { GITHUB_URL } from '#lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import { page } from '$app/state';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import WeightsBadge from '#lib/components/WeightsBadge.svelte';
@@ -66,7 +67,6 @@
 	const does = $derived(familyCodes.map((c) => data.allFamilies.find((f) => f.code === c)).filter((f) => !!f));
 	const status = $derived<CatalogStatus>((meta.status as CatalogStatus | undefined) ?? (m.weights === 'announced' ? 'announced' : 'available'));
 	const access = $derived((meta.access ?? []) as Access[]);
-	const yamlPath = $derived(`benchmark/models/${m.id}.yaml`);
 
 	// ── Capabilities ─────────────────────────────────────────────
 	/** The registry's features that apply to what it does (all, if it declares no family). */
@@ -832,13 +832,7 @@
 			</ul>
 		{/if}
 
-		<p class="d-correct">
-			Something wrong or missing? Every fact here comes from <a href="{GITHUB_URL}/blob/main/{yamlPath}" rel="external noopener" class="mono">{yamlPath}</a>:
-			<a href="{GITHUB_URL}/edit/main/{yamlPath}" rel="external noopener">edit it on GitHub</a> or
-			<a href="{GITHUB_URL}/issues/new?title={encodeURIComponent(`Correction: ${m.name}`)}&body={encodeURIComponent(`Model: ${m.id}\nPage: ${page.url.origin}${page.url.pathname}\n\nWhat is wrong or missing:\n\nSource:\n`)}" rel="external noopener"
-				>suggest a correction</a
-			>.
-		</p>
+		<CatalogCorrect kind="model" id={m.id} name={m.name} />
 	</section>
 </div>
 

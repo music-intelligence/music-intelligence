@@ -330,7 +330,7 @@ func (s *Server) writeMedia(key string, data []byte) error {
 }
 
 var mediaTypes = map[string]string{
-	".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
+	".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".svg": "image/svg+xml",
 	".m4a": "audio/mp4", ".flac": "audio/flac", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".ogg": "audio/ogg",
 }
 

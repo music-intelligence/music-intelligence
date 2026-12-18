@@ -42,6 +42,7 @@
 	import SystemIcon from '~icons/iconoir/cpu';
 	import NewsIcon from '~icons/iconoir/journal';
 	import NewsDeskIcon from '~icons/iconoir/edit-pencil';
+	import CatalogDeskIcon from '~icons/iconoir/database';
 	import SidebarIcon from '~icons/iconoir/sidebar-collapse';
 	import UserIcon from '~icons/iconoir/user-circle';
 	import MoonIcon from '~icons/iconoir/half-moon';
@@ -135,6 +136,7 @@
 							{ href: '/admin/takes', label: 'Takes', icon: TakesIcon },
 							{ href: '/admin/planner', label: 'Planner', icon: PlannerIcon },
 							{ href: '/admin/users', label: 'Users', icon: UsersIcon },
+							{ href: '/admin/catalog', label: 'Catalog', icon: CatalogDeskIcon },
 							{ href: '/admin/news', label: 'News', icon: NewsDeskIcon },
 							{ href: '/admin/system', label: 'System', icon: SystemIcon }
 						]

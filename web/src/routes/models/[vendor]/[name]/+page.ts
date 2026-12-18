@@ -34,7 +34,7 @@ export async function load({ fetch, params, parent }) {
 		// The other members of its model family, if it has one.
 		const series = (res.model.meta as { series?: string }).series;
 		const siblings = series ? catalog.filter((e) => e.meta.series === series && e.id !== res.model.id) : [];
-		const source = { json: `/models/${params.vendor}/${params.name}`, file: `benchmark/models/${params.vendor}/${params.name}.yaml` };
+		const source = { json: `/models/${params.vendor}/${params.name}`, entry: { kind: 'model' as const, id: `${params.vendor}/${params.name}` } };
 		return { ...res, allFamilies, siblings, registry, catalog, source };
 	} catch (e) {
 		if (!(e instanceof ApiError && e.status === 404)) throw e;

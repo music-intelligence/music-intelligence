@@ -2,7 +2,8 @@
 	// One service, for /providers/<id> and /apps/<id>: what it is, how it is used
 	// and what it charges, then every catalog model it offers with its name there,
 	// price, status and source.
-	import Seo, { GITHUB_URL } from '#lib/components/Seo.svelte';
+	import CatalogCorrect from '#lib/components/CatalogCorrect.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import SectionBar from '#lib/components/SectionBar.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
@@ -25,7 +26,6 @@
 	};
 	const access = (o: ServiceOffer) => (o.meta.access ?? s.meta.access ?? []).map((a) => SERVICE_ACCESS[a]).join(', ');
 	const LINK_TYPE: Record<string, string> = { docs: 'Docs', pricing: 'Pricing', repo: 'Code', terms: 'Terms', download: 'Download', community: 'Community', models: 'Weights', video: 'Video' };
-	const yamlPath = $derived(`benchmark/services/${s.id}.yaml`);
 	const live = $derived(s.offers.filter((o) => o.meta.status !== 'removed'));
 	const tested = $derived(live.filter((o) => level(o) === 'tested').length);
 	const sections = $derived(
@@ -171,10 +171,7 @@
 		</section>
 	{/if}
 
-	<p class="d-correct">
-		Everything here comes from <a href="{GITHUB_URL}/blob/main/{yamlPath}" rel="external noopener" class="mono">{yamlPath}</a>:
-		<a href="{GITHUB_URL}/edit/main/{yamlPath}" rel="external noopener">edit it on GitHub</a> if something is wrong.
-	</p>
+	<CatalogCorrect kind="service" id={s.id} name={s.name} />
 </div>
 
 <style>

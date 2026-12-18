@@ -64,7 +64,7 @@ What you may do with a model depends on its licence. Licence names alone (CC BY-
 
 Each question is answered *allowed*, *with conditions*, *needs a separate licence*, *not allowed* or *unclear*. A short note gives the condition and the section of the licence it comes from. The licence's main conditions follow, such as revenue thresholds, required attribution and banned uses.
 
-The answers come from a **licence registry** (`benchmark/licences.yaml`), read from each licence's own text. Each licence is defined once, so every model under CC BY-NC 4.0 answers the same way. A model records only its own **exceptions**, such as YuE2's permission for individual creators to sell what they make. Those are marked *Maker's own permission*.
+The answers come from a **licence registry** (kept with the catalog, and edited like it), read from each licence's own text. Each licence is defined once, so every model under CC BY-NC 4.0 answers the same way. A model records only its own **exceptions**, such as YuE2's permission for individual creators to sell what they make. Those are marked *Maker's own permission*.
 
 The registry answers *unclear* rather than guess. That happens, for example, when a non-commercial licence does not say whether what the model makes is covered. Every section is dated, links the licence and the maker's statement, and says it is a summary, not legal advice.
 
@@ -72,7 +72,7 @@ The compare page lines the answers up side by side. Closed models have no weight
 
 ## The capability registry
 
-Features and specs come from one registry (`benchmark/capabilities.yaml`). Model pages, the catalog and the compare page all use it, so *"writes its own lyrics"* means the same thing everywhere. Each capability has:
+Features and specs come from one registry (kept with the catalog, and edited like it). Model pages, the catalog and the compare page all use it, so *"writes its own lyrics"* means the same thing everywhere. Each capability has:
 
 - a permanent **id**. A label can be renamed and a definition sharpened, but an id is never reused for something else;
 - a **group**: generation, inputs, musical control, editing, output or workflow;
@@ -154,9 +154,13 @@ The selection is part of the address, so a comparison can be shared.
 
 ## Corrections
 
-Every fact on a profile comes from the entry's declaration in the repository (`benchmark/models/{maker}/{name}.yaml`). Each profile links to that file, to edit it on GitHub, and to a pre-filled issue for suggesting a correction. Changes are reviewed like any other change to the benchmark, and claims about rights and pricing must give a source and an *as of* date, because both change often.
+Every fact on a profile comes from its catalog entry: one document per maker, model and service, in the shape its schema describes (`packages/schemas`), plus the capability and licence registries. Since v0.154 the catalog lives in the database rather than as files in the repository, so it can follow the news every day; the benchmark itself (families, systems, briefs, tasks, protocols, experiments) stays in git, where each run can be traced to the exact declarations it used.
 
-The date an entry was **added** and last **changed** is its declaration's first and last commit. The catalog lists the latest additions at the top and can be sorted newest first. Search engines get the same last-changed dates in the sitemap. A link to a profile or a maker's page previews with an image of its own, made from the same facts: name and logo, what it is, open or closed, and its best rating.
+Editors change entries in the site's admin pages, or from the command line with `mib catalog`. Every save is checked against its schema and against the rest of the catalog (a model's maker must exist, a service's models too, a model a system runs can't lose the download it runs), and must say where it comes from. Claims about rights and pricing must give a source and an *as of* date, because both change often.
+
+**Every change is public.** Each profile links to its history: what changed, field by field, who changed it, when, and the source. Changes made before the move are in the repository's history. Each profile also links to a pre-filled issue for suggesting a correction, and the whole catalog is open data at [`/api/data/catalog.json`](https://musicintelligence.xyz/api/data/catalog.json) (CC BY 4.0).
+
+The date an entry was **added** and last **changed** is when it was first saved and last changed (for entries from before the move, its file's first and last commit). The catalog lists the latest additions at the top and can be sorted newest first. Search engines get the same last-changed dates in the sitemap. A link to a profile or a maker's page previews with an image of its own, made from the same facts: name and logo, what it is, open or closed, and its best rating.
 
 ## News
 

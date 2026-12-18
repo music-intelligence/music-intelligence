@@ -19,7 +19,7 @@
     },
     "vendor": {
       "type": "string",
-      "description": "A vendor id from benchmark/vendors"
+      "description": "A vendor id in the catalog"
     },
     "name": {
       "type": "string",
@@ -49,7 +49,7 @@
         "library"
       ],
       "default": "model",
-      "description": "model: a model, used through its weights, an API or the product it ships in; library: a library, SDK or toolkit. Apps, plugins and services that use models are not catalog entries: they go in benchmark/services (Providers and Apps), offering the models they run."
+      "description": "model: a model, used through its weights, an API or the product it ships in; library: a library, SDK or toolkit. Apps, plugins and services that use models are not catalog entries: they are services in the catalog (Providers and Apps), offering the models they run."
     },
     "status": {
       "enum": [
@@ -127,11 +127,11 @@
     "logo": {
       "type": "string",
       "pattern": "^[a-z0-9._-]+\\.(svg|png|webp)$",
-      "description": "A logo file in web/static/logos (suno.svg), shown beside the name on the site. SVG preferred, otherwise a square PNG or WebP of at least 128 px. Use the maker's own mark as published on its website or press page. Leave it out to use the vendor's logo; give one only when the model has a mark of its own."
+      "description": "A logo uploaded to the catalog (Admin › Catalog or mib catalog upload logo), by its file name, shown beside the name on the site. SVG preferred, otherwise a square PNG or WebP of at least 128 px. Use the maker's own mark as published on its website or press page. Leave it out to use the vendor's logo; give one only when the model has a mark of its own."
     },
     "features": {
       "type": "object",
-      "description": "What it can do, by feature id from benchmark/capabilities.yaml. yes, partial, no or planned; give an object to add a note, a source or who established it. Leave a feature out when it is not known: it then shows as unknown. Music Intelligence marks the features its own experiments exercised as verified by itself.",
+      "description": "What it can do, by feature id from the capability registry. yes, partial, no or planned; give an object to add a note, a source or who established it. Leave a feature out when it is not known: it then shows as unknown. Music Intelligence marks the features its own experiments exercised as verified by itself.",
       "propertyNames": {
         "pattern": "^[a-z0-9][a-z0-9-]*$"
       },
@@ -200,7 +200,7 @@
     },
     "specs": {
       "type": "object",
-      "description": "Its measurable properties, by spec id from benchmark/capabilities.yaml: a value of the spec's type, or an object with value, note and source.",
+      "description": "Its measurable properties, by spec id from the capability registry: a value of the spec's type, or an object with value, note and source.",
       "propertyNames": {
         "pattern": "^[a-z0-9][a-z0-9-]*$"
       },
@@ -407,11 +407,11 @@
       "required": [
         "licence"
       ],
-      "description": "What its weights' licence allows: a licence from benchmark/licences.yaml, plus this model's own exceptions (a maker's extra permission, say)",
+      "description": "What its weights' licence allows: a licence from the licence registry, plus this model's own exceptions (a maker's extra permission, say)",
       "properties": {
         "licence": {
           "type": "string",
-          "description": "A licence id from benchmark/licences.yaml"
+          "description": "A licence id from the licence registry"
         },
         "exceptions": {
           "type": "object",

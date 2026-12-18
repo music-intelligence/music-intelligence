@@ -30,7 +30,7 @@
     "logo": {
       "type": "string",
       "pattern": "^[a-z0-9._-]+\\.(svg|png|webp)$",
-      "description": "A logo file in web/static/logos (suno.svg), shown beside the name on the site. SVG preferred, otherwise a square PNG or WebP of at least 128 px. Use the maker's own mark as published on its website or press page."
+      "description": "A logo uploaded to the catalog (Admin › Catalog or mib catalog upload logo), by its file name, shown beside the name on the site. SVG preferred, otherwise a square PNG or WebP of at least 128 px. Use the maker's own mark as published on its website or press page."
     },
     "color": {
       "type": "string",

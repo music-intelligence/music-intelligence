@@ -250,8 +250,8 @@
 	</section>
 
 	<p class="d-correct">
-		Every service comes from a file in <a href="{GITHUB_URL}/tree/main/benchmark/services" rel="external noopener" class="mono">benchmark/services</a>, with its sources. No affiliate links, nothing sponsored. Know a
-		service or a price that is missing or out of date? Edit it there or open an issue.
+		Every service comes with its sources, and each page keeps the history of its changes. No affiliate links, nothing sponsored. Know a
+		service or a price that is missing or out of date? <a href="{GITHUB_URL}/issues/new" rel="external noopener">Tell us on GitHub</a>.
 	</p>
 </div>
 

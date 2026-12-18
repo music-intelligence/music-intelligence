@@ -6,6 +6,15 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.154 · 18 December 2026
+
+**Catalogue**
+- The catalogue (makers, models, providers and apps, and the capability and licence registries) moved from files in git into the database, so it can keep up with the news every day. The benchmark itself stays in git.
+- **Admin › Catalog** edits any entry: as YAML, checked as you type against its schema and the rest of the catalogue (a model's maker must exist, a provider's models too, a model can't lose a download a system runs), with the source of the change. Logos and screenshots are uploaded there too.
+- `mib catalog list|get|put|delete|upload|history` does the same from the command line, with a catalogue key from `mib catalog key <name>` (for the news desk). The same checks run for every save.
+- **Every change is public**: each profile links to its history, with what changed field by field, who changed it, when and from which source. "Edit on GitHub" became "Suggest a correction".
+- The whole catalogue is open data: [/api/data/catalog.json](https://musicintelligence.xyz/api/data/catalog.json).
+
 ## v0.153 · 18 December 2026
 
 - News fits the width it has: when the window is narrow, or the sidebar open, the side column moves under the stories instead of squeezing them into a thin strip, and a narrow feed puts each day's date above its stories.
