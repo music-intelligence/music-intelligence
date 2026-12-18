@@ -13,7 +13,9 @@
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import OfferGrid from '#lib/components/OfferGrid.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import { APP_TYPE, PLATFORM_LABEL, isLocalService, screenshotSrc, offerLevel, serviceHref, type AppType, type Service, type ServiceOffer } from '#lib/api.ts';
+	import { page } from '$app/state';
+	import { replaceState } from '$app/navigation';
+	import { APP_TYPE, BACKEND_LABEL, LOCAL_ACCESS, PLATFORM_LABEL, isLocalService, screenshotSrc, offerLevel, serviceHref, type AppType, type Service, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
@@ -25,10 +27,39 @@
 	const hybrid = (s: Service) => s.meta.kinds.includes('hybrid');
 	const local = (s: Service) => s.meta.kinds.includes('local');
 	// Grouped by what kind of software it is; where its AI runs is a badge (Hybrid).
-	const TYPES: AppType[] = ['studio', 'voice', 'instrument', 'engine', 'workflow', 'utility'];
+	// Workflow tools (node editors) sit with the engines: both are for building your own setup.
+	type Cat = Exclude<AppType, 'workflow'>;
+	const CATS: Record<Cat, { title: string; lede: string }> = {
+		studio: { title: APP_TYPE.studio.plural, lede: APP_TYPE.studio.lede },
+		instrument: { title: APP_TYPE.instrument.plural, lede: APP_TYPE.instrument.lede },
+		utility: { title: APP_TYPE.utility.plural, lede: APP_TYPE.utility.lede },
+		voice: { title: APP_TYPE.voice.plural, lede: APP_TYPE.voice.lede },
+		engine: { title: 'Engines & workflows', lede: 'Backends that load the weights and run the models, and node editors for building your own pipelines out of them.' }
+	};
+	const catOf = (s: Service): Cat => (s.meta.app_type === 'workflow' ? 'engine' : (s.meta.app_type ?? 'studio'));
 	const groups = $derived(
-		TYPES.map((t) => ({ id: t, title: APP_TYPE[t].plural, lede: APP_TYPE[t].lede, list: apps.filter((s) => (s.meta.app_type ?? 'studio') === t) })).filter((g) => g.list.length)
+		(Object.keys(CATS) as Cat[]).map((id) => ({ id, ...CATS[id], list: apps.filter((s) => catOf(s) === id) })).filter((g) => g.list.length)
 	);
+
+	// The chosen category, kept in the address (/apps?type=voice) so it can be linked to.
+	const isCat = (v: string | null): v is Cat => !!v && v in CATS;
+	let cat = $state<Cat | null>(isCat(page.url.searchParams.get('type')) ? (page.url.searchParams.get('type') as Cat) : null);
+	// Two views: a compact table, and a full-width entry per app with what it is and how you use it.
+	// A category opens in the detailed view (few apps, compared closely); All opens as the table.
+	type View = 'table' | 'detail';
+	let viewPick = $state<View | null>(null);
+	const view = $derived<View>(viewPick ?? (cat ? 'detail' : 'table'));
+	function choose(next: Cat | null) {
+		cat = next;
+		viewPick = null;
+		const url = new URL(page.url.href);
+		if (next) url.searchParams.set('type', next);
+		else url.searchParams.delete('type');
+		replaceState(url, {});
+	}
+	const inCat = (s: Service) => !cat || catOf(s) === cat;
+	const shown = $derived(cat ? groups.filter((g) => g.id === cat) : groups);
+	const pool = $derived(apps.filter(inCat));
 	const byId = $derived(new Map(apps.map((s) => [s.id, s])));
 	const level = (o: ServiceOffer) => offerLevel(o.meta, o.testedBy);
 	const tested = (s: Service) => s.offers.filter((o) => level(o) === 'tested').length;
@@ -60,7 +91,7 @@
 			(!t || s.name.toLowerCase().includes(t) || s.offers.some((o) => o.modelName.toLowerCase().includes(t) || o.vendorName.toLowerCase().includes(t)))
 		);
 	};
-	const shownCount = $derived(apps.filter(keep).length);
+	const shownCount = $derived(pool.filter(keep).length);
 	type Order = 'models' | 'name' | 'checked';
 	const ORDERS: { value: Order; label: string }[] = [
 		{ value: 'models', label: 'Most models' },
@@ -107,13 +138,29 @@
 	<section class="d-sec" id="all">
 		<header class="d-head">
 			<p class="n">01</p>
-			<h2>All apps</h2>
-			<p class="aside"><b>{shownCount}</b> of {apps.length}</p>
+			<h2>{cat ? CATS[cat].title : 'All apps'}</h2>
+			<p class="aside"><b>{shownCount}</b> of {pool.length}</p>
 		</header>
+
+		<!-- What kind of app: pick one to see only those, or keep them all. -->
+		<div class="cats" role="group" aria-label="Kind of app">
+			<button type="button" class="cat" aria-pressed={!cat} onclick={() => choose(null)}>
+				<span class="ct"><span>All apps</span><span class="cn">{apps.length}</span></span>
+				<span class="cl">Everything you can install, by kind.</span>
+				<span class="cs" aria-hidden="true">{#each apps.slice(0, 4) as s (s.id)}<MakerLogo logo={s.logo} name={s.name} size={20} />{/each}</span>
+			</button>
+			{#each groups as g (g.id)}
+				<button type="button" class="cat" aria-pressed={cat === g.id} onclick={() => choose(g.id)}>
+					<span class="ct"><span>{g.title}</span><span class="cn">{g.list.length}</span></span>
+					<span class="cl">{g.lede}</span>
+					<span class="cs" aria-hidden="true">{#each g.list.slice(0, 4) as s (s.id)}<MakerLogo logo={s.logo} name={s.name} size={20} />{/each}</span>
+				</button>
+			{/each}
+		</div>
 
 		<div class="d-filter" role="group" aria-label="Where its AI runs">
 			{#each RUNS as r (r.id)}
-				<button type="button" aria-pressed={where === r.id} onclick={() => (where = r.id)}>{r.label}<span class="n">{apps.filter(r.test).length}</span></button>
+				<button type="button" aria-pressed={where === r.id} onclick={() => (where = r.id)}>{r.label}<span class="n">{pool.filter(r.test).length}</span></button>
 			{/each}
 		</div>
 		<div class="narrow">
@@ -125,14 +172,61 @@
 				<Select label="Runs on" value={platform} options={platformOptions} onchange={(v) => (platform = v)} />
 				<Select label="Order" value={order} options={ORDERS} onchange={(v) => (order = v as Order)} />
 			</div>
+			<div class="d-filter views" role="group" aria-label="View">
+				<button type="button" aria-pressed={view === 'detail'} onclick={() => (viewPick = 'detail')}>Detailed</button>
+				<button type="button" aria-pressed={view === 'table'} onclick={() => (viewPick = 'table')}>Table</button>
+			</div>
 		</div>
 
 		{#if shownCount}
-			<div class="cols" aria-hidden="true"><span>App</span><span>AI runs</span><span>Runs on</span><span>Models</span><span class="r">Latest</span></div>
-			{#each groups as g (g.id)}
+			{#if view === 'table'}<div class="cols" aria-hidden="true"><span>App</span><span>AI runs</span><span>Runs on</span><span>Models</span><span class="r">Latest</span></div>{/if}
+			{#each shown as g (g.id)}
 				{@const list = ordered(g.list.filter(keep))}
 				{#if list.length}
-					<h3 class="grp-h" id="{g.id}-title"><span>{g.title}</span><span class="cnt">{list.length}</span><span class="glede">{g.lede}</span></h3>
+					{#if !cat}<h3 class="grp-h" id="{g.id}-title"><span>{g.title}</span><span class="cnt">{list.length}</span></h3>{/if}
+					{#if view === 'detail'}
+						<ol class="detail">
+							{#each list as s (s.id)}
+								{@const shot = featured(s)}
+								{@const offers = s.offers.filter(live)}
+								{@const authors = (s.meta.authors ?? []).filter((a) => a.role !== 'upstream engine').map((a) => a.name)}
+								<li id={s.id}>
+									<a class="shot" href={serviceHref(s)} tabindex="-1" aria-hidden="true">
+										{#if shot}<img src={screenshotSrc(s.id, shot.file)} alt="" loading="lazy" />{:else}<span class="noshot"><MakerLogo logo={s.logo} name={s.name} size={44} /></span>{/if}
+									</a>
+									<div class="body">
+										<div class="top">
+											<h4><a class="d-row-link" href={serviceHref(s)}>{s.name}</a></h4>
+											{#if s.meta.release}<span class="rel mono">{s.meta.release.version}{#if s.meta.release.prerelease} · pre-release{/if}{#if s.meta.release.date} · {when(s.meta.release.date)}{/if}</span>{/if}
+										</div>
+										{#if authors.length || s.meta.built_on?.length}
+											<p class="by">{#if authors.length}by {authors.join(', ')}{/if}{#if s.meta.built_on?.length}{authors.length ? ' · ' : ''}built on {s.meta.built_on.map((id) => byId.get(id)?.name ?? id).join(', ')}{/if}</p>
+										{/if}
+										<p class="desc">{s.meta.description}</p>
+										<dl class="facts">
+											<div><dt>AI runs</dt><dd>{#if hybrid(s)}<span class="hy">In the maker’s cloud</span>{:else if local(s)}<span class="lo">On your machine</span>{:else}<span class="none">Not stated</span>{/if}</dd></div>
+											{#if s.meta.access?.length}<div><dt>Use it as</dt><dd>{s.meta.access.map((a) => LOCAL_ACCESS[a]).filter(Boolean).join(', ')}</dd></div>{/if}
+											{#if s.meta.platforms?.length}<div><dt>Runs on</dt><dd>{s.meta.platforms.map((x) => PLATFORM_LABEL[x] ?? x).join(', ')}</dd></div>{/if}
+											{#if s.meta.backends?.length}<div><dt>Hardware</dt><dd>{s.meta.backends.map((b) => BACKEND_LABEL[b] ?? b).join(', ')}</dd></div>{/if}
+											{#if s.meta.licence}<div><dt>Licence</dt><dd>{s.meta.licence}</dd></div>{/if}
+											{#if s.meta.pricing}<div><dt>Price</dt><dd>{s.meta.pricing.summary ?? (s.meta.pricing.free ? 'Free' : '–')}</dd></div>{/if}
+										</dl>
+										{#if offers.length}
+											<div class="models">
+												<span class="ml">{offers.length} model{offers.length === 1 ? '' : 's'}{#if tested(s)}<Tip text="Music Intelligence generates {tested(s)} of its benchmark entries’ models with {s.name}"><span class="ok">· ✓ {tested(s)} used by Music Intelligence</span></Tip>{/if}</span>
+												<ul>
+													{#each offers.slice(0, 8) as o (o.model)}
+														<li><a href="/models/{o.model}"><MakerLogo logo={o.logo} name={o.vendorName} size={16} />{o.modelName}</a></li>
+													{/each}
+													{#if offers.length > 8}<li><a class="more" href={serviceHref(s)}>+{offers.length - 8} more</a></li>{/if}
+												</ul>
+											</div>
+										{/if}
+									</div>
+								</li>
+							{/each}
+						</ol>
+					{:else}
 					<ul class="d-rows app-rows">
 						{#each list as s (s.id)}
 							{@const shot = featured(s)}
@@ -168,6 +262,7 @@
 							</li>
 						{/each}
 					</ul>
+					{/if}
 				{/if}
 			{/each}
 		{:else}
@@ -247,6 +342,239 @@
 		cursor: pointer;
 	}
 
+	/* ── The kinds of app: a ruled grid of choices, the chosen one marked in the signal colour. ── */
+	.cats {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0 28px;
+		margin: 8px 0 26px;
+	}
+	.cat {
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		gap: 6px;
+		padding: 14px 0 16px;
+		border: 0;
+		border-top: 1px solid var(--line-strong);
+		border-radius: 0;
+		background: none;
+		color: var(--ink-2);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+		transition:
+			border-color 0.15s,
+			color 0.15s;
+	}
+	.cat:hover {
+		border-top-color: var(--ink-2);
+		color: var(--ink);
+	}
+	.cat[aria-pressed='true'] {
+		border-top: 2px solid var(--signal);
+		padding-top: 13px;
+		color: var(--ink);
+	}
+	.ct {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 10px;
+		font-size: 1.02rem;
+		font-weight: 650;
+		letter-spacing: -0.01em;
+		color: var(--ink);
+	}
+	.cn {
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-weight: 400;
+		color: var(--muted);
+	}
+	.cat[aria-pressed='true'] .cn {
+		color: var(--signal-ink);
+	}
+	.cl {
+		font-size: 0.82rem;
+		line-height: 1.45;
+		color: var(--muted);
+	}
+	.cs {
+		display: flex;
+	}
+	.cs :global(.logo + .logo) {
+		margin-left: -5px;
+	}
+	.cs :global(.logo) {
+		box-shadow: 0 0 0 2px var(--bg);
+		border-radius: 6px;
+	}
+	@media (max-width: 900px) {
+		.cats {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 560px) {
+		.cats {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.cl,
+		.cs {
+			display: none;
+		}
+		.cat {
+			padding-block: 10px;
+		}
+	}
+
+	.views {
+		margin-left: auto;
+		align-self: flex-end;
+	}
+
+	/* ── The detailed view: one full-width entry per app, ruled between, no boxes. ── */
+	.detail {
+		list-style: none;
+		margin: 10px 0 0;
+		padding: 0;
+	}
+	.detail > li {
+		position: relative;
+		display: grid;
+		grid-template-columns: 280px minmax(0, 1fr);
+		gap: 28px;
+		padding: 26px 0;
+		border-top: 1px solid var(--line);
+	}
+	.detail > li:first-child {
+		border-top: 0;
+	}
+	.shot {
+		display: block;
+		align-self: start;
+	}
+	.shot img,
+	.noshot {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		border-radius: 8px;
+		object-fit: cover;
+		object-position: top left;
+		box-shadow: 0 0 0 1px var(--line);
+		background: var(--surface-2);
+	}
+	.noshot {
+		display: grid;
+		place-items: center;
+	}
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		min-width: 0;
+	}
+	.top {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+	}
+	.top h4 {
+		margin: 0;
+		font-size: 1.3rem;
+		letter-spacing: -0.02em;
+	}
+	.top h4 a {
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.detail > li:hover h4 a {
+		color: var(--signal-ink);
+	}
+	.rel {
+		font-size: 0.78rem;
+		color: var(--muted);
+	}
+	.by {
+		margin: -4px 0 0;
+		font-size: 0.84rem;
+		color: var(--muted);
+	}
+	.desc {
+		margin: 0;
+		max-width: 75ch;
+		color: var(--ink-2);
+		line-height: 1.55;
+	}
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 28px;
+		margin: 6px 0 0;
+	}
+	.facts dt {
+		font-family: var(--font-mono);
+		font-size: 0.62rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.facts dd {
+		margin: 2px 0 0;
+		font-size: 0.88rem;
+		color: var(--ink);
+	}
+	.models {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		margin-top: 6px;
+	}
+	.ml {
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	.models ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 16px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.models a {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 0.86rem;
+		color: var(--ink-2);
+		text-decoration: none;
+	}
+	.models a:hover {
+		color: var(--signal-ink);
+	}
+	.more {
+		color: var(--muted) !important;
+	}
+	@media (max-width: 900px) {
+		.detail > li {
+			grid-template-columns: 180px minmax(0, 1fr);
+			gap: 18px;
+		}
+	}
+	@media (max-width: 600px) {
+		.detail > li {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.shot {
+			max-width: 360px;
+		}
+	}
+
 	/* ── The list ── */
 	.cols,
 	.app-rows > li {
@@ -281,12 +609,6 @@
 	.grp-h .cnt {
 		font-family: var(--font-mono);
 		font-size: 0.72rem;
-		font-weight: 400;
-		color: var(--muted);
-	}
-	.glede {
-		flex-basis: 100%;
-		font-size: 0.82rem;
 		font-weight: 400;
 		color: var(--muted);
 	}

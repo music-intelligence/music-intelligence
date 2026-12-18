@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.164 · 18 December 2026
+
+- [Apps](/apps) opens with a choice of kind: Studios, Instruments & plugins, Utilities, Singing & voice, and Engines & workflows, each with what it covers and how many there are. Pick one to see only those apps (its address, such as [/apps?type=voice](/apps?type=voice), can be shared), or keep All. Workflow tools now sit with the engines.
+- Apps has a detailed view beside the table: one full-width entry per app with its screenshot, what it does, where its AI runs, how you use it, what it runs on, hardware, licence, price, latest release and the models it runs. A chosen kind opens in it; All opens as the table. Switch between them with Detailed and Table.
+
 ## v0.163 · 18 December 2026
 
 - The local development server (and the specification's) shows an amber tab icon and a DEV tag beside the logo, so its tabs are never mistaken for the live site. The live site is unchanged.
