@@ -6,6 +6,12 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.160 · 18 December 2026
+
+- [Our mission](/about): why Music Intelligence pairs technical tests with blind listening, how it stays independent, and what comes next (playing together, your own listening lab, a map of your taste). In the sidebar under Community and in the footer.
+- [Directory](/directory): one page for the models, makers, providers and apps, with their counts, and the tools beside them (compare, inference speed, directory changes). The Directory heading in the sidebar and on each directory page links to it.
+- The logo plays when you point at it or tab to it: its note hops along the name and flies home. Not with reduced motion.
+
 ## v0.159 · 18 December 2026
 
 - [Latest directory changes](/history), linked from the footer: every addition, edit and removal of a model, maker, provider or app, newest first and grouped by day, with who made it, what changed and its source. Filter by kind, and open any row for that entry's full history.

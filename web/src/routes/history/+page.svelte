@@ -93,7 +93,7 @@
 
 <div class="wrap d-page">
 	<header class="head">
-		<p class="d-kicker"><span>Directory</span><span>Changes</span></p>
+		<p class="d-kicker"><a href="/directory">Directory</a><span>Changes</span></p>
 		<h1>Latest directory changes</h1>
 		<p class="d-desc">
 			Every addition, edit and removal in the directory of <a href="/models">models</a>, <a href="/vendors">makers</a>, <a href="/providers">providers</a> and

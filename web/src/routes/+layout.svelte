@@ -7,6 +7,7 @@
 	import { isAuthPage, safeNext } from '#lib/passkeys.ts';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import Logo from '#lib/components/Logo.svelte';
+	import { playLogo } from '#lib/playLogo.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import XpMeter from '#lib/components/XpMeter.svelte';
 	import JudgeOnboarding from '#lib/components/JudgeOnboarding.svelte';
@@ -15,6 +16,7 @@
 	import { hasAffiliates, installAffiliateLinks } from '#lib/affiliates.ts';
 	import SourceLinks from '#lib/components/SourceLinks.svelte';
 	import HomeIcon from '~icons/iconoir/home-simple';
+	import AboutIcon from '~icons/iconoir/info-circle';
 	import BattleIcon from '~icons/iconoir/headset';
 	import BenchIcon from '~icons/iconoir/stats-up-square';
 	import ModelsIcon from '~icons/iconoir/database';
@@ -53,7 +55,7 @@
 	let { data, children } = $props();
 
 	type Item = { href: string; label: string; icon: Component; count?: 'models' | 'providers' | 'apps'; unread?: boolean; fresh?: boolean };
-	type Group = { title?: string; items: Item[] };
+	type Group = { title?: string; href?: string; items: Item[] };
 
 	const guest = $derived(data.me?.kind === 'guest');
 	/** A guest shows as signed in once it has voted; before that it is just a visitor trying a battle. */
@@ -109,6 +111,7 @@
 		},
 		{
 			title: 'Directory',
+			href: '/directory',
 			items: [
 				{ href: '/models', label: 'Models', icon: ModelsIcon, count: 'models' },
 				{ href: '/providers', label: 'Providers', icon: ProvidersIcon, count: 'providers' },
@@ -118,6 +121,7 @@
 		{
 			title: 'Community',
 			items: [
+				{ href: '/about', label: 'Our mission', icon: AboutIcon },
 				{ href: '/judges', label: 'Judges', icon: JudgesIcon },
 				{ href: '/ideas', label: 'Ideas', icon: IdeasIcon },
 				{ href: '/chat', label: 'Chat', icon: ChatIcon, unread: true }
@@ -329,11 +333,24 @@
 
 <svelte:document onpointerdown={closeMenuOutside} onkeydown={onEscape} />
 
+{#snippet groupLink(href: string, label: string, hint: string)}
+	<a
+		{href}
+		class="gtitle glink"
+		class:on={page.url.pathname === href}
+		aria-current={page.url.pathname === href ? 'page' : undefined}
+		aria-label={label}
+		title="{label} · {hint}"><span class="lbl">{label}</span><span class="gcount">{hint} →</span></a
+	>
+{/snippet}
+
 <div class="shell" class:collapsed class:drawer>
 	<aside class="sidebar" aria-label="Site">
-		<a class="brand" href="/">
+		<a class="brand" href="/" aria-label="Music Intelligence" onpointerenter={playLogo} onfocus={playLogo}>
 			<Logo />
-			<span class="lbl">Music Intelligence</span>
+			<span class="lbl" aria-hidden="true">
+				{#each ['Mu', 'sic', ' In', 'tel', 'li', 'gence'] as beat}<span class="beat">{beat}</span>{/each}
+			</span>
 		</a>
 
 		<div class="search"><CommandPalette /></div>
@@ -343,13 +360,7 @@
 				{#if gi === 1}
 					<!-- Each benchmark by name, in its area's colour: the rankings are one click away. -->
 					<div class="group">
-						<a
-							href="/benchmarks"
-							class="gtitle glink"
-							class:on={page.url.pathname === '/benchmarks'}
-							aria-current={page.url.pathname === '/benchmarks' ? 'page' : undefined}
-							title="All {benchCount} benchmarks"><span class="lbl">Benchmarks</span><span class="gcount">All {benchCount} →</span></a
-						>
+						{@render groupLink('/benchmarks', 'Benchmarks', `All ${benchCount}`)}
 						{#each benches as f (f.slug)}
 							{@const href = `/benchmarks/${f.slug}`}
 							<a {href} class="bench tone-{f.area}" class:on={current(href)} aria-current={current(href) ? 'page' : undefined} title={collapsed ? f.title : undefined}>
@@ -361,7 +372,11 @@
 				{/if}
 				{#if g.items.length}
 					<div class="group">
-						{#if g.title}<p class="gtitle"><span class="lbl">{g.title}</span></p>{/if}
+						{#if g.title && g.href}
+							{@render groupLink(g.href, g.title, 'Overview')}
+						{:else if g.title}
+							<p class="gtitle"><span class="lbl">{g.title}</span></p>
+						{/if}
 						{#if gi === 0}
 					<!-- The one thing to do here: judge a blind battle. -->
 					<a class="battle-cta" class:on={page.url.pathname.startsWith('/battle') && !page.url.pathname.startsWith('/battles')} href="/battle" title={collapsed ? 'Blind battle: judge two songs' : undefined}>
@@ -435,7 +450,7 @@
 		<header class="topbar">
 			<button class="icon-btn" onclick={toggleSidebar} aria-label={collapsed ? 'Expand sidebar' : 'Shrink sidebar to icons'} title={collapsed ? 'Expand sidebar' : 'Shrink sidebar'} aria-expanded={!collapsed}><SidebarIcon aria-hidden="true" />{#if chat.unread}<i class="menu-dot" class:ping={chat.mentionCount > 0} aria-hidden="true"></i>{/if}</button>
 			<span class="sep" aria-hidden="true"></span>
-			<a class="mbrand" href="/" aria-label="Music Intelligence"><Logo /></a>
+			<a class="mbrand" href="/" aria-label="Music Intelligence" onpointerenter={playLogo} onfocus={playLogo}><Logo /></a>
 			<p class="trail">
 				{#if personal}
 					{#if personal.parent}<a href={personal.parent.href}>{personal.parent.label}</a><ChevronIcon class="chev" aria-hidden="true" />{/if}<span>{personal.label}</span>
@@ -486,6 +501,7 @@
 					>
 				</span>
 				<nav class="links" aria-label="More">
+					<a href="/about">Our mission</a>
 					<a href={PUBLIC_SPEC_URL + '/introduction'} rel="external">Methodology</a>
 					<a href="/rules">Rules</a>
 					<a href="/vendors">Vendors</a>
@@ -671,6 +687,19 @@
 		letter-spacing: -0.02em;
 		white-space: nowrap;
 	}
+	.brand .beat {
+		display: inline-block;
+		white-space: pre;
+	}
+	:is(.brand, .mbrand) :global(.logo) {
+		overflow: visible;
+		pointer-events: none;
+	}
+	:is(.brand, .mbrand) :global(.logo circle),
+	:is(.brand, .mbrand) :global(.logo path) {
+		transform-box: fill-box;
+		transform-origin: center;
+	}
 	.search :global(.search-trigger) {
 		width: 100%;
 	}
@@ -700,7 +729,7 @@
 		text-transform: uppercase;
 		color: var(--muted);
 	}
-	/* The Benchmarks title is the link to all of them: a group title until hovered. */
+	/* Linked group headings reveal their overview on hover or keyboard focus. */
 	.sidebar nav a.glink {
 		display: flex;
 		justify-content: space-between;
@@ -717,12 +746,12 @@
 		opacity: 0;
 		transition: opacity 0.12s;
 	}
-	.sidebar nav a.glink:hover,
+	.sidebar nav a.glink:is(:hover, :focus-visible),
 	.sidebar nav a.glink.on {
 		background: none;
 		color: var(--signal-ink);
 	}
-	.sidebar nav a.glink:hover .gcount,
+	.sidebar nav a.glink:is(:hover, :focus-visible) .gcount,
 	.sidebar nav a.glink.on .gcount {
 		opacity: 1;
 	}

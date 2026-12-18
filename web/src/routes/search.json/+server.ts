@@ -20,6 +20,7 @@ export async function GET({ fetch }) {
 	page('News', '/news', 'Short news on music AI, each story with its source', 'news articles stories press journal newspaper rss feed headlines');
 	page('Links', '/news/links', 'What users found about music AI, voted up; the best become News stories', 'links submit post vote hacker news tips leads');
 	page('Benchmarks', '/benchmarks', 'All benchmarks and their leaderboards', 'leaderboards rankings');
+	page('Directory', '/directory', 'Explore music AI models, makers, providers and apps', 'catalog overview tools services software libraries vendors');
 	page('Models', '/models', 'Every music AI model and library', 'catalog list libraries');
 	page('Providers', '/providers', 'Where to use the models online: services and APIs, with prices', 'services api apis platforms aggregators pricing price buy online where');
 	page('Apps', '/apps', 'Software to run the models on your own machine', 'local offline desktop plugins vst daw studios engines install run');
@@ -30,6 +31,7 @@ export async function GET({ fetch }) {
 	page('Ideas', '/ideas', 'Ideas for what Music Intelligence should build next: share one, upvote others', 'feature request requests suggest suggestion vote roadmap feedback wishlist');
 	page('Rules', '/rules', 'How voting works and what counts', 'guidelines');
 	page('Chat', '/chat', 'Talk with other judges, bridged with the Discord', 'chat talk messages channel public discord community conversation');
+	page('Our mission', '/about', 'Why we built Music Intelligence and where we’re headed', 'about us mission vision future project roadmap independent');
 	page('Brand', '/brand', 'The logo, its colours and the files to download', 'brand logo logos mark press kit media assets colours colors download banner');
 	page('Changelog', '/changelog', "What's new on the site, version by version", 'whats new updates release notes version');
 	page('Settings', '/settings', 'Your account and preferences', 'account profile');

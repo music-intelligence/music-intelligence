@@ -1,9 +1,18 @@
+<script lang="ts" module>
+	export const DIRS = [
+		{ id: 'models', label: 'Models', href: '/models' },
+		{ id: 'makers', label: 'Makers', href: '/vendors' },
+		{ id: 'providers', label: 'Providers', href: '/providers' },
+		{ id: 'apps', label: 'Apps', href: '/apps' }
+	] as const;
+	type Dir = (typeof DIRS)[number]['id'];
+</script>
+
 <script lang="ts">
 	// The top of a directory page (Models, Makers, Providers, Apps): the directories as
 	// one line of links, the title, a short lede with the numbers as one line of text
 	// beneath it, and a side column with what is worth knowing right now.
 	import type { Snippet } from 'svelte';
-	type Dir = 'models' | 'makers' | 'providers' | 'apps';
 	let {
 		on,
 		title,
@@ -12,18 +21,12 @@
 		aside,
 		actions
 	}: { on: Dir; title: string; lede: Snippet; stats: { value: number | string; label: string }[]; aside?: Snippet; actions?: Snippet } = $props();
-	const DIRS: { id: Dir; label: string; href: string }[] = [
-		{ id: 'models', label: 'Models', href: '/models' },
-		{ id: 'makers', label: 'Makers', href: '/vendors' },
-		{ id: 'providers', label: 'Providers', href: '/providers' },
-		{ id: 'apps', label: 'Apps', href: '/apps' }
-	];
 </script>
 
 <header class="d-hero dir">
 	<div>
 		<nav class="dirs" aria-label="Directory">
-			<span>Directory</span>
+			<a href="/directory">Directory</a>
 			{#each DIRS as d (d.id)}<a href={d.href} class:on={on === d.id} aria-current={on === d.id ? 'page' : undefined}>{d.label}</a>{/each}
 		</nav>
 		<h1>{title}</h1>

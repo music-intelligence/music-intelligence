@@ -20,8 +20,10 @@ export async function GET({ fetch, url }) {
 	}
 	const pages: { path: string; lastmod?: string; priority: number; changefreq: string }[] = [
 		{ path: '/', priority: 1, changefreq: 'daily', lastmod: latest },
+		{ path: '/about', priority: 0.6, changefreq: 'monthly' },
 		{ path: '/benchmarks', priority: 0.9, changefreq: 'daily', lastmod: latest },
 		{ path: '/battle', priority: 0.8, changefreq: 'weekly' },
+		{ path: '/directory', priority: 0.8, changefreq: 'weekly' },
 		{ path: '/models', priority: 0.8, changefreq: 'weekly' },
 		{ path: '/compare', priority: 0.6, changefreq: 'weekly' },
 		{ path: '/vendors', priority: 0.6, changefreq: 'weekly' },
