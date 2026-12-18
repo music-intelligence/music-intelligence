@@ -2,9 +2,7 @@
 	import Seo, { SITE_NAME, GITHUB_URL, DISCORD_URL } from '#lib/components/Seo.svelte';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
 	import { isListeningTest } from '#lib/listening.ts';
-	import { tick } from 'svelte';
 	import PlayIcon from '~icons/iconoir/play-solid';
-	import BattleSkeleton from '#lib/components/BattleSkeleton.svelte';
 	import { page } from '$app/state';
 	import { AREA_LABEL, seriesHref, systemHref, systemName, type Area } from '#lib/api.ts';
 	import { groupRows } from '#lib/boardGroups.ts';
@@ -14,23 +12,8 @@
 	import ArrowIcon from '~icons/iconoir/arrow-right';
 
 	let { data } = $props();
-	let arena = $state.raw<Promise<typeof import('#lib/components/BattleArena.svelte')> | null>(null);
-	let inlineTask = $state('');
-	let closeButton = $state<HTMLButtonElement>();
-	let opener = $state<HTMLButtonElement>();
-
-	async function begin(task = '') {
-		inlineTask = task;
-		arena = import('#lib/components/BattleArena.svelte');
-		await tick();
-		closeButton?.focus({ preventScroll: true });
-		window.scrollTo(0, 0);
-	}
-	async function closeBattle() {
-		arena = null;
-		await tick();
-		opener?.focus();
-	}
+	/** A battle on the battle page; a task from the homepage applies to this visit only. */
+	const battleHref = (task = '') => (task ? `/battle?task=${encodeURIComponent(task)}&temporary=1` : '/battle');
 	const judge = $derived(data.me && data.me.kind !== 'guest' ? data.me : null);
 	const areas: Area[] = ['create', 'manipulate', 'understand', 'interact'];
 
@@ -107,28 +90,14 @@
 	jsonld={siteLd}
 />
 
-<div class="wrap page" class:playing={!!arena}>
-	{#if arena}
-		<section class="listening" aria-label="Blind battle">
-			<div class="return">
-				<button class="text-link" bind:this={closeButton} onclick={closeBattle}>← Back to overview</button>
-			</div>
-			{#await arena}
-				<BattleSkeleton />
-			{:then module}
-				<module.default {inlineTask} />
-			{:catch}
-				<p role="alert">Couldn’t load the player. <a href="/battle" data-sveltekit-reload>Open the battle page</a></p>
-			{/await}
-		</section>
-	{:else}
+<div class="wrap page">
 		<section class="hero">
 			<div class="intro">
 				<p class="kicker mono"><span class="pulse" aria-hidden="true"></span>Blind listening benchmark</p>
 				<h1>How good is music&nbsp;AI, <span class="hl">really?</span></h1>
 				<p class="sub">Two tracks, one brief, no names. Listen blind, pick your favourite and find out which model made each track.</p>
 				<div class="actions">
-					{#if live}<button class="btn btn-signal" bind:this={opener} onclick={() => begin()}><BattleIcon aria-hidden="true" />{judge ? 'Continue judging' : 'Start a battle'}</button>{/if}
+					{#if live}<a class="btn btn-signal" href={battleHref()}><BattleIcon aria-hidden="true" />{judge ? 'Continue judging' : 'Start a battle'}</a>{/if}
 					<a class="text-link" href="#ranking">See the ranking <ArrowIcon aria-hidden="true" /></a>
 				</div>
 				{#if live && !judge}<p class="trial">No account needed. Guest votes stay out of the rankings.</p>{/if}
@@ -141,11 +110,11 @@
 						<ul class="tasks">
 							{#each open as e (e.id)}
 								<li>
-									<button onclick={() => begin(e.taskId)} aria-label="Start {e.task} battle">
+									<a href={battleHref(e.taskId)} aria-label="Start {e.task} battle">
 										<span class="play"><PlayIcon aria-hidden="true" /></span>
 										<span>{e.task}</span>
 										<span class="tv mono">{fmt(e.outputs)} takes</span>
-									</button>
+									</a>
 								</li>
 							{/each}
 						</ul>
@@ -167,7 +136,6 @@
 				</aside>
 			{/if}
 		</section>
-	{/if}
 
 	<!-- The numbers, as one ruled line. -->
 	<dl class="stats" aria-label="Music Intelligence in numbers">
@@ -194,10 +162,9 @@
 			{:else}
 				<p class="unranked">
 					Not ranked yet: {fmt(fv)} vote{fv === 1 ? '' : 's'} so far{nsys ? ` across ${nsys} system${nsys === 1 ? '' : 's'}` : ''}. The ranking appears once enough battles are judged.
-					{#if !arena}
-						{@const task = open.find((e) => e.familySlug === b.family.slug)}
-						{#if task}<button class="text-link" onclick={() => begin(task.taskId)}>Judge a battle <ArrowIcon aria-hidden="true" /></button>{/if}
-					{/if}
+					{#each open.filter((e) => e.familySlug === b.family.slug).slice(0, 1) as task (task.id)}
+						<a class="text-link" href={battleHref(task.taskId)}>Judge a battle <ArrowIcon aria-hidden="true" /></a>
+					{/each}
 				</p>
 			{/if}
 		</section>
@@ -252,12 +219,12 @@
 		</p>
 	</section>
 
-	{#if !judge && !arena}
+	{#if !judge}
 		<section class="join">
 			<h2>Your ears are the benchmark.</h2>
 			<div class="join-cta">
 				<a class="btn btn-signal" href="/signup?next=%2Fbattle">Join the founding jury</a>
-				{#if live}<button class="text-link" onclick={() => begin()}>or try a battle first <ArrowIcon aria-hidden="true" /></button>{/if}
+				{#if live}<a class="text-link" href={battleHref()}>or try a battle first <ArrowIcon aria-hidden="true" /></a>{/if}
 			</div>
 		</section>
 	{/if}
@@ -266,9 +233,6 @@
 <style>
 	.page {
 		padding-top: 56px;
-	}
-	.page.playing {
-		padding-top: 20px;
 	}
 	.text-link {
 		display: inline-flex;
@@ -352,26 +316,12 @@
 		color: var(--muted);
 		font-size: 0.88rem;
 	}
-	.return {
-		max-width: 1040px;
-		margin: 0 auto 8px;
-	}
-	button.text-link {
-		background: transparent;
-		border: 0;
-		padding: 0;
-		cursor: pointer;
-		font-family: inherit;
-	}
-	button.text-link:hover {
-		text-decoration: underline;
-	}
 	.tasks {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
-	.tasks button {
+	.tasks a {
 		display: grid;
 		width: 100%;
 		grid-template-columns: auto 1fr auto;
@@ -402,10 +352,10 @@
 		width: 14px;
 		height: 14px;
 	}
-	.tasks button:is(:hover, :focus-visible) {
+	.tasks a:is(:hover, :focus-visible) {
 		color: var(--signal-ink);
 	}
-	.tasks button:is(:hover, :focus-visible) .play {
+	.tasks a:is(:hover, :focus-visible) .play {
 		background: var(--signal);
 		color: white;
 	}

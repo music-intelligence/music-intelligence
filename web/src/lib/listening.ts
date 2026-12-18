@@ -36,5 +36,12 @@ export function listeningChoices(experiments: Experiment[], models: Model[] = []
 			}
 		}
 	}
-	return [...choices.values()].sort((a, b) => a.label.localeCompare(b.label));
+	const list = [...choices.values()].sort((a, b) => a.label.localeCompare(b.label));
+	// More than one task: "All" first, the default, for battles from any of them.
+	const tasks = [...new Set(list.map((c) => c.task))];
+	if (tasks.length > 1 && !models.length) {
+		const href = '/battle?' + new URLSearchParams({ task: tasks.join(','), temporary: '1' }).toString();
+		list.unshift({ href, task: tasks.join(','), label: 'All' });
+	}
+	return list;
 }

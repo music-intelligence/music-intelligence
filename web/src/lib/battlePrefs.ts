@@ -177,12 +177,13 @@ export function linkFor(prefs: BattlePrefs, models: Record<string, string | null
 }
 
 /** What a battle link asks for, or null when the address has none of its settings. */
-export function linkRequest(params: { get(k: string): string | null; has(k: string): boolean }): { task?: string; model?: string; systems: string[]; versus: string[]; weights?: 'open'; stems?: boolean } | null {
+export function linkRequest(params: { get(k: string): string | null; has(k: string): boolean }): { tasks: string[]; model?: string; systems: string[]; versus: string[]; weights?: 'open'; stems?: boolean } | null {
 	const keys = ['task', 'model', 'systems', 'versus', 'weights', 'stems'];
 	const list = (k: string) => (params.get(k) ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 	if (!keys.some((k) => params.has(k))) return null;
 	return {
-		task: params.get('task') || undefined,
+		// task=a,b: battles from any of these tasks.
+		tasks: list('task'),
 		model: params.get('model') || undefined,
 		systems: list('systems'),
 		versus: list('versus'),

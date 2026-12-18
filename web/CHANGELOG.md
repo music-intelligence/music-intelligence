@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.167 · 18 December 2026
+
+- The homepage no longer opens a battle in place: Continue judging, the blind-battle list and Judge a battle go straight to the [battle page](/battle), a chosen task for that visit only.
+- Listen & vote on benchmark pages is one button: it starts battles from all of the benchmark's tasks, and its arrow opens a menu to pick one task. Battle links can now name several tasks (`task=a,b`).
+
 ## v0.166 · 18 December 2026
 
 - [Mirelo SFX 2.1](/models/mirelo/sfx-2.1) joins the sound-generation pilot (text to sound), through Mirelo's own API: told each brief's length, one stereo 48 kHz WAV per take, with its seed and the credits it cost recorded. Its 32 takes (two for each of the 16 sound briefs) are in.

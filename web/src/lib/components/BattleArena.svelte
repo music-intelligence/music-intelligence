@@ -439,11 +439,12 @@
 		if (!want) return false;
 		const temporary = embedded || params.get('temporary') === '1';
 		await loadCategories();
-		const task = want.task && categories.some((c) => c.id === want.task) ? want.task : undefined;
-		const next_: BattlePrefs = { weights: want.weights ?? 'all', tasks: task ? [task] : [], systems: [], versus: [], stems: !!want.stems };
+		const tasks = want.tasks.filter((t) => categories.some((c) => c.id === t));
+		const task = tasks[0];
+		const next_: BattlePrefs = { weights: want.weights ?? 'all', tasks, systems: [], versus: [], stems: !!want.stems };
 		if (task && (want.model || want.systems.length)) {
 			try {
-				const o = await api<BattleOptions>('/battles/options', { method: 'POST', json: { tasks: [task], ...(want.weights ? { weights: want.weights } : {}) } });
+				const o = await api<BattleOptions>('/battles/options', { method: 'POST', json: { tasks, ...(want.weights ? { weights: want.weights } : {}) } });
 				const focus = (s: BattleOptions['systems'][number]) => ({ id: s.id, name: s.name, variant: s.variant });
 				next_.systems = o.systems
 					.filter((s) => (want.model && s.model === want.model) || want.systems.includes(s.id))
