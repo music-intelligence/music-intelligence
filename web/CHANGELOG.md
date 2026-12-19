@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.173 · 19 December 2026
+
+- A yellow drum sampler now marks Hardware in the [directory](/directory).
+
 ## v0.172 · 19 December 2026
 
 - [Hardware](/hardware) shows the latest devices beside its title, and what can be pre-ordered, as Models does. What gets in is a link to the specification.

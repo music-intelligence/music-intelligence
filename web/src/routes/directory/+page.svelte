@@ -106,7 +106,7 @@
 	.row + .row {
 		border-top: 1px solid var(--line);
 	}
-	/* Each quadrant of the print corresponds to one directory. */
+	/* The first four directories share a 2×2 sprite. */
 	.art {
 		width: clamp(110px, 13cqw, 148px);
 		aspect-ratio: 3 / 2;
@@ -122,8 +122,7 @@
 	.services .art { background-position: left bottom; }
 	.apps .art { background-position: right bottom; }
 	.hardware { --c: var(--create); }
-	/* The print has four quadrants; hardware shows the one it shares with apps, mirrored. */
-	.hardware .art { background-position: right bottom; scale: -1 1; }
+	.hardware .art { background: url('/illustrations/hardware.webp') center / contain no-repeat; }
 	.count {
 		color: var(--c);
 		font-size: 1.1rem;
