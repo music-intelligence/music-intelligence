@@ -1,5 +1,6 @@
 <script lang="ts">
 	// A device's photograph, or, until one is cleared for use, the sign of its type.
+	import { backdrop } from '#lib/backdrop.ts';
 	import { DEVICE_TYPE, screenshotSrc, type Service } from '#lib/api.ts';
 	import InstrumentIcon from '~icons/iconoir/music-double-note';
 	import SamplerIcon from '~icons/iconoir/view-grid';
@@ -16,7 +17,7 @@
 </script>
 
 <span class="pic" class:small>
-	{#if shot}<img src={screenshotSrc(service.id, shot.file)} alt="" loading="lazy" />
+	{#if shot}<img src={screenshotSrc(service.id, shot.file)} alt="" loading="lazy" {@attach backdrop} />
 	{:else}<Icon aria-hidden="true" />{#if !small}<span class="mono">{DEVICE_TYPE[type].label}</span>{/if}{/if}
 </span>
 
@@ -44,7 +45,7 @@
 	img {
 		width: 100%;
 		height: 100%;
-		object-fit: cover;
+		object-fit: contain; /* the whole device, whatever the picture's shape */
 	}
 	.pic :global(svg) {
 		width: 44px;

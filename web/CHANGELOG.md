@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.175 · 19 December 2026
+
+- Pictures of devices and apps show whole in their page's previews, and so do the pictures on [Hardware](/hardware). Before, tall ones were cropped, sometimes to little more than their background.
+
 ## v0.174 · 19 December 2026
 
 - Models, Makers, Services, Apps and Hardware each open with their illustration beside the title, in place of the short lists that stood there.
