@@ -47,7 +47,7 @@ A story's subjects must have catalogue pages before it is saved. For each model,
 
 - Copy an existing entry of the same kind (`catalog get`) as a template; the schemas are in `packages/schemas`. Use `--check` first: it lists every problem without saving.
 - Give a model `released:` only with a day you confirmed at the source.
-- Only a logo from the maker's own site or press page. No logo is better than a wrong one.
+- Logos: follow the rules in `AGENTS.md` at the top of the repository. No logo is better than a wrong one.
 - Update existing entries the news changes (a new version's status, a price), with the source.
 
 ## 4. Save the drafts

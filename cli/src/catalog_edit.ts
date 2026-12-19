@@ -4,6 +4,7 @@
 //
 // Saving needs a catalog key: `mib catalog key <name>` makes a service account with one
 // and keeps it in editor.env (git-ignored), one line per site: <host>=<key>.
+import { spawnSync } from 'node:child_process';
 import { randomBytes, createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -86,10 +87,42 @@ export async function remove(kind: string, id: string, note = '') {
 	console.log(`${kind} ${id}: deleted`);
 }
 
+/** What is wrong with a logo at the size lists show it (about 20 px, square), or null. A long
+ *  wordmark becomes a thin strip there, and PNGs get no tile, so a dark one on a transparent
+ *  background disappears in dark mode. */
+export function logoProblem(file: string): string | null {
+	let w = 0;
+	let h = 0;
+	const svg = /\.svg$/i.test(file);
+	if (svg) {
+		const tag = /<svg\b[^>]*>/i.exec(readFileSync(file, 'utf8'))?.[0] ?? '';
+		const box = /viewBox=["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(tag);
+		w = Number(box?.[1] ?? /\swidth=["']([\d.]+)/i.exec(tag)?.[1] ?? 0);
+		h = Number(box?.[2] ?? /\sheight=["']([\d.]+)/i.exec(tag)?.[1] ?? 0);
+	} else {
+		const r = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', file], { encoding: 'utf8' });
+		[w = 0, h = 0] = (r.stdout ?? '').trim().split(',').map(Number);
+	}
+	if (!w || !h) return 'its size could not be read';
+	if (Math.max(w, h) / Math.min(w, h) > 1.5) return `it is ${Math.round(w)}×${Math.round(h)}, a long wordmark: unreadable at 20 px`;
+	if (svg) return null; // shown on a white tile
+	if (Math.min(w, h) < 64) return `it is only ${w}×${h}: at least 64×64`;
+	for (const [mode, bg] of [['dark', 0x10], ['light', 0xff]] as const) {
+		const hex = bg.toString(16).padStart(2, '0').repeat(3);
+		const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-filter_complex', `[0]format=rgba,scale=32:32[l];color=0x${hex}:s=32x32[b];[b][l]overlay=shortest=1,format=gray`, '-frames:v', '1', '-f', 'rawvideo', '-']);
+		const px = [...(r.stdout ?? [])];
+		if (!px.length) return 'it could not be read as an image';
+		if (px.filter((v) => Math.abs(v - bg) > 40).length < px.length * 0.04) return `it disappears on a ${mode} background: put it on a white or coloured square`;
+	}
+	return null;
+}
+
 /** mib catalog upload logo <file> | screenshot <service> <file>: prints the name to put in the document. */
 export async function upload(what: string, a: string, b?: string) {
 	const file = what === 'screenshot' ? b : a;
 	if (!file || (what !== 'logo' && what !== 'screenshot')) fail('usage: mib catalog upload logo <file> | screenshot <service> <file>');
+	const bad = what === 'logo' ? logoProblem(file) : null;
+	if (bad) fail(`Not uploaded: ${basename(file)}: ${bad}.\nUse the maker's square symbol or app icon, from its own site. If it has none, leave logo: out: the page shows the first letter.`);
 	const form = new FormData();
 	form.set('kind', what);
 	if (what === 'screenshot') form.set('service', a);

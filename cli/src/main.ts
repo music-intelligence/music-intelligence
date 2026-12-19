@@ -84,6 +84,7 @@ mib remote catalog … for the site; every save is checked and kept in the publi
                                    remove an entry nothing refers to
   catalog upload logo <file> | screenshot <service> <file>
                                    store an image; prints the name for logo or screenshots
+                                   (a logo is a square symbol that reads at 20 px: no wordmarks)
   catalog history <kind> <id>      who changed what, when, and from which source
   catalog key <name>               a service account (e.g. news-desk) that may edit the catalog;
                                    its key goes to editor.env
