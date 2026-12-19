@@ -73,14 +73,6 @@
 	);
 
 
-	// The side column: the third-party services offering the most catalog models.
-	const most = $derived(
-		services
-			.filter((s) => !s.meta.kinds.includes('official'))
-			.sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name))
-			.slice(0, 5)
-	);
-	const mostMax = $derived(Math.max(1, ...most.map(count)));
 
 	/** A service's cheapest dollar price, preferring per-song and per-generation prices (comparable), then any. */
 	function cheapest(s: Service) {
@@ -155,18 +147,6 @@
 		]}
 	>
 		{#snippet lede()}Makers, platforms, aggregators and apps offering the <a href="/models">catalog models</a> online, with prices and the day Music Intelligence checked. To run them yourself, see <a href="/apps">Apps</a>.{/snippet}
-		{#snippet aside()}
-			<p class="tag">Most catalog models</p>
-			<ul class="d-bars">
-				{#each most as s (s.id)}
-					<li>
-						<a href={serviceHref(s)}><MakerLogo logo={s.logo} name={s.name} size={22} /><span>{s.name}</span></a>
-						<span class="v">{count(s)} models</span>
-						<span class="b" aria-hidden="true"><i style:width="{(count(s) / mostMax) * 100}%"></i></span>
-					</li>
-				{/each}
-			</ul>
-		{/snippet}
 	</DirectoryHead>
 
 	<section class="d-sec" id="all">

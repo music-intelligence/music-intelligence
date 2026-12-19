@@ -12,7 +12,7 @@
 <script lang="ts">
 	// The top of a directory page (Models, Makers, Services, Apps, Hardware): the directories as
 	// one line of links, the title, a short lede with the numbers as one line of text
-	// beneath it, and a side column with what is worth knowing right now.
+	// beneath it, and the directory's illustration beside them, as on a benchmark's page.
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { hardwareListed } from '#lib/api.ts';
@@ -21,14 +21,13 @@
 		title,
 		lede,
 		stats,
-		aside,
 		actions
-	}: { on: Dir; title: string; lede: Snippet; stats: { value: number | string; label: string }[]; aside?: Snippet; actions?: Snippet } = $props();
+	}: { on: Dir; title: string; lede: Snippet; stats: { value: number | string; label: string }[]; actions?: Snippet } = $props();
 	// Hardware joins the line once it lists enough devices (or when it is the page itself).
 	const dirs = $derived(DIRS.filter((d) => d.id !== 'hardware' || on === 'hardware' || hardwareListed(page.data.counts?.hardware)));
 </script>
 
-<header class="d-hero dir">
+<header class="dir">
 	<div>
 		<nav class="dirs" aria-label="Directory">
 			<a href="/directory">Directory</a>
@@ -39,13 +38,31 @@
 		<p class="facts">{#each stats as st, i (st.label)}{#if i}<span class="dot" aria-hidden="true">·</span>{/if}<span><b>{st.value}</b> {st.label}</span>{/each}</p>
 		{#if actions}<div class="d-actions">{@render actions()}</div>{/if}
 	</div>
-	{#if aside}<aside class="d-aside">{@render aside()}</aside>{/if}
+	<img class="art" src="/illustrations/directory/{on}.webp" width="768" height="512" alt="" />
 </header>
 
 <style>
-	/* Title on top, whatever the height of the column beside it, so every directory starts alike. */
 	.dir {
-		align-items: start;
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		align-items: center;
+		gap: 12px 48px;
+	}
+	.art {
+		width: 100%;
+		max-width: 440px;
+		height: auto;
+		justify-self: center;
+	}
+	/* On a phone the picture comes first and smaller, as on a benchmark's page. */
+	@media (max-width: 900px) {
+		.dir {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.art {
+			grid-row: 1;
+			width: min(62%, 260px);
+		}
 	}
 	.dirs {
 		display: flex;

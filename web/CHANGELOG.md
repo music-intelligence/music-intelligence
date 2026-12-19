@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.174 · 19 December 2026
+
+- Models, Makers, Services, Apps and Hardware each open with their illustration beside the title, in place of the short lists that stood there.
+- [Hardware](/hardware) lists the newest devices first. You can still order by name.
+
 ## v0.173 · 19 December 2026
 
 - A yellow drum sampler now marks Hardware in the [directory](/directory).

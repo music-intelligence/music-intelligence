@@ -66,9 +66,6 @@
 	const tested = (s: Service) => s.offers.filter((o) => level(o) === 'tested').length;
 
 	const runs = (s: Service) => s.offers.filter(live).length;
-	// The side column: the apps running the most catalog models.
-	const most = $derived(apps.slice(0, 5));
-	const mostMax = $derived(Math.max(1, ...most.map(runs)));
 
 	// Filters: where its AI runs, what it runs on, and a search over apps and their models.
 	type Where = 'all' | 'local' | 'hybrid';
@@ -135,18 +132,6 @@
 		]}
 	>
 		{#snippet lede()}Software you install to make music with AI: apps that run the <a href="/models">catalog models</a>, and studios and DAW plugins with models of their own. To use them online instead, see <a href="/services">Services</a>.{/snippet}
-		{#snippet aside()}
-			<p class="tag">Runs the most catalog models</p>
-			<ul class="d-bars">
-				{#each most as s (s.id)}
-					<li>
-						<a href={serviceHref(s)}><MakerLogo logo={s.logo} name={s.name} size={22} /><span>{s.name}</span></a>
-						<span class="v">{runs(s)} models</span>
-						<span class="b" aria-hidden="true"><i style:width="{(runs(s) / mostMax) * 100}%"></i></span>
-					</li>
-				{/each}
-			</ul>
-		{/snippet}
 	</DirectoryHead>
 
 	<section class="d-sec" id="all">

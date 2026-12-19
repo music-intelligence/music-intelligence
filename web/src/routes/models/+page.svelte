@@ -84,20 +84,6 @@
 	const makers = $derived(new Set(data.entries.map((e) => e.vendor)).size);
 	const openCount = $derived(data.entries.filter((e) => e.weights === 'open').length);
 	const ratedCount = $derived(data.entries.filter((e) => Object.keys(e.ratings).length).length);
-	/** The side column: the newest releases, and what is announced next. */
-	const latest = $derived(
-		data.entries
-			.filter((e) => e.status !== 'announced' && e.meta.released)
-			.sort((a, b) => b.meta.released!.localeCompare(a.meta.released!))
-			.slice(0, 4)
-	);
-	const next = $derived(
-		data.entries
-			.filter((e) => e.status === 'announced')
-			.sort((a, b) => String(a.meta.expected ?? '9999').localeCompare(String(b.meta.expected ?? '9999')))
-			.slice(0, 3)
-	);
-	/** "2026-09-04" → "4 Sep 2026". */
 	const day = (d: string) => {
 		const [y, m, dd] = d.split('-');
 		return m && /^\d+$/.test(m) ? `${dd ? +dd + ' ' : ''}${MONTHS[+m - 1]} ${y}` : d;
@@ -224,29 +210,6 @@
 		]}
 	>
 		{#snippet lede()}Every model for making, editing and understanding music, released or announced. To use one, see <a href="/services">Services</a> and <a href="/apps">Apps</a>.{/snippet}
-		{#snippet aside()}
-			<p class="tag">Latest releases</p>
-			<ul class="d-bars">
-				{#each latest as e (e.id)}
-					{@const r = ratingOf(e)}
-					<li>
-						<a href="/models/{e.id}"><MakerLogo logo={e.logo} name={e.vendorName} size={22} /><span>{e.name}</span></a>
-						<span class="v">{#if r}{Math.round(r.rating)} · {/if}{day(e.meta.released!)}</span>
-					</li>
-				{/each}
-			</ul>
-			{#if next.length}
-				<p class="tag">Announced</p>
-				<ul class="d-bars">
-					{#each next as e (e.id)}
-						<li>
-							<a href="/models/{e.id}"><MakerLogo logo={e.logo} name={e.vendorName} size={22} /><span>{e.name}</span></a>
-							<span class="v">{expected(e.meta.expected ? String(e.meta.expected) : undefined) ?? 'Date not given'}</span>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		{/snippet}
 	</DirectoryHead>
 
 	<section class="d-sec" id="browse">

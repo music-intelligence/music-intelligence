@@ -35,9 +35,6 @@
 	};
 	const year = (d: string) => (d ? d.slice(0, 4) : '–');
 
-	// The side column: the makers with the most models.
-	const most = $derived([...data.vendors].sort((a, b) => models(b).length - models(a).length).slice(0, 5));
-	const mostMax = $derived(Math.max(1, ...most.map((v) => models(v).length)));
 
 	// Filters and order.
 	type Show = 'all' | 'rated' | 'open';
@@ -90,18 +87,6 @@
 		]}
 	>
 		{#snippet lede()}The companies, labs and communities behind the <a href="/models">models</a>. Each has a page with what it makes and how it does in the benchmarks.{/snippet}
-		{#snippet aside()}
-			<p class="tag">Most models</p>
-			<ul class="d-bars">
-				{#each most as v (v.id)}
-					<li>
-						<a href="/vendors/{v.id}"><MakerLogo logo={v.meta.logo} name={v.name} size={22} /><span>{v.name}</span></a>
-						<span class="v">{models(v).length} models</span>
-						<span class="b" aria-hidden="true"><i style:width="{(models(v).length / mostMax) * 100}%"></i></span>
-					</li>
-				{/each}
-			</ul>
-		{/snippet}
 	</DirectoryHead>
 
 	<section class="d-sec" id="all">

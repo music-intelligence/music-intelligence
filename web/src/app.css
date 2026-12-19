@@ -1310,72 +1310,7 @@ a.d-verdict:hover .d-v-place b {
 	}
 }
 
-/* ══ Directory pages (Models, Services, Apps): the homepage's side column and numbers ══ */
-.d-aside {
-	padding: 4px 0 4px 32px;
-	border-left: 1px solid var(--line);
-}
-.d-aside .tag {
-	margin: 0 0 10px;
-	font-family: var(--font-mono);
-	font-size: 0.68rem;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--muted);
-}
-.d-aside .tag + * {
-	margin-top: 0;
-}
-.d-aside * + .tag {
-	margin-top: 28px;
-}
-/* A short ranked list: name, a figure, and a thin bar beneath. */
-.d-bars {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-.d-bars li {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: center;
-	gap: 6px 12px;
-	padding: 9px 0;
-	border-top: 1px solid var(--line);
-	font-size: 0.92rem;
-}
-.d-bars a {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	min-width: 0;
-	color: var(--ink);
-	text-decoration: none;
-}
-.d-bars a > span {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-.d-bars a:hover {
-	color: var(--signal-ink);
-}
-.d-bars .v {
-	font-family: var(--font-mono);
-	font-size: 0.76rem;
-	color: var(--muted);
-	white-space: nowrap;
-}
-.d-bars .b {
-	grid-column: 1 / -1;
-	height: 3px;
-	background: var(--surface-2);
-}
-.d-bars .b i {
-	display: block;
-	height: 100%;
-	background: var(--signal);
-}
+/* ══ Directory pages ══ */
 /* Filter buttons as words: the chosen one in ink with the accent underneath. */
 .d-filter {
 	display: flex;
@@ -1420,11 +1355,6 @@ a.d-verdict:hover .d-v-place b {
 	font-size: 0.72rem;
 	font-weight: 400;
 	color: var(--muted);
-}
-@media (max-width: 960px) {
-	.d-aside {
-		padding-left: 20px;
-	}
 }
 /* Dropdowns in a directory's filter line: a label and an underline, no box. */
 .d-quiet [data-scope='select'][data-part='trigger'] {
