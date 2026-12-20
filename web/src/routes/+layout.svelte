@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../app.css';
-	import type { Component } from 'svelte';
+	import { onMount, type Component } from 'svelte';
 	import { page, navigating, updated } from '$app/state';
 	import { afterNavigate, beforeNavigate, goto, invalidateAll } from '$app/navigation';
 	import { hardwareListed, api, type DirCounts } from '#lib/api.ts';
@@ -15,6 +15,7 @@
 	import CommandPalette from '#lib/components/CommandPalette.svelte';
 	import { DISCORD_URL, GITHUB_URL } from '#lib/components/Seo.svelte';
 	import { hasAffiliates, installAffiliateLinks } from '#lib/affiliates.ts';
+	import { warmUp } from '#lib/warmUp.ts';
 	import SourceLinks from '#lib/components/SourceLinks.svelte';
 	import HomeIcon from '~icons/iconoir/home-simple';
 	import AboutIcon from '~icons/iconoir/info-circle';
@@ -160,6 +161,8 @@
 			.map((f) => ({ ...f, pilot: f.status !== 'active' }))
 			.sort((a, b) => Number(a.pilot) - Number(b.pilot) || a.code.localeCompare(b.code, 'en', { numeric: true }))
 	);
+	// The sidebar's pages are ready before they are clicked (warmUp.ts); on a phone it is closed, so its links are not on screen.
+	onMount(() => warmUp([...groups.filter((g) => !g.admin).flatMap((g) => g.items.map((i) => i.href)), '/benchmarks', '/directory']));
 	const benchCount = $derived(data.families.filter((f) => f.status !== 'retired').length);
 
 	const current = (path: string) => (path === '/' ? page.url.pathname === '/' : page.url.pathname === path || page.url.pathname.startsWith(path + '/'));
@@ -630,6 +633,7 @@
 			padding: 0;
 		}
 		.collapsed .sidebar nav a {
+			position: relative;
 			justify-content: center;
 			padding-inline: 0;
 		}
@@ -644,6 +648,11 @@
 		/* Group titles become a short rule between the groups. */
 		.collapsed .gtitle {
 			height: 1px;
+			margin: 0 10px 6px;
+			padding: 0;
+			background: var(--line);
+		}
+		.collapsed .sidebar nav a.glink {
 			margin: 0 10px 6px;
 			padding: 0;
 			background: var(--line);
@@ -1284,6 +1293,134 @@
 	.signout:hover,
 	.dropdown a:hover {
 		background: var(--surface-2);
+	}
+
+	/*
+	 * Short desktop windows (a 13–15" laptop): tighter rows, so the whole menu shows without scrolling,
+	 * and the level moves from its own line into the profile row, as just its number (the rest is in its tooltip).
+	 */
+	@media (min-width: 901px) and (max-height: 1000px) {
+		.sidebar {
+			gap: 12px;
+			padding-block: 16px 10px;
+		}
+		.search :global(.search-trigger) {
+			height: 32px;
+		}
+		nav[aria-label='Primary'] {
+			gap: 10px;
+		}
+		.group {
+			gap: 0;
+		}
+		.sidebar nav a:not(.glink, .battle-cta) {
+			padding-block: 4px;
+			border-radius: 7px;
+			font-size: 0.86rem;
+			line-height: 20px;
+		}
+		.sidebar nav a:not(.glink, .battle-cta) :global(svg) {
+			width: 16px;
+			height: 16px;
+		}
+		.sidebar nav .group.admin a:not(.glink) {
+			padding-block: 2px;
+			font-size: 0.78rem;
+		}
+		.sidebar nav .group.admin a:not(.glink) :global(svg) {
+			width: 14px;
+			height: 14px;
+		}
+		.group.admin {
+			margin-top: 0;
+			padding-block: 6px 4px;
+		}
+		/* The admin tray: three to a row, names only. */
+		.shell:not(.collapsed) .group.admin {
+			grid-template-columns: repeat(3, auto);
+		}
+		.shell:not(.collapsed) .sidebar nav .group.admin a :global(svg) {
+			display: none;
+		}
+		.collapsed .sidebar nav .group:not(.admin) a:not(.glink, .battle-cta) {
+			min-height: 26px;
+			padding-block: 3px;
+		}
+		.shell:not(.collapsed) .gtitle,
+		.shell:not(.collapsed) .sidebar nav a.glink {
+			margin-bottom: 2px;
+			padding-block: 0;
+			line-height: 16px;
+		}
+		.cnt {
+			line-height: 18px;
+			padding-block: 0;
+		}
+		.sidebar nav a.battle-cta {
+			margin-bottom: 6px;
+			padding-block: 6px;
+		}
+		.sidebar nav a.bench.on::before {
+			top: 5px;
+			bottom: 5px;
+		}
+		.collapsed .fresh-dot {
+			top: 4px;
+		}
+		.collapsed .unread {
+			top: 1px;
+		}
+		.auth {
+			padding-top: 10px;
+		}
+		.bottom {
+			position: relative;
+			gap: 4px;
+		}
+		.shell:not(.collapsed) .menu {
+			padding-top: 6px;
+			border-top: 1px solid var(--line);
+		}
+		.shell:not(.collapsed) .me {
+			padding-block: 4px;
+		}
+		/* Room for the level between the name and the chevron. */
+		.shell:not(.collapsed) .who {
+			flex: 1;
+			margin-right: 34px;
+		}
+		.shell:not(.collapsed) .xpwrap {
+			position: absolute;
+			z-index: 1;
+			right: 32px;
+			bottom: 3px;
+			padding: 0;
+			border: 0;
+		}
+		.shell:not(.collapsed) .xpwrap :global(.xp-side) {
+			padding: 4px;
+			border-radius: 50%;
+		}
+		.shell:not(.collapsed) .xpwrap :global(.txt) {
+			display: none;
+		}
+		.shell:not(.collapsed) .xpwrap :global(.lv) {
+			width: 28px;
+			height: 28px;
+			font-size: 0.74rem;
+		}
+	}
+	/* Shorter still (a 13" laptop with a bookmarks bar): a little off every row. */
+	@media (min-width: 901px) and (max-height: 820px) {
+		nav[aria-label='Primary'] {
+			gap: 8px;
+		}
+		.shell:not(.collapsed) .sidebar nav .group:not(.admin) a:not(.glink, .battle-cta) {
+			padding-block: 3px;
+		}
+		.sidebar nav a.battle-cta .bt span {
+			display: none;
+		}
 	}
 
 	/* ── Top bar ─────────────────────────────── */

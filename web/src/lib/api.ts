@@ -1,4 +1,6 @@
 // Typed access to the Go API (/api/*). Types mirror api/internal/server.
+import { forget, keeps, keptText } from '#lib/pageCache.ts';
+import type { SearchItem } from '#lib/search.ts';
 
 export type Area = 'create' | 'manipulate' | 'understand' | 'interact';
 export type Weights = 'open' | 'closed' | 'announced' | 'pending';
@@ -772,26 +774,49 @@ export const NEWS_TONE: Record<NewsSection, string> = {
 /** Minutes to read, at 230 words a minute; at least one. */
 export const readingMinutes = (words: number) => Math.max(1, Math.round(words / 230));
 
-export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}, f: Fetch = fetch): Promise<T> {
+/**
+ * Ask the API. A page's `load` passes its own `fetch`: in the browser its public answers are then
+ * kept between pages (pageCache.ts). Without one the answer always comes from the API.
+ */
+export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}, f?: Fetch): Promise<T> {
 	const { json, ...rest } = init;
-	const headers = new Headers(rest.headers);
-	if (json !== undefined) headers.set('Content-Type', 'application/json');
-	const res = await f(`/api${path}`, { ...rest, headers, body: json !== undefined ? JSON.stringify(json) : rest.body });
-	if (!res.ok) {
-		let code = 'error';
-		let message = `Request failed (${res.status})`;
-		try {
-			const body = await res.json();
-			code = body.code ?? code;
-			message = body.error ?? message;
-		} catch {
-			/* not JSON */
+	const read = !rest.method || rest.method === 'GET';
+	const ask = async () => {
+		const headers = new Headers(rest.headers);
+		if (json !== undefined) headers.set('Content-Type', 'application/json');
+		const res = await (f ?? fetch)(`/api${path}`, { ...rest, headers, body: json !== undefined ? JSON.stringify(json) : rest.body });
+		if (!res.ok) {
+			let code = 'error';
+			let message = `Request failed (${res.status})`;
+			try {
+				const body = await res.json();
+				code = body.code ?? code;
+				message = body.error ?? message;
+			} catch {
+				/* not JSON */
+			}
+			throw new ApiError(res.status, code, message);
 		}
-		throw new ApiError(res.status, code, message);
-	}
-	if (res.status === 204 || res.headers.get('content-length') === '0') return undefined as T;
-	const text = await res.text();
+		return res.status === 204 || res.headers.get('content-length') === '0' ? '' : res.text();
+	};
+	const text = f && read && keeps(path) ? await keptText(path, ask) : await ask();
+	// A change shows on the next page. Votes do not count: they reach the rankings later, and a judge casts many.
+	if (!read && !/^\/(battles|me\/trial-votes)/.test(path)) forget();
 	return (text ? JSON.parse(text) : undefined) as T;
+}
+
+/** The site's search index (/search.json), for a page's `load`; empty if it cannot be read. */
+export async function searchIndex(f: Fetch): Promise<SearchItem[]> {
+	const ask = async () => {
+		const res = await f('/search.json');
+		if (!res.ok) throw new ApiError(res.status, 'error', `Request failed (${res.status})`);
+		return res.text();
+	};
+	try {
+		return JSON.parse(keeps('/search.json') ? await keptText('/search.json', ask) : await ask());
+	} catch {
+		return [];
+	}
 }
 
 export const AREA_LABEL: Record<Area, string> = {

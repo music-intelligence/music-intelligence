@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.177 · 20 December 2026
+
+- Moving between pages is much quicker, most of all far from our server. The main pages and lists load ahead while the browser is idle, and pages you come back to open without waiting for the network. Lists may be a few minutes old; they refresh in the background. Browsers set to save data skip the loading ahead.
+- On laptops and other short windows the sidebar is more compact, so the whole menu shows without scrolling. Your level sits beside your name there, as just its number: point at it for your title and XP. Tall screens look as before.
+
 ## v0.176 · 20 December 2026
 
 - Pictures of apps and devices load much faster: pages show a small copy of each, and the full picture loads when you open it.
