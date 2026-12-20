@@ -1,7 +1,7 @@
 <script lang="ts">
 	// A device's photograph, or, until one is cleared for use, the sign of its type.
 	import { backdrop } from '#lib/backdrop.ts';
-	import { DEVICE_TYPE, screenshotSrc, type Service } from '#lib/api.ts';
+	import { DEVICE_TYPE, previewSrc, type Service } from '#lib/api.ts';
 	import InstrumentIcon from '~icons/iconoir/music-double-note';
 	import SamplerIcon from '~icons/iconoir/view-grid';
 	import EffectsIcon from '~icons/iconoir/sound-high';
@@ -17,7 +17,7 @@
 </script>
 
 <span class="pic" class:small>
-	{#if shot}<img src={screenshotSrc(service.id, shot.file)} alt="" loading="lazy" {@attach backdrop} />
+	{#if shot}<img src={previewSrc(service.id, shot.file, small ? 200 : 800)} alt="" loading="lazy" {@attach backdrop} />
 	{:else}<Icon aria-hidden="true" />{#if !small}<span class="mono">{DEVICE_TYPE[type].label}</span>{/if}{/if}
 </span>
 

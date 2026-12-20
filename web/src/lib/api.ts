@@ -1591,6 +1591,10 @@ export const PLATFORM_LABEL = { windows: 'Windows', macos: 'macOS', linux: 'Linu
 export const BACKEND_LABEL = { cuda: 'NVIDIA CUDA', rocm: 'AMD ROCm', metal: 'Apple Metal', mlx: 'Apple MLX', vulkan: 'Vulkan', sycl: 'Intel SYCL', webgpu: 'WebGPU', cpu: 'CPU' } as const;
 /** A screenshot's address on the site. */
 export const screenshotSrc = (service: string, file: string) => `/screenshots/${service}/${file}`;
+/** Widths a small WebP copy of a screenshot comes in: a table row, a tile, a picture on its own. */
+export const PREVIEW_WIDTHS = [200, 800, 1280] as const;
+/** Its small copy, for galleries and lists; the original is for when it is opened. */
+export const previewSrc = (service: string, file: string, width: (typeof PREVIEW_WIDTHS)[number] = 800) => `/previews/${service}/${file}?w=${width}`;
 export const SERVICE_ACCESS: Record<ServiceAccess, string> = {
 	web: 'Web',
 	desktop: 'Desktop',

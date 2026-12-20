@@ -15,7 +15,7 @@
 	import Tip from '#lib/components/ui/Tip.svelte';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
-	import { APP_TYPE, BACKEND_LABEL, LOCAL_ACCESS, PLATFORM_LABEL, PLUGIN_FORMAT, isLocalService, screenshotSrc, offerLevel, serviceHref, type AppType, type Service, type ServiceOffer } from '#lib/api.ts';
+	import { APP_TYPE, BACKEND_LABEL, LOCAL_ACCESS, PLATFORM_LABEL, PLUGIN_FORMAT, isLocalService, previewSrc, offerLevel, serviceHref, type AppType, type Service, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 
@@ -192,7 +192,7 @@
 								{@const authors = (s.meta.authors ?? []).filter((a) => a.role !== 'upstream engine').map((a) => a.name)}
 								<li id={s.id}>
 									<a class="shot" href={serviceHref(s)} tabindex="-1" aria-hidden="true">
-										{#if shot}<img src={screenshotSrc(s.id, shot.file)} alt="" loading="lazy" />{:else}<span class="noshot"><MakerLogo logo={s.logo} name={s.name} size={44} /></span>{/if}
+										{#if shot}<img src={previewSrc(s.id, shot.file)} alt="" loading="lazy" />{:else}<span class="noshot"><MakerLogo logo={s.logo} name={s.name} size={44} /></span>{/if}
 									</a>
 									<div class="body">
 										<div class="top">
@@ -235,7 +235,7 @@
 							<li id={s.id}>
 								<span class="who">
 									{#if shot}
-										<img class="thumb" src={screenshotSrc(s.id, shot.file)} alt="" loading="lazy" />
+										<img class="thumb" src={previewSrc(s.id, shot.file, 200)} alt="" loading="lazy" />
 									{:else}
 										<span class="thumb none"><MakerLogo logo={s.logo} name={s.name} size={28} /></span>
 									{/if}

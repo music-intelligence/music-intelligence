@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.176 · 20 December 2026
+
+- Pictures of apps and devices load much faster: pages show a small copy of each, and the full picture loads when you open it.
+
 ## v0.175 · 19 December 2026
 
 - Pictures of devices and apps show whole in their page's previews, and so do the pictures on [Hardware](/hardware). Before, tall ones were cropped, sometimes to little more than their background.

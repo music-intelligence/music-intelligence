@@ -4,7 +4,7 @@
 	import { Dialog } from '@ark-ui/svelte/dialog';
 	import { Portal } from '@ark-ui/svelte/portal';
 	import { backdrop } from '#lib/backdrop.ts';
-	import { screenshotSrc } from '#lib/api.ts';
+	import { previewSrc, screenshotSrc } from '#lib/api.ts';
 
 	type Shot = { file: string; caption: string; source: string; featured?: boolean };
 	let { service, name, shots }: { service: string; name: string; shots: Shot[] } = $props();
@@ -28,7 +28,7 @@
 	{#each list as sh, i (sh.file)}
 		<li>
 			<button type="button" class="thumb" onclick={() => (at = i)} aria-label="Open screenshot: {sh.caption}">
-				<img src={screenshotSrc(service, sh.file)} alt="{name}: {sh.caption}" loading="lazy" {@attach backdrop} />
+				<img src={previewSrc(service, sh.file, list.length === 1 ? 1280 : 800)} alt="{name}: {sh.caption}" loading="lazy" {@attach backdrop} />
 			</button>
 			<p class="cap small">{sh.caption}</p>
 		</li>

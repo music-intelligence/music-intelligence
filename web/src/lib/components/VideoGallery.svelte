@@ -3,7 +3,7 @@
 	// from YouTube's no-cookie address; nothing is asked of YouTube before that.
 	import { Dialog } from '@ark-ui/svelte/dialog';
 	import { Portal } from '@ark-ui/svelte/portal';
-	import { partialDate, screenshotSrc, type ServiceVideo } from '#lib/api.ts';
+	import { partialDate, previewSrc, type ServiceVideo } from '#lib/api.ts';
 	import PlayIcon from '~icons/iconoir/play-solid';
 
 	let { service, videos }: { service: string; videos: ServiceVideo[] } = $props();
@@ -16,7 +16,7 @@
 	{#each videos as v (v.url)}
 		<li class:vertical={v.vertical}>
 			<button type="button" onclick={() => (cur = v)} aria-label="Play: {v.title}">
-				<img src={screenshotSrc(service, v.poster)} alt="" loading="lazy" />
+				<img src={previewSrc(service, v.poster)} alt="" loading="lazy" />
 				<span class="play"><PlayIcon aria-hidden="true" /></span>
 				{#if v.seconds}<span class="len mono">{length(v.seconds)}</span>{/if}
 			</button>
