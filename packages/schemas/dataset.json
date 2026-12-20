@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mib.dev/schemas/dataset.json",
+  "title": "Dataset: a collection of music or audio examples used to train or test models",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "url",
+    "publisher",
+    "description",
+    "used_for",
+    "contents",
+    "verified"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Address of the dataset's page: /datasets/<id>"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://",
+      "description": "Its own page, or for a leaked or pirated dataset a page that documents it. Never the files of pirated music."
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who published it, as they name themselves."
+    },
+    "vendor": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The publisher's id among the catalog's makers, when it is one."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What is in it and what it is known for, in a few sentences."
+    },
+    "released": {
+      "type": "string",
+      "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$",
+      "description": "When it was first published: YYYY-MM-DD, or YYYY-MM or YYYY when only that is known. Never guessed."
+    },
+    "families": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[CMUI][0-9]+$"
+      },
+      "description": "The benchmark families it is useful for, by code."
+    },
+    "used_for": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "training",
+          "testing",
+          "preferences"
+        ]
+      },
+      "description": "training: to develop models; testing: to measure them; preferences: it holds people's judgments or comparisons."
+    },
+    "contents": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "recordings",
+          "stems",
+          "audio-text",
+          "audio-notes",
+          "notes",
+          "sounds",
+          "tags",
+          "ratings"
+        ]
+      },
+      "description": "recordings: whole songs or clips, as audio or links to it; stems: songs with separate tracks; audio-text: audio with descriptions; audio-notes: audio matched to notes; notes: MIDI or scores without audio; sounds: single notes, hits or sound effects; tags: genre, mood, instrument and other labels; ratings: people's scores or choices."
+    },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "items": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the items are, in the plural: songs, clips, notes, MIDI files."
+        },
+        "hours": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Hours of audio."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^https?://",
+          "description": "Where the size is stated, when it is not its own page."
+        }
+      },
+      "dependentRequired": {
+        "items": [
+          "unit"
+        ],
+        "unit": [
+          "items"
+        ]
+      }
+    },
+    "made_from": {
+      "enum": [
+        "human",
+        "synthetic",
+        "mixed"
+      ],
+      "description": "human: music people wrote or recorded; synthetic: generated or rendered by software; mixed: both."
+    },
+    "music_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "source"
+      ],
+      "description": "Where the music in it comes from. Always with the page that says so. Leave it out while nobody has checked.",
+      "properties": {
+        "value": {
+          "enum": [
+            "licensed",
+            "open",
+            "no-permission",
+            "pirated",
+            "undisclosed"
+          ],
+          "description": "licensed: made for the dataset, or licensed for it; open: published under open licences such as Creative Commons, or in the public domain; no-permission: scraped or collected with no documented permission; pirated: leaked or copied past protection; undisclosed: its publisher does not say."
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^https?://",
+          "description": "The page that establishes it."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "access": {
+      "enum": [
+        "open",
+        "request",
+        "private",
+        "withdrawn"
+      ],
+      "description": "open: anyone can download it; request: on request or after accepting terms; private: documented but not offered; withdrawn: no longer offered."
+    },
+    "licence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "description": "The dataset's own licence. The rights to the music in it can differ: see music_source.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://",
+          "description": "The licence, or where the publisher states it."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Conditions that matter, in plain words: research only, some tracks under their own terms."
+        }
+      }
+    },
+    "credits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The artists, collections or projects whose music it holds."
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "url"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "type": {
+            "enum": [
+              "paper",
+              "docs",
+              "repo",
+              "card",
+              "download",
+              "terms",
+              "coverage",
+              "other"
+            ],
+            "description": "What the link is. coverage: news or a court document about it. A leaked or pirated dataset has no download link."
+          }
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verified": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The day its facts were last checked, YYYY-MM-DD."
+    }
+  }
+}

@@ -1,23 +1,22 @@
 <script lang="ts">
 	import Seo from '#lib/components/Seo.svelte';
-	import { DIRS } from '#lib/components/DirectoryHead.svelte';
+	import { dirsListed, hidden } from '#lib/components/DirectoryHead.svelte';
 	import Arrow from '~icons/iconoir/arrow-right';
 	import Compare from '~icons/iconoir/git-compare';
 	import Speed from '~icons/iconoir/dashboard-speed';
 	import History from '~icons/iconoir/clock-rotate-right';
 	import Elsewhere from '~icons/iconoir/open-book';
 
-	import { hardwareListed } from '#lib/api.ts';
-
 	let { data } = $props();
-	const dirs = $derived(DIRS.filter((d) => d.id !== 'hardware' || hardwareListed(data.counts?.hardware)));
+	const dirs = $derived(dirsListed(data.counts));
 
 	const descriptions = {
 		models: 'Explore models and libraries for making, editing and understanding music. Check capabilities, licences and benchmark results.',
 		makers: 'Meet the companies, research labs and communities behind the models. See what each has released and how it performs.',
 		services: 'Find websites and APIs that offer a model online. Compare prices and see when we last checked each offer.',
 		apps: 'Browse studios, plugins and tools you can install. See which models run on your machine and which use the cloud.',
-		hardware: 'See the synths, samplers and pedals with trained models in them. Check what the AI does and whether it runs on the device.'
+		hardware: 'See the synths, samplers and pedals with trained models in them. Check what the AI does and whether it runs on the device.',
+		datasets: 'See what models are trained and tested on. Check where the music comes from, the licence and which models say they used it.'
 	};
 
 	const tools = [
@@ -41,13 +40,13 @@
 	<section>
 		<h2>Browse</h2>
 		{#each dirs as dir (dir.id)}
-			<a href={dir.href} class="row {dir.id}">
+			<a href={dir.href} class="row {dir.id}" class:admin-only={hidden(dir.id)}>
 				<span class="art" aria-hidden="true"></span>
 				<div>
-					<h3>{dir.label}</h3>
+					<h3>{dir.label}{#if hidden(dir.id)} <span class="admin-tag">Admins only</span>{/if}</h3>
 					<p>{descriptions[dir.id]}</p>
 				</div>
-				{#if data.counts}<span class="count mono">{data.counts[dir.id].toLocaleString('en')}</span>{/if}
+				{#if data.counts}<span class="count mono">{(data.counts[dir.id] ?? 0).toLocaleString('en')}</span>{/if}
 				<Arrow aria-hidden="true" />
 			</a>
 		{/each}
@@ -123,6 +122,10 @@
 	.apps .art { background-position: right bottom; }
 	.hardware { --c: var(--create); }
 	.hardware .art { background: url('/illustrations/hardware.webp') center / contain no-repeat; }
+	.datasets { --c: var(--manipulate); }
+	.row.admin-only { --c: var(--admin); }
+	.admin-only h3 { color: var(--admin); }
+	.datasets .art { background: url('/illustrations/directory/datasets.svg') center / contain no-repeat; }
 	.count {
 		color: var(--c);
 		font-size: 1.1rem;

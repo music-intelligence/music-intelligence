@@ -6,6 +6,18 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.180 · 20 December 2026
+
+- Datasets, and what a model was trained on, are visible only to the site's admins for now, while the entries are gathered. For everyone else they are left out of the pages, search, the API, the open data and the lists of changes.
+
+## v0.179 · 20 December 2026
+
+- Pages for a coming Datasets section: a list you can filter by contents, use, source of the music and access, and a page for each dataset with the models trained on it. A model's page can show what it was trained on, with who says so and the source. Not public yet.
+
+## v0.178 · 20 December 2026
+
+- Groundwork for that section: the catalogue can hold datasets, and a model's entry can say what it was trained on, with a source for each claim and whether its maker says so, others report it or a lawsuit alleges it.
+
 ## v0.177 · 20 December 2026
 
 - Moving between pages is much quicker, most of all far from our server. The main pages and lists load ahead while the browser is idle, and pages you come back to open without waiting for the network. Lists may be a few minutes old; they refresh in the background. Browsers set to save data skip the loading ahead.

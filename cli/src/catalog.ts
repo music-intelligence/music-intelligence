@@ -87,6 +87,11 @@ export async function sync() {
 				await tx`INSERT INTO service_offers (service_id, model_id, sort, meta) VALUES (${id}, ${model}, ${i}, ${tx.json(om)})`;
 			}
 		}
+		if (importing) for (const ds of b.datasets.values()) {
+			const { id, name, ...meta } = strip(ds);
+			await tx`INSERT INTO datasets (id, name, meta) VALUES (${id}, ${name}, ${tx.json(meta)})
+				ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, meta=EXCLUDED.meta`;
+		}
 		if (importing) for (const { id } of await tx`SELECT id FROM services`)
 			if (!b.services.has(id)) {
 				await tx`DELETE FROM services WHERE id = ${id}`;
@@ -206,7 +211,7 @@ export async function sync() {
 			console.log(`note: ${table} ${row.id} is in the database but no longer in benchmark/${removable.has(table) ? ' (kept: other rows refer to it)' : ''}`);
 		}
 	}
-	if (importing) console.log(`imported the catalog into the database: ${b.vendors.size} vendors, ${b.models.size} models, ${b.services.size} services`);
+	if (importing) console.log(`imported the catalog into the database: ${b.vendors.size} vendors, ${b.models.size} models, ${b.services.size} services, ${b.datasets.size} datasets`);
 	if (importing) copyMedia();
 	await pullCatalog();
 	console.log(`synced ${b.families.size} families, ${b.systems.size} systems, ${b.tasks.size} tasks, ${b.experiments.size} experiments, ${n} briefs`);
@@ -235,7 +240,7 @@ function copyMedia() {
 export async function pullCatalog() {
 	const sql = db();
 	const out: Record<string, unknown> = {};
-	for (const table of ['vendors', 'models', 'services'])
+	for (const table of ['vendors', 'models', 'services', 'datasets'])
 		out[table] = (await sql`SELECT doc FROM ${sql(table)} WHERE doc IS NOT NULL ORDER BY id`).map((r: any) => r.doc);
 	const regs = await sql`SELECT id, doc FROM catalog_registries`;
 	out.registries = Object.fromEntries(regs.map((r: any) => [r.id, r.doc]));
@@ -277,7 +282,8 @@ async function importCatalog(tx: any, b: Benchmark) {
 	const sets: [string, string, Map<string, Data>][] = [
 		['vendor', 'vendors', b.vendors],
 		['model', 'models', b.models],
-		['service', 'services', b.services]
+		['service', 'services', b.services],
+		['dataset', 'datasets', b.datasets]
 	];
 	for (const [kind, table, items] of sets) {
 		const dates = gitDates(`benchmark/${table}`);

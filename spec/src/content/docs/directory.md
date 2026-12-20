@@ -1,6 +1,6 @@
 ---
 title: The directory
-description: What the directory of models, makers, services, apps and hardware lists, what gets in, and how each entry is checked.
+description: What the directory of models, makers, services, apps, hardware and datasets lists, what gets in, and how each entry is checked.
 part: delivery
 order: 40.4
 ---
@@ -18,6 +18,7 @@ Being listed is not a recommendation, and it is not a result. Only [benchmarks](
 | **Services** | An online service that offers models, used in a browser or through an API | Its page, with the models it offers and their prices |
 | **Apps** | Software you install, including DAW plugins | Its page, with the models it runs |
 | **Hardware** | A physical instrument, pedal or other music gear with trained models in it | Its page, with what its AI does and where it runs |
+| **Datasets** | A collection of music, audio, notes or ratings that models are trained or tested on | Its page, with where its music comes from and the models trained on it |
 
 The question that sorts a product is **how you get it**: you open a service, install an app and plug in a device. One product can have more than one entry when it comes in more than one form. A pedal and its plugin are two entries, linked to each other.
 
@@ -28,7 +29,7 @@ A model is kept apart from the places that offer it. If a product has a model of
 An entry belongs in the directory when:
 
 - **music or sound is at the heart of it**: it makes, edits or understands music or audio;
-- **a trained model does that work**, or it is a library or product made for running or building on such models;
+- **a trained model does that work**, or it is a library, product or dataset made for running, building or testing such models;
 - **a source documents it**, preferably the maker's own page, manual, paper or code. A bare claim of "AI" is not enough.
 
 Nobody can pay to be listed, listed higher or left out. Some links to services are affiliate or referral links, as the site's footer says. They never change what is listed, tested or scored.
@@ -95,6 +96,53 @@ There is one entry per product line, and none for single captures, presets or co
 Facts carry a number that leads to their source: the page each comes from and, in a few words, what it says there. A fact read from a picture rather than from text says so. Pictures and videos are the maker's, with credit.
 
 Where a model runs doesn't decide whether a device is listed. Music Intelligence doesn't test devices, so hardware has no rating.
+
+## Datasets
+
+**This section is being prepared.** Datasets, and what each model was trained on, are not on the site or in the open data yet. These are the rules they will follow.
+
+Models learn from music somebody made. This part of the directory records which music, as far as the sources say. A dataset gets in when both hold:
+
+- music AI is trained or tested on it, or it was made for that;
+- a source documents it: its paper, its page, or independent research or reporting.
+
+There is one entry per dataset. Versions share it, unless they differ enough to be used as separate datasets. A dataset that also serves as someone's benchmark has its results under [Benchmarks elsewhere](https://musicintelligence.xyz/benchmarks/elsewhere), and the two link to each other.
+
+Each page says what is in the dataset, how much, what it is used for, who publishes it and how to get it: **open download**, **on request**, **private** or **withdrawn**.
+
+### Where its music comes from
+
+| Label | Meaning |
+| --- | --- |
+| **Licensed or made for it** | The music was made for the dataset, or licensed for it |
+| **Open licences** | The music was published under open licences such as Creative Commons, or is in the public domain |
+| **No documented permission** | Scraped or collected, with no permission from the rights holders on record |
+| **Leaked or pirated** | Leaked, or copied past protection |
+| **Not disclosed** | The publisher does not say |
+
+Every label links to the source it rests on. Without one, the page says *not checked yet*. The label describes the music, not the dataset's own licence: a dataset can carry an open licence while the recordings in it do not. Neither is legal advice.
+
+Datasets of scraped, leaked or pirated music are listed like any other, because they matter to how models are made. Listing one is not an endorsement. For leaked or pirated ones the directory links to papers, reporting and documentation, **never to the files**. It hosts no dataset's files.
+
+### What a model was trained on
+
+A model's page can say what it was trained on. First, what its maker says overall:
+
+| Label | Meaning |
+| --- | --- |
+| **Disclosed** | The maker says what it was trained on |
+| **Partly disclosed** | The maker names some of it, or describes it only in general terms |
+| **Not disclosed** | The maker does not say |
+
+A model without a label has not been checked yet, which says nothing about its maker. Then each dataset or other source of music, with how it is known:
+
+| Level | Meaning |
+| --- | --- |
+| **Stated by the maker** | The model's maker says so itself |
+| **Reported** | Found by independent research or reporting |
+| **Alleged in a lawsuit** | Claimed in court, neither confirmed by the maker nor decided by a court |
+
+Each claim links to its source. What a model was trained on never changes its ratings.
 
 ## How entries are kept honest
 

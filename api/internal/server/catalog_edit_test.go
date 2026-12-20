@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -202,6 +203,7 @@ func TestCatalogEdit(t *testing.T) {
 	if code, _ := call("DELETE", "/api/admin/catalog/service/zz-test-app", key, map[string]any{}); code != 409 {
 		t.Fatalf("deleted an app a device names: %d", code)
 	}
+	testDatasets(t, srv, key, call)
 	res, err := http.Get(ts.URL + "/api/catalog/history?kind=model&id=" + model)
 	if err != nil {
 		t.Fatal(err)
@@ -211,5 +213,162 @@ func TestCatalogEdit(t *testing.T) {
 	_ = json.NewDecoder(res.Body).Decode(&h)
 	if len(h.Items) != 2 || h.Items[0].Action != "delete" || h.Items[1].Action != "create" {
 		t.Fatalf("history: %+v", h.Items)
+	}
+}
+
+// testDatasets: a dataset's origin needs a source, a pirated one has no download link, and
+// what a model says about its training data agrees with the datasets it names.
+func testDatasets(t *testing.T, srv *Server, key string, call func(method, path, auth string, body any) (int, map[string]any)) {
+	ctx := context.Background()
+	const ds, vendor, model = "zz-test-dataset", "zz-test-data-vendor", "zz-test-data-vendor/trained"
+	defer func() {
+		_, _ = srv.db.Exec(ctx, `DELETE FROM models WHERE id = $1`, model)
+		_, _ = srv.db.Exec(ctx, `DELETE FROM datasets WHERE id = $1`, ds)
+		_, _ = srv.db.Exec(ctx, `DELETE FROM vendors WHERE id = $1`, vendor)
+		_, _ = srv.db.Exec(ctx, `DELETE FROM catalog_revisions WHERE item_id IN ($1, $2, $3)`, ds, vendor, model)
+	}()
+	put := func(kind, id string, d map[string]any) (int, map[string]any) {
+		return call("PUT", "/api/admin/catalog/"+kind+"/"+id, key, map[string]any{"doc": d, "source": "test"})
+	}
+	const src = "https://example.com/paper"
+	music := map[string]any{"value": "pirated"}
+	d := map[string]any{"id": ds, "name": "ZZ Dataset", "url": src, "publisher": "ZZ Lab", "vendor": vendor, "description": "A test dataset.",
+		"used_for": []string{"training", "testing"}, "contents": []string{"stems"}, "size": map[string]any{"items": 150, "unit": "songs", "hours": 9.8},
+		"music_source": music, "verified": "2026-12-20"}
+	if code, out := put("dataset", ds, d); code != 400 {
+		t.Fatalf("an origin without its source saved: %d %v", code, out)
+	}
+	music["source"] = src
+	if code, out := put("dataset", ds, d); code != 400 {
+		t.Fatalf("an unknown vendor saved: %d %v", code, out)
+	}
+	if code, out := put("vendor", vendor, map[string]any{"id": vendor, "name": "ZZ Lab"}); code != 200 {
+		t.Fatalf("create vendor: %d %v", code, out)
+	}
+	link := map[string]any{"label": "Files", "url": "https://example.com/files", "type": "download"}
+	d["links"] = []any{link}
+	if code, out := put("dataset", ds, d); code != 400 {
+		t.Fatalf("a pirated dataset with a download link saved: %d %v", code, out)
+	}
+	link["url"], link["type"] = "magnet:?xt=urn:btih:0", "coverage"
+	if code, out := put("dataset", ds, d); code != 400 {
+		t.Fatalf("a magnet link saved: %d %v", code, out)
+	}
+	link["url"] = "https://example.com/news"
+	if code, out := put("dataset", ds, d); code != 200 || out["action"] != "create" {
+		t.Fatalf("create dataset: %d %v", code, out)
+	}
+
+	named := map[string]any{"dataset": "zz-no-such-dataset", "basis": "alleged", "source": src}
+	training := map[string]any{"disclosure": "not-disclosed", "as_of": "2026-12-20", "datasets": []any{named}}
+	m := map[string]any{"id": model, "vendor": vendor, "name": "Trained", "weights": "closed", "capabilities": []string{"C1"}, "training": training}
+	if code, out := put("model", model, m); code != 400 {
+		t.Fatalf("an unknown dataset saved: %d %v", code, out)
+	}
+	named["dataset"] = ds
+	training["disclosure"] = "partly"
+	if code, out := put("model", model, m); code != 400 {
+		t.Fatalf("partly disclosed on an allegation alone: %d %v", code, out)
+	}
+	named["basis"], training["disclosure"] = "maker", "not-disclosed"
+	if code, out := put("model", model, m); code != 400 {
+		t.Fatalf("not disclosed, yet stated by the maker: %d %v", code, out)
+	}
+	// An allegation can stand beside a maker that says nothing.
+	named["basis"] = "alleged"
+	if code, out := put("model", model, m); code != 200 {
+		t.Fatalf("create model: %d %v", code, out)
+	}
+
+	if code, _ := call("DELETE", "/api/admin/catalog/dataset/"+ds, key, map[string]any{}); code != 409 {
+		t.Fatalf("deleted a dataset a model names: %d", code)
+	}
+	if code, _ := call("DELETE", "/api/admin/catalog/vendor/"+vendor, key, map[string]any{}); code != 409 {
+		t.Fatalf("deleted a vendor with a dataset: %d", code)
+	}
+	has := func(path, field, id string) bool {
+		_, out := call("GET", path, "", nil)
+		list, _ := out[field].([]any)
+		return slices.ContainsFunc(list, func(x any) bool {
+			row := x.(map[string]any)
+			return row["id"] == id || row["itemId"] == id
+		})
+	}
+	// Only admins see datasets and training data (datasetsPublic): everyone else gets neither, anywhere.
+	for _, path := range []string{"/api/datasets", "/api/datasets/" + ds} {
+		if code, _ := call("GET", path, "", nil); code != 404 {
+			t.Fatalf("a visitor opened %s: %d", path, code)
+		}
+	}
+	if has("/api/data/catalog.json", "datasets", ds) || has("/api/catalog/history", "items", ds) ||
+		has("/api/catalog/history?kind=dataset", "items", ds) || has("/api/catalog/history?kind=dataset&id="+ds, "items", ds) {
+		t.Fatal("a visitor sees a dataset in the open data or the changes")
+	}
+	for _, path := range []string{"/api/models/" + model, "/api/vendors/" + vendor, "/api/catalog", "/api/data/catalog.json", "/api/catalog/history?kind=model&id=" + model, "/api/counts"} {
+		_, out := call("GET", path, "", nil)
+		if b, _ := json.Marshal(out); strings.Contains(string(b), `"training":{`) || strings.Contains(string(b), `"training"]`) || (path == "/api/counts" && out["datasets"] != nil) {
+			t.Fatalf("a visitor sees training data or datasets in %s", path)
+		}
+	}
+	// An edit of the training data alone does not show as a change.
+	training["note"] = "Another note."
+	if code, out := put("model", model, m); code != 200 {
+		t.Fatalf("change training: %d %v", code, out)
+	}
+	_, hist := call("GET", "/api/catalog/history?kind=model&id="+model, "", nil)
+	if n := len(hist["items"].([]any)); n != 1 {
+		t.Fatalf("a visitor sees %d changes of the model, not 1", n)
+	}
+	var rev string
+	_ = srv.db.QueryRow(ctx, `SELECT max(id)::text FROM catalog_revisions WHERE item_id = $1`, model).Scan(&rev)
+	if code, _ := call("GET", "/api/catalog/revisions/"+rev, "", nil); code != 404 {
+		t.Fatalf("a visitor opened a change of training data: %d", code)
+	}
+
+	// An admin, signed in, sees both, before and after visitors filled the kept answers.
+	var uid string
+	token := randomToken(32)
+	if err := srv.db.QueryRow(ctx, `INSERT INTO users (username, webauthn_id, is_admin) VALUES ('zz-data-admin', $1, true) RETURNING id::text`, []byte(token)).Scan(&uid); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _, _ = srv.db.Exec(ctx, `DELETE FROM users WHERE id = $1`, uid) }()
+	if _, err := srv.db.Exec(ctx, `INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '1 hour')`, hashToken(token), uid); err != nil {
+		t.Fatal(err)
+	}
+	asAdmin := func(path string) (int, map[string]any) {
+		req := httptest.NewRequest("GET", path, nil)
+		req.AddCookie(&http.Cookie{Name: sessionCookie, Value: token})
+		w := httptest.NewRecorder()
+		srv.Handler().ServeHTTP(w, req)
+		var out map[string]any
+		_ = json.Unmarshal(w.Body.Bytes(), &out)
+		return w.Code, out
+	}
+	_, got := asAdmin("/api/datasets/" + ds)
+	if trained, _ := got["models"].([]any); len(trained) != 1 || trained[0].(map[string]any)["id"] != model || trained[0].(map[string]any)["basis"] != "alleged" {
+		t.Fatalf("models trained on it: %v", got)
+	}
+	if _, got = asAdmin("/api/models/" + model); got["datasets"].(map[string]any)[ds] != "ZZ Dataset" || got["model"].(map[string]any)["meta"].(map[string]any)["training"] == nil {
+		t.Fatalf("the model page lacks its training data: %v", got["datasets"])
+	}
+	if _, got = asAdmin("/api/counts"); got["datasets"] == nil {
+		t.Fatal("an admin gets no count of datasets")
+	}
+	if _, got = asAdmin("/api/catalog/history?kind=dataset"); len(got["items"].([]any)) == 0 {
+		t.Fatal("an admin sees no changes of datasets")
+	}
+	if code, _ := call("GET", "/api/counts", "", nil); code != 200 {
+		t.Fatal(code)
+	} else if _, out := call("GET", "/api/counts", "", nil); out["datasets"] != nil {
+		t.Fatal("an admin's answer was kept for visitors")
+	}
+	if code, _ := call("GET", "/api/datasets/zz-no-such-dataset", "", nil); code != 404 {
+		t.Fatalf("unknown dataset: %d", code)
+	}
+	if code, _ := call("DELETE", "/api/admin/catalog/model/"+model, key, map[string]any{}); code != 204 {
+		t.Fatalf("delete model: %d", code)
+	}
+	if code, _ := call("DELETE", "/api/admin/catalog/dataset/"+ds, key, map[string]any{}); code != 204 {
+		t.Fatalf("delete dataset: %d", code)
 	}
 }

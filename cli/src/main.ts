@@ -72,11 +72,11 @@ AI judges
                                    comes from agents.env (or MIB_API_KEY) and is checked first; the
                                    server is the public site unless --url. --print writes it out
 
-Catalog (vendors, models, services and the registries live in the database; run as
+Catalog (vendors, models, services, datasets and the registries live in the database; run as
 mib remote catalog … for the site; every save is checked and kept in the public history)
   catalog list                     every entry, newest change first
-  catalog get <kind> <id>          an entry as YAML: kind is vendor, model, service or registry
-                                   (capabilities, licences)
+  catalog get <kind> <id>          an entry as YAML: kind is vendor, model, service, dataset
+                                   or registry (capabilities, licences)
   catalog put <kind> <id> <file> --source <url> [--note <text>] [--check]
                                    create or replace it from YAML or JSON (- reads stdin);
                                    --check only says what is wrong

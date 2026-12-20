@@ -24,6 +24,8 @@
 	import ModelsIcon from '~icons/iconoir/database';
 	import ServicesIcon from '~icons/iconoir/globe';
 	import AppsIcon from '~icons/iconoir/view-grid';
+	import { DATASETS_PUBLIC, datasetsListed } from '#lib/datasets.ts';
+	import DatasetsIcon from '~icons/iconoir/database';
 	import HardwareIcon from '~icons/iconoir/electronics-chip';
 	import JudgesIcon from '~icons/iconoir/trophy';
 	import XpIcon from '~icons/iconoir/medal';
@@ -56,7 +58,7 @@
 
 	let { data, children } = $props();
 
-	type Item = { href: string; label: string; icon: Component; count?: 'models' | 'services' | 'apps' | 'hardware'; unread?: boolean; fresh?: boolean };
+	type Item = { href: string; label: string; icon: Component; count?: 'models' | 'services' | 'apps' | 'hardware' | 'datasets'; unread?: boolean; fresh?: boolean; adminOnly?: boolean };
 	type Group = { title?: string; href?: string; admin?: boolean; items: Item[] };
 
 	const guest = $derived(data.me?.kind === 'guest');
@@ -118,7 +120,8 @@
 				{ href: '/models', label: 'Models', icon: ModelsIcon, count: 'models' },
 				{ href: '/services', label: 'Services', icon: ServicesIcon, count: 'services' },
 				{ href: '/apps', label: 'Apps', icon: AppsIcon, count: 'apps' },
-				...(hardwareListed(data.counts?.hardware) ? [{ href: '/hardware', label: 'Hardware', icon: HardwareIcon, count: 'hardware' as const }] : [])
+				...(hardwareListed(data.counts?.hardware) ? [{ href: '/hardware', label: 'Hardware', icon: HardwareIcon, count: 'hardware' as const }] : []),
+				...(datasetsListed(data.counts?.datasets) ? [{ href: '/datasets', label: 'Datasets', icon: DatasetsIcon, count: 'datasets' as const, adminOnly: !DATASETS_PUBLIC }] : [])
 			]
 		},
 		{
@@ -395,7 +398,7 @@
 					</a>
 						{/if}
 						{#each g.items as it (it.href)}
-							<a href={it.href} class:on={on(it.href)} aria-current={on(it.href) ? 'page' : undefined} title={collapsed ? it.label : undefined}>
+							<a href={it.href} class:on={on(it.href)} class:admin-only={it.adminOnly} aria-current={on(it.href) ? 'page' : undefined} title={it.adminOnly ? `${it.label}: only admins see this` : collapsed ? it.label : undefined}>
 								<it.icon aria-hidden="true" /><span class="lbl">{it.label}</span>
 								{#if it.count && data.counts}<span class="cnt mono">{data.counts[it.count]}</span>{/if}
 								{#if it.unread && chat.unread}<span class="unread mono" class:ping={chat.mentionCount > 0} aria-label="{chat.unread} unread{chat.mentionCount ? `, ${chat.mentionCount} mentioning you` : ''}"
@@ -777,6 +780,12 @@
 	.sidebar nav .group.admin a:hover,
 	.sidebar nav .group.admin a.on {
 		color: var(--ink);
+	}
+	/* A page of the site only admins see for now. */
+	.sidebar nav .group a.admin-only,
+	.sidebar nav .group a.admin-only :global(svg),
+	.sidebar nav .group a.admin-only .cnt {
+		color: var(--admin);
 	}
 	.collapsed .group.admin {
 		grid-template-columns: 1fr;

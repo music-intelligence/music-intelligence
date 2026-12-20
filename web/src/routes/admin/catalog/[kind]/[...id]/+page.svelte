@@ -14,7 +14,8 @@
 	const SKELETON: Record<string, () => Record<string, unknown>> = {
 		vendor: () => ({ id: 'maker-id', name: 'Maker', url: 'https://' }),
 		model: () => ({ id: 'vendor-id/model-id', vendor: 'vendor-id', name: 'Model name', kind: 'model', status: 'available', weights: 'closed', capabilities: ['C1'], released: today(), description: 'What it does, in a few sentences.' }),
-		service: () => ({ id: 'service-id', name: 'Service', url: 'https://', kinds: ['app'], description: 'What it is and who runs it.', verified: today(), offers: [] })
+		service: () => ({ id: 'service-id', name: 'Service', url: 'https://', kinds: ['app'], description: 'What it is and who runs it.', verified: today(), offers: [] }),
+		dataset: () => ({ id: 'dataset-id', name: 'Dataset', url: 'https://', publisher: 'Who published it', description: 'What is in it and what it is known for.', used_for: ['training'], contents: ['recordings'], verified: today() })
 	};
 	const toYAML = (d: Record<string, unknown>) => YAML.stringify(d, { lineWidth: 0 });
 	const initial = () => toYAML(data.doc ?? SKELETON[data.kind]?.() ?? {});
@@ -194,7 +195,7 @@
 		</section>
 
 		<aside>
-			{#if data.kind !== 'registry'}
+			{#if data.kind !== 'registry' && data.kind !== 'dataset'}
 				<h2>Logo</h2>
 				<div class="logo-row">
 					{#if logo}<MakerLogo {logo} name={String(parsed.doc?.name ?? '')} size={44} /><span class="mono muted">{logo}</span>{:else}<span class="muted">None{data.kind === 'model' ? ': the vendor’s is used' : ''}</span>{/if}

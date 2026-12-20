@@ -15,6 +15,7 @@ const INSIDE: Route[] = [
 	'/services/[id]',
 	'/apps/[id]',
 	'/hardware/[id]',
+	'/datasets/[id]',
 	'/benchmarks/[slug]',
 	'/news/[slug]'
 ];

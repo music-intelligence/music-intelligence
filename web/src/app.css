@@ -23,6 +23,9 @@
 	--signal-soft: #ecf2ff;
 	--ok: #0e9f6e;
 	--bad: #d92d20;
+	/* What only admins see for now. */
+	--admin: #a3540a;
+	--admin-soft: #fdf3e4;
 
 	--create: #e2461e;
 	--manipulate: #2f5bd3;
@@ -51,6 +54,8 @@
 		--signal-soft: #15203a;
 		--ok: #3ccf9f;
 		--bad: #ff7a6b;
+		--admin: #f5b04c;
+		--admin-soft: #2c2110;
 		--create: #ff7148;
 		--manipulate: #6f93ff;
 		--understand: #3ccf9f;
@@ -76,6 +81,8 @@
 	--signal-soft: #15203a;
 	--ok: #3ccf9f;
 	--bad: #ff7a6b;
+	--admin: #f5b04c;
+	--admin-soft: #2c2110;
 	--create: #ff7148;
 	--manipulate: #6f93ff;
 	--understand: #3ccf9f;
@@ -1542,4 +1549,26 @@ a,
 	::view-transition-new(*) {
 		animation: none !important;
 	}
+}
+
+/* A part of the site only admins see for now: its accents turn to the admin colour. */
+.admin-only {
+	--signal: var(--admin);
+	--signal-ink: var(--admin);
+	--signal-soft: var(--admin-soft);
+}
+.admin-tag {
+	display: inline-block;
+	padding: 2px 8px;
+	border: 1px dashed var(--admin);
+	border-radius: 999px;
+	background: var(--admin-soft);
+	font-family: var(--font-mono);
+	font-size: 0.66rem;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	line-height: 1.5;
+	text-transform: uppercase;
+	white-space: nowrap;
+	color: var(--admin);
 }

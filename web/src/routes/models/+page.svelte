@@ -8,6 +8,7 @@
 	import { page } from '$app/state';
 	import { AREA_LABEL, STATUS_LABEL, seriesHref, type Area, type CatalogEntry, type CatalogKind, type CatalogStatus, type Family } from '#lib/api.ts';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
+	import { DATASETS_PUBLIC, DISCLOSURE } from '#lib/datasets.ts';
 	import Checkbox from '#lib/components/ui/Checkbox.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import SearchIcon from '~icons/iconoir/search';
@@ -34,11 +35,17 @@
 	};
 	const USES = { 'outputs-commercial': 'Outputs for commercial use', business: 'Self-host in a business' } as const;
 
+	/** What makers say about their training data; shown once some entry records it. */
+	const TRAINING = { ...Object.fromEntries(Object.entries(DISCLOSURE).map(([k, v]) => [k, v.label])), unchecked: 'Not checked yet' };
+	const trained = (e: CatalogEntry) => e.meta.training?.disclosure ?? 'unchecked';
+	const hasTraining = $derived(data.entries.some((e) => e.meta.training));
+
 	const q = $derived(page.url.searchParams);
 	const type = $derived(families.find((f) => f.slug === q.get('type')) ?? null);
 	const kind = $derived(q.get('kind') as CatalogKind | null);
 	const status = $derived(q.get('status') as CatalogStatus | null);
 	const weights = $derived(q.get('weights') as 'open' | 'closed' | null);
+	const training = $derived(hasTraining ? q.get('training') : null);
 	const use = $derived(q.get('use') as keyof typeof USES | null);
 	/** A model family (Suno v6, YuE2…), chosen from an entry's family tag. */
 	const series = $derived(q.get('series'));
@@ -57,6 +64,7 @@
 		(skip === 'kind' || !kind || e.kind === kind) &&
 		(skip === 'status' || !status || e.status === status) &&
 		(skip === 'weights' || !weights || e.weights === weights) &&
+		(skip === 'training' || !training || trained(e) === training) &&
 		(skip === 'use' || !use || allows(e, use));
 	/** Typed into the search box: names, makers and families, ignoring case and punctuation. */
 	let query = $state('');
@@ -78,7 +86,7 @@
 		inType.filter((e) => passes(e, key) && e[key] === value).length;
 	const perType = (code: string) => data.entries.filter((e) => e.capabilities.includes(code)).length;
 	const useCount = (k: string) => inType.filter((e) => passes(e, 'use') && allows(e, k)).length;
-	const filtered = $derived(!!(kind || status || weights || use || series));
+	const filtered = $derived(!!(kind || status || weights || use || training || series));
 
 	const AREAS: Area[] = ['create', 'manipulate', 'understand', 'interact'];
 	const makers = $derived(new Set(data.entries.map((e) => e.vendor)).size);
@@ -242,6 +250,7 @@
 				<Select label="Status" value={status ?? 'any'} options={opts(STATUS, (k) => count('status', k))} onchange={(v) => set('status', v === 'any' ? null : v)} />
 				<Select label="Weights" value={weights ?? 'any'} options={opts(WEIGHTS, (k) => count('weights', k))} onchange={(v) => set('weights', v === 'any' ? null : v)} />
 				<Select label="Licence allows" value={use ?? 'any'} options={opts(USES, useCount)} onchange={(v) => set('use', v === 'any' ? null : v)} />
+				{#if hasTraining}<div class="private" class:admin-only={!DATASETS_PUBLIC} title={DATASETS_PUBLIC ? undefined : 'Only admins see this filter'}><Select label="Training data" value={training ?? 'any'} options={opts(TRAINING, (k) => inType.filter((e) => passes(e, 'training') && trained(e) === k).length)} onchange={(v) => set('training', v === 'any' ? null : v)} /></div>{/if}
 				<Select label="Order" value={sortKey ?? ''} options={Object.entries(SORT_LABEL).map(([value, label]) => ({ value, label }))} onchange={setSort} />
 			</div>
 			{#if filtered || query}
@@ -249,7 +258,7 @@
 					class="clear"
 					onclick={() => {
 						const u = new URL(page.url.href);
-						for (const k of ['kind', 'status', 'weights', 'use', 'series']) u.searchParams.delete(k);
+						for (const k of ['kind', 'status', 'weights', 'use', 'training', 'series']) u.searchParams.delete(k);
 						query = '';
 						goto(u, { replace: true, reset: false });
 					}}>Clear filters</button
@@ -340,6 +349,12 @@
 </div>
 
 <style>
+	.private {
+		display: contents;
+	}
+	.private.admin-only :global(*) {
+		color: var(--admin);
+	}
 	.muted {
 		color: var(--muted);
 	}

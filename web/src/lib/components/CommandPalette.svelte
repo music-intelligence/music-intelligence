@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DATASETS_PUBLIC } from '#lib/datasets.ts';
 	// Site search as a command palette: ⌘K / Ctrl+K (or "/") anywhere opens it.
 	// An Ark Dialog holding an Ark Listbox whose input filters the index from
 	// /search.json; arrows move, Enter opens, ⌘/Ctrl+Enter opens in a new tab.
@@ -53,6 +54,7 @@
 		['Planner', '/admin/planner', 'What each experiment still needs generated', 'admin generation plan todo'],
 		['Users', '/admin/users', 'Accounts and judges', 'admin accounts people'],
 		['Catalog editor', '/admin/catalog', 'Edit vendors, models, services and the registries', 'admin catalog edit models vendors services logos registry licences capabilities'],
+		...(DATASETS_PUBLIC ? [] : [['Datasets', '/datasets', 'What models are trained and tested on; only admins see it for now', 'admin datasets training data'] as [string, string, string, string]]),
 		['News desk', '/admin/news', 'Write, schedule and publish News stories', 'admin news articles briefs write publish editor stories press'],
 		['System', '/admin/system', 'API and web processes: CPU, memory, database, jobs, requests', 'admin system server cpu memory ram database health metrics status uptime load disk']
 	];
@@ -197,7 +199,7 @@
 									<Listbox.Item item={it} class="cmd-item">
 										<span class="cmd-icon">
 											{#if it.code}<span class="code tone-{it.area}">{it.code}</span>
-											{:else if it.kind === 'model' || it.kind === 'family' || it.kind === 'maker' || it.kind === 'service' || it.kind === 'app' || it.kind === 'hardware'}<MakerLogo logo={it.logo} name={it.title} size={22} />
+											{:else if it.kind === 'model' || it.kind === 'family' || it.kind === 'maker' || it.kind === 'service' || it.kind === 'app' || it.kind === 'hardware' || it.kind === 'dataset'}<MakerLogo logo={it.logo} name={it.title} size={22} />
 											{:else}<span class="cmd-dot k-{it.kind}" aria-hidden="true"></span>{/if}
 										</span>
 										<span class="cmd-text">

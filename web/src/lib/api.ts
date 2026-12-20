@@ -176,6 +176,8 @@ export interface DirCounts {
 	services: number;
 	apps: number;
 	hardware: number;
+	/** Only for those who see datasets (datasets.ts). */
+	datasets?: number;
 	/** Battles that can be dealt now: song pairs for the same brief, across active benchmarks. */
 	battles: number;
 	/** When the newest News story went out. */
@@ -360,6 +362,8 @@ export interface CatalogEntry {
 		/** What its weights' licence allows, use by use. */
 		terms?: ModelTerms;
 		more_downloads?: { label: string; url: string }[];
+		/** What it was trained on, as far as anyone has checked. */
+		training?: import('./datasets.ts').Training;
 		/** When its declaration was first and last committed (ISO 8601), set by mib sync from git. */
 		added?: string;
 		updated?: string;
@@ -1632,8 +1636,8 @@ export const SERVICE_ACCESS: Record<ServiceAccess, string> = {
 };
 
 // ── The catalog's editing side (Admin › Catalog, v0.154) ─────────────────────
-export type CatalogEntryKind = 'vendor' | 'model' | 'service' | 'registry';
-export const CATALOG_KINDS: Record<CatalogEntryKind, string> = { model: 'Model', vendor: 'Vendor', service: 'Service', registry: 'Registry' };
+export type CatalogEntryKind = 'vendor' | 'model' | 'service' | 'dataset' | 'registry';
+export const CATALOG_KINDS: Record<CatalogEntryKind, string> = { model: 'Model', vendor: 'Vendor', service: 'Service', dataset: 'Dataset', registry: 'Registry' };
 export interface CatalogItem {
 	kind: CatalogEntryKind;
 	id: string;
@@ -1672,5 +1676,6 @@ export function catalogPage(kind: CatalogEntryKind, id: string): string | null {
 	if (kind === 'model') return `/models/${id}`;
 	if (kind === 'vendor') return `/vendors/${id}`;
 	if (kind === 'service') return `/services/${id}`;
+	if (kind === 'dataset') return `/datasets/${id}`;
 	return null;
 }

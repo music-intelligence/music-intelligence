@@ -10,6 +10,8 @@
 	import FamilyChip from '#lib/components/FamilyChip.svelte';
 	import ModelDownloads from '#lib/components/ModelDownloads.svelte';
 	import LicenceTerms from '#lib/components/LicenceTerms.svelte';
+	import TrainedOn from '#lib/components/TrainedOn.svelte';
+	import { DATASETS_PUBLIC, DISCLOSURE, datasetsListed, type Training } from '#lib/datasets.ts';
 	// A model's profile: what it is and how to get it (facts), what it can do
 	// (capabilities, with where each claim comes from), what it is (specs, and
 	// what Music Intelligence measured in the audio it received), how it did (ratings and
@@ -70,6 +72,7 @@
 	const does = $derived(familyCodes.map((c) => data.allFamilies.find((f) => f.code === c)).filter((f) => !!f));
 	const status = $derived<CatalogStatus>((meta.status as CatalogStatus | undefined) ?? (m.weights === 'announced' ? 'announced' : 'available'));
 	const access = $derived((meta.access ?? []) as Access[]);
+	const training = $derived(meta.training as Training | undefined);
 
 	// ── Capabilities ─────────────────────────────────────────────
 	/** The registry's features that apply to what it does (all, if it declares no family). */
@@ -273,6 +276,7 @@
 				['specs', 'Specs', specRows.length > 0 || prof.observed.length > 0],
 				['variants', many ? 'Variants' : 'How Music Intelligence runs it', m.variants.length > 0],
 				['weights', 'Weights', (meta.downloads ?? []).length > 0],
+				['training', 'Trained on', !!training],
 				['licence', 'Licence', !!meta.terms],
 				['around', 'Around it', true]
 			] as [string, string, boolean][]
@@ -450,6 +454,11 @@
 					{#if meta.terms}<Tip text={meta.licence ?? ''}>{meta.terms.licence.name}</Tip><a class="sub" href="#licence">What it allows</a>{:else}{meta.licence}{/if}
 				</dd>
 			</div>
+		{/if}
+		{#if training}
+			<div class:private={!DATASETS_PUBLIC}><dt>Training data</dt><dd>{DISCLOSURE[training.disclosure].label}<a class="sub" href="#training">What it was trained on</a></dd></div>
+		{:else if datasetsListed(data.counts?.datasets) && (meta.kind ?? 'model') === 'model'}
+			<div class:private={!DATASETS_PUBLIC}><dt>Training data</dt><dd>Not checked yet</dd></div>
 		{/if}
 		{#if meta.pricing}
 			<div>
@@ -772,6 +781,18 @@
 		</section>
 	{/if}
 
+	<!-- ── Trained on ── -->
+	{#if training}
+		<section class="d-sec" class:admin-only={!DATASETS_PUBLIC} id="training">
+			<header class="d-head">
+				<p class="n mono">{num('training')}</p>
+				<h2 class:private={!DATASETS_PUBLIC}>Trained on</h2>
+				{#if !DATASETS_PUBLIC}<p class="aside"><span class="admin-tag">Admins only</span></p>{/if}
+			</header>
+			<TrainedOn {training} names={data.datasets ?? {}} />
+		</section>
+	{/if}
+
 	<!-- ── Licence ── -->
 	{#if meta.terms}
 		<section class="d-sec" id="licence">
@@ -871,6 +892,12 @@
 </div>
 
 <style>
+	/* Only admins see it for now. */
+	h2.private,
+	.private dt,
+	.private dd {
+		color: var(--admin);
+	}
 	.muted {
 		color: var(--muted);
 	}

@@ -1,11 +1,12 @@
 <script lang="ts">
 	// Latest directory changes: a changelog for the catalog. Every addition, edit and removal
-	// of a maker, model, service, app or device, newest first, grouped by day, with who made it and
+	// of a maker, model, service, app, device or dataset, newest first, grouped by day, with who made it and
 	// its source. Each row opens that entry's own history, where the fields before and after are.
 	import Seo from '#lib/components/Seo.svelte';
 	import Ago from '#lib/components/Ago.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { api, catalogPage, isDevice, isLocalService, serviceHref, type CatalogChange, type CatalogChanges } from '#lib/api.ts';
+	import { datasetsListed } from '#lib/datasets.ts';
 	import { GITHUB_URL } from '#lib/components/Seo.svelte';
 
 	let { data } = $props();
@@ -37,16 +38,17 @@
 		}
 	}
 
-	const FILTERS = [
+	const FILTERS = $derived([
 		{ kind: null, label: 'All' },
 		{ kind: 'model', label: 'Models' },
 		{ kind: 'service', label: 'Services, apps & hardware' },
+		...(datasetsListed(data.counts?.datasets) ? [{ kind: 'dataset', label: 'Datasets' }] : []),
 		{ kind: 'vendor', label: 'Makers' }
-	] as const;
+	]);
 	const ACTION = { create: 'Added', update: 'Changed', delete: 'Removed', import: 'Moved' } as const;
 
 	const place = (c: CatalogChange) => (!c.kinds ? 'Service' : isDevice({ kinds: c.kinds }) ? 'Hardware' : isLocalService({ kinds: c.kinds }) ? 'App' : 'Service');
-	const what = (c: CatalogChange) => (c.kind === 'model' ? 'Model' : c.kind === 'vendor' ? 'Maker' : place(c));
+	const what = (c: CatalogChange) => (c.kind === 'model' ? 'Model' : c.kind === 'vendor' ? 'Maker' : c.kind === 'dataset' ? 'Dataset' : place(c));
 	const href = (c: CatalogChange) =>
 		c.action === 'delete' ? null : c.kind === 'service' && c.kinds ? serviceHref({ id: c.itemId, kinds: c.kinds }) : catalogPage(c.kind, c.itemId);
 	const who = (c: CatalogChange) => c.byName || c.by || 'an editor';
@@ -62,7 +64,8 @@
 		released: 'release date', description: 'description', name: 'name', logo: 'logo', url: 'website', links: 'links',
 		pricing: 'pricing', offers: 'models offered', terms: 'licence', features: 'features', specs: 'specs', status: 'status',
 		access: 'access', capabilities: 'capabilities', relations: 'related models', screenshots: 'pictures', videos: 'videos', device: 'device facts', platforms: 'platforms',
-		weights: 'weights', verified: 'checked date'
+		weights: 'weights', verified: 'checked date', training: 'training data', music_source: 'source of the music', used_for: 'what it is used for',
+		made_from: 'what it is made from', publisher: 'publisher', size: 'size', contents: 'contents', licence: 'licence'
 	};
 	const fields = (c: CatalogChange) => c.changed.filter((k) => k !== 'verified' || c.changed.length === 1).map((k) => FIELD[k] ?? k);
 
@@ -100,7 +103,7 @@
 			<a href="/apps">apps</a>, newest first, with who made it and the source it came from. Open a change to see the fields before and after.
 		</p>
 		<p class="counts mono">
-			<span><b>{data.counts.day}</b> today</span><span><b>{data.counts.week}</b> this week</span><span><b>{data.counts.month}</b> in 30 days</span>
+			<span><b>{data.changes.day}</b> today</span><span><b>{data.changes.week}</b> this week</span><span><b>{data.changes.month}</b> in 30 days</span>
 		</p>
 	</header>
 

@@ -37,6 +37,7 @@ var catKinds = map[string]catKind{
 	"vendor":  {"vendors", "vendor.json"},
 	"model":   {"models", "model.json"},
 	"service": {"services", "service.json"},
+	"dataset": {"datasets", "dataset.json"},
 }
 
 var registrySchemas = map[string]string{"capabilities": "capabilities.json", "licences": "licences.json"}
@@ -48,7 +49,7 @@ func catalogSchemas(dir string) (map[string]*jsonschema.Schema, error) {
 	}
 	c := jsonschema.NewCompiler()
 	out := map[string]*jsonschema.Schema{}
-	files := []string{"vendor.json", "model.json", "service.json", "capabilities.json", "licences.json"}
+	files := []string{"vendor.json", "model.json", "service.json", "dataset.json", "capabilities.json", "licences.json"}
 	for _, f := range files {
 		abs, err := filepath.Abs(filepath.Join(dir, f))
 		if err != nil {
@@ -186,6 +187,8 @@ func (s *Server) checkDoc(ctx context.Context, kind, id string, d catalogDoc) (e
 		err = s.checkModel(ctx, id, d, bad, &warns)
 	case "service":
 		err = s.checkService(ctx, id, d, bad)
+	case "dataset":
+		err = s.checkDataset(ctx, d, bad, &warns)
 	}
 	return errs, warns, err
 }
@@ -343,6 +346,62 @@ func (s *Server) checkModel(ctx context.Context, id string, d catalogDoc, bad fu
 				bad("unknown use %s in terms.exceptions", u)
 			}
 		}
+	}
+	s.checkTraining(ctx, dobj(d["training"]), bad)
+	return nil
+}
+
+// checkTraining: what a model was trained on. Its disclosure is about what the maker says,
+// so it has to agree with the basis of what is listed.
+func (s *Server) checkTraining(ctx context.Context, t catalogDoc, bad func(string, ...any)) {
+	if t == nil {
+		return
+	}
+	maker := false
+	seen := map[string]bool{}
+	for _, x := range dlist(t, "datasets") {
+		ds := dstr(dobj(x), "dataset")
+		if seen[ds] {
+			bad("training lists dataset %s twice", ds)
+		}
+		seen[ds] = true
+		if !s.exists(ctx, `SELECT EXISTS (SELECT 1 FROM datasets WHERE id = $1)`, ds) {
+			bad("training names unknown dataset %s: add the dataset first, or describe it under other", ds)
+		}
+		maker = maker || dstr(dobj(x), "basis") == "maker"
+	}
+	for _, x := range dlist(t, "other") {
+		maker = maker || dstr(dobj(x), "basis") == "maker"
+	}
+	switch said := dstr(t, "disclosure"); {
+	case said == "not-disclosed" && maker:
+		bad("training is not-disclosed, but something in it is stated by the maker: use partly or disclosed")
+	case said != "not-disclosed" && !maker:
+		bad("training is %s, so list what the maker says: a dataset or other with basis maker", said)
+	}
+}
+
+func (s *Server) checkDataset(ctx context.Context, d catalogDoc, bad func(string, ...any), warns *[]string) error {
+	if v := dstr(d, "vendor"); v != "" && !s.exists(ctx, `SELECT EXISTS (SELECT 1 FROM vendors WHERE id = $1)`, v) {
+		bad("unknown vendor %s: add the vendor first, or leave it out and name the publisher", v)
+	}
+	for _, f := range dlist(d, "families") {
+		if !s.exists(ctx, `SELECT EXISTS (SELECT 1 FROM families WHERE code = $1)`, f) {
+			bad("unknown benchmark family %v in families", f)
+		}
+	}
+	music := dobj(d["music_source"])
+	if music == nil {
+		*warns = append(*warns, "no music_source: the page says nobody has checked where the music comes from")
+	}
+	// A leaked or pirated dataset is documented, never handed out.
+	if dstr(music, "value") == "pirated" {
+		for _, l := range dlist(d, "links") {
+			if dstr(dobj(l), "type") == "download" {
+				bad("a pirated dataset has no download link: %s", dstr(dobj(l), "url"))
+			}
+		}
+		*warns = append(*warns, "pirated: link only to papers, news or court documents, never to the files or a site that offers them")
 	}
 	return nil
 }
@@ -650,6 +709,11 @@ func materialize(ctx context.Context, tx pgx.Tx, kind string, d catalogDoc, lice
 				return err
 			}
 		}
+	case "dataset":
+		_, err := tx.Exec(ctx, `INSERT INTO datasets (id, name, meta, doc) VALUES ($1, $2, $3, $4)
+			ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, meta = EXCLUDED.meta, doc = EXCLUDED.doc, updated_at = now()`,
+			id, name, without(d, "id", "name"), d)
+		return err
 	}
 	return nil
 }
@@ -782,6 +846,7 @@ func (s *Server) adminCatalog(w http.ResponseWriter, r *http.Request) {
 		SELECT 'vendor', id, name, updated_at FROM vendors
 		UNION ALL SELECT 'model', id, name, updated_at FROM models
 		UNION ALL SELECT 'service', id, name, updated_at FROM services
+		UNION ALL SELECT 'dataset', id, name, updated_at FROM datasets
 		UNION ALL SELECT 'registry', id, initcap(id), updated_at FROM catalog_registries
 		ORDER BY 4 DESC, 2`)
 	if err != nil {
@@ -975,9 +1040,10 @@ func (s *Server) adminCatalogDelete(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	var users []string
 	q := map[string]string{
-		"vendor":  `SELECT 'model ' || id FROM models WHERE vendor_id = $1 UNION ALL SELECT 'service ' || id FROM services WHERE doc->>'vendor' = $1`,
+		"vendor":  `SELECT 'model ' || id FROM models WHERE vendor_id = $1 UNION ALL SELECT 'service ' || id FROM services WHERE doc->>'vendor' = $1 UNION ALL SELECT 'dataset ' || id FROM datasets WHERE doc->>'vendor' = $1`,
 		"model":   `SELECT 'system ' || id FROM systems WHERE model_id = $1 UNION ALL SELECT 'service ' || service_id FROM service_offers WHERE model_id = $1 UNION ALL SELECT 'model ' || id FROM models WHERE doc->'relations' @> jsonb_build_array(jsonb_build_object('model', $1::text))`,
 		"service": `SELECT 'system ' || id FROM systems WHERE meta->>'service' = $1 UNION ALL SELECT 'service ' || id FROM services WHERE doc->'built_on' ? $1 OR doc->'related' ? $1`,
+		"dataset": `SELECT 'model ' || id FROM models WHERE doc->'training'->'datasets' @> jsonb_build_array(jsonb_build_object('dataset', $1::text))`,
 	}[kind]
 	rows, err := s.db.Query(ctx, q, id)
 	if err != nil {
@@ -1173,13 +1239,24 @@ func (s *Server) catalogHistory(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	if !seesDatasets(r) {
+		list = slices.DeleteFunc(list, func(c catalogRevision) bool {
+			return c.Kind == "dataset" || (c.Kind == "model" && c.Action == "update" && slices.Equal(c.Changed, []string{"training"}))
+		})
+		for i := range list {
+			if list[i].Kind == "model" {
+				list[i].Changed = slices.DeleteFunc(list[i].Changed, func(k string) bool { return k == "training" })
+			}
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": list})
 }
 
 // catalogChanges: the latest changes across the directory (GET /api/catalog/history with no
 // id), newest first, for the public "Latest directory changes" page. ?kind= narrows it to
-// vendors, models or services; ?before=<revision id> pages back. The one-time import from
-// git is left out: it is not a change.
+// vendors, models, services or datasets; ?before=<revision id> pages back. The one-time import
+// from git is left out: it is not a change. Datasets and edits of training data come only for
+// those who see them (publicRevision).
 type catalogChange struct {
 	catalogRevision
 	Logo   *string         `json:"logo"`            // the maker's logo, for the row
@@ -1191,7 +1268,7 @@ func (s *Server) catalogChanges(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	kind := q.Get("kind")
 	if _, ok := catKinds[kind]; !ok && kind != "" {
-		writeErr(w, http.StatusBadRequest, "bad_request", "kind is vendor, model or service.")
+		writeErr(w, http.StatusBadRequest, "bad_request", "kind is vendor, model, service or dataset.")
 		return
 	}
 	before, _ := strconv.ParseInt(q.Get("before"), 10, 64)
@@ -1204,8 +1281,8 @@ func (s *Server) catalogChanges(w http.ResponseWriter, r *http.Request) {
 		FROM catalog_revisions r
 		LEFT JOIN users u ON u.id = r.user_id
 		LEFT JOIN vendors v ON v.id = CASE WHEN r.kind = 'vendor' THEN r.item_id ELSE coalesce(coalesce(r.after, r.before)->>'vendor', r.item_id) END
-		WHERE r.action <> 'import' AND r.kind <> 'registry' AND ($1 = '' OR r.kind = $1) AND ($2 = 0 OR r.id < $2)
-		ORDER BY r.id DESC LIMIT $3`, kind, before, limit+1)
+		WHERE r.action <> 'import' AND r.kind <> 'registry' AND ($1 = '' OR r.kind = $1) AND `+publicRevision("$4")+` AND ($2 = 0 OR r.id < $2)
+		ORDER BY r.id DESC LIMIT $3`, kind, before, limit+1, seesDatasets(r))
 	if err != nil {
 		s.internal(w, err)
 		return
@@ -1214,6 +1291,9 @@ func (s *Server) catalogChanges(w http.ResponseWriter, r *http.Request) {
 		var c catalogChange
 		var b, a []byte
 		err := row.Scan(&c.ID, &c.Kind, &c.ItemID, &c.Name, &c.Action, &c.By, &c.ByName, &c.ByKind, &c.Source, &c.Note, &c.At, &b, &a, &c.Logo, &c.Vendor, &c.Kinds)
+		if !seesDatasets(r) {
+			b, a = withoutTraining(b), withoutTraining(a)
+		}
 		c.Changed = changedKeys(b, a)
 		return c, err
 	})
@@ -1229,7 +1309,7 @@ func (s *Server) catalogChanges(w http.ResponseWriter, r *http.Request) {
 	var counts struct{ Day, Week, Month int }
 	_ = s.db.QueryRow(r.Context(), `SELECT count(*) FILTER (WHERE created_at > now() - interval '1 day'),
 		count(*) FILTER (WHERE created_at > now() - interval '7 days'), count(*) FILTER (WHERE created_at > now() - interval '30 days')
-		FROM catalog_revisions WHERE action <> 'import' AND kind <> 'registry'`).Scan(&counts.Day, &counts.Week, &counts.Month)
+		FROM catalog_revisions r WHERE action <> 'import' AND kind <> 'registry' AND `+publicRevision("$1"), seesDatasets(r)).Scan(&counts.Day, &counts.Week, &counts.Month)
 	writeJSON(w, http.StatusOK, map[string]any{"items": list, "next": next, "counts": map[string]int{"day": counts.Day, "week": counts.Week, "month": counts.Month}})
 }
 
@@ -1248,6 +1328,16 @@ func (s *Server) catalogRevisionGet(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	if !seesDatasets(r) {
+		onlyTraining := c.Kind == "model" && c.Action == "update" && slices.Equal(changedKeys(before, after), []string{"training"})
+		if c.Kind == "dataset" || onlyTraining {
+			writeErr(w, http.StatusNotFound, "not_found", "No such revision.")
+			return
+		}
+		if c.Kind == "model" {
+			before, after = withoutTraining(before), withoutTraining(after)
+		}
+	}
 	c.Before, c.After, c.Changed = before, after, changedKeys(before, after)
 	writeJSON(w, http.StatusOK, c)
 }
@@ -1256,6 +1346,10 @@ func (s *Server) catalogRevisionGet(w http.ResponseWriter, r *http.Request) {
 func (s *Server) catalogExport(w http.ResponseWriter, r *http.Request) {
 	out := map[string]any{"license": "CC BY 4.0", "exported": time.Now().UTC().Format(time.RFC3339)}
 	for kind, k := range catKinds {
+		// Open data: what only admins see stays out, also for them.
+		if kind == "dataset" && !datasetsPublic {
+			continue
+		}
 		rows, err := s.db.Query(r.Context(), `SELECT doc FROM `+k.table+` WHERE doc IS NOT NULL ORDER BY id`)
 		if err != nil {
 			s.internal(w, err)
@@ -1265,11 +1359,13 @@ func (s *Server) catalogExport(w http.ResponseWriter, r *http.Request) {
 		for rows.Next() {
 			var raw []byte
 			_ = rows.Scan(&raw)
+			if kind == "model" && !datasetsPublic {
+				raw = withoutTraining(raw)
+			}
 			docs = append(docs, raw)
 		}
 		rows.Close()
 		out[k.table] = docs
-		_ = kind
 	}
 	regs := map[string]json.RawMessage{}
 	rows, err := s.db.Query(r.Context(), `SELECT id, doc FROM catalog_registries`)

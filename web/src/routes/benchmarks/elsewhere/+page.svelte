@@ -69,7 +69,7 @@
 							</ul>
 						{/if}
 						<p class="links">
-							{#each e.links as l (l.url)}<a href={l.url} rel="external noopener">{l.label}<span class="host">{host(l.url)}</span></a>{/each}
+							{#each e.links as l (l.url)}<a href={l.url} rel="external noopener">{l.label}<span class="host">{host(l.url)}</span></a>{/each}{#if data.datasets.includes(e.id)}<a href="/datasets/{e.id}">What is in it</a>{/if}
 						</p>
 					</div>
 
@@ -100,7 +100,7 @@
 							<li id={e.id}>
 								<a class="pn" href={e.links[0].url} rel="external noopener">{e.name}</a>
 								<span class="pw">{e.what}</span>
-								<span class="pm mono">{e.scoredBy.map((s) => SCORED_BY[s]).join(' + ')} · {e.size}{e.licence ? ` · ${e.licence}` : ''}</span>
+								<span class="pm mono">{e.scoredBy.map((s) => SCORED_BY[s]).join(' + ')} · {e.size}{e.licence ? ` · ${e.licence}` : ''}{#if data.datasets.includes(e.id)}{' · '}<a href="/datasets/{e.id}">What is in it</a>{/if}</span>
 							</li>
 						{/each}
 					</ul>

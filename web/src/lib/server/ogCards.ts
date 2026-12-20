@@ -1,6 +1,7 @@
 // What a model's, maker's or judge's preview image says, from the catalog: the same facts
 // its page leads with (what it is, open or closed, its best blind-battle result).
 import { api, ApiError, AREA_LABEL, systemLabel, type CatalogEntry, type Family, type FamilyLeaderboard, type Me, type Vendor } from '#lib/api.ts';
+import { ACCESS, CONTENT, MUSIC_SOURCE, datasetSize, type Dataset } from '#lib/datasets.ts';
 import { avatarHue, battlesJudged, judgeKind, listened } from '#lib/judge.ts';
 import { base64, type BoardCard, type Card } from './og.ts';
 
@@ -57,6 +58,24 @@ export async function vendorCard(f: Fetch, id: string, host: string): Promise<Ca
 		facts: [`${mine.length} ${mine.length === 1 ? 'entry' : 'entries'} in the catalog`, ...(open ? [`${open} open weights`] : [])],
 		highlight: top ? `${top[0].name}: #${top[1]![1].rank} in ${title.get(top[1]![0]) ?? top[1]![0]}` : undefined,
 		note: mine.some((e) => e.benchmarked.length) ? 'Being benchmarked in blind listening battles' : 'Not benchmarked yet',
+		address: host
+	};
+}
+
+export async function datasetCard(f: Fetch, id: string, host: string): Promise<Card | null> {
+	const res = await api<{ dataset: Dataset }>(`/datasets/${encodeURIComponent(id)}`, {}, f).catch((e) => {
+		if (e instanceof ApiError && e.status === 404) return null;
+		throw e;
+	});
+	if (!res) return null;
+	const { dataset: d } = res;
+	const size = datasetSize(d);
+	return {
+		eyebrow: `Dataset · ${d.meta.publisher}`,
+		name: d.name,
+		logo: d.logo,
+		facts: [...(size ? [size] : []), ...d.meta.contents.slice(0, 2).map((c) => CONTENT[c].label), ...(d.meta.access ? [ACCESS[d.meta.access].label] : [])],
+		note: d.meta.music_source ? `Source of the music: ${MUSIC_SOURCE[d.meta.music_source.value].label.toLowerCase()}` : undefined,
 		address: host
 	};
 }

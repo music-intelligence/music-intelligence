@@ -5,13 +5,14 @@
 import { search, type SearchItem, type SearchKind } from '#lib/search.ts';
 
 /** What can be mentioned: things with a page of their own, not site sections or other sites. */
-export const MENTION_KINDS: SearchKind[] = ['model', 'family', 'service', 'app', 'hardware', 'maker', 'benchmark', 'task', 'judge'];
+export const MENTION_KINDS: SearchKind[] = ['model', 'family', 'service', 'app', 'hardware', 'dataset', 'maker', 'benchmark', 'task', 'judge'];
 export const MENTION_LABEL: Partial<Record<SearchKind, string>> = {
 	model: 'Model',
 	family: 'Family',
 	service: 'Service',
 	app: 'App',
 	hardware: 'Hardware',
+	dataset: 'Dataset',
 	maker: 'Maker',
 	benchmark: 'Benchmark',
 	task: 'Task',
@@ -59,7 +60,7 @@ class SiteIndex {
 		if (u.host !== here && !SITE_HOSTS.includes(u.host)) return null;
 		const path = u.pathname.replace(/\/$/, '').replace(/^\/providers(?=\/|$)/, '/services') + u.hash;
 		const item = this.#byPath.get(path) ?? this.#byPath.get(u.pathname.replace(/\/$/, '')) ?? null;
-		if (!item && !/^\/(models|services|apps|hardware|vendors|benchmarks|model-families|u)\//.test(u.pathname)) return null;
+		if (!item && !/^\/(models|services|apps|hardware|datasets|vendors|benchmarks|model-families|u)\//.test(u.pathname)) return null;
 		return { item, path };
 	}
 }

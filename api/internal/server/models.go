@@ -164,6 +164,7 @@ func (s *Server) getVendor(w http.ResponseWriter, r *http.Request) {
 			s.internal(w, err)
 			return
 		}
+		m.Meta = withoutTraining(m.Meta) // shown on the model's own page
 		models = append(models, &m)
 	}
 	rows.Close()
@@ -224,7 +225,17 @@ func (s *Server) getModel(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"model": m, "vendor": v, "placements": ps, "families": fps, "profile": prof, "services": svs})
+	// Datasets by id, for those who see them; every other answer leaves the training data out.
+	trained := map[string]string{}
+	if seesDatasets(r) {
+		if trained, err = s.trainingNames(r, m.ID); err != nil {
+			s.internal(w, err)
+			return
+		}
+	} else {
+		m.Meta = withoutTraining(m.Meta)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"model": m, "vendor": v, "placements": ps, "families": fps, "profile": prof, "services": svs, "datasets": trained})
 }
 
 // ── the catalog ───────────────────────────────────────────────
@@ -263,7 +274,7 @@ func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
 			coalesce(m.meta->>'kind', 'model'),
 			coalesce(m.meta->>'status', CASE WHEN m.weights = 'announced' THEN 'announced' ELSE 'available' END),
 			coalesce(ARRAY(SELECT jsonb_array_elements_text(m.meta->'capabilities')), '{}'),
-			m.meta - 'capabilities' - 'kind' - 'status',
+			CASE WHEN $1 THEN m.meta ELSE m.meta - 'training' END - 'capabilities' - 'kind' - 'status',
 			coalesce(b.families, '{}'),
 			coalesce(m.meta->>'logo', v.meta->>'logo')
 		FROM models m JOIN vendors v ON v.id = m.vendor_id
@@ -273,7 +284,7 @@ func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
 			WHERE s.model_id IS NOT NULL GROUP BY 1) b ON b.model_id = m.id
 		-- Upcoming first, soonest expected first; then newest released.
 		ORDER BY coalesce(m.meta->>'status', CASE WHEN m.weights = 'announced' THEN 'announced' ELSE 'available' END) <> 'announced',
-			m.meta->>'expected' NULLS LAST, m.meta->>'released' DESC NULLS LAST, lower(m.name)`)
+			m.meta->>'expected' NULLS LAST, m.meta->>'released' DESC NULLS LAST, lower(m.name)`, seesDatasets(r))
 	if err != nil {
 		s.internal(w, err)
 		return
@@ -331,7 +342,7 @@ func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
 }
 
 // GET /api/counts: how many entries each directory lists (models, makers, online services,
-// apps you run yourself, hardware), for the sidebar on every page. Small and cheap, unlike the lists.
+// apps you run yourself, hardware, datasets), for the sidebar on every page. Small and cheap, unlike the lists.
 // A device is a service with the device kind, an app one with a local, hybrid or installed kind, as the web app's serviceDir.
 func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 	var c struct {
@@ -341,6 +352,8 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 		Providers int `json:"providers"` // the older name of services
 		Apps      int `json:"apps"`
 		Hardware  int `json:"hardware"`
+		// Only for those who see datasets.
+		Datasets *int `json:"datasets,omitempty"`
 		// Battles that can be dealt: pairs of songs for the same brief by two
 		// different systems, in the active benchmarks people vote in.
 		Battles int `json:"battles"`
@@ -353,6 +366,7 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 		(SELECT count(*) FROM services WHERE NOT coalesce(meta->'kinds' ?| ARRAY['local','hybrid','installed','device'], false)),
 		(SELECT count(*) FROM services WHERE coalesce(meta->'kinds' ?| ARRAY['local','hybrid','installed'], false)),
 		(SELECT count(*) FROM services WHERE coalesce(meta->'kinds' ? 'device', false)),
+		(SELECT count(*) FROM datasets WHERE $1),
 		-- Pairs of outputs by different systems for one brief: counted per brief from how
 		-- many each system has, (n² − Σ nₛ²) / 2, instead of joining every pair.
 		(SELECT coalesce(sum(p), 0)::bigint FROM (
@@ -362,11 +376,14 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 				WHERE e.status = 'active' AND `+votable("e")+` AND a.system_id = ANY(e.systems)
 				GROUP BY 1, 2, 3) per
 			GROUP BY experiment_id, brief_id) pairs),
-		(SELECT max(published_at) FROM news WHERE status = 'published' AND published_at <= now())`).
-		Scan(&c.Models, &c.Makers, &c.Services, &c.Apps, &c.Hardware, &c.Battles, &c.NewsAt)
+		(SELECT max(published_at) FROM news WHERE status = 'published' AND published_at <= now())`, seesDatasets(r)).
+		Scan(&c.Models, &c.Makers, &c.Services, &c.Apps, &c.Hardware, &c.Datasets, &c.Battles, &c.NewsAt)
 	if err != nil {
 		s.internal(w, err)
 		return
+	}
+	if !seesDatasets(r) {
+		c.Datasets = nil
 	}
 	c.Providers = c.Services
 	writeJSON(w, http.StatusOK, c)

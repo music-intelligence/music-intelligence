@@ -13,6 +13,7 @@
 		service: 'Service',
 		app: 'App',
 		hardware: 'Hardware',
+		dataset: 'Dataset',
 		maker: 'Maker',
 		benchmark: 'Benchmark'
 	};

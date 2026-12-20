@@ -7,6 +7,14 @@ order: 51
 
 MIB has one version number for the specification and the site: every published change, to either, raises it by one step (v0.10 → v0.11 → v0.12). This page lists the changes to the **specification**; the site, its benchmarks and data have [their own changelog](https://musicintelligence.xyz/changelog), so some numbers are skipped here. The full history of every edit is in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.180 · 20 December 2026
+
+- [The directory](/spec/directory#datasets) says that datasets and training data are not public yet.
+
+## v0.179 · 20 December 2026
+
+- [The directory](/spec/directory#datasets) covers datasets: what gets in, what each label for the source of the music means, and how a claim about a model's training data is known (stated by the maker, reported, alleged in a lawsuit). Scraped, leaked and pirated datasets are listed with their sources, never with links to pirated files.
+
 ## v0.171 · 19 December 2026
 
 - New page: [The directory](/spec/directory). It sets out what Models, Makers, Services, Apps and Hardware list, what gets in, how sure an offer is (tested, documented, advertised, removed), and how entries are sourced and dated. Services was called Providers: in this specification, a *provider* is now only a company or lab whose systems are tested. Music hardware is new: it gets in when a trained model does something musical in it and a source documents that. Plugins are a format across the kinds of app.

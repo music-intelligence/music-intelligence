@@ -12,7 +12,7 @@
 
 	let { value = $bindable() }: { value: string[] } = $props();
 	const MAX = 8;
-	const KINDS = new Set(['model', 'family', 'maker', 'service', 'app', 'hardware', 'benchmark']);
+	const KINDS = new Set(['model', 'family', 'maker', 'service', 'app', 'hardware', 'dataset', 'benchmark']);
 
 	onMount(() => site.load());
 	const byHref = $derived(new Map((site.items ?? []).map((i) => [i.href, i])));

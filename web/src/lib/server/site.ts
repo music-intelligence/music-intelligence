@@ -2,6 +2,7 @@
 // the same knowledge as plain Markdown for language models (llms.txt).
 import { PUBLIC_SPEC_URL } from '$app/env/public';
 import { api, systemLabel, type CatalogEntry, type Experiment, type Family, type FamilyBoard, type JudgeRow, type Service, type Vendor } from '#lib/api.ts';
+import { DATASETS_PUBLIC, type Dataset } from '#lib/datasets.ts';
 
 type Fetch = typeof fetch;
 
@@ -14,6 +15,8 @@ export interface SiteData {
 	judges: (JudgeRow & { ai: boolean })[];
 	/** Services and apps. */
 	services: Service[];
+	/** Datasets, once they are public (none before that, for admins too: these answers are cached for everyone). */
+	datasets: Dataset[];
 	/** The benchmark tasks (experiments) the API lists. */
 	experiments: Experiment[];
 }
@@ -22,16 +25,17 @@ export interface SiteData {
  * sitemap or llms.txt is still served if one API call fails. */
 export async function siteData(f: Fetch): Promise<SiteData> {
 	const safe = <T>(p: Promise<T>, empty: T) => p.catch(() => empty);
-	const [families, boards, catalog, vendors, judges, services, experiments] = await Promise.all([
+	const [families, boards, catalog, vendors, judges, services, experiments, datasets] = await Promise.all([
 		safe(api<Family[]>('/families', {}, f), []),
 		safe(api<{ family: Family; board: FamilyBoard | null }[]>('/leaderboards', {}, f), []),
 		safe(api<{ entries: CatalogEntry[] }>('/catalog', {}, f).then((c) => c.entries), []),
 		safe(api<Vendor[]>('/vendors', {}, f), []),
 		safe(api<{ people: JudgeRow[]; ai: JudgeRow[] }>('/judges?period=all', {}, f).then((j) => [...(j.people ?? []).map((x) => ({ ...x, ai: false })), ...(j.ai ?? []).map((x) => ({ ...x, ai: true }))]), []),
 		safe(api<Service[]>('/services', {}, f), []),
-		safe(api<{ experiment: Experiment }[]>('/experiments', {}, f).then((xs) => xs.map((x) => x.experiment)), [])
+		safe(api<{ experiment: Experiment }[]>('/experiments', {}, f).then((xs) => xs.map((x) => x.experiment)), []),
+		DATASETS_PUBLIC ? safe(api<Dataset[]>('/datasets', {}, f), []) : []
 	]);
-	return { families, boards, catalog, vendors, judges, services, experiments };
+	return { families, boards, catalog, vendors, judges, services, experiments, datasets };
 }
 
 export const SPEC_ROOT = PUBLIC_SPEC_URL.replace(/\/spec$/, '');
