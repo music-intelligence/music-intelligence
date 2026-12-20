@@ -8,6 +8,9 @@ One adapter for the open separators Music Intelligence runs locally:
                             audio-separator lists it (audio-separator --list_models).
   --engine open-unmix       Open-Unmix (pip openunmix): --model is the pretrained
                             set (umxhq, umxl…).
+  --engine deformer         Meta's DeFormer (12 stems in one pass), run in its own
+                            environment (pixi, in DeFormer's checkout): --model is
+                            the checkpoint file, in --model-dir.
 
 It writes only the vocal stem, as FLAC, at --output. Nothing is changed in the
 stem: no normalising, trimming or fades (mib normalises loudness for listening
@@ -21,6 +24,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import platform
 import re
 import shutil
@@ -127,11 +131,110 @@ def open_unmix(a, work: Path) -> tuple[Path, dict]:
     }
 
 
+def sliced_attention(max_bytes: int = 512 << 20):
+    """Make torch's scaled_dot_product_attention work through the queries in slices.
+
+    DeFormer attends over all 12 stem streams at once (a sequence of about 28,000
+    positions). On NVIDIA GPUs a fused kernel never holds the full attention table, but
+    on a Mac (MPS and CPU alike) PyTorch builds it whole, about 24 GB for one 4 s
+    window, enough to bring a 16 GB Mac down. Each query row's softmax only needs its
+    own scores, so computing the rows in slices gives the same result while holding at
+    most `max_bytes` of scores at a time. Only calls without a mask or dropout, as in
+    DeFormer, are sliced; others go to torch unchanged.
+    """
+    import torch.nn.functional as F
+
+    original = F.scaled_dot_product_attention
+
+    def sliced(q, k, v, attn_mask=None, dropout_p=0.0, is_causal=False, scale=None, **kw):
+        if attn_mask is not None or dropout_p or is_causal or kw or q.dim() < 3:
+            return original(q, k, v, attn_mask=attn_mask, dropout_p=dropout_p, is_causal=is_causal, scale=scale, **kw)
+        lq, lk = q.shape[-2], k.shape[-2]
+        rows_per_slice = max(1, max_bytes // (4 * lk * max(1, q[..., 0, 0].numel())))
+        if rows_per_slice >= lq:
+            return original(q, k, v, scale=scale)
+        return torch.cat([original(q[..., i:i + rows_per_slice, :], k, v, scale=scale) for i in range(0, lq, rows_per_slice)], dim=-2)
+
+    import torch
+    F.scaled_dot_product_attention = sliced
+    return {"attention": f"scaled_dot_product_attention in query slices of at most {max_bytes >> 20} MB of scores (same result; bounds memory on Apple Silicon)"}
+
+
+def deformer(a, work: Path) -> tuple[Path, dict]:
+    # In process, with DeFormer's own Separator and its defaults (4 s windows, overlap
+    # 0.5, batch 1). It always computes all 12 stems; only the vocal is kept, at the
+    # input's rate and length, as DeFormer returns it.
+    import soundfile as sf
+    import torch
+    patch = sliced_attention()
+    from deformer import Separator, load_model, read_audio
+    from deformer.model import layers
+
+    # The attention blocks run every band of a window as one batch (B x bands sequences of
+    # 12 streams); the sequences never mix, so a few at a time gives the same result in a
+    # fraction of the memory. Each call is split into batches of at most 4 sequences.
+    whole = layers.ResidualAttention.forward
+
+    def in_batches(self, x, _n=4):
+        if x.shape[0] <= _n:
+            return whole(self, x)
+        return torch.cat([whole(self, x[i:i + _n]) for i in range(0, x.shape[0], _n)], dim=0)
+
+    layers.ResidualAttention.forward = in_batches
+    # bfloat16 between the STFT and the iSTFT, as the authors run it on NVIDIA GPUs
+    # (their code enables it for CUDA only): on Apple's GPU too, which halves the memory.
+    if a.bf16:
+        from deformer.model.deformer import DeFormer
+        DeFormer._body_autocast = lambda self, x: torch.autocast(x.device.type, dtype=torch.bfloat16, enabled=x.device.type in ("cuda", "mps"))
+        patch["autocast"] = "bfloat16 between STFT and iSTFT on mps, as on CUDA"
+    patch["attention_batches"] = "ResidualAttention over at most 4 sequences at a time (same result)"
+
+    ckpt = Path(a.model_dir).expanduser() / a.model
+    dev = a.device or ("mps" if torch.backends.mps.is_available() else "cpu")
+    separator = Separator(load_model(ckpt, device=dev))
+    if dev == "mps":
+        # Give the GPU's cached buffers back after every window: without this the MPS allocator
+        # keeps them, and memory climbs window by window until a 16 GB Mac runs out.
+        model = separator.model
+        step = model.forward
+        windows = [0]
+
+        def forward_and_release(x):
+            out = step(x)
+            torch.mps.synchronize()
+            out = out.float().cpu()
+            torch.mps.empty_cache()
+            windows[0] += 1
+            if os.environ.get("MIB_DEFORMER_TRACE"):
+                print(f"window {windows[0]}: mps {torch.mps.current_allocated_memory() / 2**30:.2f} GB, driver {torch.mps.driver_allocated_memory() / 2**30:.2f} GB", file=sys.stderr, flush=True)
+            return out
+
+        model.forward = forward_and_release
+        patch["mps_release"] = "torch.mps.empty_cache() after every window"
+
+    wav, rate = read_audio(a.input)
+    with torch.inference_mode():
+        vocals = separator.separate(wav, rate, stems=["vocals"])["vocals"]
+    flac = work / "vocals.flac"
+    sf.write(str(flac), vocals.detach().float().cpu().numpy().T, rate, format="FLAC", subtype="PCM_24")
+    return flac, {
+        "command": ["deformer.Separator.separate", {"checkpoint": a.model, "overlap": 0.5, "batch_size": 1, "stems": ["vocals"], "device": dev, **patch}],
+        "device_used": dev,
+        "weights": [{"file": ckpt.name, "bytes": ckpt.stat().st_size, "sha256": sha256(ckpt)}],
+        "versions": {"deformer": version("deformer"), "torch": version("torch"), "soundfile": version("soundfile")},
+    }
+
+
+ENGINES = {"audio-separator": audio_separator, "open-unmix": open_unmix, "deformer": deformer}
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--engine", required=True, choices=["audio-separator", "open-unmix"])
+    p.add_argument("--engine", required=True, choices=list(ENGINES))
     p.add_argument("--model", required=True)
     p.add_argument("--model-dir", default="models", help="audio-separator: where checkpoints are kept")
+    p.add_argument("--bf16", action="store_true", help="deformer: bfloat16 on Apple's GPU, as DeFormer runs on CUDA")
+    p.add_argument("--device", help="deformer: mps or cpu (default: mps when available)")
     p.add_argument("--input", required=True, type=Path, help="the song (lossless)")
     p.add_argument("--output", required=True, type=Path, help="the vocal stem, .flac")
     a = p.parse_args()
@@ -143,7 +246,7 @@ def main() -> None:
     t0 = time.time()
     with tempfile.TemporaryDirectory(prefix="mib-separate-") as tmp:
         work = Path(tmp)
-        stem, info = (audio_separator if a.engine == "audio-separator" else open_unmix)(a, work)
+        stem, info = ENGINES[a.engine](a, work)
         a.output.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(stem), a.output)
     report = {
@@ -151,7 +254,8 @@ def main() -> None:
         "model": a.model,
         "stem": "vocals",
         "input_sha256": sha256(a.input),
-        "device": "cpu" if a.engine == "open-unmix" else device(),  # Open-Unmix is run on the CPU (see open_unmix)
+        # Open-Unmix is run on the CPU (see open_unmix); DeFormer says which it used.
+        "device": "cpu" if a.engine == "open-unmix" else info.get("device_used") or device(),
         "machine": f"{platform.system()} {platform.machine()}",
         "separate_s": round(time.time() - t0, 2),
         **info,
