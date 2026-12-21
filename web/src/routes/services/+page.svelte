@@ -13,6 +13,9 @@
 	import { GITHUB_URL } from '#lib/components/Seo.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
+	import { page } from '$app/state';
+	import { untrack } from 'svelte';
+	import { replaceState } from '$app/navigation';
 	import { OFFER_LEVEL, SERVICE_ACCESS, SERVICE_KIND, isLocalService, isOnlineService, offerLevel, priceShort, priceText, serviceHref, type Service, type ServiceAccess, type ServiceKind, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -22,11 +25,15 @@
 	const apps = $derived(data.services.filter(isLocalService).length);
 
 	const KINDS: (ServiceKind | 'all')[] = ['all', 'official', 'platform', 'aggregator', 'app'];
-	let kind = $state<ServiceKind | 'all'>('all');
-	let model = $state('');
-	let q = $state('');
+	// The filters start from the address (?kind=…&model=…&via=api,web&order=…&q=…) and are
+	// written back to it, so a copied link opens the same view.
+	const asked = page.url.searchParams;
+	const askedKind = asked.get('kind');
+	let kind = $state<ServiceKind | 'all'>(askedKind && askedKind in SERVICE_KIND ? (askedKind as ServiceKind) : 'all');
+	let model = $state(asked.get('model') ?? '');
+	let q = $state(asked.get('q') ?? '');
 	// How you reach it (API, Web, MCP…): each one picked narrows the list to services offering all of them.
-	let ways = $state<ServiceAccess[]>([]);
+	let ways = $state<ServiceAccess[]>((asked.get('via') ?? '').split(',').filter((a): a is ServiceAccess => a in SERVICE_ACCESS));
 	const toggleWay = (a: ServiceAccess) => (ways = ways.includes(a) ? ways.filter((x) => x !== a) : [...ways, a]);
 	const hasWays = (s: Service, need: ServiceAccess[]) => need.every((a) => s.meta.access?.includes(a));
 	const level = (o: ServiceOffer) => offerLevel(o.meta, o.testedBy);
@@ -108,7 +115,25 @@
 		{ value: 'name', label: 'Name' },
 		{ value: 'checked', label: 'Recently checked' }
 	];
-	let order = $state<Order>('models');
+	const askedOrder = asked.get('order');
+	let order = $state<Order>(ORDERS.some((o) => o.value === askedOrder) ? (askedOrder as Order) : 'models');
+
+	$effect(() => {
+		const want: [string, string][] = [
+			['kind', kind === 'all' ? '' : kind],
+			['model', model],
+			['via', ways.join(',')],
+			['order', order === 'models' ? '' : order],
+			['q', q.trim()]
+		];
+		// The address itself is not tracked: writing it must not run this again.
+		untrack(() => {
+			const u = new URL(location.href);
+			for (const [k, v] of want) v ? u.searchParams.set(k, v) : u.searchParams.delete(k);
+			u.search = u.search.replaceAll('%2C', ',').replaceAll('%2F', '/'); // via=web,api and model=maker/model, readable
+			if (u.href !== location.href) replaceState(u, page.state);
+		});
+	});
 	const ordered = (list: Service[]) => {
 		const val = (s: Service): number | string =>
 			order === 'name' ? s.name.toLowerCase() : order === 'models' ? -count(s) : order === 'checked' ? -Date.parse(s.meta.verified) : (cheapest(s)?.amount ?? Infinity);

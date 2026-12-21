@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.181 · 21 December 2026
+
+- Services keeps its filters in the address: the kind, the model it offers, the ways you use it, the order and the search. A copied link opens the same view.
+
 ## v0.180 · 20 December 2026
 
 - Datasets, and what a model was trained on, are visible only to the site's admins for now, while the entries are gathered. For everyone else they are left out of the pages, search, the API, the open data and the lists of changes.
