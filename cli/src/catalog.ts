@@ -242,6 +242,8 @@ export async function pullCatalog() {
 	const out: Record<string, unknown> = {};
 	for (const table of ['vendors', 'models', 'services', 'datasets'])
 		out[table] = (await sql`SELECT doc FROM ${sql(table)} WHERE doc IS NOT NULL ORDER BY id`).map((r: any) => r.doc);
+	// A new database has no catalog yet: keep the copy sync will fill it from.
+	if (!(out.models as unknown[]).length) return console.log('the database has no catalog yet: .data/catalog.json left as it is');
 	const regs = await sql`SELECT id, doc FROM catalog_registries`;
 	out.registries = Object.fromEntries(regs.map((r: any) => [r.id, r.doc]));
 	const path = catalogCache();

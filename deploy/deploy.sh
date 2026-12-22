@@ -26,6 +26,9 @@ set -a; . "$APP/mib.env"; set +a
 echo "· api"; (cd api && go build -o "$APP/bin/mib-api" ./cmd/api && go build -o "$APP/bin/mib-migrate" ./cmd/migrate)
 echo "· migrate"; "$APP/bin/mib-migrate" -dir db/migrations
 echo "· cli"; (cd cli && bun install --frozen-lockfile)
+# Sync checks benchmark/ against .data/catalog.json: bring that copy up to the database first,
+# or a system whose model was added to the catalog since the last deploy is refused.
+echo "· catalog"; bun cli/src/main.ts catalog pull
 echo "· sync"; bun cli/src/main.ts sync
 # The web app is built into a folder of its own while the running site keeps serving the
 # last one; build/ is a link that moves to the new folder only when it is complete. The
