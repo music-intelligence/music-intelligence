@@ -1,12 +1,13 @@
 <script lang="ts">
 	// Latest directory changes: a changelog for the catalog. Every addition, edit and removal
-	// of a maker, model, service, app, device or dataset, newest first, grouped by day, with who made it and
+	// of a maker, model, service, app, device, dataset or paper, newest first, grouped by day, with who made it and
 	// its source. Each row opens that entry's own history, where the fields before and after are.
 	import Seo from '#lib/components/Seo.svelte';
 	import Ago from '#lib/components/Ago.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import { api, catalogPage, isDevice, isLocalService, serviceHref, type CatalogChange, type CatalogChanges } from '#lib/api.ts';
 	import { datasetsListed } from '#lib/datasets.ts';
+	import { papersListed } from '#lib/papers.ts';
 	import { GITHUB_URL } from '#lib/components/Seo.svelte';
 
 	let { data } = $props();
@@ -43,12 +44,13 @@
 		{ kind: 'model', label: 'Models' },
 		{ kind: 'service', label: 'Services, apps & hardware' },
 		...(datasetsListed(data.counts?.datasets) ? [{ kind: 'dataset', label: 'Datasets' }] : []),
+		...(papersListed(data.counts?.papers) ? [{ kind: 'paper', label: 'Papers' }] : []),
 		{ kind: 'vendor', label: 'Makers' }
 	]);
 	const ACTION = { create: 'Added', update: 'Changed', delete: 'Removed', import: 'Moved' } as const;
 
 	const place = (c: CatalogChange) => (!c.kinds ? 'Service' : isDevice({ kinds: c.kinds }) ? 'Hardware' : isLocalService({ kinds: c.kinds }) ? 'App' : 'Service');
-	const what = (c: CatalogChange) => (c.kind === 'model' ? 'Model' : c.kind === 'vendor' ? 'Maker' : c.kind === 'dataset' ? 'Dataset' : place(c));
+	const what = (c: CatalogChange) => (c.kind === 'model' ? 'Model' : c.kind === 'vendor' ? 'Maker' : c.kind === 'dataset' ? 'Dataset' : c.kind === 'paper' ? 'Paper' : place(c));
 	const href = (c: CatalogChange) =>
 		c.action === 'delete' ? null : c.kind === 'service' && c.kinds ? serviceHref({ id: c.itemId, kinds: c.kinds }) : catalogPage(c.kind, c.itemId);
 	const who = (c: CatalogChange) => c.byName || c.by || 'an editor';
@@ -65,7 +67,8 @@
 		pricing: 'pricing', offers: 'models offered', terms: 'licence', features: 'features', specs: 'specs', status: 'status',
 		access: 'access', capabilities: 'capabilities', relations: 'related models', screenshots: 'pictures', videos: 'videos', device: 'device facts', platforms: 'platforms',
 		weights: 'weights', verified: 'checked date', training: 'training data', music_source: 'source of the music', used_for: 'what it is used for',
-		made_from: 'what it is made from', publisher: 'publisher', size: 'size', contents: 'contents', licence: 'licence'
+		made_from: 'what it is made from', publisher: 'publisher', size: 'size', contents: 'contents', licence: 'licence', authors: 'authors', labs: 'labs', topics: 'topics', summary: 'summary', finding: 'main finding',
+		published: 'publication date', venue: 'venue', models: 'models it is about', datasets: 'datasets it is about', vendors: 'makers it is about'
 	};
 	const fields = (c: CatalogChange) => c.changed.filter((k) => k !== 'verified' || c.changed.length === 1).map((k) => FIELD[k] ?? k);
 

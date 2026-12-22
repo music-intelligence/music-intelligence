@@ -14,6 +14,7 @@
 		app: 'App',
 		hardware: 'Hardware',
 		dataset: 'Dataset',
+		paper: 'Paper',
 		maker: 'Maker',
 		benchmark: 'Benchmark'
 	};

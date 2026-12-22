@@ -87,9 +87,9 @@ export async function sync() {
 				await tx`INSERT INTO service_offers (service_id, model_id, sort, meta) VALUES (${id}, ${model}, ${i}, ${tx.json(om)})`;
 			}
 		}
-		if (importing) for (const ds of b.datasets.values()) {
-			const { id, name, ...meta } = strip(ds);
-			await tx`INSERT INTO datasets (id, name, meta) VALUES (${id}, ${name}, ${tx.json(meta)})
+		if (importing) for (const [table, items] of [['datasets', b.datasets], ['papers', b.papers]] as const) for (const x of items.values()) {
+			const { id, name, ...meta } = strip(x);
+			await tx`INSERT INTO ${tx(table)} (id, name, meta) VALUES (${id}, ${name}, ${tx.json(meta)})
 				ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, meta=EXCLUDED.meta`;
 		}
 		if (importing) for (const { id } of await tx`SELECT id FROM services`)
@@ -211,7 +211,7 @@ export async function sync() {
 			console.log(`note: ${table} ${row.id} is in the database but no longer in benchmark/${removable.has(table) ? ' (kept: other rows refer to it)' : ''}`);
 		}
 	}
-	if (importing) console.log(`imported the catalog into the database: ${b.vendors.size} vendors, ${b.models.size} models, ${b.services.size} services, ${b.datasets.size} datasets`);
+	if (importing) console.log(`imported the catalog into the database: ${b.vendors.size} vendors, ${b.models.size} models, ${b.services.size} services, ${b.datasets.size} datasets, ${b.papers.size} papers`);
 	if (importing) copyMedia();
 	await pullCatalog();
 	console.log(`synced ${b.families.size} families, ${b.systems.size} systems, ${b.tasks.size} tasks, ${b.experiments.size} experiments, ${n} briefs`);
@@ -240,7 +240,7 @@ function copyMedia() {
 export async function pullCatalog() {
 	const sql = db();
 	const out: Record<string, unknown> = {};
-	for (const table of ['vendors', 'models', 'services', 'datasets'])
+	for (const table of ['vendors', 'models', 'services', 'datasets', 'papers'])
 		out[table] = (await sql`SELECT doc FROM ${sql(table)} WHERE doc IS NOT NULL ORDER BY id`).map((r: any) => r.doc);
 	// A new database has no catalog yet: keep the copy sync will fill it from.
 	if (!(out.models as unknown[]).length) return console.log('the database has no catalog yet: .data/catalog.json left as it is');
@@ -285,7 +285,8 @@ async function importCatalog(tx: any, b: Benchmark) {
 		['vendor', 'vendors', b.vendors],
 		['model', 'models', b.models],
 		['service', 'services', b.services],
-		['dataset', 'datasets', b.datasets]
+		['dataset', 'datasets', b.datasets],
+		['paper', 'papers', b.papers]
 	];
 	for (const [kind, table, items] of sets) {
 		const dates = gitDates(`benchmark/${table}`);

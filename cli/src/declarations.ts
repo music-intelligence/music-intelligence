@@ -40,6 +40,7 @@ export interface Benchmark {
 	services: Map<string, Data>;
 	/** What models are trained and tested on (only ever in the database: no YAML). */
 	datasets: Map<string, Data>;
+	papers: Map<string, Data>;
 	systems: Map<string, Data>;
 	protocols: Map<string, Data>;
 	tasks: Map<string, Data>;
@@ -86,6 +87,7 @@ class Loader {
 			models: new Map(),
 			services: new Map(),
 			datasets: new Map(),
+			papers: new Map(),
 			systems: new Map(),
 			protocols: new Map(),
 			tasks: new Map(),
@@ -175,7 +177,7 @@ class Loader {
 			return;
 		}
 		const c = JSON.parse(readFileSync(p, 'utf8'));
-		for (const [key, map] of [['vendors', b.vendors], ['models', b.models], ['services', b.services], ['datasets', b.datasets]] as const)
+		for (const [key, map] of [['vendors', b.vendors], ['models', b.models], ['services', b.services], ['datasets', b.datasets], ['papers', b.papers]] as const)
 			for (const d of c[key] ?? []) map.set(d.id, { ...d, _path: `catalog ${key.slice(0, -1)} ${d.id}` });
 		b.capabilities = c.registries?.capabilities ? { ...c.registries.capabilities, _path: 'catalog capability registry' } : null;
 		b.licences = c.registries?.licences ? { ...c.registries.licences, _path: 'catalog licence registry' } : null;

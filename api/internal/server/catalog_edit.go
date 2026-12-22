@@ -38,6 +38,7 @@ var catKinds = map[string]catKind{
 	"model":   {"models", "model.json"},
 	"service": {"services", "service.json"},
 	"dataset": {"datasets", "dataset.json"},
+	"paper":   {"papers", "paper.json"},
 }
 
 var registrySchemas = map[string]string{"capabilities": "capabilities.json", "licences": "licences.json"}
@@ -49,7 +50,7 @@ func catalogSchemas(dir string) (map[string]*jsonschema.Schema, error) {
 	}
 	c := jsonschema.NewCompiler()
 	out := map[string]*jsonschema.Schema{}
-	files := []string{"vendor.json", "model.json", "service.json", "dataset.json", "capabilities.json", "licences.json"}
+	files := []string{"vendor.json", "model.json", "service.json", "dataset.json", "paper.json", "capabilities.json", "licences.json"}
 	for _, f := range files {
 		abs, err := filepath.Abs(filepath.Join(dir, f))
 		if err != nil {
@@ -189,6 +190,8 @@ func (s *Server) checkDoc(ctx context.Context, kind, id string, d catalogDoc) (e
 		err = s.checkService(ctx, id, d, bad)
 	case "dataset":
 		err = s.checkDataset(ctx, d, bad, &warns)
+	case "paper":
+		s.checkPaper(ctx, id, d, bad, &warns)
 	}
 	return errs, warns, err
 }
@@ -404,6 +407,26 @@ func (s *Server) checkDataset(ctx context.Context, d catalogDoc, bad func(string
 		*warns = append(*warns, "pirated: link only to papers, news or court documents, never to the files or a site that offers them")
 	}
 	return nil
+}
+
+// checkPaper: everything a paper names exists, and no other entry is the same paper.
+func (s *Server) checkPaper(ctx context.Context, id string, d catalogDoc, bad func(string, ...any), warns *[]string) {
+	named := 0
+	for _, k := range []string{"models", "datasets", "vendors"} {
+		for _, x := range dlist(d, k) {
+			named++
+			if !s.exists(ctx, `SELECT EXISTS (SELECT 1 FROM `+k+` WHERE id = $1)`, x) {
+				bad("%s names unknown %v: add it first, or leave it out", k, x)
+			}
+		}
+	}
+	if named == 0 {
+		*warns = append(*warns, "names no model, dataset or maker of the catalog: no other page will lead to it")
+	}
+	var other string
+	if err := s.db.QueryRow(ctx, `SELECT id FROM papers WHERE rtrim(meta->>'url', '/') = rtrim($1, '/') AND id <> $2 LIMIT 1`, dstr(d, "url"), id).Scan(&other); err == nil {
+		bad("%s is already this paper", other)
+	}
 }
 
 func (s *Server) checkService(ctx context.Context, id string, d catalogDoc, bad func(string, ...any)) error {
@@ -709,8 +732,8 @@ func materialize(ctx context.Context, tx pgx.Tx, kind string, d catalogDoc, lice
 				return err
 			}
 		}
-	case "dataset":
-		_, err := tx.Exec(ctx, `INSERT INTO datasets (id, name, meta, doc) VALUES ($1, $2, $3, $4)
+	case "dataset", "paper":
+		_, err := tx.Exec(ctx, `INSERT INTO `+tableOf(kind)+` (id, name, meta, doc) VALUES ($1, $2, $3, $4)
 			ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, meta = EXCLUDED.meta, doc = EXCLUDED.doc, updated_at = now()`,
 			id, name, without(d, "id", "name"), d)
 		return err
@@ -847,6 +870,7 @@ func (s *Server) adminCatalog(w http.ResponseWriter, r *http.Request) {
 		UNION ALL SELECT 'model', id, name, updated_at FROM models
 		UNION ALL SELECT 'service', id, name, updated_at FROM services
 		UNION ALL SELECT 'dataset', id, name, updated_at FROM datasets
+		UNION ALL SELECT 'paper', id, name, updated_at FROM papers
 		UNION ALL SELECT 'registry', id, initcap(id), updated_at FROM catalog_registries
 		ORDER BY 4 DESC, 2`)
 	if err != nil {
@@ -1040,10 +1064,11 @@ func (s *Server) adminCatalogDelete(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	var users []string
 	q := map[string]string{
-		"vendor":  `SELECT 'model ' || id FROM models WHERE vendor_id = $1 UNION ALL SELECT 'service ' || id FROM services WHERE doc->>'vendor' = $1 UNION ALL SELECT 'dataset ' || id FROM datasets WHERE doc->>'vendor' = $1`,
-		"model":   `SELECT 'system ' || id FROM systems WHERE model_id = $1 UNION ALL SELECT 'service ' || service_id FROM service_offers WHERE model_id = $1 UNION ALL SELECT 'model ' || id FROM models WHERE doc->'relations' @> jsonb_build_array(jsonb_build_object('model', $1::text))`,
+		"vendor":  `SELECT 'model ' || id FROM models WHERE vendor_id = $1 UNION ALL SELECT 'service ' || id FROM services WHERE doc->>'vendor' = $1 UNION ALL SELECT 'dataset ' || id FROM datasets WHERE doc->>'vendor' = $1 UNION ALL SELECT 'paper ' || id FROM papers WHERE doc->'vendors' ? $1`,
+		"model":   `SELECT 'system ' || id FROM systems WHERE model_id = $1 UNION ALL SELECT 'service ' || service_id FROM service_offers WHERE model_id = $1 UNION ALL SELECT 'model ' || id FROM models WHERE doc->'relations' @> jsonb_build_array(jsonb_build_object('model', $1::text)) UNION ALL SELECT 'paper ' || id FROM papers WHERE doc->'models' ? $1`,
 		"service": `SELECT 'system ' || id FROM systems WHERE meta->>'service' = $1 UNION ALL SELECT 'service ' || id FROM services WHERE doc->'built_on' ? $1 OR doc->'related' ? $1`,
-		"dataset": `SELECT 'model ' || id FROM models WHERE doc->'training'->'datasets' @> jsonb_build_array(jsonb_build_object('dataset', $1::text))`,
+		"dataset": `SELECT 'model ' || id FROM models WHERE doc->'training'->'datasets' @> jsonb_build_array(jsonb_build_object('dataset', $1::text)) UNION ALL SELECT 'paper ' || id FROM papers WHERE doc->'datasets' ? $1`,
+		"paper":   `SELECT 'news ' || slug FROM news WHERE '/papers/' || $1 = ANY(related)`,
 	}[kind]
 	rows, err := s.db.Query(ctx, q, id)
 	if err != nil {
@@ -1239,24 +1264,30 @@ func (s *Server) catalogHistory(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	if !seesPapers(r) && kind == "paper" {
+		list = []catalogRevision{}
+	}
 	if !seesDatasets(r) {
-		list = slices.DeleteFunc(list, func(c catalogRevision) bool {
-			return c.Kind == "dataset" || (c.Kind == "model" && c.Action == "update" && slices.Equal(c.Changed, []string{"training"}))
-		})
+		list = slices.DeleteFunc(list, onlyHidden)
 		for i := range list {
-			if list[i].Kind == "model" {
-				list[i].Changed = slices.DeleteFunc(list[i].Changed, func(k string) bool { return k == "training" })
-			}
+			field := hiddenField[list[i].Kind]
+			list[i].Changed = slices.DeleteFunc(list[i].Changed, func(k string) bool { return k == field })
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": list})
 }
 
+// onlyHidden: whether a revision holds nothing for those who don't see datasets.
+func onlyHidden(c catalogRevision) bool {
+	field := hiddenField[c.Kind]
+	return c.Kind == "dataset" || (field != "" && c.Action == "update" && slices.Equal(c.Changed, []string{field}))
+}
+
 // catalogChanges: the latest changes across the directory (GET /api/catalog/history with no
 // id), newest first, for the public "Latest directory changes" page. ?kind= narrows it to
-// vendors, models, services or datasets; ?before=<revision id> pages back. The one-time import
-// from git is left out: it is not a change. Datasets and edits of training data come only for
-// those who see them (publicRevision).
+// vendors, models, services, datasets or papers; ?before=<revision id> pages back. The one-time import
+// from git is left out: it is not a change. Datasets, papers and edits of training data come only
+// for those who see them (publicRevision).
 type catalogChange struct {
 	catalogRevision
 	Logo   *string         `json:"logo"`            // the maker's logo, for the row
@@ -1268,7 +1299,7 @@ func (s *Server) catalogChanges(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	kind := q.Get("kind")
 	if _, ok := catKinds[kind]; !ok && kind != "" {
-		writeErr(w, http.StatusBadRequest, "bad_request", "kind is vendor, model, service or dataset.")
+		writeErr(w, http.StatusBadRequest, "bad_request", "kind is vendor, model, service, dataset or paper.")
 		return
 	}
 	before, _ := strconv.ParseInt(q.Get("before"), 10, 64)
@@ -1280,9 +1311,9 @@ func (s *Server) catalogChanges(w http.ResponseWriter, r *http.Request) {
 			CASE WHEN r.kind = 'service' THEN coalesce(r.after, r.before)->'kinds' END
 		FROM catalog_revisions r
 		LEFT JOIN users u ON u.id = r.user_id
-		LEFT JOIN vendors v ON v.id = CASE WHEN r.kind = 'vendor' THEN r.item_id ELSE coalesce(coalesce(r.after, r.before)->>'vendor', r.item_id) END
-		WHERE r.action <> 'import' AND r.kind <> 'registry' AND ($1 = '' OR r.kind = $1) AND `+publicRevision("$4")+` AND ($2 = 0 OR r.id < $2)
-		ORDER BY r.id DESC LIMIT $3`, kind, before, limit+1, seesDatasets(r))
+		LEFT JOIN vendors v ON v.id = CASE WHEN r.kind = 'vendor' THEN r.item_id ELSE coalesce(coalesce(r.after, r.before)->>'vendor', coalesce(r.after, r.before)->'vendors'->>0, r.item_id) END
+		WHERE r.action <> 'import' AND r.kind <> 'registry' AND ($1 = '' OR r.kind = $1) AND `+publicRevision("$4", "$5")+` AND ($2 = 0 OR r.id < $2)
+		ORDER BY r.id DESC LIMIT $3`, kind, before, limit+1, seesDatasets(r), seesPapers(r))
 	if err != nil {
 		s.internal(w, err)
 		return
@@ -1292,7 +1323,7 @@ func (s *Server) catalogChanges(w http.ResponseWriter, r *http.Request) {
 		var b, a []byte
 		err := row.Scan(&c.ID, &c.Kind, &c.ItemID, &c.Name, &c.Action, &c.By, &c.ByName, &c.ByKind, &c.Source, &c.Note, &c.At, &b, &a, &c.Logo, &c.Vendor, &c.Kinds)
 		if !seesDatasets(r) {
-			b, a = withoutTraining(b), withoutTraining(a)
+			b, a = withoutHidden(c.Kind, b), withoutHidden(c.Kind, a)
 		}
 		c.Changed = changedKeys(b, a)
 		return c, err
@@ -1309,7 +1340,7 @@ func (s *Server) catalogChanges(w http.ResponseWriter, r *http.Request) {
 	var counts struct{ Day, Week, Month int }
 	_ = s.db.QueryRow(r.Context(), `SELECT count(*) FILTER (WHERE created_at > now() - interval '1 day'),
 		count(*) FILTER (WHERE created_at > now() - interval '7 days'), count(*) FILTER (WHERE created_at > now() - interval '30 days')
-		FROM catalog_revisions r WHERE action <> 'import' AND kind <> 'registry' AND `+publicRevision("$1"), seesDatasets(r)).Scan(&counts.Day, &counts.Week, &counts.Month)
+		FROM catalog_revisions r WHERE action <> 'import' AND kind <> 'registry' AND `+publicRevision("$1", "$2"), seesDatasets(r), seesPapers(r)).Scan(&counts.Day, &counts.Week, &counts.Month)
 	writeJSON(w, http.StatusOK, map[string]any{"items": list, "next": next, "counts": map[string]int{"day": counts.Day, "week": counts.Week, "month": counts.Month}})
 }
 
@@ -1328,15 +1359,17 @@ func (s *Server) catalogRevisionGet(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	if c.Kind == "paper" && !seesPapers(r) {
+		writeErr(w, http.StatusNotFound, "not_found", "No such revision.")
+		return
+	}
 	if !seesDatasets(r) {
-		onlyTraining := c.Kind == "model" && c.Action == "update" && slices.Equal(changedKeys(before, after), []string{"training"})
-		if c.Kind == "dataset" || onlyTraining {
+		c.Changed = changedKeys(before, after)
+		if onlyHidden(c) {
 			writeErr(w, http.StatusNotFound, "not_found", "No such revision.")
 			return
 		}
-		if c.Kind == "model" {
-			before, after = withoutTraining(before), withoutTraining(after)
-		}
+		before, after = withoutHidden(c.Kind, before), withoutHidden(c.Kind, after)
 	}
 	c.Before, c.After, c.Changed = before, after, changedKeys(before, after)
 	writeJSON(w, http.StatusOK, c)
@@ -1347,7 +1380,7 @@ func (s *Server) catalogExport(w http.ResponseWriter, r *http.Request) {
 	out := map[string]any{"license": "CC BY 4.0", "exported": time.Now().UTC().Format(time.RFC3339)}
 	for kind, k := range catKinds {
 		// Open data: what only admins see stays out, also for them.
-		if kind == "dataset" && !datasetsPublic {
+		if (kind == "dataset" && !datasetsPublic) || (kind == "paper" && !papersPublic) {
 			continue
 		}
 		rows, err := s.db.Query(r.Context(), `SELECT doc FROM `+k.table+` WHERE doc IS NOT NULL ORDER BY id`)
@@ -1359,8 +1392,8 @@ func (s *Server) catalogExport(w http.ResponseWriter, r *http.Request) {
 		for rows.Next() {
 			var raw []byte
 			_ = rows.Scan(&raw)
-			if kind == "model" && !datasetsPublic {
-				raw = withoutTraining(raw)
+			if !datasetsPublic {
+				raw = withoutHidden(kind, raw)
 			}
 			docs = append(docs, raw)
 		}

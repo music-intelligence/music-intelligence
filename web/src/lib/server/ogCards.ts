@@ -2,6 +2,7 @@
 // its page leads with (what it is, open or closed, its best blind-battle result).
 import { api, ApiError, AREA_LABEL, systemLabel, type CatalogEntry, type Family, type FamilyLeaderboard, type Me, type Vendor } from '#lib/api.ts';
 import { ACCESS, CONTENT, MUSIC_SOURCE, datasetSize, type Dataset } from '#lib/datasets.ts';
+import { TOPIC, type Paper } from '#lib/papers.ts';
 import { avatarHue, battlesJudged, judgeKind, listened } from '#lib/judge.ts';
 import { base64, type BoardCard, type Card } from './og.ts';
 
@@ -76,6 +77,23 @@ export async function datasetCard(f: Fetch, id: string, host: string): Promise<C
 		logo: d.logo,
 		facts: [...(size ? [size] : []), ...d.meta.contents.slice(0, 2).map((c) => CONTENT[c].label), ...(d.meta.access ? [ACCESS[d.meta.access].label] : [])],
 		note: d.meta.music_source ? `Source of the music: ${MUSIC_SOURCE[d.meta.music_source.value].label.toLowerCase()}` : undefined,
+		address: host
+	};
+}
+
+export async function paperCard(f: Fetch, id: string, host: string): Promise<Card | null> {
+	const res = await api<{ paper: Paper }>(`/papers/${encodeURIComponent(id)}`, {}, f).catch((e) => {
+		if (e instanceof ApiError && e.status === 404) return null;
+		throw e;
+	});
+	if (!res) return null;
+	const { paper: p } = res;
+	return {
+		eyebrow: `Paper · ${p.meta.short}`,
+		name: p.meta.headline,
+		logo: p.logo,
+		facts: [p.meta.published.slice(0, 4), ...p.meta.topics.slice(0, 2).map((t) => TOPIC[t].label)],
+		note: p.meta.labs?.slice(0, 3).join(', '),
 		address: host
 	};
 }

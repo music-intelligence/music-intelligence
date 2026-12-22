@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.185 · 22 December 2026
+
+- Groundwork for a coming Papers section: research on music AI in plain words, with what each paper's authors found and the models, datasets and makers it is about. A list you can search and filter by topic, a page for each paper, and links back from the pages of what it covers. Only the site's admins see it for now.
+
 ## v0.184 · 22 December 2026
 
 - Blind battles: the first play or seek now downloads both songs whole, while the one you play goes on. Once they are in, jumping to any point is instant, however far you are from our server. Browsers set to save data skip this and stream as before.

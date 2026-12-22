@@ -204,6 +204,7 @@ func TestCatalogEdit(t *testing.T) {
 		t.Fatalf("deleted an app a device names: %d", code)
 	}
 	testDatasets(t, srv, key, call)
+	testPapers(t, srv, key, call)
 	res, err := http.Get(ts.URL + "/api/catalog/history?kind=model&id=" + model)
 	if err != nil {
 		t.Fatal(err)
@@ -326,24 +327,8 @@ func testDatasets(t *testing.T, srv *Server, key string, call func(method, path,
 	}
 
 	// An admin, signed in, sees both, before and after visitors filled the kept answers.
-	var uid string
-	token := randomToken(32)
-	if err := srv.db.QueryRow(ctx, `INSERT INTO users (username, webauthn_id, is_admin) VALUES ('zz-data-admin', $1, true) RETURNING id::text`, []byte(token)).Scan(&uid); err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _, _ = srv.db.Exec(ctx, `DELETE FROM users WHERE id = $1`, uid) }()
-	if _, err := srv.db.Exec(ctx, `INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '1 hour')`, hashToken(token), uid); err != nil {
-		t.Fatal(err)
-	}
-	asAdmin := func(path string) (int, map[string]any) {
-		req := httptest.NewRequest("GET", path, nil)
-		req.AddCookie(&http.Cookie{Name: sessionCookie, Value: token})
-		w := httptest.NewRecorder()
-		srv.Handler().ServeHTTP(w, req)
-		var out map[string]any
-		_ = json.Unmarshal(w.Body.Bytes(), &out)
-		return w.Code, out
-	}
+	asAdmin, signOut := adminGet(t, srv, "zz-data-admin")
+	defer signOut()
 	_, got := asAdmin("/api/datasets/" + ds)
 	if trained, _ := got["models"].([]any); len(trained) != 1 || trained[0].(map[string]any)["id"] != model || trained[0].(map[string]any)["basis"] != "alleged" {
 		t.Fatalf("models trained on it: %v", got)
@@ -370,5 +355,116 @@ func testDatasets(t *testing.T, srv *Server, key string, call func(method, path,
 	}
 	if code, _ := call("DELETE", "/api/admin/catalog/dataset/"+ds, key, map[string]any{}); code != 204 {
 		t.Fatalf("delete dataset: %d", code)
+	}
+}
+
+// adminGet signs in a new admin and reads the API as them; the second function removes them.
+func adminGet(t *testing.T, srv *Server, username string) (func(path string) (int, map[string]any), func()) {
+	ctx := context.Background()
+	var uid string
+	token := randomToken(32)
+	if err := srv.db.QueryRow(ctx, `INSERT INTO users (username, webauthn_id, is_admin) VALUES ($1, $2, true) RETURNING id::text`, username, []byte(token)).Scan(&uid); err != nil {
+		t.Fatal(err)
+	}
+	remove := func() { _, _ = srv.db.Exec(ctx, `DELETE FROM users WHERE id = $1`, uid) }
+	if _, err := srv.db.Exec(ctx, `INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '1 hour')`, hashToken(token), uid); err != nil {
+		remove()
+		t.Fatal(err)
+	}
+	return func(path string) (int, map[string]any) {
+		req := httptest.NewRequest("GET", path, nil)
+		req.AddCookie(&http.Cookie{Name: sessionCookie, Value: token})
+		w := httptest.NewRecorder()
+		srv.Handler().ServeHTTP(w, req)
+		var out map[string]any
+		_ = json.Unmarshal(w.Body.Bytes(), &out)
+		return w.Code, out
+	}, remove
+}
+
+// testPapers: a paper names only what the catalog has, is listed once, keeps what it names
+// from being deleted, and shows to admins alone (papersPublic).
+func testPapers(t *testing.T, srv *Server, key string, call func(method, path, auth string, body any) (int, map[string]any)) {
+	ctx := context.Background()
+	const id, twin, vendor, ds = "zz-test-study", "zz-test-study-2", "zz-test-paper-vendor", "zz-test-paper-data"
+	defer func() {
+		_, _ = srv.db.Exec(ctx, `DELETE FROM papers WHERE id IN ($1, $2)`, id, twin)
+		_, _ = srv.db.Exec(ctx, `DELETE FROM datasets WHERE id = $1`, ds)
+		_, _ = srv.db.Exec(ctx, `DELETE FROM vendors WHERE id = $1`, vendor)
+		_, _ = srv.db.Exec(ctx, `DELETE FROM catalog_revisions WHERE item_id IN ($1, $2, $3, $4)`, id, twin, vendor, ds)
+	}()
+	put := func(kind, id string, d map[string]any) (int, map[string]any) {
+		return call("PUT", "/api/admin/catalog/"+kind+"/"+id, key, map[string]any{"doc": d, "source": "test"})
+	}
+	const url = "https://example.com/zz-paper"
+	p := map[string]any{"id": id, "name": "ZZ Paper", "short": "ZZ", "headline": "A test", "url": url, "authors": []string{"Zed Zed"}, "published": "2026-12-20",
+		"topics": []string{"astrology"}, "summary": "A test paper.", "vendors": []string{vendor}, "datasets": []string{ds}, "verified": "2026-12-22"}
+	if code, out := put("paper", id, p); code != 400 {
+		t.Fatalf("an unknown topic saved: %d %v", code, out)
+	}
+	p["topics"] = []string{"evaluation"}
+	if code, out := put("paper", id, p); code != 400 {
+		t.Fatalf("an unknown vendor and dataset saved: %d %v", code, out)
+	}
+	if code, out := put("vendor", vendor, map[string]any{"id": vendor, "name": "ZZ Paper Lab"}); code != 200 {
+		t.Fatalf("create vendor: %d %v", code, out)
+	}
+	if code, out := put("dataset", ds, map[string]any{"id": ds, "name": "ZZ Data", "url": url, "publisher": "ZZ", "description": "Test.",
+		"used_for": []string{"testing"}, "contents": []string{"ratings"}, "verified": "2026-12-22"}); code != 200 {
+		t.Fatalf("create dataset: %d %v", code, out)
+	}
+	if code, out := put("paper", id, p); code != 200 || out["action"] != "create" {
+		t.Fatalf("create paper: %d %v", code, out)
+	}
+	if code, out := put("paper", twin, map[string]any{"id": twin, "name": "ZZ Twin", "short": "ZZ", "headline": "A test", "url": url + "/", "authors": []string{"Zed Zed"},
+		"published": "2026-12-20", "topics": []string{"tools"}, "summary": "The same paper.", "verified": "2026-12-22"}); code != 400 {
+		t.Fatalf("the same paper saved twice: %d %v", code, out)
+	}
+	for _, x := range []string{"vendor/" + vendor, "dataset/" + ds} {
+		if code, _ := call("DELETE", "/api/admin/catalog/"+x, key, map[string]any{}); code != 409 {
+			t.Fatalf("deleted %s, which a paper names: %d", x, code)
+		}
+	}
+
+	// Visitors see no trace of it, before and after an admin looked.
+	var rev string
+	_ = srv.db.QueryRow(ctx, `SELECT max(id)::text FROM catalog_revisions WHERE item_id = $1`, id).Scan(&rev)
+	asAdmin, signOut := adminGet(t, srv, "zz-paper-admin")
+	defer signOut()
+	hidden := func() {
+		t.Helper()
+		for _, path := range []string{"/api/papers", "/api/papers/" + id, "/api/catalog/revisions/" + rev} {
+			if code, _ := call("GET", path, "", nil); code != 404 {
+				t.Fatalf("a visitor opened %s: %d", path, code)
+			}
+		}
+		for _, path := range []string{"/api/vendors/" + vendor, "/api/catalog/history", "/api/catalog/history?kind=paper", "/api/catalog/history?kind=paper&id=" + id, "/api/data/catalog.json", "/api/counts"} {
+			_, out := call("GET", path, "", nil)
+			b, _ := json.Marshal(out)
+			if out == nil || strings.Contains(string(b), id) || (path == "/api/counts" && out["papers"] != nil) || (path == "/api/data/catalog.json" && out["papers"] != nil) {
+				t.Fatalf("a visitor sees a paper in %s", path)
+			}
+		}
+	}
+	hidden()
+	code, got := asAdmin("/api/papers/" + id)
+	if about, _ := got["about"].([]any); code != 200 || len(about) != 2 {
+		t.Fatalf("what the paper is about: %d %v", code, got)
+	}
+	if _, got = asAdmin("/api/vendors/" + vendor); len(got["papers"].([]any)) != 1 {
+		t.Fatalf("the maker's page lacks the paper: %v", got["papers"])
+	}
+	if _, got = asAdmin("/api/datasets/" + ds); len(got["papers"].([]any)) != 1 {
+		t.Fatalf("the dataset's page lacks the paper: %v", got["papers"])
+	}
+	if _, got = asAdmin("/api/counts"); got["papers"] == nil {
+		t.Fatal("an admin gets no count of papers")
+	}
+	if _, got = asAdmin("/api/catalog/history?kind=paper"); len(got["items"].([]any)) == 0 {
+		t.Fatal("an admin sees no changes of papers")
+	}
+	hidden()
+	if code, _ := call("DELETE", "/api/admin/catalog/paper/"+id, key, map[string]any{}); code != 204 {
+		t.Fatalf("delete paper: %d", code)
 	}
 }

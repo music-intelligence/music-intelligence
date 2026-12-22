@@ -1,4 +1,4 @@
-// mib catalog: read and edit the catalog (vendors, models, services, datasets, the capability and
+// mib catalog: read and edit the catalog (vendors, models, services, datasets, papers, the capability and
 // licence registries) through the API, which checks every save and records it in the
 // public history. Run it as `mib remote catalog …` for the site.
 //
@@ -12,7 +12,7 @@ import YAML from 'yaml';
 import { db, fail, repoRoot } from './env.ts';
 import { pullCatalog } from './catalog.ts';
 
-const KINDS = ['vendor', 'model', 'service', 'dataset', 'registry'];
+const KINDS = ['vendor', 'model', 'service', 'dataset', 'paper', 'registry'];
 
 /** The site this run talks to: the server's under `mib remote`, else the local one. */
 function site(): string {

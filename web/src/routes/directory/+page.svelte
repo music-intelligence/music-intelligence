@@ -16,7 +16,8 @@
 		services: 'Find websites and APIs that offer a model online. Compare prices and see when we last checked each offer.',
 		apps: 'Browse studios, plugins and tools you can install. See which models run on your machine and which use the cloud.',
 		hardware: 'See the synths, samplers and pedals with trained models in them. Check what the AI does and whether it runs on the device.',
-		datasets: 'See what models are trained and tested on. Check where the music comes from, the licence and which models say they used it.'
+		datasets: 'See what models are trained and tested on. Check where the music comes from, the licence and which models say they used it.',
+		papers: 'Read what research on music AI found, in plain words. See the models and datasets each paper is about.'
 	};
 
 	const tools = [
@@ -123,9 +124,11 @@
 	.hardware { --c: var(--create); }
 	.hardware .art { background: url('/illustrations/hardware.webp') center / contain no-repeat; }
 	.datasets { --c: var(--manipulate); }
+	.papers { --c: var(--understand); }
 	.row.admin-only { --c: var(--admin); }
 	.admin-only h3 { color: var(--admin); }
 	.datasets .art { background: url('/illustrations/directory/datasets.svg') center / contain no-repeat; }
+	.papers .art { background: url('/illustrations/directory/papers.webp') center / contain no-repeat; }
 	.count {
 		color: var(--c);
 		font-size: 1.1rem;

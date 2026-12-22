@@ -234,7 +234,7 @@ type newsInput struct {
 var slugJunk = regexp.MustCompile(`[^a-z0-9]+`)
 
 // newsRelated: a catalogue page a story can show as a card.
-var newsRelated = regexp.MustCompile(`^/(models/[a-z0-9._-]+/[a-z0-9._-]+|(vendors|services|apps|hardware|datasets|model-families|benchmarks)/[a-z0-9._-]+)$`)
+var newsRelated = regexp.MustCompile(`^/(models/[a-z0-9._-]+/[a-z0-9._-]+|(vendors|services|apps|hardware|datasets|papers|model-families|benchmarks)/[a-z0-9._-]+)$`)
 
 // newsSlug: "Suno's v6, heard blind" → "sunos-v6-heard-blind".
 func newsSlug(title string) string {
@@ -307,10 +307,13 @@ func (in *newsInput) check() string {
 			p = "/services/" + id
 		}
 		if !newsRelated.MatchString(p) {
-			return "Catalogue items are pages of this site: /models/…, /vendors/…, /services/…, /apps/…, /hardware/…, /datasets/…, /model-families/… or /benchmarks/…."
+			return "Catalogue items are pages of this site: /models/…, /vendors/…, /services/…, /apps/…, /hardware/…, /datasets/…, /papers/…, /model-families/… or /benchmarks/…."
 		}
 		if !datasetsPublic && strings.HasPrefix(p, "/datasets/") {
 			return "Datasets are not public yet, so a story cannot link to one."
+		}
+		if !papersPublic && strings.HasPrefix(p, "/papers/") {
+			return "Papers are not public yet, so a story cannot link to one."
 		}
 		if !seen[p] {
 			seen[p] = true
@@ -425,6 +428,8 @@ func (s *Server) missingRelated(ctx context.Context, related []string) ([]string
 			q = `SELECT EXISTS (SELECT 1 FROM vendors WHERE id = $1)`
 		case "datasets":
 			q = `SELECT EXISTS (SELECT 1 FROM datasets WHERE id = $1)`
+		case "papers":
+			q = `SELECT EXISTS (SELECT 1 FROM papers WHERE id = $1)`
 		case "services", "apps", "hardware":
 			q = `SELECT EXISTS (SELECT 1 FROM services WHERE id = $1)`
 		default:

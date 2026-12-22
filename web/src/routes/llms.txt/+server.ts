@@ -43,6 +43,7 @@ export async function GET({ fetch, url }) {
 		`- [Apps](${o}/apps): ${d.services.filter(isLocalService).length} apps, DAW plugins and engines you install`,
 		...(hardwareListed(d.services.filter(isDevice).length) ? [`- [Hardware](${o}/hardware): ${d.services.filter(isDevice).length} synths, samplers, pedals and other music gear with trained models in them`] : []),
 		...(d.datasets.length ? [`- [Datasets](${o}/datasets): ${d.datasets.length} datasets music AI is trained and tested on, with where their music comes from`] : []),
+		...(d.papers.length ? [`- [Papers](${o}/papers): ${d.papers.length} papers on music AI, each summarised in plain words and linked to its models and datasets`] : []),
 		`- Model families: ${o}/model-families/{name} (e.g. ${o}/model-families/suno-v6): every model in a family with ratings, battles within and against other families, capabilities and history`,
 		`- [Compare](${o}/compare?m=suno/v6,ace-studio/ace-step-1.5-turbo): any two to four models side by side (ratings, head-to-head battles, capabilities, specs); set ?m= to their ids`,
 		`- [Makers](${o}/vendors): the companies and labs behind them`,

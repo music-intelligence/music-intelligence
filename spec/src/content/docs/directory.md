@@ -1,6 +1,6 @@
 ---
 title: The directory
-description: What the directory of models, makers, services, apps, hardware and datasets lists, what gets in, and how each entry is checked.
+description: What the directory of models, makers, services, apps, hardware, datasets and papers lists, what gets in, and how each entry is checked.
 part: delivery
 order: 40.4
 ---
@@ -19,6 +19,7 @@ Being listed is not a recommendation, and it is not a result. Only [benchmarks](
 | **Apps** | Software you install, including DAW plugins | Its page, with the models it runs |
 | **Hardware** | A physical instrument, pedal or other music gear with trained models in it | Its page, with what its AI does and where it runs |
 | **Datasets** | A collection of music, audio, notes or ratings that models are trained or tested on | Its page, with where its music comes from and the models trained on it |
+| **Papers** | Research on music or audio AI | Its page, with what its authors found and the entries it is about |
 
 The question that sorts a product is **how you get it**: you open a service, install an app and plug in a device. One product can have more than one entry when it comes in more than one form. A pedal and its plugin are two entries, linked to each other.
 
@@ -143,6 +144,27 @@ A model without a label has not been checked yet, which says nothing about its m
 | **Alleged in a lawsuit** | Claimed in court, neither confirmed by the maker nor decided by a court |
 
 Each claim links to its source. What a model was trained on never changes its ratings.
+
+## Papers
+
+**This section is being prepared.** Papers are not on the site or in the open data yet. These are the rules they will follow.
+
+This is a selection, not an index of everything published. A paper gets in when both hold:
+
+- music or sound is at the heart of it. Research on speech, or on audio in general that only mentions music, stays out;
+- it introduces or studies something the directory lists, or it has a result worth knowing outside its own field.
+
+There is one entry per paper, whatever its versions, linked to the paper's own page (arXiv, a DOI or its publisher). A model described in a paper keeps its own entry under Models, and the two link to each other.
+
+Each page has:
+
+- **one plain line** saying what it is about. Lists show this line and the authors, not the paper's title;
+- **a summary** in our own plain words, never the abstract;
+- **its main finding**, marked as what the authors report. Music Intelligence has not tested it, and it never counts as a [benchmark](/spec/suite) result;
+- its authors, where they work, the day it was first published and, when its page says so, where it was accepted;
+- the models, datasets and makers it is about, and its code, weights or examples when they can be reached.
+
+A note says what a reader should weigh, such as authors who test their own product.
 
 ## How entries are kept honest
 

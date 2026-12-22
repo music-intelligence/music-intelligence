@@ -9,7 +9,7 @@ import { browser } from '$app/env';
 
 /** Answers worth keeping. Not here: /me, battles, judges, chat, comments, profiles and the posted links
  *  (except the few on the News page), which must be live. */
-const KEEP = /^\/(families|experiments|leaderboards|vendors|services|datasets|models|catalog|capabilities|speed|news|links\?limit=8|ideas|search\.json)(?=[/?]|$)(?!.*\/comments)/;
+const KEEP = /^\/(families|experiments|leaderboards|vendors|services|datasets|papers|models|catalog|capabilities|speed|news|links\?limit=8|ideas|search\.json)(?=[/?]|$)(?!.*\/comments)/;
 /** Used as it is for this long. */
 const FRESH_MS = 60_000;
 /** After that still shown at once, while a new copy loads for the next page; older than this, the page waits for a new one. */

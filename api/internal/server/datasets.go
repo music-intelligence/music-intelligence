@@ -16,21 +16,21 @@ import (
 // together with DATASETS_PUBLIC in web/src/lib/datasets.ts.
 const datasetsPublic = false
 
-type datasetsKey struct{}
+type adminViewKey struct{}
 
 // seesDatasets: whether this answer may hold datasets and training data.
 func seesDatasets(r *http.Request) bool {
-	return datasetsPublic || r.Context().Value(datasetsKey{}) != nil
+	return datasetsPublic || r.Context().Value(adminViewKey{}) != nil
 }
 
 // forAdmins marks an admin's request, so that h's answer can hold what is not public yet
-// (seesDatasets). public answers everyone else: h itself, or h behind shared, whose kept
+// (seesDatasets, seesPapers). public answers everyone else: h itself, or h behind shared, whose kept
 // answers are then never an admin's.
 func (s *Server) forAdmins(h, public http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if !datasetsPublic {
+		if !datasetsPublic || !papersPublic {
 			if u, err := s.currentUser(r); err == nil && u != nil && u.Admin {
-				h(w, r.WithContext(context.WithValue(r.Context(), datasetsKey{}, true)))
+				h(w, r.WithContext(context.WithValue(r.Context(), adminViewKey{}, true)))
 				return
 			}
 		}
@@ -50,18 +50,26 @@ func onlyDatasets(h http.HandlerFunc) http.HandlerFunc {
 }
 
 // publicRevision: in SQL, whether a catalog revision r shows to someone who sees datasets ($n)
-// or not: no datasets, and no edit of a model's training data alone.
-func publicRevision(sees string) string {
-	return `(` + sees + `::bool OR (r.kind <> 'dataset' AND NOT (r.kind = 'model' AND r.action = 'update' AND r.before - 'training' = r.after - 'training')))`
+// and papers ($m) or not: neither of them, and no edit of a hidden field alone (hiddenField).
+func publicRevision(datasets, papers string) string {
+	return `(` + datasets + `::bool OR (r.kind <> 'dataset'
+		AND NOT (r.kind = 'model' AND r.action = 'update' AND r.before - 'training' = r.after - 'training')
+		AND NOT (r.kind = 'paper' AND r.action = 'update' AND r.before - 'datasets' = r.after - 'datasets')))
+		AND (` + papers + `::bool OR r.kind <> 'paper')`
 }
 
-// withoutTraining: a model's document without what it was trained on.
-func withoutTraining(doc []byte) []byte {
+// hiddenField: the field of an entry that names datasets, left out for those who don't see
+// them: what a model was trained on, and the datasets a paper is about.
+var hiddenField = map[string]string{"model": "training", "paper": "datasets"}
+
+// withoutHidden: an entry's document without its hidden field.
+func withoutHidden(kind string, doc []byte) []byte {
+	field := hiddenField[kind]
 	var d map[string]json.RawMessage
-	if json.Unmarshal(doc, &d) != nil || d["training"] == nil {
+	if field == "" || json.Unmarshal(doc, &d) != nil || d[field] == nil {
 		return doc
 	}
-	delete(d, "training")
+	delete(d, field)
 	out, err := json.Marshal(d)
 	if err != nil {
 		return nil
@@ -150,7 +158,12 @@ func (s *Server) getDataset(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"dataset": d, "models": models})
+	papers, err := s.papersAbout(r, "datasets", id)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"dataset": d, "models": models, "papers": papers})
 }
 
 // trainingNames: the names of the datasets a model names, by id, for its page.

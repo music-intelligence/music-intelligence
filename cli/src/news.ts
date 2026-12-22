@@ -8,7 +8,7 @@ import { closeDb, db, fail } from './env.ts';
 const SECTIONS = new Set(['models', 'research', 'apps', 'industry', 'rights', 'culture']);
 const BRIEF_MAX = 1000;
 const LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
-const RELATED = /^\/(models\/[a-z0-9._-]+\/[a-z0-9._-]+|(vendors|services|apps|hardware|datasets|model-families|benchmarks)\/[a-z0-9._-]+)$/;
+const RELATED = /^\/(models\/[a-z0-9._-]+\/[a-z0-9._-]+|(vendors|services|apps|hardware|datasets|papers|model-families|benchmarks)\/[a-z0-9._-]+)$/;
 
 /** What a reader sees: a link counts by its words, not its address (as the API counts). */
 const visible = (s: string) => [...s.replace(LINK, '$1')].length;
@@ -53,7 +53,7 @@ export function check(d: Draft): string[] {
 	if (!/^https?:\/\//.test(d.source_url ?? '')) p.push('source_url is the https:// address of the source');
 	if (!d.source_name?.trim() || d.source_name.length > 80) p.push('source_name is the source, in a few words');
 	if ((d.related ?? []).length > 8) p.push('at most eight related pages');
-	for (const r of d.related ?? []) if (!RELATED.test(r)) p.push(`related ${r} is not a catalogue page (/models/…, /vendors/…, /services/…, /apps/…, /hardware/…, /datasets/…)`);
+	for (const r of d.related ?? []) if (!RELATED.test(r)) p.push(`related ${r} is not a catalogue page (/models/…, /vendors/…, /services/…, /apps/…, /hardware/…, /datasets/…, /papers/…)`);
 	for (const [, , href] of (d.text + ' ' + (d.line ?? '')).matchAll(LINK)) {
 		if (!href.startsWith('/') && !/^https?:\/\//.test(href)) p.push(`link ${href} is neither a page of this site nor https://`);
 	}
@@ -69,7 +69,7 @@ async function missingPages(d: Draft): Promise<string[]> {
 	for (const page of pages) {
 		const [kind, ...rest] = page.slice(1).split('/');
 		const id = rest.join('/');
-		const table = kind === 'models' ? 'models' : kind === 'vendors' ? 'vendors' : kind === 'datasets' ? 'datasets' : kind === 'services' || kind === 'apps' || kind === 'hardware' ? 'services' : null;
+		const table = kind === 'models' ? 'models' : kind === 'vendors' ? 'vendors' : kind === 'datasets' || kind === 'papers' ? kind : kind === 'services' || kind === 'apps' || kind === 'hardware' ? 'services' : null;
 		if (!table) continue;
 		const [row] = await sql`SELECT 1 FROM ${sql(table)} WHERE id = ${id}`;
 		if (!row) missing.push(page);

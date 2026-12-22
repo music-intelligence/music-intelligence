@@ -164,7 +164,7 @@ func (s *Server) getVendor(w http.ResponseWriter, r *http.Request) {
 			s.internal(w, err)
 			return
 		}
-		m.Meta = withoutTraining(m.Meta) // shown on the model's own page
+		m.Meta = withoutHidden("model", m.Meta) // shown on the model's own page
 		models = append(models, &m)
 	}
 	rows.Close()
@@ -183,8 +183,13 @@ func (s *Server) getVendor(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, err)
 		return
 	}
+	papers, err := s.papersAbout(r, "vendors", v.ID)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
 	v.Models = len(models)
-	writeJSON(w, http.StatusOK, map[string]any{"vendor": v, "models": models, "families": fps})
+	writeJSON(w, http.StatusOK, map[string]any{"vendor": v, "models": models, "families": fps, "papers": papers})
 }
 
 func (s *Server) getModel(w http.ResponseWriter, r *http.Request) {
@@ -233,9 +238,14 @@ func (s *Server) getModel(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	} else {
-		m.Meta = withoutTraining(m.Meta)
+		m.Meta = withoutHidden("model", m.Meta)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"model": m, "vendor": v, "placements": ps, "families": fps, "profile": prof, "services": svs, "datasets": trained})
+	papers, err := s.papersAbout(r, "models", m.ID)
+	if err != nil {
+		s.internal(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"model": m, "vendor": v, "placements": ps, "families": fps, "profile": prof, "services": svs, "datasets": trained, "papers": papers})
 }
 
 // ── the catalog ───────────────────────────────────────────────
@@ -342,7 +352,7 @@ func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
 }
 
 // GET /api/counts: how many entries each directory lists (models, makers, online services,
-// apps you run yourself, hardware, datasets), for the sidebar on every page. Small and cheap, unlike the lists.
+// apps you run yourself, hardware, datasets, papers), for the sidebar on every page. Small and cheap, unlike the lists.
 // A device is a service with the device kind, an app one with a local, hybrid or installed kind, as the web app's serviceDir.
 func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 	var c struct {
@@ -354,6 +364,8 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 		Hardware  int `json:"hardware"`
 		// Only for those who see datasets.
 		Datasets *int `json:"datasets,omitempty"`
+		// Only for those who see papers.
+		Papers *int `json:"papers,omitempty"`
 		// Battles that can be dealt: pairs of songs for the same brief by two
 		// different systems, in the active benchmarks people vote in.
 		Battles int `json:"battles"`
@@ -367,6 +379,7 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 		(SELECT count(*) FROM services WHERE coalesce(meta->'kinds' ?| ARRAY['local','hybrid','installed'], false)),
 		(SELECT count(*) FROM services WHERE coalesce(meta->'kinds' ? 'device', false)),
 		(SELECT count(*) FROM datasets WHERE $1),
+		(SELECT count(*) FROM papers WHERE $2),
 		-- Pairs of outputs by different systems for one brief: counted per brief from how
 		-- many each system has, (n² − Σ nₛ²) / 2, instead of joining every pair.
 		(SELECT coalesce(sum(p), 0)::bigint FROM (
@@ -376,14 +389,17 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 				WHERE e.status = 'active' AND `+votable("e")+` AND a.system_id = ANY(e.systems)
 				GROUP BY 1, 2, 3) per
 			GROUP BY experiment_id, brief_id) pairs),
-		(SELECT max(published_at) FROM news WHERE status = 'published' AND published_at <= now())`, seesDatasets(r)).
-		Scan(&c.Models, &c.Makers, &c.Services, &c.Apps, &c.Hardware, &c.Datasets, &c.Battles, &c.NewsAt)
+		(SELECT max(published_at) FROM news WHERE status = 'published' AND published_at <= now())`, seesDatasets(r), seesPapers(r)).
+		Scan(&c.Models, &c.Makers, &c.Services, &c.Apps, &c.Hardware, &c.Datasets, &c.Papers, &c.Battles, &c.NewsAt)
 	if err != nil {
 		s.internal(w, err)
 		return
 	}
 	if !seesDatasets(r) {
 		c.Datasets = nil
+	}
+	if !seesPapers(r) {
+		c.Papers = nil
 	}
 	c.Providers = c.Services
 	writeJSON(w, http.StatusOK, c)

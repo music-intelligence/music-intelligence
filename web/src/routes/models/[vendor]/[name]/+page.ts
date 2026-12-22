@@ -12,6 +12,7 @@ import {
 	type System,
 	type Vendor
 } from '#lib/api.ts';
+import type { Paper } from '#lib/papers.ts';
 import moved from '#lib/config/moved.json';
 
 const NO_REGISTRY: CapabilityRegistry = { groups: [], features: [], specs: [] };
@@ -21,7 +22,7 @@ export async function load({ fetch, params, parent }) {
 	const { families: allFamilies } = await parent();
 	try {
 		const [res, registry, catalog] = await Promise.all([
-			api<{ model: Model; vendor: Vendor; placements: Placement[]; families: FamilyPlacement[]; profile: ModelProfile; services: ModelService[]; datasets?: Record<string, string> }>(
+			api<{ model: Model; vendor: Vendor; placements: Placement[]; families: FamilyPlacement[]; profile: ModelProfile; services: ModelService[]; datasets?: Record<string, string>; papers: Paper[] }>(
 				`/models/${params.vendor}/${params.name}`,
 				{},
 				fetch

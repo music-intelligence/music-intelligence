@@ -10,6 +10,8 @@
 	import FamilyChip from '#lib/components/FamilyChip.svelte';
 	import ModelDownloads from '#lib/components/ModelDownloads.svelte';
 	import LicenceTerms from '#lib/components/LicenceTerms.svelte';
+	import PaperRows from '#lib/components/PaperRows.svelte';
+	import { PAPERS_PUBLIC } from '#lib/papers.ts';
 	import TrainedOn from '#lib/components/TrainedOn.svelte';
 	import { DATASETS_PUBLIC, DISCLOSURE, datasetsListed, type Training } from '#lib/datasets.ts';
 	// A model's profile: what it is and how to get it (facts), what it can do
@@ -278,6 +280,7 @@
 				['weights', 'Weights', (meta.downloads ?? []).length > 0],
 				['training', 'Trained on', !!training],
 				['licence', 'Licence', !!meta.terms],
+				['papers', 'Papers', data.papers.length > 0],
 				['around', 'Around it', true]
 			] as [string, string, boolean][]
 		).filter((s) => s[2])
@@ -801,6 +804,18 @@
 				<h2>Licence</h2>
 			</header>
 			<LicenceTerms terms={meta.terms} />
+		</section>
+	{/if}
+
+	<!-- ── Papers about it ── -->
+	{#if data.papers.length}
+		<section class="d-sec" class:admin-only={!PAPERS_PUBLIC} id="papers">
+			<header class="d-head">
+				<p class="n mono">{num('papers')}</p>
+				<h2>Papers</h2>
+				{#if !PAPERS_PUBLIC}<p class="aside"><span class="admin-tag">Admins only</span></p>{/if}
+			</header>
+			<PaperRows papers={data.papers} />
 		</section>
 	{/if}
 

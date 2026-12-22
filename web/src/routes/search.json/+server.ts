@@ -4,6 +4,7 @@
 import { PUBLIC_SPEC_URL } from '$app/env/public';
 import { APP_TYPE, AREA_LABEL, DEVICE_STATUS, DEVICE_TYPE, NEWS_SECTIONS, SERVICE_KIND, api, hardwareListed, isDevice, isLocalService, seriesHref, serviceHref, type NewsItem } from '#lib/api.ts';
 import { CONTENT, datasetSize } from '#lib/datasets.ts';
+import { TOPIC } from '#lib/papers.ts';
 import { plain } from '#lib/markdown.ts';
 import { siteData } from '#lib/server/site.ts';
 import type { SearchItem } from '#lib/search.ts';
@@ -28,6 +29,7 @@ export async function GET({ fetch }) {
 	page('Apps', '/apps', 'Software to run the models on your own machine', 'local offline desktop plugins vst daw studios engines install run');
 	if (hardwareListed(d.services.filter(isDevice).length)) page('Hardware', '/hardware', 'Synths, samplers, pedals and other music gear with AI in it', 'devices gear synthesizer eurorack pedal amp guitar groovebox keyboard');
 	if (d.datasets.length) page('Datasets', '/datasets', 'What music AI is trained and tested on, and where that music comes from', 'dataset training data corpus stems midi licence scraped');
+	if (d.papers.length) page('Papers', '/papers', 'Research on music AI in plain words', 'paper research arxiv study preprint');
 	page('Setup check', '/setup-check', 'Check your headphones or speakers before judging', 'headphones speakers stereo audio test bass compression');
 	page('Compare', '/compare', 'Models side by side', 'versus vs');
 	page('Judges', '/judges', 'The judges leaderboard, XP, the Discord and how to take part', 'judges leaderboard xp discord people join');
@@ -133,6 +135,17 @@ export async function GET({ fetch }) {
 			sub: [x.meta.contents.map((c) => CONTENT[c].label).join(', '), datasetSize(x)].filter(Boolean).join(' · '),
 			terms: [x.id, x.meta.publisher, x.vendorName ?? '', x.meta.description, 'dataset training data'].join(' '),
 			boost: Math.min(x.models, 5)
+		});
+	}
+
+	for (const x of d.papers) {
+		items.push({
+			kind: 'paper',
+			title: x.meta.headline,
+			href: `/papers/${x.id}`,
+			logo: x.logo,
+			sub: [x.meta.short, x.meta.topics.map((t) => TOPIC[t].label).join(', ')].join(' · '),
+			terms: [x.id, x.name, ...x.meta.authors, ...(x.meta.labs ?? []), x.meta.summary, 'paper research'].join(' ')
 		});
 	}
 

@@ -32,6 +32,8 @@ One JSON line per story and per open link from users. Skip what is already there
 
 Run several searches in one turn: makers' blogs and changelogs, arXiv (cs.SD, eess.AS), Hugging Face, GitHub releases, and the music and tech press. X has no API here, so search for posts through the web search tool and always follow them to the primary source. Look back to the time of the last run (about 12 hours), up to 3 days for what was missed.
 
+Also scan Hugging Face's newest text-to-audio models (the models API sorted by `createdAt` works). Only important new models count: new weights with real uptake that the catalogue doesn't have yet, like YuE2-RS-FTW when it appeared. Skip mirrors, re-uploads, quantizations, format conversions (GGUF, ONNX, MLX) and minor fine-tunes. For now the catalogue already covers the important Hugging Face music models, so expect nothing new each run — check the catalogue before treating a model as news.
+
 Keep at most the few stories that pass every rule above. Zero is a fine result.
 
 ## 3. Fill the catalogue first
@@ -48,6 +50,7 @@ A story's subjects must have catalogue pages before it is saved. For each model,
 - Copy an existing entry of the same kind (`catalog get`) as a template; the schemas are in `packages/schemas`. Use `--check` first: it lists every problem without saving.
 - Give a model `released:` only with a day you confirmed at the source.
 - Logos: follow the rules in `AGENTS.md` at the top of the repository. No logo is better than a wrong one.
+- A story about a **paper** also gets a paper entry: `./mib remote catalog put paper <id> /tmp/paper.yaml --source <arXiv address>`. Follow [`papers-desk`](../papers-desk/SKILL.md), steps 3 to 5: it says what to check and how to write it. Papers are not public yet, so don't link a story to `/papers/…`; the paper's page finds the story by its source address.
 - Update existing entries the news changes (a new version's status, a price), with the source.
 
 ## 4. Save the drafts

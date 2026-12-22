@@ -2,7 +2,7 @@
 // jumping to, served by /search.json, and the ranking that orders matches.
 import Fuse, { type IFuseOptions } from 'fuse.js';
 
-export type SearchKind = 'page' | 'admin' | 'benchmark' | 'task' | 'model' | 'family' | 'service' | 'app' | 'hardware' | 'dataset' | 'maker' | 'judge' | 'spec';
+export type SearchKind = 'page' | 'admin' | 'benchmark' | 'task' | 'model' | 'family' | 'service' | 'app' | 'hardware' | 'dataset' | 'paper' | 'maker' | 'judge' | 'spec';
 
 export interface SearchItem {
 	kind: SearchKind;
@@ -35,11 +35,12 @@ export const KIND_LABEL: Record<SearchKind, string> = {
 	app: 'Apps',
 	hardware: 'Hardware',
 	dataset: 'Datasets',
+	paper: 'Papers',
 	maker: 'Makers',
 	judge: 'Judges',
 	spec: 'Specification'
 };
-export const KIND_ORDER: SearchKind[] = ['page', 'admin', 'benchmark', 'task', 'model', 'family', 'service', 'app', 'hardware', 'dataset', 'maker', 'judge', 'spec'];
+export const KIND_ORDER: SearchKind[] = ['page', 'admin', 'benchmark', 'task', 'model', 'family', 'service', 'app', 'hardware', 'dataset', 'paper', 'maker', 'judge', 'spec'];
 
 /** Lower case, without accents, punctuation as spaces: "ACE-Step 1.5" → "ace step 1 5". */
 export const fold = (s: string) =>

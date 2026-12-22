@@ -15,7 +15,7 @@ reference-based tests and public leaderboards, across ten benchmark families.
 | [`web/`](web) | Public website: families, listening battles, leaderboards, profiles | SvelteKit |
 | [`api/`](api) | Backend: passkey accounts, matchmaking, votes, results, media | Go |
 | [`cli/`](cli) | `mib` command line and background jobs: sync, generation (MCP servers and local APIs), import, ratings. Run it as `./mib` | TypeScript (Bun) |
-| [`benchmark/`](benchmark) | **The benchmark itself, declared in YAML**: families, systems, briefs, tasks, protocols, experiments. The catalog (vendors, models, services, datasets, the capability and licence registries) lives in the database since v0.154: `mib catalog` | YAML |
+| [`benchmark/`](benchmark) | **The benchmark itself, declared in YAML**: families, systems, briefs, tasks, protocols, experiments. The catalog (vendors, models, services, datasets, papers, the capability and licence registries) lives in the database since v0.154: `mib catalog` | YAML |
 | [`packages/schemas/`](packages/schemas) | JSON Schemas for every YAML file | JSON Schema |
 | [`db/migrations/`](db/migrations) | Database schema, plain SQL | PostgreSQL |
 | [`agents/skills/battle/`](agents/skills/battle) | Agent skill for AI judges: deal, listen, vote with a reason | Agent Skills + Python |

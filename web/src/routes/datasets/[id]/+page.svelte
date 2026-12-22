@@ -4,6 +4,8 @@
 	import CatalogCorrect from '#lib/components/CatalogCorrect.svelte';
 	import FamilyChip from '#lib/components/FamilyChip.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
+	import PaperRows from '#lib/components/PaperRows.svelte';
+	import { PAPERS_PUBLIC } from '#lib/papers.ts';
 	import SectionBar from '#lib/components/SectionBar.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
@@ -31,6 +33,7 @@
 				['facts', 'The dataset', true],
 				['source', 'Its music', true],
 				['models', 'Models trained on it', true],
+				['papers', 'Papers', data.papers.length > 0],
 				['links', 'Links', !!m.links?.length]
 			] as [string, string, boolean][]
 		).filter((x) => x[2])
@@ -129,6 +132,17 @@
 			<p class="d-note">No model in the catalogue is recorded as trained on it. Many makers do not say what they used.</p>
 		{/if}
 	</section>
+
+	{#if data.papers.length}
+		<section class="d-sec" class:admin-only={!PAPERS_PUBLIC} id="papers">
+			<header class="d-head">
+				<p class="n">{num('papers')}</p>
+				<h2>Papers</h2>
+				{#if !PAPERS_PUBLIC}<p class="aside"><span class="admin-tag">Admins only</span></p>{/if}
+			</header>
+			<PaperRows papers={data.papers} />
+		</section>
+	{/if}
 
 	{#if m.links?.length}
 		<section class="d-sec" id="links">

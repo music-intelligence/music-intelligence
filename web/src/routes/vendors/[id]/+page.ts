@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { api, ApiError, type CatalogEntry, type FamilyLeaderboard, type FamilyPlacement, type Model, type Vendor } from '#lib/api.ts';
+import type { Paper } from '#lib/papers.ts';
 
 // A maker's profile: its models (with their catalog facts), and the full
 // leaderboard of every benchmark it is rated on, so its models can be shown
@@ -8,7 +9,7 @@ export async function load({ fetch, params, parent }) {
 	const { families: allFamilies } = await parent();
 	try {
 		const [res, catalog] = await Promise.all([
-			api<{ vendor: Vendor; models: Model[]; families: FamilyPlacement[] }>(`/vendors/${params.id}`, {}, fetch),
+			api<{ vendor: Vendor; models: Model[]; families: FamilyPlacement[]; papers: Paper[] }>(`/vendors/${params.id}`, {}, fetch),
 			api<{ entries: CatalogEntry[] }>('/catalog', {}, fetch)
 				.then((c) => c.entries)
 				.catch(() => [] as CatalogEntry[])

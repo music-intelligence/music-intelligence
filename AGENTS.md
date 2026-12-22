@@ -2,6 +2,7 @@
 
 What the project is and how to run it: [README.md](README.md). How to edit the catalogue: `./mib` (help) and
 [`.claude/skills/news-desk/SKILL.md`](.claude/skills/news-desk/SKILL.md), section 3.
+How to add research papers: [`.claude/skills/papers-desk/SKILL.md`](.claude/skills/papers-desk/SKILL.md).
 
 ## Logos in the catalogue
 

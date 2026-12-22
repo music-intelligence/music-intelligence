@@ -12,7 +12,7 @@ export interface PageSource {
 	/** For a list: the folder its items' files are in. */
 	folder?: string;
 	/** A catalog entry (in the database since v0.154): its public history, in place of a file. */
-	entry?: { kind: 'vendor' | 'model' | 'service' | 'dataset'; id: string };
+	entry?: { kind: 'vendor' | 'model' | 'service' | 'dataset' | 'paper'; id: string };
 }
 
 /** The public, versioned API (also at api.musicintelligence.xyz/1/…). */

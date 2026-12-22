@@ -25,12 +25,13 @@
 <svelte:head><title>Catalog · Admin</title></svelte:head>
 
 <div class="a-page">
-	<PageHead title="Catalog" summary="Vendors, models, services, datasets, and the capability and licence registries. Each save is checked against the schemas and the rest of the catalog, then kept in its public history.">
+	<PageHead title="Catalog" summary="Vendors, models, services, datasets, papers, and the capability and licence registries. Each save is checked against the schemas and the rest of the catalog, then kept in its public history.">
 		{#snippet actions()}
 			<a class="btn btn-sm" href="/api/data/catalog.json">Download JSON</a>
 			<a class="btn btn-sm" href="/admin/catalog/vendor">New vendor</a>
 			<a class="btn btn-sm" href="/admin/catalog/service">New service</a>
 			<a class="btn btn-sm" href="/admin/catalog/dataset">New dataset</a>
+			<a class="btn btn-sm" href="/admin/catalog/paper">New paper</a>
 			<a class="btn btn-sm btn-signal" href="/admin/catalog/model">New model</a>
 		{/snippet}
 		{#snippet about()}
@@ -43,7 +44,7 @@
 		<section>
 			<div class="a-toolbar">
 				<div class="a-chips" role="radiogroup" aria-label="Kind">
-					{#each ['all', 'model', 'vendor', 'service', 'dataset', 'registry'] as const as k (k)}
+					{#each ['all', 'model', 'vendor', 'service', 'dataset', 'paper', 'registry'] as const as k (k)}
 						<button class="a-chip" class:on={kind === k} role="radio" aria-checked={kind === k} onclick={() => (kind = k)}>
 							{k === 'all' ? 'All' : CATALOG_KINDS[k] + 's'} <span class="n">{count(k)}</span>
 						</button>

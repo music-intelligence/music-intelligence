@@ -25,7 +25,9 @@
 	import ServicesIcon from '~icons/iconoir/globe';
 	import AppsIcon from '~icons/iconoir/view-grid';
 	import { DATASETS_PUBLIC, datasetsListed } from '#lib/datasets.ts';
+	import { PAPERS_PUBLIC, papersListed } from '#lib/papers.ts';
 	import DatasetsIcon from '~icons/iconoir/database';
+	import PapersIcon from '~icons/iconoir/page';
 	import HardwareIcon from '~icons/iconoir/electronics-chip';
 	import JudgesIcon from '~icons/iconoir/trophy';
 	import XpIcon from '~icons/iconoir/medal';
@@ -58,7 +60,7 @@
 
 	let { data, children } = $props();
 
-	type Item = { href: string; label: string; icon: Component; count?: 'models' | 'services' | 'apps' | 'hardware' | 'datasets'; unread?: boolean; fresh?: boolean; adminOnly?: boolean };
+	type Item = { href: string; label: string; icon: Component; count?: 'models' | 'services' | 'apps' | 'hardware' | 'datasets' | 'papers'; unread?: boolean; fresh?: boolean; adminOnly?: boolean };
 	type Group = { title?: string; href?: string; admin?: boolean; items: Item[] };
 
 	const guest = $derived(data.me?.kind === 'guest');
@@ -121,7 +123,8 @@
 				{ href: '/services', label: 'Services', icon: ServicesIcon, count: 'services' },
 				{ href: '/apps', label: 'Apps', icon: AppsIcon, count: 'apps' },
 				...(hardwareListed(data.counts?.hardware) ? [{ href: '/hardware', label: 'Hardware', icon: HardwareIcon, count: 'hardware' as const }] : []),
-				...(datasetsListed(data.counts?.datasets) ? [{ href: '/datasets', label: 'Datasets', icon: DatasetsIcon, count: 'datasets' as const, adminOnly: !DATASETS_PUBLIC }] : [])
+				...(datasetsListed(data.counts?.datasets) ? [{ href: '/datasets', label: 'Datasets', icon: DatasetsIcon, count: 'datasets' as const, adminOnly: !DATASETS_PUBLIC }] : []),
+				...(papersListed(data.counts?.papers) ? [{ href: '/papers', label: 'Papers', icon: PapersIcon, count: 'papers' as const, adminOnly: !PAPERS_PUBLIC }] : [])
 			]
 		},
 		{

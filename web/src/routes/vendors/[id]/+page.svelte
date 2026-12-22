@@ -2,6 +2,8 @@
 	import CatalogCorrect from '#lib/components/CatalogCorrect.svelte';
 	import { page } from '$app/state';
 	import Seo from '#lib/components/Seo.svelte';
+	import PaperRows from '#lib/components/PaperRows.svelte';
+	import { PAPERS_PUBLIC } from '#lib/papers.ts';
 	import SectionBar from '#lib/components/SectionBar.svelte';
 	import Ranking from '#lib/components/Ranking.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
@@ -125,7 +127,8 @@
 			[
 				['ratings', 'Performance', boards.length > 0],
 				['models', 'Models', true],
-				['timeline', 'Timeline', timeline.length > 0]
+				['timeline', 'Timeline', timeline.length > 0],
+				['papers', 'Papers', data.papers.length > 0]
 			] as [string, string, boolean][]
 		).filter((x) => x[2])
 	);
@@ -309,6 +312,18 @@
 			{#if timeline.length > 2}
 				<button class="btn btn-ghost btn-sm more" onclick={() => (allYears = !allYears)}>{allYears ? 'Show fewer years' : `Show all ${timeline.length} years`}</button>
 			{/if}
+		</section>
+	{/if}
+
+	<!-- ── Papers ── -->
+	{#if data.papers.length}
+		<section class="d-sec" class:admin-only={!PAPERS_PUBLIC} id="papers">
+			<header class="d-head">
+				<p class="n">{num('papers')}</p>
+				<h2>Papers</h2>
+				{#if !PAPERS_PUBLIC}<p class="aside"><span class="admin-tag">Admins only</span></p>{/if}
+			</header>
+			<PaperRows papers={data.papers} />
 		</section>
 	{/if}
 

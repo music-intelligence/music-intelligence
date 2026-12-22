@@ -32,6 +32,7 @@ export async function GET({ fetch, url }) {
 		{ path: '/apps', priority: 0.6, changefreq: 'weekly' },
 		...(hardwareListed(services.filter(isDevice).length) ? [{ path: '/hardware', priority: 0.6, changefreq: 'weekly' }] : []),
 		...(d.datasets.length ? [{ path: '/datasets', priority: 0.6, changefreq: 'weekly' }] : []),
+		...(d.papers.length ? [{ path: '/papers', priority: 0.6, changefreq: 'daily' }] : []),
 		{ path: '/data', priority: 0.6, changefreq: 'daily' },
 		{ path: '/inference', priority: 0.6, changefreq: 'daily' },
 		{ path: '/judges', priority: 0.5, changefreq: 'daily' },
@@ -50,6 +51,7 @@ export async function GET({ fetch, url }) {
 		...d.catalog.map((e) => ({ path: `/models/${e.id}`, priority: e.benchmarked.length ? 0.7 : 0.5, changefreq: 'weekly', lastmod: day(e.meta.updated) })),
 		...services.map((sv) => ({ path: serviceHref(sv), priority: 0.4, changefreq: 'weekly', lastmod: sv.meta.verified })),
 		...d.datasets.map((x) => ({ path: `/datasets/${x.id}`, priority: 0.4, changefreq: 'weekly', lastmod: x.meta.verified })),
+		...d.papers.map((x) => ({ path: `/papers/${x.id}`, priority: 0.4, changefreq: 'monthly', lastmod: x.meta.verified })),
 		...d.vendors.map((v) => ({ path: `/vendors/${v.id}`, priority: 0.5, changefreq: 'weekly', lastmod: makerUpdated.get(v.id) })),
 		...d.judges.filter((j) => j.battles > 0).map((j) => ({ path: `/u/${j.username}`, priority: 0.3, changefreq: 'weekly' }))
 	];

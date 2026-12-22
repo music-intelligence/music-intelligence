@@ -3,6 +3,7 @@
 import { PUBLIC_SPEC_URL } from '$app/env/public';
 import { api, systemLabel, type CatalogEntry, type Experiment, type Family, type FamilyBoard, type JudgeRow, type Service, type Vendor } from '#lib/api.ts';
 import { DATASETS_PUBLIC, type Dataset } from '#lib/datasets.ts';
+import { PAPERS_PUBLIC, type Paper } from '#lib/papers.ts';
 
 type Fetch = typeof fetch;
 
@@ -17,6 +18,8 @@ export interface SiteData {
 	services: Service[];
 	/** Datasets, once they are public (none before that, for admins too: these answers are cached for everyone). */
 	datasets: Dataset[];
+	/** Papers, likewise. */
+	papers: Paper[];
 	/** The benchmark tasks (experiments) the API lists. */
 	experiments: Experiment[];
 }
@@ -25,7 +28,7 @@ export interface SiteData {
  * sitemap or llms.txt is still served if one API call fails. */
 export async function siteData(f: Fetch): Promise<SiteData> {
 	const safe = <T>(p: Promise<T>, empty: T) => p.catch(() => empty);
-	const [families, boards, catalog, vendors, judges, services, experiments, datasets] = await Promise.all([
+	const [families, boards, catalog, vendors, judges, services, experiments, datasets, papers] = await Promise.all([
 		safe(api<Family[]>('/families', {}, f), []),
 		safe(api<{ family: Family; board: FamilyBoard | null }[]>('/leaderboards', {}, f), []),
 		safe(api<{ entries: CatalogEntry[] }>('/catalog', {}, f).then((c) => c.entries), []),
@@ -33,9 +36,10 @@ export async function siteData(f: Fetch): Promise<SiteData> {
 		safe(api<{ people: JudgeRow[]; ai: JudgeRow[] }>('/judges?period=all', {}, f).then((j) => [...(j.people ?? []).map((x) => ({ ...x, ai: false })), ...(j.ai ?? []).map((x) => ({ ...x, ai: true }))]), []),
 		safe(api<Service[]>('/services', {}, f), []),
 		safe(api<{ experiment: Experiment }[]>('/experiments', {}, f).then((xs) => xs.map((x) => x.experiment)), []),
-		DATASETS_PUBLIC ? safe(api<Dataset[]>('/datasets', {}, f), []) : []
+		DATASETS_PUBLIC ? safe(api<Dataset[]>('/datasets', {}, f), []) : [],
+		PAPERS_PUBLIC ? safe(api<Paper[]>('/papers', {}, f), []) : []
 	]);
-	return { families, boards, catalog, vendors, judges, services, experiments, datasets };
+	return { families, boards, catalog, vendors, judges, services, experiments, datasets, papers };
 }
 
 export const SPEC_ROOT = PUBLIC_SPEC_URL.replace(/\/spec$/, '');

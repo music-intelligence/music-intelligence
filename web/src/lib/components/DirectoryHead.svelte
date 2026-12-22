@@ -1,24 +1,26 @@
 <script lang="ts" module>
 	import { hardwareListed, type DirCounts } from '#lib/api.ts';
 	import { DATASETS_PUBLIC, datasetsListed } from '#lib/datasets.ts';
+	import { PAPERS_PUBLIC, papersListed } from '#lib/papers.ts';
 	export const DIRS = [
 		{ id: 'models', label: 'Models', href: '/models' },
 		{ id: 'makers', label: 'Makers', href: '/vendors' },
 		{ id: 'services', label: 'Services', href: '/services' },
 		{ id: 'apps', label: 'Apps', href: '/apps' },
 		{ id: 'hardware', label: 'Hardware', href: '/hardware' },
-		{ id: 'datasets', label: 'Datasets', href: '/datasets' }
+		{ id: 'datasets', label: 'Datasets', href: '/datasets' },
+		{ id: 'papers', label: 'Papers', href: '/papers' }
 	] as const;
 	type Dir = (typeof DIRS)[number]['id'];
 	/** Only admins see it for now. */
-	export const hidden = (id: Dir) => id === 'datasets' && !DATASETS_PUBLIC;
-	/** The directories with enough entries for the menus: Hardware and Datasets join once they have them. */
+	export const hidden = (id: Dir) => (id === 'datasets' && !DATASETS_PUBLIC) || (id === 'papers' && !PAPERS_PUBLIC);
+	/** The directories with enough entries for the menus: Hardware, Datasets and Papers join once they have them. */
 	export const dirsListed = (c: DirCounts | null | undefined) =>
-		DIRS.filter((d) => (d.id !== 'hardware' || hardwareListed(c?.hardware)) && (d.id !== 'datasets' || datasetsListed(c?.datasets)));
+		DIRS.filter((d) => (d.id !== 'hardware' || hardwareListed(c?.hardware)) && (d.id !== 'datasets' || datasetsListed(c?.datasets)) && (d.id !== 'papers' || papersListed(c?.papers)));
 </script>
 
 <script lang="ts">
-	// The top of a directory page (Models, Makers, Services, Apps, Hardware, Datasets): the directories as
+	// The top of a directory page (Models, Makers, Services, Apps, Hardware, Datasets, Papers): the directories as
 	// one line of links, the title, a short lede with the numbers as one line of text
 	// beneath it, and the directory's illustration beside them, as on a benchmark's page.
 	import type { Snippet } from 'svelte';

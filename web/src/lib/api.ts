@@ -178,6 +178,8 @@ export interface DirCounts {
 	hardware: number;
 	/** Only for those who see datasets (datasets.ts). */
 	datasets?: number;
+	/** Only for those who see papers (papers.ts). */
+	papers?: number;
 	/** Battles that can be dealt now: song pairs for the same brief, across active benchmarks. */
 	battles: number;
 	/** When the newest News story went out. */
@@ -1636,8 +1638,8 @@ export const SERVICE_ACCESS: Record<ServiceAccess, string> = {
 };
 
 // ── The catalog's editing side (Admin › Catalog, v0.154) ─────────────────────
-export type CatalogEntryKind = 'vendor' | 'model' | 'service' | 'dataset' | 'registry';
-export const CATALOG_KINDS: Record<CatalogEntryKind, string> = { model: 'Model', vendor: 'Vendor', service: 'Service', dataset: 'Dataset', registry: 'Registry' };
+export type CatalogEntryKind = 'vendor' | 'model' | 'service' | 'dataset' | 'paper' | 'registry';
+export const CATALOG_KINDS: Record<CatalogEntryKind, string> = { model: 'Model', vendor: 'Vendor', service: 'Service', dataset: 'Dataset', paper: 'Paper', registry: 'Registry' };
 export interface CatalogItem {
 	kind: CatalogEntryKind;
 	id: string;
@@ -1677,5 +1679,6 @@ export function catalogPage(kind: CatalogEntryKind, id: string): string | null {
 	if (kind === 'vendor') return `/vendors/${id}`;
 	if (kind === 'service') return `/services/${id}`;
 	if (kind === 'dataset') return `/datasets/${id}`;
+	if (kind === 'paper') return `/papers/${id}`;
 	return null;
 }
