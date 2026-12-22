@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.183 · 22 December 2026
+
+- Blind battles: pressing play on one version now also loads the other, so switching starts at once on a slow or distant connection. Before, the browser fetched only the other version's first few seconds.
+
 ## v0.182 · 21 December 2026
 
 - New in the catalogue: **YuE2-RS-FTW-4.6B v2** from Ruach Studio, the second version of its open model grown from YuE2-3B. It is trained further to remove a hiss in v1's high end; the part that writes the song is unchanged.

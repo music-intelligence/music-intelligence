@@ -110,9 +110,13 @@
 	/** The audio element itself, for playing several tracks in step. */
 	export const element = () => audio;
 	export const isPlaying = () => playing;
-	/** Start downloading this side now (the judge is listening to the other one, and will switch). */
+	/** Start downloading this side now (the judge is listening to the other one, and will switch).
+	 *  Once the metadata is in, Chrome ignores a change of preload, so the load starts over; the
+	 *  playhead is put back in onloadedmetadata. A side already played or warmed keeps what it has. */
 	export function warm() {
-		if (audio && audio.preload !== 'auto') audio.preload = 'auto';
+		if (!audio || !audio.paused || audio.preload === 'auto') return;
+		audio.preload = 'auto';
+		audio.load();
 	}
 
 	function updateLoaded() {
@@ -241,6 +245,7 @@
 		onplay={() => {
 			if (sounding && sounding.audio !== audio && !(group && sounding.group === group)) sounding.audio.pause();
 			sounding = audio ? { audio, group } : null;
+			if (audio) audio.preload = 'auto'; // it loads by playing: warm() must not start it over
 			playing = true;
 			last = audio?.currentTime ?? null;
 			cancelAnimationFrame(frame);
