@@ -17,7 +17,7 @@
 		apps: 'Browse studios, plugins and tools you can install. See which models run on your machine and which use the cloud.',
 		hardware: 'See the synths, samplers and pedals with trained models in them. Check what the AI does and whether it runs on the device.',
 		datasets: 'See what models are trained and tested on. Check where the music comes from, the licence and which models say they used it.',
-		papers: 'Read what research on music AI found, in plain words. See the models and datasets each paper is about.'
+		papers: 'Read what research on music AI found, in plain words. See the models and makers each paper is about.'
 	};
 
 	const tools = [
@@ -115,7 +115,7 @@
 	.row + .row {
 		border-top: 1px solid var(--line);
 	}
-	/* The first four directories share a 2×2 sprite. */
+	/* Models, Makers, Services and Apps share a 2×2 sprite. */
 	.art {
 		width: clamp(110px, 13cqw, 148px);
 		aspect-ratio: 3 / 2;

@@ -1285,7 +1285,8 @@ func onlyHidden(c catalogRevision) bool {
 
 // catalogChanges: the latest changes across the directory (GET /api/catalog/history with no
 // id), newest first, for the public "Latest directory changes" page. ?kind= narrows it to
-// vendors, models, services, datasets or papers; ?before=<revision id> pages back. The one-time import
+// vendors, models, services, datasets or papers; ?before=<revision id> pages back;
+// ?added keeps only the additions of entries that are still listed. The one-time import
 // from git is left out: it is not a change. Datasets, papers and edits of training data come only
 // for those who see them (publicRevision).
 type catalogChange struct {
@@ -1303,6 +1304,7 @@ func (s *Server) catalogChanges(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	before, _ := strconv.ParseInt(q.Get("before"), 10, 64)
+	added := q.Has("added")
 	const limit = 60
 	rows, err := s.db.Query(r.Context(), `
 		SELECT r.id, r.kind, r.item_id, coalesce(r.after->>'name', r.before->>'name', r.item_id), r.action, u.username, u.display_name, u.kind,
@@ -1313,7 +1315,9 @@ func (s *Server) catalogChanges(w http.ResponseWriter, r *http.Request) {
 		LEFT JOIN users u ON u.id = r.user_id
 		LEFT JOIN vendors v ON v.id = CASE WHEN r.kind = 'vendor' THEN r.item_id ELSE coalesce(coalesce(r.after, r.before)->>'vendor', coalesce(r.after, r.before)->'vendors'->>0, r.item_id) END
 		WHERE r.action <> 'import' AND r.kind <> 'registry' AND ($1 = '' OR r.kind = $1) AND `+publicRevision("$4", "$5")+` AND ($2 = 0 OR r.id < $2)
-		ORDER BY r.id DESC LIMIT $3`, kind, before, limit+1, seesDatasets(r), seesPapers(r))
+			AND (NOT $6::bool OR (r.action = 'create' AND NOT EXISTS (
+				SELECT 1 FROM catalog_revisions d WHERE d.kind = r.kind AND d.item_id = r.item_id AND d.id > r.id AND d.action = 'delete')))
+		ORDER BY r.id DESC LIMIT $3`, kind, before, limit+1, seesDatasets(r), seesPapers(r), added)
 	if err != nil {
 		s.internal(w, err)
 		return

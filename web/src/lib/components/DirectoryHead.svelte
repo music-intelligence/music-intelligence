@@ -2,14 +2,15 @@
 	import { hardwareListed, type DirCounts } from '#lib/api.ts';
 	import { DATASETS_PUBLIC, datasetsListed } from '#lib/datasets.ts';
 	import { PAPERS_PUBLIC, papersListed } from '#lib/papers.ts';
+	// First what you can use, then who and what is behind it.
 	export const DIRS = [
 		{ id: 'models', label: 'Models', href: '/models' },
-		{ id: 'makers', label: 'Makers', href: '/vendors' },
 		{ id: 'services', label: 'Services', href: '/services' },
 		{ id: 'apps', label: 'Apps', href: '/apps' },
 		{ id: 'hardware', label: 'Hardware', href: '/hardware' },
-		{ id: 'datasets', label: 'Datasets', href: '/datasets' },
-		{ id: 'papers', label: 'Papers', href: '/papers' }
+		{ id: 'makers', label: 'Makers', href: '/vendors' },
+		{ id: 'papers', label: 'Papers', href: '/papers' },
+		{ id: 'datasets', label: 'Datasets', href: '/datasets' }
 	] as const;
 	type Dir = (typeof DIRS)[number]['id'];
 	/** Only admins see it for now. */
@@ -20,7 +21,7 @@
 </script>
 
 <script lang="ts">
-	// The top of a directory page (Models, Makers, Services, Apps, Hardware, Datasets, Papers): the directories as
+	// The top of a directory page (DIRS): the directories as
 	// one line of links, the title, a short lede with the numbers as one line of text
 	// beneath it, and the directory's illustration beside them, as on a benchmark's page.
 	import type { Snippet } from 'svelte';

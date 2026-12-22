@@ -4,7 +4,9 @@
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import DirectoryHead from '#lib/components/DirectoryHead.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
-	import SearchIcon from '~icons/iconoir/search';
+	import FilterBar from '#lib/components/FilterBar.svelte';
+	import KindRow from '#lib/components/KindRow.svelte';
+	import { ask, asked, finds, pick } from '#lib/listFilters.ts';
 	import { GITHUB_URL } from '#lib/components/Seo.svelte';
 	import type { CatalogEntry, Vendor } from '#lib/api.ts';
 	let { data } = $props();
@@ -37,14 +39,17 @@
 
 
 	// Filters and order.
-	type Show = 'all' | 'rated' | 'open';
-	const SHOWS: { id: Show; label: string; test: (v: Vendor) => boolean }[] = [
-		{ id: 'all', label: 'All', test: () => true },
-		{ id: 'rated', label: 'Rated by Music Intelligence', test: (v) => top(v) !== null },
-		{ id: 'open', label: 'With open weights', test: (v) => openCount(v) > 0 }
+	type Show = 'rated' | 'open';
+	const SHOWS: { id: Show; label: string; title: string; test: (v: Vendor) => boolean }[] = [
+		{ id: 'rated', label: 'Rated by ear', title: 'Makers rated by ear', test: (v) => top(v) !== null },
+		{ id: 'open', label: 'With open weights', title: 'Makers with open weights', test: (v) => openCount(v) > 0 }
 	];
-	let show = $state<Show>('all');
-	let q = $state('');
+	const show = $derived(SHOWS.find((s) => s.id === asked('show')) ?? null);
+	let query = $state(asked('q') ?? '');
+	const clear = () => {
+		query = '';
+		ask({ q: null });
+	};
 	type Order = 'models' | 'rating' | 'latest' | 'name';
 	const ORDERS: { value: Order; label: string }[] = [
 		{ value: 'models', label: 'Most models' },
@@ -52,12 +57,10 @@
 		{ value: 'latest', label: 'Latest release' },
 		{ value: 'name', label: 'Name' }
 	];
-	let sort = $state<Order>('models');
+	const sort = $derived(ORDERS.find((o) => o.value === asked('sort'))?.value ?? 'models');
 	const shown = $derived.by(() => {
-		const t = q.trim().toLowerCase();
-		const test = SHOWS.find((s) => s.id === show)!.test;
 		const list = data.vendors.filter(
-			(v) => test(v) && (!t || v.name.toLowerCase().includes(t) || models(v).some((e) => e.name.toLowerCase().includes(t)))
+			(v) => (!show || show.test(v)) && finds(query, [v.name, ...models(v).map((e) => e.name)])
 		);
 		return list.sort(
 			(a, b) =>
@@ -73,7 +76,7 @@
 	const SHOWN = 3;
 </script>
 
-<Seo title="Music AI makers" description="The companies, labs and research groups behind music AI models, apps and tools, with their models and benchmark results." />
+<Seo title={show ? `${show.title} · Music AI makers` : 'Music AI makers'} description="The companies, labs and research groups behind music AI models, apps and tools, with their models and benchmark results." />
 
 <div class="wrap d-page">
 	<DirectoryHead
@@ -92,21 +95,19 @@
 	<section class="d-sec" id="all">
 		<header class="d-head">
 			<p class="n">01</p>
-			<h2>All makers</h2>
+			<h2>{show?.title ?? 'All makers'}</h2>
 			<p class="aside"><b>{shown.length}</b> of {data.vendors.length}</p>
 		</header>
-		<div class="d-filter" role="group" aria-label="Show">
-			{#each SHOWS as s (s.id)}
-				<button type="button" aria-pressed={show === s.id} onclick={() => (show = s.id)}>{s.label}<span class="n">{data.vendors.filter(s.test).length}</span></button>
-			{/each}
-		</div>
-		<div class="narrow">
-			<label class="search">
-				<SearchIcon aria-hidden="true" />
-				<input type="text" role="searchbox" placeholder="Search makers or their models" bind:value={q} aria-label="Search makers and models" />
-			</label>
-			<div class="d-quiet"><Select label="Order" value={sort} options={ORDERS} onchange={(v) => (sort = v as Order)} /></div>
-		</div>
+		<KindRow
+			label="Show"
+			all={{ title: 'All makers', count: data.vendors.length }}
+			kinds={SHOWS.map((s) => ({ id: s.id, title: s.label, count: data.vendors.filter(s.test).length }))}
+			value={show?.id ?? null}
+			onchange={(v) => pick({ show: v })}
+		/>
+		<FilterBar bind:query placeholder="Search makers and their models" filtered={false} onclear={clear}>
+			{#snippet selects()}<Select label="Order" value={sort} options={ORDERS} onchange={(v) => ask({ sort: v === 'models' ? null : v })} />{/snippet}
+		</FilterBar>
 
 		{#if shown.length}
 			<div class="cols" aria-hidden="true"><span>Maker</span><span>Models</span><span class="r">Open</span><span class="r">Latest</span><span class="r">Best rating</span></div>
@@ -132,7 +133,7 @@
 				{/each}
 			</ul>
 		{:else}
-			<p class="nothing">No maker matches. <button class="clear" onclick={() => ((show = 'all'), (q = ''))}>Clear filters</button></p>
+			<p class="d-nothing">No maker matches. <button type="button" class="d-clear" onclick={clear}>Clear filters</button></p>
 		{/if}
 	</section>
 
@@ -142,47 +143,6 @@
 </div>
 
 <style>
-	.narrow {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: 12px 20px;
-		margin-top: 22px;
-		padding-top: 18px;
-		border-top: 1px solid var(--line);
-	}
-	.search {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		flex: 1 1 260px;
-		min-width: 220px;
-		margin: 0;
-		padding-bottom: 6px;
-		border-bottom: 1px solid var(--line-strong);
-		color: var(--muted);
-	}
-	.search:focus-within {
-		border-bottom-color: var(--signal);
-	}
-	.search :global(svg) {
-		width: 18px;
-		height: 18px;
-		flex: none;
-	}
-	.search input {
-		flex: 1;
-		min-width: 0;
-		height: auto;
-		margin: 0;
-		padding: 4px 0;
-		border: 0;
-		border-radius: 0;
-		background: none;
-		box-shadow: none;
-		font-size: 0.95rem;
-		outline: none;
-	}
 	.cols,
 	.mk > li {
 		display: grid;
@@ -268,20 +228,6 @@
 	.rt {
 		font-weight: 650;
 		color: var(--ink);
-	}
-	.nothing {
-		margin-top: 24px;
-		padding: 32px 0;
-		border-top: 1px solid var(--line);
-		color: var(--muted);
-	}
-	.clear {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--signal-ink);
-		font: inherit;
-		cursor: pointer;
 	}
 	@media (max-width: 900px) {
 		.cols,

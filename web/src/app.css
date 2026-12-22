@@ -1131,6 +1131,26 @@ a.d-verdict:hover .d-v-place b {
 	margin: -6px 0 18px;
 }
 
+/* Nothing to show for these filters, and the way back. */
+.d-nothing {
+	margin: 24px 0 0;
+	padding: 32px 0;
+	border-top: 1px solid var(--line);
+	color: var(--muted);
+}
+.d-clear {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--signal-ink);
+	font: inherit;
+	font-size: 0.88rem;
+	cursor: pointer;
+}
+.d-clear:hover {
+	text-decoration: underline;
+}
+
 /* A list of entries, one per hairline row; the whole row is the link (.d-row-link). */
 .d-rows {
 	list-style: none;
@@ -1362,6 +1382,19 @@ a.d-verdict:hover .d-v-place b {
 	font-size: 0.72rem;
 	font-weight: 400;
 	color: var(--muted);
+}
+/* The kinds in a list, each with its icon (IconTile). */
+.d-filter.kinds {
+	align-items: center;
+}
+.d-filter.kinds button {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding-block: 6px;
+}
+.d-filter.kinds button .n {
+	margin-left: 0;
 }
 /* Dropdowns in a directory's filter line: a label and an underline, no box. */
 .d-quiet [data-scope='select'][data-part='trigger'] {

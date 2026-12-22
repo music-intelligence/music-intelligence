@@ -123,8 +123,8 @@
 				{ href: '/services', label: 'Services', icon: ServicesIcon, count: 'services' },
 				{ href: '/apps', label: 'Apps', icon: AppsIcon, count: 'apps' },
 				...(hardwareListed(data.counts?.hardware) ? [{ href: '/hardware', label: 'Hardware', icon: HardwareIcon, count: 'hardware' as const }] : []),
-				...(datasetsListed(data.counts?.datasets) ? [{ href: '/datasets', label: 'Datasets', icon: DatasetsIcon, count: 'datasets' as const, adminOnly: !DATASETS_PUBLIC }] : []),
-				...(papersListed(data.counts?.papers) ? [{ href: '/papers', label: 'Papers', icon: PapersIcon, count: 'papers' as const, adminOnly: !PAPERS_PUBLIC }] : [])
+				...(papersListed(data.counts?.papers) ? [{ href: '/papers', label: 'Papers', icon: PapersIcon, count: 'papers' as const, adminOnly: !PAPERS_PUBLIC }] : []),
+				...(datasetsListed(data.counts?.datasets) ? [{ href: '/datasets', label: 'Datasets', icon: DatasetsIcon, count: 'datasets' as const, adminOnly: !DATASETS_PUBLIC }] : [])
 			]
 		},
 		{

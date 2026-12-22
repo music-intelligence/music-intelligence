@@ -2,7 +2,8 @@
 	// Papers, one light row each: the topic as an icon, the title, who wrote it, the maker's logo
 	// and the day. Detailed, a row adds the labs, our summary, what the authors report and the links.
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
-	import TopicIcon from '#lib/components/TopicIcon.svelte';
+	import IconTile from '#lib/components/IconTile.svelte';
+	import { TOPIC_ICON } from '#lib/kindIcons.ts';
 	import { TOPIC, byline, type Paper } from '#lib/papers.ts';
 
 	let { papers, detailed = false }: { papers: Paper[]; detailed?: boolean } = $props();
@@ -16,7 +17,7 @@
 <ul class="d-rows rows" class:detailed>
 	{#each papers as p (p.id)}
 		<li id={p.id}>
-			<TopicIcon topic={p.meta.topics[0]} />
+			<IconTile of={TOPIC_ICON[p.meta.topics[0]]} />
 			<span class="wt">
 				<a class="d-row-link nm" href="/papers/{p.id}">{p.name}</a>
 				<span class="sub">{byline(p)}{#if detailed && p.meta.labs?.length}{' '}· {p.meta.labs.join(', ')}{/if}<span class="visually-hidden">, {TOPIC[p.meta.topics[0]].label}</span></span>

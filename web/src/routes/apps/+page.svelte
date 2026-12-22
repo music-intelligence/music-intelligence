@@ -6,15 +6,17 @@
 	// cloud. Then a grid of which app runs which model. Online services are
 	// under /services.
 	import Seo from '#lib/components/Seo.svelte';
-	import SearchIcon from '~icons/iconoir/search';
+	import FilterBar from '#lib/components/FilterBar.svelte';
+	import ViewSwitch, { type View } from '#lib/components/ViewSwitch.svelte';
+	import { ask, asked, finds, pick } from '#lib/listFilters.ts';
 	import Select from '#lib/components/ui/Select.svelte';
 	import DirectoryHead from '#lib/components/DirectoryHead.svelte';
 	import { GITHUB_URL } from '#lib/components/Seo.svelte';
+	import IconTile from '#lib/components/IconTile.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
+	import { APP_ICON } from '#lib/kindIcons.ts';
 	import OfferGrid from '#lib/components/OfferGrid.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import { page } from '$app/state';
-	import { replaceState } from '$app/navigation';
 	import { APP_TYPE, BACKEND_LABEL, LOCAL_ACCESS, PLATFORM_LABEL, PLUGIN_FORMAT, isLocalService, previewSrc, offerLevel, serviceHref, type AppType, type Service, type ServiceOffer } from '#lib/api.ts';
 	/** A calendar date (YYYY-MM-DD) as words, without shifting it by time zone. */
 	const when = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
@@ -44,23 +46,16 @@
 
 	// The chosen category, kept in the address (/apps?type=voice) so it can be linked to.
 	const isCat = (v: string | null): v is Cat => !!v && v in CATS;
-	let cat = $state<Cat | null>(isCat(page.url.searchParams.get('type')) ? (page.url.searchParams.get('type') as Cat) : null);
-	// Two views: a compact table, and a full-width entry per app with what it is and how you use it.
-	// A category opens in the detailed view (few apps, compared closely); All opens as the table.
-	type View = 'table' | 'detail';
-	let viewPick = $state<View | null>(null);
-	const view = $derived<View>(viewPick ?? (cat ? 'detail' : 'table'));
-	function choose(next: Cat | null) {
-		cat = next;
-		viewPick = null;
-		const url = new URL(page.url.href);
-		if (next) url.searchParams.set('type', next);
-		else url.searchParams.delete('type');
-		replaceState(url, {});
-	}
-	const inCat = (s: Service) => !cat || catOf(s) === cat;
+	const cat = $derived.by(() => {
+		const v = asked('type');
+		return isCat(v) ? v : null;
+	});
+	const heading = $derived(cat ? CATS[cat].title : 'All apps');
+	// Two views: a compact list, and a full-width entry per app with what it is and how you use it.
+	// A category opens in the detailed view (few apps, compared closely); All opens as the list.
+	const view = $derived<View>(asked('view') === 'detail' || asked('view') === 'list' ? (asked('view') as View) : cat ? 'detail' : 'list');
+	const choose = (next: Cat | null) => pick({ type: next, view: null });
 	const shown = $derived(cat ? groups.filter((g) => g.id === cat) : groups);
-	const pool = $derived(apps.filter(inCat));
 	const byId = $derived(new Map(apps.map((s) => [s.id, s])));
 	const level = (o: ServiceOffer) => offerLevel(o.meta, o.testedBy);
 	const tested = (s: Service) => s.offers.filter((o) => level(o) === 'tested').length;
@@ -68,47 +63,43 @@
 	const runs = (s: Service) => s.offers.filter(live).length;
 
 	// Filters: where its AI runs, what it runs on, and a search over apps and their models.
-	type Where = 'all' | 'local' | 'hybrid';
 	// Plugins are a format, not a kind of app: a filter across all the kinds (/apps?plugins).
 	const plugin = (s: Service) => !!s.meta.access?.includes('plugin');
 	const formats = (s: Service) => (s.meta.plugin_formats ?? []).map((f) => PLUGIN_FORMAT[f]).join(', ');
-	let plugins = $state(page.url.searchParams.has('plugins'));
-	function togglePlugins(on = !plugins) {
-		plugins = on;
-		const url = new URL(page.url.href);
-		if (on) url.searchParams.set('plugins', '');
-		else url.searchParams.delete('plugins');
-		replaceState(url, {});
-	}
-	const RUNS: { id: Where; label: string; test: (s: Service) => boolean }[] = [
-		{ id: 'all', label: 'All', test: () => true },
+	const plugins = $derived(asked('plugins') !== null);
+	const RUNS: { id: string; label: string; test: (s: Service) => boolean }[] = [
 		{ id: 'local', label: 'Fully local', test: (s) => local(s) && !hybrid(s) },
 		{ id: 'hybrid', label: 'Hybrid', test: hybrid }
 	];
-	let where = $state<Where>('all');
-	let platform = $state('');
-	let q = $state('');
+	const where = $derived(RUNS.find((r) => r.id === asked('runs')) ?? null);
+	const platform = $derived(asked('platform') ?? '');
+	let query = $state(asked('q') ?? '');
+	function clear() {
+		query = '';
+		ask({ q: null, runs: null, platform: null, plugins: null });
+	}
 	const platformOptions = $derived([
 		{ value: '', label: 'Anything' },
-		...[...new Set(apps.flatMap((s) => s.meta.platforms ?? []))].map((p) => ({ value: p, label: PLATFORM_LABEL[p] ?? p }))
+		...[...new Set(apps.flatMap((s) => s.meta.platforms ?? []))].map((p) => ({ value: p, label: `${PLATFORM_LABEL[p] ?? p} · ${apps.filter((s) => keep(s, 'platform') && s.meta.platforms?.includes(p)).length}` }))
 	]);
-	const keep = (s: Service) => {
-		const t = q.trim().toLowerCase();
+	const runsOptions = $derived([{ value: '', label: 'Anywhere' }, ...RUNS.map((r) => ({ value: r.id, label: `${r.label} · ${apps.filter((s) => keep(s, 'runs') && r.test(s)).length}` }))]);
+	const keep = (s: Service, skip?: 'runs' | 'platform' | 'plugins') => {
 		return (
-			RUNS.find((r) => r.id === where)!.test(s) &&
-			(!plugins || plugin(s)) &&
-			(!platform || (s.meta.platforms ?? []).includes(platform as never)) &&
-			(!t || s.name.toLowerCase().includes(t) || s.offers.some((o) => o.modelName.toLowerCase().includes(t) || o.vendorName.toLowerCase().includes(t)))
+			(!cat || catOf(s) === cat) &&
+			(skip === 'runs' || !where || where.test(s)) &&
+			(skip === 'plugins' || !plugins || plugin(s)) &&
+			(skip === 'platform' || !platform || (s.meta.platforms ?? []).includes(platform as never)) &&
+			finds(query, [s.name, ...s.offers.flatMap((o) => [o.modelName, o.vendorName])])
 		);
 	};
-	const shownCount = $derived(pool.filter(keep).length);
+	const shownCount = $derived(apps.filter((s) => keep(s)).length);
 	type Order = 'models' | 'name' | 'checked';
 	const ORDERS: { value: Order; label: string }[] = [
 		{ value: 'models', label: 'Most models' },
 		{ value: 'name', label: 'Name' },
 		{ value: 'checked', label: 'Recently checked' }
 	];
-	let order = $state<Order>('models');
+	const order = $derived(ORDERS.find((o) => o.value === asked('sort'))?.value ?? 'models');
 	const ordered = (list: Service[]) =>
 		[...list].sort((a, b) =>
 			order === 'name' ? a.name.localeCompare(b.name) : order === 'checked' ? b.meta.verified.localeCompare(a.meta.verified) || a.name.localeCompare(b.name) : runs(b) - runs(a) || a.name.localeCompare(b.name)
@@ -117,7 +108,7 @@
 	const featured = (s: Service) => s.meta.screenshots?.find((x) => x.featured) ?? s.meta.screenshots?.[0];
 </script>
 
-<Seo title="Music AI apps and DAW plugins" description="Software you install to make music with AI: programs that run open models locally, hybrid apps that render in the cloud, and VST, AU and AAX plugins for your DAW, with what each runs and how you use it." />
+<Seo title={cat ? `${heading} · Music AI apps` : 'Music AI apps and DAW plugins'} description="Software you install to make music with AI: programs that run open models locally, hybrid apps that render in the cloud, and VST, AU and AAX plugins for your DAW, with what each runs and how you use it." />
 
 <div class="wrap d-page">
 	<DirectoryHead
@@ -137,8 +128,8 @@
 	<section class="d-sec" id="all">
 		<header class="d-head">
 			<p class="n">01</p>
-			<h2>{cat ? CATS[cat].title : 'All apps'}</h2>
-			<p class="aside"><b>{shownCount}</b> of {pool.length}</p>
+			<h2>{heading}</h2>
+			<p class="aside"><b>{shownCount}</b> of {apps.length}</p>
 		</header>
 
 		<!-- What kind of app: pick one to see only those, or keep them all. -->
@@ -150,38 +141,31 @@
 			</button>
 			{#each groups as g (g.id)}
 				<button type="button" class="cat" aria-pressed={cat === g.id} onclick={() => choose(g.id)}>
-					<span class="ct"><span>{g.title}</span><span class="cn">{g.list.length}</span></span>
+					<span class="ct"><IconTile of={APP_ICON[g.id]} size={22} /><span>{g.title}</span><span class="cn">{g.list.length}</span></span>
 					<span class="cl">{g.lede}</span>
 					<span class="cs" aria-hidden="true">{#each g.list.slice(0, 4) as s (s.id)}<MakerLogo logo={s.logo} name={s.name} size={20} />{/each}</span>
 				</button>
 			{/each}
 		</div>
 
-		<div class="d-filter" role="group" aria-label="Where its AI runs, and plugins">
-			{#each RUNS as r (r.id)}
-				<button type="button" aria-pressed={where === r.id} onclick={() => (where = r.id)}>{r.label}<span class="n">{pool.filter(r.test).length}</span></button>
-			{/each}
-			<button type="button" class="plug" aria-pressed={plugins} onclick={() => togglePlugins()}>DAW plugins<span class="n">{pool.filter(plugin).length}</span></button>
-		</div>
-		<div class="narrow">
-			<label class="search">
-				<SearchIcon aria-hidden="true" />
-				<input type="text" role="searchbox" placeholder="Search apps or the models they run" bind:value={q} aria-label="Search apps and models" />
-			</label>
-			<div class="selects d-quiet">
-				<Select label="Runs on" value={platform} options={platformOptions} onchange={(v) => (platform = v)} />
-				<Select label="Order" value={order} options={ORDERS} onchange={(v) => (order = v as Order)} />
-			</div>
-			<div class="d-filter views" role="group" aria-label="View">
-				<button type="button" aria-pressed={view === 'detail'} onclick={() => (viewPick = 'detail')}>Detailed</button>
-				<button type="button" aria-pressed={view === 'table'} onclick={() => (viewPick = 'table')}>Table</button>
-			</div>
-		</div>
+		<FilterBar bind:query placeholder="Search apps and the models they run" filtered={!!where || !!platform || plugins} onclear={clear}>
+			{#snippet selects()}
+				<Select label="AI runs" value={where?.id ?? ''} options={runsOptions} onchange={(v) => ask({ runs: v || null })} />
+				<Select label="Runs on" value={platform} options={platformOptions} onchange={(v) => ask({ platform: v || null })} />
+				<Select label="Order" value={order} options={ORDERS} onchange={(v) => ask({ sort: v === 'models' ? null : v })} />
+			{/snippet}
+			{#snippet extra()}
+				<div class="d-filter" role="group" aria-label="Plugins">
+					<button type="button" aria-pressed={plugins} onclick={() => ask({ plugins: plugins ? null : '' })}>DAW plugins<span class="n">{apps.filter((s) => keep(s, 'plugins') && plugin(s)).length}</span></button>
+				</div>
+				<ViewSwitch value={view} onchange={(v) => ask({ view: v === (cat ? 'detail' : 'list') ? null : v })} />
+			{/snippet}
+		</FilterBar>
 
 		{#if shownCount}
-			{#if view === 'table'}<div class="cols" aria-hidden="true"><span>App</span><span>AI runs</span><span>Runs on</span><span>Models</span><span class="r">Latest</span></div>{/if}
+			{#if view === 'list'}<div class="cols" aria-hidden="true"><span>App</span><span>AI runs</span><span>Runs on</span><span>Models</span><span class="r">Latest</span></div>{/if}
 			{#each shown as g (g.id)}
-				{@const list = ordered(g.list.filter(keep))}
+				{@const list = ordered(g.list.filter((s) => keep(s)))}
 				{#if list.length}
 					{#if !cat}<h3 class="grp-h" id="{g.id}-title"><span>{g.title}</span><span class="cnt">{list.length}</span></h3>{/if}
 					{#if view === 'detail'}
@@ -267,7 +251,7 @@
 				{/if}
 			{/each}
 		{:else}
-			<p class="nothing">No app matches. <button class="clear" onclick={() => ((where = 'all'), (platform = ''), (q = ''), togglePlugins(false))}>Clear filters</button></p>
+			<p class="d-nothing">No app matches. <button type="button" class="d-clear" onclick={clear}>Clear filters</button></p>
 		{/if}
 	</section>
 
@@ -288,63 +272,6 @@
 </div>
 
 <style>
-	.narrow {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: 12px 20px;
-		margin-top: 22px;
-		padding-top: 18px;
-		border-top: 1px solid var(--line);
-	}
-	.search {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		flex: 1 1 260px;
-		min-width: 220px;
-		margin: 0;
-		padding-bottom: 6px;
-		border-bottom: 1px solid var(--line-strong);
-		color: var(--muted);
-	}
-	.search:focus-within {
-		border-bottom-color: var(--signal);
-	}
-	.search :global(svg) {
-		width: 18px;
-		height: 18px;
-		flex: none;
-	}
-	.search input {
-		flex: 1;
-		min-width: 0;
-		height: auto;
-		margin: 0;
-		padding: 4px 0;
-		border: 0;
-		border-radius: 0;
-		background: none;
-		box-shadow: none;
-		font-size: 0.95rem;
-		outline: none;
-	}
-	.plug {
-		margin-left: 14px;
-	}
-	.selects {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px 14px;
-	}
-	.clear {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--signal-ink);
-		font: inherit;
-		cursor: pointer;
-	}
 
 	/* ── The kinds of app: a ruled grid of choices, the chosen one marked in the signal colour. ── */
 	.cats {
@@ -381,15 +308,15 @@
 	}
 	.ct {
 		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 10px;
+		align-items: center;
+		gap: 8px;
 		font-size: 1.02rem;
 		font-weight: 650;
 		letter-spacing: -0.01em;
 		color: var(--ink);
 	}
 	.cn {
+		margin-left: auto;
 		font-family: var(--font-mono);
 		font-size: 0.78rem;
 		font-weight: 400;
@@ -431,10 +358,6 @@
 		}
 	}
 
-	.views {
-		margin-left: auto;
-		align-self: flex-end;
-	}
 
 	/* ── The detailed view: one full-width entry per app, ruled between, no boxes. ── */
 	.detail {
@@ -724,12 +647,6 @@
 		color: var(--muted);
 	}
 	.none {
-		color: var(--muted);
-	}
-	.nothing {
-		margin-top: 24px;
-		padding: 32px 0;
-		border-top: 1px solid var(--line);
 		color: var(--muted);
 	}
 

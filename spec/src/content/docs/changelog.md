@@ -7,6 +7,10 @@ order: 51
 
 MIB has one version number for the specification and the site: every published change, to either, raises it by one step (v0.10 → v0.11 → v0.12). This page lists the changes to the **specification**; the site, its benchmarks and data have [their own changelog](https://musicintelligence.xyz/changelog), so some numbers are skipped here. The full history of every edit is in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.189 · 23 December 2026
+
+- [Papers](/spec/directory#papers) are public, on the site and in the open data. The datasets a paper is about stay out until datasets are public.
+
 ## v0.188 · 23 December 2026
 
 - [Papers](/spec/directory#papers) go by their own titles everywhere. The plain line we wrote for lists is gone; the summary does that work.

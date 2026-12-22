@@ -6,6 +6,15 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.189 · 23 December 2026
+
+- Papers is open to everyone: a new Directory section with research on music AI, each paper with a summary in plain words, what its authors report and the models and makers it is about. It is in search and the open data too.
+- The Directory lists what you can use first (Models, Services, Apps, Hardware), then what is behind it (Makers and Papers).
+- The menu on Models has the four areas in columns, each benchmark under its own with how many models do it, as on the home page.
+- News has a list of what is new in the Directory: the latest models, services, apps, hardware and papers.
+- The lists in the Directory work the same way everywhere. The heading follows the category you pick, the count is out of the whole list, and Clear filters shows as soon as something is filtered. Every filter is in the address, so a link opens the same view. Search ignores accents and punctuation on every list. Picking a category moves down to the list.
+- The kinds on top of Services, Apps and Hardware each have a small icon, and so do the contents of Datasets, which only admins see for now.
+
 ## v0.188 · 23 December 2026
 
 - Papers (admins only for now) go by their own titles instead of a line of ours. A Detailed view adds the labs, a summary, what the authors report and the links to each paper in the list.

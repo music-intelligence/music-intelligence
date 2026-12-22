@@ -11,7 +11,8 @@
 	import { DATASETS_PUBLIC, DISCLOSURE } from '#lib/datasets.ts';
 	import Checkbox from '#lib/components/ui/Checkbox.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
-	import SearchIcon from '~icons/iconoir/search';
+	import FilterBar from '#lib/components/FilterBar.svelte';
+	import { ask, asked, finds, pick as pickKind } from '#lib/listFilters.ts';
 	import { GITHUB_URL } from '#lib/components/Seo.svelte';
 	import { ToggleGroup } from '@ark-ui/svelte/toggle-group';
 
@@ -67,14 +68,12 @@
 		(skip === 'training' || !training || trained(e) === training) &&
 		(skip === 'use' || !use || allows(e, use));
 	/** Typed into the search box: names, makers and families, ignoring case and punctuation. */
-	let query = $state('');
-	const fold = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-	const matches = (e: CatalogEntry) => {
-		const words = fold(query).split(' ').filter(Boolean);
-		if (!words.length) return true;
-		const hay = fold(`${e.name} ${e.vendorName} ${e.meta.series ?? ''}`);
-		return words.every((w) => hay.includes(w));
-	};
+	let query = $state(asked('q') ?? '');
+	function clear() {
+		query = '';
+		ask({ q: null, kind: null, status: null, weights: null, use: null, training: null, series: null });
+	}
+	const matches = (e: CatalogEntry) => finds(query, [e.name, e.vendorName, e.meta.series]);
 	const shown = $derived(inType.filter((e) => passes(e) && matches(e)));
 	/** A dropdown's options: Any, then each value with how many it would show. */
 	const opts = (labels: Record<string, string>, n: (k: string) => number) => [
@@ -220,51 +219,38 @@
 		{#snippet lede()}Every model for making, editing and understanding music, released or announced. To use one, see <a href="/services">Services</a> and <a href="/apps">Apps</a>.{/snippet}
 	</DirectoryHead>
 
-	<section class="d-sec" id="browse">
+	<section class="d-sec" id="all">
 		<header class="d-head">
 			<p class="n">01</p>
 			<h2>{type ? type.title : 'All models'}{#if series}<span class="muted"> · {series} family</span>{/if}</h2>
 			<p class="aside"><b>{shown.length}</b> of {data.entries.length}</p>
 		</header>
 
-		<!-- What it does: every benchmark by area, as words, the code in its area's colour. -->
-		<ToggleGroup.Root class="d-filter does" value={[type?.slug ?? 'all']} onValueChange={(d) => d.value[0] && set('type', d.value[0] === 'all' ? null : d.value[0])} aria-label="What it does">
-			<ToggleGroup.Item value="all">Everything<span class="n">{data.entries.length}</span></ToggleGroup.Item>
+		<!-- What it does: the four areas in columns, each benchmark under its own, as on the home page. -->
+		<ToggleGroup.Root class="does" deselectable={false} value={[type?.slug ?? 'all']} onValueChange={(d) => d.value[0] && pickKind({ type: d.value[0] === 'all' ? null : d.value[0] })} aria-label="What it does">
+			<ToggleGroup.Item value="all" class="every"><span class="t">All models</span><span class="n">{data.entries.length}</span></ToggleGroup.Item>
 			{#each AREAS as a (a)}
-				<span class="alab tone-{a}" aria-hidden="true">{AREA_LABEL[a]}</span>
-				{#each inArea(a) as f (f.code)}
-					{@const n = perType(f.code)}
-					<ToggleGroup.Item value={f.slug} class="tone-{f.area}" disabled={!n}><span class="code">{f.code}</span>{f.title}<span class="n">{n}</span></ToggleGroup.Item>
-				{/each}
+				<div class="area tone-{a}" role="group" aria-labelledby="area-{a}">
+					<p class="atitle" id="area-{a}">{AREA_LABEL[a]}</p>
+					{#each inArea(a) as f (f.code)}
+						{@const n = perType(f.code)}
+						<ToggleGroup.Item value={f.slug} disabled={!n}><span class="code">{f.code}</span><span class="t">{f.title}</span><span class="n">{n}</span></ToggleGroup.Item>
+					{/each}
+				</div>
 			{/each}
 		</ToggleGroup.Root>
 		{#if type}<p class="d-note summary">{type.summary}</p>{/if}
 
-		<div class="narrow">
-			<label class="search">
-				<SearchIcon aria-hidden="true" />
-				<input type="text" bind:value={query} placeholder="Search {inType.length} by name, maker or family" aria-label="Search models" />
-			</label>
-			<div class="selects d-quiet">
+		<FilterBar bind:query placeholder="Search models, makers and families" {filtered} onclear={clear}>
+			{#snippet selects()}
 				<Select label="Kind" value={kind ?? 'any'} options={opts(KINDS, (k) => count('kind', k))} onchange={(v) => set('kind', v === 'any' ? null : v)} />
 				<Select label="Status" value={status ?? 'any'} options={opts(STATUS, (k) => count('status', k))} onchange={(v) => set('status', v === 'any' ? null : v)} />
 				<Select label="Weights" value={weights ?? 'any'} options={opts(WEIGHTS, (k) => count('weights', k))} onchange={(v) => set('weights', v === 'any' ? null : v)} />
 				<Select label="Licence allows" value={use ?? 'any'} options={opts(USES, useCount)} onchange={(v) => set('use', v === 'any' ? null : v)} />
 				{#if hasTraining}<div class="private" class:admin-only={!DATASETS_PUBLIC} title={DATASETS_PUBLIC ? undefined : 'Only admins see this filter'}><Select label="Training data" value={training ?? 'any'} options={opts(TRAINING, (k) => inType.filter((e) => passes(e, 'training') && trained(e) === k).length)} onchange={(v) => set('training', v === 'any' ? null : v)} /></div>{/if}
 				<Select label="Order" value={sortKey ?? ''} options={Object.entries(SORT_LABEL).map(([value, label]) => ({ value, label }))} onchange={setSort} />
-			</div>
-			{#if filtered || query}
-				<button
-					class="clear"
-					onclick={() => {
-						const u = new URL(page.url.href);
-						for (const k of ['kind', 'status', 'weights', 'use', 'training', 'series']) u.searchParams.delete(k);
-						query = '';
-						goto(u, { replace: true, reset: false });
-					}}>Clear filters</button
-				>
-			{/if}
-		</div>
+			{/snippet}
+		</FilterBar>
 		{#if series}
 			<p class="d-note">Only the {series} family. <a href={seriesHref(series)}>About the family →</a> · <button class="inline" onclick={() => set('series', null)}>Show every family</button></p>
 		{/if}
@@ -326,8 +312,8 @@
 				{/if}
 			{/each}
 		{:else}
-			<div class="nothing">
-				<p>{#if filtered || query}Nothing matches these filters{type ? ` in ${type.title}` : ''}.{:else}Nothing listed in {type?.title ?? 'the catalog'} yet.{/if}</p>
+			<div class="d-nothing">
+				<p>{#if filtered || query}Nothing matches these filters{type ? ` in ${type.title}` : ''}.{:else}Nothing listed in {type?.title ?? 'the catalog'} yet.{/if}{#if filtered || query} <button type="button" class="d-clear" onclick={clear}>Clear filters</button>{/if}</p>
 				<p class="d-note">Know something that belongs here? <a href="{GITHUB_URL}/issues/new?title={encodeURIComponent('Missing from the catalog: ')}" rel="external">Tell us on GitHub</a>, with a source.</p>
 			</div>
 		{/if}
@@ -363,24 +349,73 @@
 	}
 
 	/* ── What it does ── */
-	:global(.d-filter.does) {
-		gap: 4px 18px;
+	.d-sec :global(.does) {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 22px 28px;
 	}
-	.alab {
-		margin-left: 10px;
-		padding-left: 18px;
-		border-left: 1px solid var(--line);
-		font-family: var(--font-mono);
-		font-size: 0.64rem;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+	.area {
+		padding-top: 12px;
+		border-top: 2px solid var(--c);
+	}
+	.atitle {
+		margin: 0 0 6px;
+		font-size: 0.92rem;
+		font-weight: 650;
 		color: var(--c);
 	}
-	:global(.d-filter.does .code) {
-		margin-right: 6px;
+	.d-sec :global(.does button) {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		width: 100%;
+		padding: 8px 0;
+		border: 0;
+		border-bottom: 1px solid var(--line);
+		border-radius: 0;
+		background: none;
+		color: var(--ink-2);
+		font: inherit;
+		font-size: 0.92rem;
+		text-align: left;
+		cursor: pointer;
+	}
+	.d-sec :global(.does button.every) {
+		--c: var(--signal-ink);
+		grid-column: 1 / -1;
+		justify-self: start;
+		width: auto;
+		padding: 0 0 6px;
+		border-bottom: 2px solid transparent;
+	}
+	.d-sec :global(.does button:hover:not(:disabled)) {
+		color: var(--ink);
+	}
+	.d-sec :global(.does button[data-state='on']) {
+		border-bottom-color: var(--c);
+		color: var(--ink);
+		font-weight: 650;
+	}
+	.d-sec :global(.does button:disabled) {
+		opacity: 0.45;
+		cursor: default;
+	}
+	.d-sec :global(.does .t) {
+		min-width: 0;
+	}
+	.d-sec :global(.does .code),
+	.d-sec :global(.does .n) {
+		flex: none;
 		font-family: var(--font-mono);
 		font-size: 0.7rem;
-		font-weight: 600;
+		font-weight: 400;
+		color: var(--muted);
+	}
+	.d-sec :global(.does .area .n) {
+		margin-left: auto;
+	}
+	.d-sec :global(.does button[data-state='on'] .code),
+	.d-sec :global(.does button[data-state='on'] .n) {
 		color: var(--c);
 	}
 	.summary {
@@ -388,57 +423,6 @@
 	}
 
 	/* ── Search, narrowing and order: one quiet line ── */
-	.narrow {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: 12px 20px;
-		margin-top: 28px;
-		padding-top: 18px;
-		border-top: 1px solid var(--line);
-	}
-	.search {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		flex: 1 1 260px;
-		min-width: 220px;
-		margin: 0;
-		padding-bottom: 6px;
-		border-bottom: 1px solid var(--line-strong);
-		color: var(--muted);
-	}
-	.search:focus-within {
-		border-bottom-color: var(--signal);
-	}
-	.search :global(svg) {
-		width: 18px;
-		height: 18px;
-		flex: none;
-	}
-	.search input {
-		flex: 1;
-		min-width: 0;
-		height: auto;
-		margin: 0;
-		padding: 4px 0;
-		border: 0;
-		border-radius: 0;
-		background: none;
-		box-shadow: none;
-		font-size: 0.95rem;
-		outline: none;
-	}
-	.selects {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px 14px;
-	}
-	.selects :global([data-scope='select'][data-part='root']) {
-		width: auto;
-		min-width: 120px;
-	}
-	.clear,
 	.inline {
 		padding: 0;
 		border: 0;
@@ -448,12 +432,8 @@
 		font-size: 0.88rem;
 		cursor: pointer;
 	}
-	.clear:hover,
 	.inline:hover {
 		text-decoration: underline;
-	}
-	.clear {
-		align-self: center;
 	}
 
 	/* ── The list ── */
@@ -659,11 +639,6 @@
 	.none {
 		color: var(--muted);
 	}
-	.nothing {
-		padding: 40px 0;
-		border-top: 1px solid var(--line);
-		margin-top: 24px;
-	}
 
 	.comparebar {
 		position: sticky;
@@ -696,6 +671,9 @@
 	}
 
 	@media (max-width: 1100px) {
+		.d-sec :global(.does) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 		.cols,
 		.cat > li {
 			grid-template-columns: minmax(0, 1fr) 110px 104px 130px;
@@ -706,7 +684,7 @@
 		}
 	}
 	@media (max-width: 720px) {
-		.alab {
+		.d-sec :global(.does .code) {
 			display: none;
 		}
 		.cols {
@@ -720,9 +698,6 @@
 		.does-cell,
 		.date {
 			display: none;
-		}
-		.selects {
-			width: 100%;
 		}
 	}
 </style>

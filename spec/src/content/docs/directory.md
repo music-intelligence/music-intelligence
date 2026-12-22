@@ -14,12 +14,12 @@ Being listed is not a recommendation, and it is not a result. Only [benchmarks](
 | Directory | What an entry is | Where its facts go |
 | --- | --- | --- |
 | **Models** | A trained model or a library: released, announced or research only | [Catalog profiles](/spec/catalog) |
-| **Makers** | A company, lab or community behind the models, or a service built around them | Its page, with all its models |
 | **Services** | An online service that offers models, used in a browser or through an API | Its page, with the models it offers and their prices |
 | **Apps** | Software you install, including DAW plugins | Its page, with the models it runs |
 | **Hardware** | A physical instrument, pedal or other music gear with trained models in it | Its page, with what its AI does and where it runs |
-| **Datasets** | A collection of music, audio, notes or ratings that models are trained or tested on | Its page, with where its music comes from and the models trained on it |
+| **Makers** | A company, lab or community behind the models, or a service built around them | Its page, with all its models |
 | **Papers** | Research on music or audio AI | Its page, with what its authors found and the entries it is about |
+| **Datasets** | A collection of music, audio, notes or ratings that models are trained or tested on | Its page, with where its music comes from and the models trained on it |
 
 The question that sorts a product is **how you get it**: you open a service, install an app and plug in a device. One product can have more than one entry when it comes in more than one form. A pedal and its plugin are two entries, linked to each other.
 
@@ -146,8 +146,6 @@ A model without a label has not been checked yet, which says nothing about its m
 Each claim links to its source. What a model was trained on never changes its ratings.
 
 ## Papers
-
-**This section is being prepared.** Papers are not on the site or in the open data yet. These are the rules they will follow.
 
 This is a selection, not an index of everything published. A paper gets in when both hold:
 

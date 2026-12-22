@@ -12,8 +12,8 @@ import (
 // names the models, datasets and makers it is about, and their pages list it from there.
 
 // papersPublic: while false, only admins see papers, as with datasetsPublic (datasets.go).
-// Turn it on together with PAPERS_PUBLIC in web/src/lib/papers.ts.
-const papersPublic = false
+// Switch it together with PAPERS_PUBLIC in web/src/lib/papers.ts.
+const papersPublic = true
 
 // seesPapers: whether this answer may hold papers.
 func seesPapers(r *http.Request) bool {

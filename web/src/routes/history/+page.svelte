@@ -5,7 +5,7 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import Ago from '#lib/components/Ago.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
-	import { api, catalogPage, isDevice, isLocalService, serviceHref, type CatalogChange, type CatalogChanges } from '#lib/api.ts';
+	import { api, changeHref, changeKind, type CatalogChange, type CatalogChanges } from '#lib/api.ts';
 	import { datasetsListed } from '#lib/datasets.ts';
 	import { papersListed } from '#lib/papers.ts';
 	import { GITHUB_URL } from '#lib/components/Seo.svelte';
@@ -43,16 +43,12 @@
 		{ kind: null, label: 'All' },
 		{ kind: 'model', label: 'Models' },
 		{ kind: 'service', label: 'Services, apps & hardware' },
-		...(datasetsListed(data.counts?.datasets) ? [{ kind: 'dataset', label: 'Datasets' }] : []),
+		{ kind: 'vendor', label: 'Makers' },
 		...(papersListed(data.counts?.papers) ? [{ kind: 'paper', label: 'Papers' }] : []),
-		{ kind: 'vendor', label: 'Makers' }
+		...(datasetsListed(data.counts?.datasets) ? [{ kind: 'dataset', label: 'Datasets' }] : [])
 	]);
 	const ACTION = { create: 'Added', update: 'Changed', delete: 'Removed', import: 'Moved' } as const;
 
-	const place = (c: CatalogChange) => (!c.kinds ? 'Service' : isDevice({ kinds: c.kinds }) ? 'Hardware' : isLocalService({ kinds: c.kinds }) ? 'App' : 'Service');
-	const what = (c: CatalogChange) => (c.kind === 'model' ? 'Model' : c.kind === 'vendor' ? 'Maker' : c.kind === 'dataset' ? 'Dataset' : c.kind === 'paper' ? 'Paper' : place(c));
-	const href = (c: CatalogChange) =>
-		c.action === 'delete' ? null : c.kind === 'service' && c.kinds ? serviceHref({ id: c.itemId, kinds: c.kinds }) : catalogPage(c.kind, c.itemId);
 	const who = (c: CatalogChange) => c.byName || c.by || 'an editor';
 	const host = (src: string) => {
 		try {
@@ -125,14 +121,14 @@
 				<h2><span>{dayLabel(d.key)}</span><span class="n mono">{d.items.length}</span></h2>
 				<ol>
 					{#each d.items as c (c.id)}
-						{@const to = href(c)}
+						{@const to = changeHref(c)}
 						<li class="row">
 							<MakerLogo logo={c.logo} name={c.name} size={28} />
 							<div class="main">
 								<p class="line">
 									<span class="act act-{c.action}">{ACTION[c.action]}</span>
 									{#if to}<a class="name" href={to}>{c.name}</a>{:else}<span class="name gone">{c.name}</span>{/if}
-									<span class="what">{what(c)}</span>
+									<span class="what">{changeKind(c)}</span>
 								</p>
 								<p class="sub">
 									{#if c.action === 'update' && c.changed.length}<span>{fields(c).join(', ')}</span>{/if}

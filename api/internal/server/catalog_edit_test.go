@@ -383,7 +383,7 @@ func adminGet(t *testing.T, srv *Server, username string) (func(path string) (in
 }
 
 // testPapers: a paper names only what the catalog has, is listed once, keeps what it names
-// from being deleted, and shows to admins alone (papersPublic).
+// from being deleted, and shows to visitors only when papersPublic, never with a hidden dataset.
 func testPapers(t *testing.T, srv *Server, key string, call func(method, path, auth string, body any) (int, map[string]any)) {
 	ctx := context.Background()
 	const id, twin, vendor, ds = "zz-test-study", "zz-test-study-2", "zz-test-paper-vendor", "zz-test-paper-data"
@@ -426,13 +426,27 @@ func testPapers(t *testing.T, srv *Server, key string, call func(method, path, a
 		}
 	}
 
-	// Visitors see no trace of it, before and after an admin looked.
+	// Until papers are public, visitors see no trace of one, before and after an admin looked.
 	var rev string
 	_ = srv.db.QueryRow(ctx, `SELECT max(id)::text FROM catalog_revisions WHERE item_id = $1`, id).Scan(&rev)
 	asAdmin, signOut := adminGet(t, srv, "zz-paper-admin")
 	defer signOut()
-	hidden := func() {
+	visitor := func() {
 		t.Helper()
+		if papersPublic {
+			code, out := call("GET", "/api/papers/"+id, "", nil)
+			b, _ := json.Marshal(out)
+			if about, _ := out["about"].([]any); code != 200 || len(about) == 0 || (!datasetsPublic && strings.Contains(string(b), ds)) {
+				t.Fatalf("a visitor's paper: %d %s", code, b)
+			}
+			for _, path := range []string{"/api/vendors/" + vendor, "/api/catalog/history?kind=paper&id=" + id, "/api/data/catalog.json"} {
+				_, out := call("GET", path, "", nil)
+				if b, _ := json.Marshal(out); !strings.Contains(string(b), id) || (!datasetsPublic && strings.Contains(string(b), ds)) {
+					t.Fatalf("%s lacks the paper, or shows its hidden dataset", path)
+				}
+			}
+			return
+		}
 		for _, path := range []string{"/api/papers", "/api/papers/" + id, "/api/catalog/revisions/" + rev} {
 			if code, _ := call("GET", path, "", nil); code != 404 {
 				t.Fatalf("a visitor opened %s: %d", path, code)
@@ -446,7 +460,7 @@ func testPapers(t *testing.T, srv *Server, key string, call func(method, path, a
 			}
 		}
 	}
-	hidden()
+	visitor()
 	code, got := asAdmin("/api/papers/" + id)
 	if about, _ := got["about"].([]any); code != 200 || len(about) != 2 {
 		t.Fatalf("what the paper is about: %d %v", code, got)
@@ -463,8 +477,28 @@ func testPapers(t *testing.T, srv *Server, key string, call func(method, path, a
 	if _, got = asAdmin("/api/catalog/history?kind=paper"); len(got["items"].([]any)) == 0 {
 		t.Fatal("an admin sees no changes of papers")
 	}
-	hidden()
+	visitor()
+	// ?added lists what was added, until it is removed.
+	added := func() bool {
+		_, out := asAdmin("/api/catalog/history?added&kind=paper")
+		for _, x := range out["items"].([]any) {
+			c := x.(map[string]any)
+			if c["action"] != "create" {
+				t.Fatalf("?added lists a change that is no addition: %v", c)
+			}
+			if c["itemId"] == id {
+				return true
+			}
+		}
+		return false
+	}
+	if !added() {
+		t.Fatal("?added lacks a new paper")
+	}
 	if code, _ := call("DELETE", "/api/admin/catalog/paper/"+id, key, map[string]any{}); code != 204 {
 		t.Fatalf("delete paper: %d", code)
+	}
+	if added() {
+		t.Fatal("?added lists a removed paper")
 	}
 }

@@ -50,9 +50,9 @@ export const TOPIC: Record<PaperTopic, { label: string; tip: string }> = {
 };
 
 /** While false, only admins see papers, marked in the admin colour; search, the sitemap,
- *  llms.txt and link previews leave them out. The API decides who gets the data: turn it on
+ *  llms.txt and link previews leave them out. The API decides who gets the data: switch it
  *  together with papersPublic in api/internal/server/papers.go. */
-export const PAPERS_PUBLIC: boolean = false;
+export const PAPERS_PUBLIC: boolean = true;
 /** Whether this visitor sees papers: the API counts them (DirCounts) only for those who do. */
 export const papersListed = (n: number | undefined) => n !== undefined;
 

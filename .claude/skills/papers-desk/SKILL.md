@@ -124,8 +124,8 @@ verified: "2026-12-22"
 ./mib remote catalog put paper deformer /tmp/deformer.yaml --source https://arxiv.org/abs/2612.27220 --note "Added by the papers desk"
 ```
 
-`--check` lists every problem and saves nothing. There are **no drafts**: a save shows on the site at once, for admins
-only while Papers is not public, and stays in the catalogue's history. The warning "names no model, dataset or maker"
+`--check` lists every problem and saves nothing. There are **no drafts**: a save shows on the site to everyone at
+once, and stays in the catalogue's history. The warning "names no model, dataset or maker"
 is fine when the paper really has none.
 
 Never delete an entry without being asked. To correct one, `catalog get` it, change it and save it with the source.

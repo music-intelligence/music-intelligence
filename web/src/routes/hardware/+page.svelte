@@ -5,13 +5,15 @@
 	import Seo, { GITHUB_URL } from '#lib/components/Seo.svelte';
 	import DirectoryHead from '#lib/components/DirectoryHead.svelte';
 	import DevicePicture from '#lib/components/DevicePicture.svelte';
+	import IconTile from '#lib/components/IconTile.svelte';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
+	import { DEVICE_ICON } from '#lib/kindIcons.ts';
 	import Select from '#lib/components/ui/Select.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import SearchIcon from '~icons/iconoir/search';
+	import FilterBar from '#lib/components/FilterBar.svelte';
+	import ViewSwitch, { type View } from '#lib/components/ViewSwitch.svelte';
+	import { ask, asked, finds, pick } from '#lib/listFilters.ts';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
-	import { page } from '$app/state';
-	import { replaceState } from '$app/navigation';
 	import { DEVICE_RUNS, DEVICE_STATUS, DEVICE_TYPE, devicePrice, deviceRuns, hardwareListed, partialDate, serviceHref, type Device, type DeviceRuns, type DeviceStatus, type DeviceType, type Service } from '#lib/api.ts';
 
 	const SPEC_RULE = `${PUBLIC_SPEC_URL}/directory#hardware`;
@@ -22,29 +24,27 @@
 
 	const groups = $derived((Object.keys(DEVICE_TYPE) as DeviceType[]).map((id) => ({ id, list: devices.filter((s) => dev(s).type === id) })).filter((g) => g.list.length));
 	const isType = (v: string | null): v is DeviceType => !!v && v in DEVICE_TYPE;
-	const asked = page.url.searchParams.get('type');
-	let type = $state<DeviceType | null>(isType(asked) ? asked : null);
-	function choose(next: DeviceType | null) {
-		type = next;
-		const url = new URL(page.url.href);
-		if (next) url.searchParams.set('type', next);
-		else url.searchParams.delete('type');
-		replaceState(url, {});
-	}
+	// The filters live in the address (?type=…&status=…&runs=…&own&sort=…&view=list&q=…).
+	const type = $derived.by(() => {
+		const v = asked('type');
+		return isType(v) ? v : null;
+	});
+	const heading = $derived(type ? DEVICE_TYPE[type].plural : 'All hardware');
+	const choose = (next: DeviceType | null) => pick({ type: next });
 
-	let view = $state<'detail' | 'table'>('detail');
-	let status = $state<DeviceStatus | ''>('');
-	let runs = $state<DeviceRuns | 'unknown' | ''>('');
-	let own = $state(false);
-	let q = $state('');
+	const view = $derived<View>(asked('view') === 'list' ? 'list' : 'detail');
+	const status = $derived((asked('status') ?? '') as DeviceStatus | '');
+	const runs = $derived((asked('runs') ?? '') as DeviceRuns | 'unknown' | '');
+	const own = $derived(asked('own') !== null);
+	let query = $state(asked('q') ?? '');
 	const STATUSES = $derived([
 		{ value: '', label: 'Any' },
-		...(Object.keys(DEVICE_STATUS) as DeviceStatus[]).filter((k) => devices.some((s) => dev(s).status === k)).map((k) => ({ value: k, label: DEVICE_STATUS[k].label }))
+		...(Object.keys(DEVICE_STATUS) as DeviceStatus[]).filter((k) => devices.some((s) => dev(s).status === k)).map((k) => ({ value: k, label: `${DEVICE_STATUS[k].label} · ${devices.filter((s) => keep(s, 'status') && dev(s).status === k).length}` }))
 	]);
 	const RUNS = $derived([
 		{ value: '', label: 'Anywhere' },
-		...(Object.keys(DEVICE_RUNS) as DeviceRuns[]).filter((k) => devices.some((s) => dev(s).runs?.includes(k))).map((k) => ({ value: k, label: DEVICE_RUNS[k].label })),
-		...(devices.some((s) => !dev(s).runs) ? [{ value: 'unknown', label: 'Not stated' }] : [])
+		...(Object.keys(DEVICE_RUNS) as DeviceRuns[]).filter((k) => devices.some((s) => dev(s).runs?.includes(k))).map((k) => ({ value: k, label: `${DEVICE_RUNS[k].label} · ${devices.filter((s) => keep(s, 'runs') && dev(s).runs?.includes(k)).length}` })),
+		...(devices.some((s) => !dev(s).runs) ? [{ value: 'unknown', label: `Not stated · ${devices.filter((s) => keep(s, 'runs') && !dev(s).runs).length}` }] : [])
 	]);
 	type Order = 'name' | 'new' | 'checked';
 	const ORDERS: { value: Order; label: string }[] = [
@@ -52,40 +52,36 @@
 		{ value: 'name', label: 'Name' },
 		{ value: 'checked', label: 'Recently checked' }
 	];
-	let order = $state<Order>('new');
+	const order = $derived(ORDERS.find((o) => o.value === asked('sort'))?.value ?? 'new');
 
-	const keep = (s: Service) => {
+	const keep = (s: Service, skip?: 'status' | 'runs' | 'own') => {
 		const d = dev(s);
-		const t = q.trim().toLowerCase();
 		return (
 			(!type || d.type === type) &&
-			(!status || d.status === status) &&
-			(!runs || (runs === 'unknown' ? !d.runs : d.runs?.includes(runs))) &&
-			(!own || d.own_models === true) &&
-			(!t || [s.name, makers(s), s.meta.description, d.ai, d.engine, ...(d.models ?? [])].join(' ').toLowerCase().includes(t))
+			(skip === 'status' || !status || d.status === status) &&
+			(skip === 'runs' || !runs || (runs === 'unknown' ? !d.runs : !!d.runs?.includes(runs))) &&
+			(skip === 'own' || !own || d.own_models === true) &&
+			finds(query, [s.name, makers(s), s.meta.description, d.ai, d.engine, ...(d.models ?? [])])
 		);
 	};
 	const shown = $derived(
 		devices
-			.filter(keep)
+			.filter((s) => keep(s))
 			.sort(
 				(a, b) =>
 					(order === 'new' ? (dev(b).released ?? '').localeCompare(dev(a).released ?? '') : order === 'checked' ? b.meta.verified.localeCompare(a.meta.verified) : 0) || a.name.localeCompare(b.name)
 			)
 	);
 	function clear() {
-		choose(null);
-		status = '';
-		runs = '';
-		own = false;
-		q = '';
+		query = '';
+		ask({ q: null, status: null, runs: null, own: null });
 	}
 	const onDevice = $derived(devices.filter((s) => dev(s).runs?.includes('device')).length);
 	const onSale = $derived(devices.filter((s) => dev(s).status === 'shipping').length);
 </script>
 
 <Seo
-	title="Music AI hardware"
+	title={type ? `${heading} · Music AI hardware` : 'Music AI hardware'}
 	description="Synths, samplers, pedals and other music hardware with trained models in it: what the AI does, whether it runs on the device or in the cloud, what it costs and whether you can buy it."
 	noindex={!hardwareListed(devices.length)}
 />
@@ -106,7 +102,7 @@
 	<section class="d-sec" id="all">
 		<header class="d-head">
 			<p class="n">01</p>
-			<h2>{type ? DEVICE_TYPE[type].plural : 'All hardware'}</h2>
+			<h2>{heading}</h2>
 			<p class="aside"><b>{shown.length}</b> of {devices.length}</p>
 		</header>
 
@@ -119,35 +115,30 @@
 			</button>
 			{#each groups as g (g.id)}
 				<button type="button" class="cat" aria-pressed={type === g.id} onclick={() => choose(g.id)}>
-					<span class="ct"><span>{DEVICE_TYPE[g.id].plural}</span><span class="cn">{g.list.length}</span></span>
+					<span class="ct"><IconTile of={DEVICE_ICON[g.id]} size={22} /><span>{DEVICE_TYPE[g.id].plural}</span><span class="cn">{g.list.length}</span></span>
 					<span class="cl">{DEVICE_TYPE[g.id].lede}</span>
 					<span class="cs" aria-hidden="true">{#each g.list.slice(0, 4) as s (s.id)}<MakerLogo logo={s.logo} name={s.name} size={20} />{/each}</span>
 				</button>
 			{/each}
 		</div>
-		<div class="narrow">
-			<label class="search">
-				<SearchIcon aria-hidden="true" />
-				<input type="text" role="searchbox" placeholder="Search devices, makers or what the AI does" bind:value={q} aria-label="Search hardware" />
-			</label>
-			<div class="selects d-quiet">
-				<Select label="Status" value={status} options={STATUSES} onchange={(v) => (status = v as DeviceStatus | '')} />
-				<Select label="AI runs" value={runs} options={RUNS} onchange={(v) => (runs = v as DeviceRuns | 'unknown' | '')} />
-				<Select label="Order" value={order} options={ORDERS} onchange={(v) => (order = v as Order)} />
-			</div>
-			<div class="d-filter" role="group" aria-label="Your own models">
-				<button type="button" aria-pressed={own} onclick={() => (own = !own)}>Takes your own models<span class="n">{devices.filter((s) => dev(s).own_models).length}</span></button>
-			</div>
-			<div class="d-filter views" role="group" aria-label="View">
-				<button type="button" aria-pressed={view === 'detail'} onclick={() => (view = 'detail')}>Detailed</button>
-				<button type="button" aria-pressed={view === 'table'} onclick={() => (view = 'table')}>Table</button>
-			</div>
-		</div>
+		<FilterBar bind:query placeholder="Search devices, makers and what the AI does" filtered={!!status || !!runs || own} onclear={clear}>
+			{#snippet selects()}
+				<Select label="Status" value={status} options={STATUSES} onchange={(v) => ask({ status: v || null })} />
+				<Select label="AI runs" value={runs} options={RUNS} onchange={(v) => ask({ runs: v || null })} />
+				<Select label="Order" value={order} options={ORDERS} onchange={(v) => ask({ sort: v === 'new' ? null : v })} />
+			{/snippet}
+			{#snippet extra()}
+				<div class="d-filter" role="group" aria-label="Your own models">
+					<button type="button" aria-pressed={own} onclick={() => ask({ own: own ? null : '' })}>Takes your own models<span class="n">{devices.filter((s) => keep(s, 'own') && dev(s).own_models).length}</span></button>
+				</div>
+				<ViewSwitch value={view} onchange={(v) => ask({ view: v === 'detail' ? null : v })} />
+			{/snippet}
+		</FilterBar>
 
 		{#if !devices.length}
-			<p class="nothing">No hardware is listed yet.</p>
+			<p class="d-nothing">No hardware is listed yet.</p>
 		{:else if !shown.length}
-			<p class="nothing">No device matches. <button class="clear" onclick={clear}>Clear filters</button></p>
+			<p class="d-nothing">No device matches. <button type="button" class="d-clear" onclick={clear}>Clear filters</button></p>
 		{:else if view === 'detail'}
 			<ol class="detail">
 				{#each shown as s (s.id)}
@@ -200,52 +191,6 @@
 </div>
 
 <style>
-	.narrow {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: 12px 20px;
-		margin-top: 22px;
-		padding-top: 18px;
-		border-top: 1px solid var(--line);
-	}
-	.search {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		flex: 1 1 260px;
-		min-width: 220px;
-		margin: 0;
-		padding-bottom: 6px;
-		border-bottom: 1px solid var(--line-strong);
-		color: var(--muted);
-	}
-	.search:focus-within {
-		border-bottom-color: var(--signal);
-	}
-	.search :global(svg) {
-		width: 18px;
-		height: 18px;
-		flex: none;
-	}
-	.search input {
-		flex: 1;
-		min-width: 0;
-		height: auto;
-		margin: 0;
-		padding: 4px 0;
-		border: 0;
-		border-radius: 0;
-		background: none;
-		box-shadow: none;
-		font-size: 0.95rem;
-		outline: none;
-	}
-	.selects {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px 14px;
-	}
 	/* ── The kinds of hardware: a ruled grid of choices, the chosen one marked in the signal colour. ── */
 	.cats {
 		display: grid;
@@ -281,15 +226,15 @@
 	}
 	.ct {
 		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 10px;
+		align-items: center;
+		gap: 8px;
 		font-size: 1.02rem;
 		font-weight: 650;
 		letter-spacing: -0.01em;
 		color: var(--ink);
 	}
 	.cn {
+		margin-left: auto;
 		font-family: var(--font-mono);
 		font-size: 0.78rem;
 		font-weight: 400;
@@ -331,23 +276,6 @@
 		}
 	}
 
-	.views {
-		margin-left: auto;
-	}
-	.clear {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--signal-ink);
-		font: inherit;
-		cursor: pointer;
-	}
-	.nothing {
-		margin-top: 24px;
-		padding: 32px 0;
-		border-top: 1px solid var(--line);
-		color: var(--muted);
-	}
 	.none {
 		color: var(--muted) !important;
 	}

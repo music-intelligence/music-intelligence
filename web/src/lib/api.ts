@@ -1590,11 +1590,11 @@ export const OFFER_LEVEL: Record<OfferLevel, { label: string; tip: string }> = {
 	advertised: { label: 'Advertised', tip: 'The service claims it, but gives no version Music Intelligence can match, or how it reaches the model is unclear' },
 	removed: { label: 'Removed', tip: 'No longer offered' }
 };
-export const SERVICE_KIND: Record<ServiceKind, { label: string; tip: string }> = {
-	official: { label: 'Maker’s own', tip: 'The model maker’s own apps, API or MCP' },
-	platform: { label: 'Platform', tip: 'Hosts and runs models from many makers through one API' },
-	aggregator: { label: 'Aggregator', tip: 'One app or API in front of several makers’ models' },
-	app: { label: 'Creative app', tip: 'A creative app built on other makers’ models' },
+export const SERVICE_KIND: Record<ServiceKind, { label: string; /** As a category on Services. */ plural?: string; tip: string }> = {
+	official: { label: 'Maker’s own', plural: 'Makers’ own', tip: 'The model maker’s own apps, API or MCP' },
+	platform: { label: 'Platform', plural: 'Platforms', tip: 'Hosts and runs models from many makers through one API' },
+	aggregator: { label: 'Aggregator', plural: 'Aggregators', tip: 'One app or API in front of several makers’ models' },
+	app: { label: 'Creative app', plural: 'Creative apps', tip: 'A creative app built on other makers’ models' },
 	local: { label: 'Local', tip: 'Software to run models on your own machine' },
 	hybrid: { label: 'Hybrid', tip: 'Software you install whose AI runs in the maker’s cloud' },
 	installed: { label: 'Installed app', tip: 'Software you install; its maker doesn’t say whether its AI runs on your machine or in the cloud' },
@@ -1673,6 +1673,12 @@ export interface CatalogChanges {
 	next: number | null;
 	counts: { day: number; week: number; month: number };
 }
+/** What a changed entry is, as the directory calls it. */
+export const changeKind = (c: CatalogChange) =>
+	c.kind === 'model' ? 'Model' : c.kind === 'vendor' ? 'Maker' : c.kind === 'dataset' ? 'Dataset' : c.kind === 'paper' ? 'Paper' : !c.kinds ? 'Service' : isDevice({ kinds: c.kinds }) ? 'Hardware' : isLocalService({ kinds: c.kinds }) ? 'App' : 'Service';
+/** A changed entry's page; null once it is removed. */
+export const changeHref = (c: CatalogChange) =>
+	c.action === 'delete' ? null : c.kind === 'service' && c.kinds ? serviceHref({ id: c.itemId, kinds: c.kinds }) : catalogPage(c.kind, c.itemId);
 /** Where an entry is shown on the site. */
 export function catalogPage(kind: CatalogEntryKind, id: string): string | null {
 	if (kind === 'model') return `/models/${id}`;

@@ -5,13 +5,20 @@
 	import Seo from '#lib/components/Seo.svelte';
 	import NewsPlate from '#lib/components/news/NewsPlate.svelte';
 	import NewsFeed from '#lib/components/news/NewsFeed.svelte';
-	import { api, NEWS_SECTIONS, NEWS_TONE, readingMinutes, type NewsItem, type NewsSection } from '#lib/api.ts';
+	import Ago from '#lib/components/Ago.svelte';
+	import MakerLogo from '#lib/components/MakerLogo.svelte';
+	import { api, changeHref, changeKind, NEWS_SECTIONS, NEWS_TONE, readingMinutes, type NewsItem, type NewsSection } from '#lib/api.ts';
 	import { newsPics, type NewsPics } from '#lib/news.ts';
 	import RssIcon from '~icons/iconoir/rss-feed';
 	import ChatIcon from '~icons/iconoir/chat-bubble';
 	import ArrowIcon from '~icons/iconoir/arrow-right';
 
 	let { data } = $props();
+
+	// The rail stays in view; one taller than the window scrolls to its end first.
+	let railHeight = $state(0);
+	let windowHeight = $state(0);
+	const railTop = $derived(windowHeight ? Math.min(84, windowHeight - railHeight - 24) : 84);
 
 	const SECTIONS = Object.keys(NEWS_SECTIONS) as NewsSection[];
 	const PAGE = 30;
@@ -68,6 +75,8 @@
 	<link rel="alternate" type="application/rss+xml" title="News in AI music · Music Intelligence" href="/news/rss.xml" />
 </svelte:head>
 
+<svelte:window bind:innerHeight={windowHeight} />
+
 <div class="wrap news">
 	<header class="mast">
 		<div class="mast-top mono">
@@ -104,7 +113,7 @@
 				{/if}
 			</main>
 
-			<aside class="rail">
+			<aside class="rail" bind:offsetHeight={railHeight} style:top="{railTop}px">
 				{#if data.articles.length}
 					<section>
 						<h2 class="rule-h">Long reads</h2>
@@ -117,6 +126,23 @@
 								</li>
 							{/each}
 						</ol>
+					</section>
+				{/if}
+				{#if data.added.length}
+					<section>
+						<h2 class="rule-h">New in the directory</h2>
+						<ul class="added">
+							{#each data.added as c (c.id)}
+								<li>
+									<MakerLogo logo={c.logo} name={c.name} size={24} />
+									<div>
+										<a class="lt" href={changeHref(c)}>{c.name}</a>
+										<span class="lm mono">{changeKind(c)} · <Ago at={c.at} /></span>
+									</div>
+								</li>
+							{/each}
+						</ul>
+						<a class="post-link" href="/history">All directory changes<ArrowIcon /></a>
 					</section>
 				{/if}
 				<section class="judges">
@@ -183,8 +209,22 @@
 		font-weight: 600;
 		color: var(--ink-2);
 	}
+	.added li {
+		display: grid;
+		grid-template-columns: 24px minmax(0, 1fr);
+		gap: 10px;
+	}
+	/* A paper's title can be long. */
+	.added .lt {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+	}
+	.added,
 	.leads {
-		margin: 0 0 14px;
+		margin: 12px 0 14px;
 		padding: 0;
 		list-style: none;
 		display: grid;

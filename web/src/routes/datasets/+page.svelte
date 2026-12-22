@@ -3,14 +3,15 @@
 	// for, where its music comes from and how to get it. The filters live in the address.
 	import Seo, { GITHUB_URL } from '#lib/components/Seo.svelte';
 	import DirectoryHead from '#lib/components/DirectoryHead.svelte';
+	import FilterBar from '#lib/components/FilterBar.svelte';
+	import KindRow from '#lib/components/KindRow.svelte';
+	import { ask, asked, finds, pick } from '#lib/listFilters.ts';
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
-	import SearchIcon from '~icons/iconoir/search';
+	import { CONTENT_ICON } from '#lib/kindIcons.ts';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
-	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
-	import { ACCESS, CONTENT, MUSIC_SOURCE, USE, DATASETS_PUBLIC, datasetSize, type Dataset } from '#lib/datasets.ts';
+	import { ACCESS, CONTENT, MUSIC_SOURCE, USE, DATASETS_PUBLIC, datasetSize, type Dataset, type DatasetContent } from '#lib/datasets.ts';
 
 	let { data } = $props();
 	const all = $derived(data.datasets);
@@ -22,19 +23,8 @@
 		{ key: 'source', label: 'Music source', labels: MUSIC_SOURCE, of: (d: Dataset): string[] => [d.meta.music_source?.value ?? UNCHECKED] },
 		{ key: 'access', label: 'Access', labels: ACCESS, of: (d: Dataset): string[] => [d.meta.access ?? UNCHECKED] }
 	] as const;
-	const asked = (key: string) => page.url.searchParams.get(key);
-	function set(key: string, value: string | null) {
-		const u = new URL(page.url.href);
-		if (value) u.searchParams.set(key, value);
-		else u.searchParams.delete(key);
-		goto(u, { replace: true, reset: false });
-	}
-	let query = $state('');
-	const fold = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-	const matches = (d: Dataset) => {
-		const hay = fold([d.name, d.meta.publisher, d.vendorName ?? '', d.meta.description, ...(d.meta.credits ?? [])].join(' '));
-		return fold(query).split(' ').every((w) => hay.includes(w));
-	};
+	let query = $state(asked('q') ?? '');
+	const matches = (d: Dataset) => finds(query, [d.name, d.meta.publisher, d.vendorName, d.meta.description, ...(d.meta.credits ?? [])]);
 	const passes = (d: Dataset, skip?: string) => FILTERS.every((f) => f.key === skip || !asked(f.key) || f.of(d).includes(asked(f.key)!));
 	/** Any, then each value some dataset has, with how many it would show. */
 	const options = (f: (typeof FILTERS)[number]) => [
@@ -59,17 +49,20 @@
 					a.name.localeCompare(b.name)
 			)
 	);
-	const filtered = $derived(FILTERS.some((f) => asked(f.key)) || !!query.trim());
+	/** What is in them, as a row on top; the other filters are dropdowns. */
+	const contents = $derived((Object.keys(CONTENT) as DatasetContent[]).map((id) => ({ id, n: all.filter((d) => d.meta.contents.includes(id)).length })).filter((c) => c.n));
+	const content = $derived((asked('contents') ?? '') in CONTENT ? (asked('contents') as DatasetContent) : null);
+	const heading = $derived(content ? CONTENT[content].label : 'All datasets');
+	const DROPDOWNS = FILTERS.filter((f) => f.key !== 'contents');
+	const filtered = $derived(DROPDOWNS.some((f) => asked(f.key)));
 	function clear() {
 		query = '';
-		const u = new URL(page.url.href);
-		for (const f of FILTERS) u.searchParams.delete(f.key);
-		goto(u, { replace: true, reset: false });
+		ask({ q: null, use: null, source: null, access: null });
 	}
 </script>
 
 <Seo
-	title="Music AI datasets"
+	title={content ? `${heading} · Music AI datasets` : 'Music AI datasets'}
 	description="The datasets music AI models are trained and tested on: what is in each, where its music comes from, its licence, how to get it and which models say they used it."
 	path="/datasets"
 	noindex={!DATASETS_PUBLIC}
@@ -91,28 +84,30 @@
 	<section class="d-sec" id="all">
 		<header class="d-head">
 			<p class="n">01</p>
-			<h2>All datasets</h2>
+			<h2>{heading}</h2>
 			<p class="aside"><b>{shown.length}</b> of {all.length}</p>
 		</header>
 
-		<div class="narrow">
-			<label class="search">
-				<SearchIcon aria-hidden="true" />
-				<input type="text" role="searchbox" placeholder="Search datasets" bind:value={query} aria-label="Search datasets" />
-			</label>
-			<div class="selects d-quiet">
-				{#each FILTERS as f (f.key)}
-					<Select label={f.label} value={asked(f.key) ?? ''} options={options(f)} onchange={(v) => set(f.key, v || null)} />
+		<KindRow
+			label="Contents"
+			all={{ title: 'All datasets', count: all.length }}
+			kinds={contents.map((c) => ({ id: c.id, title: CONTENT[c.id].label, count: c.n, icon: CONTENT_ICON[c.id], text: CONTENT[c.id].tip }))}
+			value={content}
+			onchange={(v) => pick({ contents: v })}
+		/>
+		<FilterBar bind:query placeholder="Search datasets and publishers" {filtered} onclear={clear}>
+			{#snippet selects()}
+				{#each DROPDOWNS as f (f.key)}
+					<Select label={f.label} value={asked(f.key) ?? ''} options={options(f)} onchange={(v) => ask({ [f.key]: v || null })} />
 				{/each}
-				<Select label="Order" value={order} options={ORDERS} onchange={(v) => set('sort', v || null)} />
-			</div>
-			{#if filtered}<button type="button" class="clear" onclick={clear}>Clear filters</button>{/if}
-		</div>
+				<Select label="Order" value={order} options={ORDERS} onchange={(v) => ask({ sort: v || null })} />
+			{/snippet}
+		</FilterBar>
 
 		{#if !all.length}
-			<p class="nothing">No datasets are listed yet.</p>
+			<p class="d-nothing">No datasets are listed yet.</p>
 		{:else if !shown.length}
-			<p class="nothing">No dataset matches.</p>
+			<p class="d-nothing">No dataset matches. <button type="button" class="d-clear" onclick={clear}>Clear filters</button></p>
 		{:else}
 			<div class="cols" aria-hidden="true"><span>Dataset</span><span>Contents</span><span>Size</span><span>Source of the music</span><span>Access</span><span class="r">Models</span></div>
 			<ul class="d-rows rows">
@@ -141,64 +136,6 @@
 </div>
 
 <style>
-	.narrow {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		gap: 12px 20px;
-	}
-	.search {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		flex: 1 1 260px;
-		min-width: 220px;
-		margin: 0;
-		padding-bottom: 6px;
-		border-bottom: 1px solid var(--line-strong);
-		color: var(--muted);
-	}
-	.search:focus-within {
-		border-bottom-color: var(--signal);
-	}
-	.search :global(svg) {
-		width: 18px;
-		height: 18px;
-		flex: none;
-	}
-	.search input {
-		flex: 1;
-		min-width: 0;
-		height: auto;
-		margin: 0;
-		padding: 4px 0;
-		border: 0;
-		border-radius: 0;
-		background: none;
-		box-shadow: none;
-		font-size: 0.95rem;
-		outline: none;
-	}
-	.selects {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px 14px;
-	}
-	.clear {
-		padding: 0 0 8px;
-		border: 0;
-		background: none;
-		color: var(--signal-ink);
-		font: inherit;
-		font-size: 0.86rem;
-		cursor: pointer;
-	}
-	.nothing {
-		margin-top: 24px;
-		padding: 32px 0;
-		border-top: 1px solid var(--line);
-		color: var(--muted);
-	}
 	.cols,
 	.rows > li {
 		display: grid;
