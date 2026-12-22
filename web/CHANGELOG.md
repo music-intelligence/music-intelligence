@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.184 · 22 December 2026
+
+- Blind battles: the first play or seek now downloads both songs whole, while the one you play goes on. Once they are in, jumping to any point is instant, however far you are from our server. Browsers set to save data skip this and stream as before.
+- In vocal-separation battles the arrow keys move all three tracks again.
+
 ## v0.183 · 22 December 2026
 
 - Blind battles: pressing play on one version now also loads the other, so switching starts at once on a slow or distant connection. Before, the browser fetched only the other version's first few seconds.

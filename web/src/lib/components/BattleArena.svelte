@@ -290,7 +290,13 @@
 	const activeTime = () => el(active)?.currentTime ?? 0;
 	const shownTime = $derived(active === 'a' ? timeA : active === 'b' ? timeB : mixTime);
 
+	/** The judge has started: download every track whole, so that switching and seeking never wait. */
+	function fetchSongs() {
+		for (const p of [playerA, playerB, playerMix]) p?.fetchAll();
+	}
+
 	function playTogether() {
+		fetchSongs();
 		const t = activeTime();
 		for (const k of TRACKS) {
 			const a = el(k);
@@ -343,8 +349,8 @@
 		active = k;
 		if (k !== 'mix') lastSide = k;
 		for (const o of TRACKS) {
-			const a = el(o);
-			if (a && o !== k) a.currentTime = t;
+			const a = el(o); // the track moved by its own playhead is there already
+			if (a && Math.abs(a.currentTime - t) > 0.05) ({ mix: playerMix, a: playerA, b: playerB })[o]?.seek(t);
 		}
 		if (!together) playTogether();
 	}
@@ -377,8 +383,8 @@
 		} else if (e.key === '2' || e.key.toLowerCase() === 'b') {
 			if (e.shiftKey && !reveal) pick('b');
 			else playerB?.play();
-		} else if (e.key === 'ArrowRight' && !t.closest('[role=slider]')) current?.seekBy(5);
-		else if (e.key === 'ArrowLeft' && !t.closest('[role=slider]')) current?.seekBy(-5);
+		} else if (e.key === 'ArrowRight' && !t.closest('[role=slider]')) fetchSongs(), current?.seekBy(5);
+		else if (e.key === 'ArrowLeft' && !t.closest('[role=slider]')) fetchSongs(), current?.seekBy(-5);
 		else if (e.key === 'Enter' && !t.closest('button, a')) {
 			if (reveal) next();
 			else submit();
@@ -791,7 +797,7 @@
 						if (linked) return;
 						lastSide = 'a';
 						playerB?.pause();
-						playerB?.warm(); // the judge will switch: have B ready
+						fetchSongs();
 					}}
 				>
 					{#snippet footer()}
@@ -828,7 +834,7 @@
 						if (linked) return;
 						lastSide = 'b';
 						playerA?.pause();
-						playerA?.warm();
+						fetchSongs();
 					}}
 				>
 					{#snippet footer()}

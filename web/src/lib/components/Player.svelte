@@ -104,25 +104,77 @@
 	}
 	export function seekBy(seconds: number) {
 		if (!audio) return;
-		audio.currentTime = Math.max(0, Math.min(length, audio.currentTime + seconds));
-		onseek?.(audio.currentTime);
+		const t = Math.max(0, Math.min(length, audio.currentTime + seconds));
+		seek(t);
+		onseek?.(t);
 	}
 	/** The audio element itself, for playing several tracks in step. */
 	export const element = () => audio;
 	export const isPlaying = () => playing;
-	/** Start downloading this side now (the judge is listening to the other one, and will switch).
-	 *  Once the metadata is in, Chrome ignores a change of preload, so the load starts over; the
-	 *  playhead is put back in onloadedmetadata. A side already played or warmed keeps what it has. */
-	export function warm() {
-		if (!audio || !audio.paused || audio.preload === 'auto') return;
+	/** Go to a second of the track, playing on if it was playing. */
+	export function seek(t: number) {
+		if (!audio) return;
+		if (memory && !fromMemory) useMemory(t);
+		else audio.currentTime = t;
+	}
+
+	// The whole track in memory. A browser streams only so far ahead (Chrome about 100 s, Safari as it
+	// likes), so a jump past that waits for the network. fetchAll downloads the file whole; the audio
+	// element moves over to that copy at the next pause or seek, never in the middle of listening.
+	let memory: string | null = null; // the copy's blob: address, once complete
+	let fromMemory = false;
+	let fetched = 0; // 0..1 of the file
+	let fetching: AbortController | null = null;
+
+	/** Download the whole track now, so that every seek is instant. Playing goes on (or starts) from the stream meanwhile. */
+	export async function fetchAll() {
+		if (memory || fetching) return;
+		const line = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+		if (line?.saveData) return;
+		const me = (fetching = new AbortController());
+		try {
+			// no-store: the browser's cache would make this wait for the audio element's own request for the same file.
+			const res = await fetch(src, { signal: me.signal, cache: 'no-store', priority: 'low' });
+			if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+			const size = Number(res.headers.get('content-length')) || 0;
+			const parts: BlobPart[] = [];
+			let got = 0;
+			for (const reader = res.body.getReader(); ; ) {
+				const { done, value } = await reader.read();
+				if (done) break;
+				parts.push(value);
+				got += value.length;
+				if (size) fetched = Math.min(1, got / size);
+				updateLoaded();
+			}
+			if (me.signal.aborted) return;
+			memory = URL.createObjectURL(new Blob(parts, { type: res.headers.get('content-type') ?? 'audio/mp4' }));
+			fetched = 1;
+			updateLoaded();
+			if (audio?.paused) useMemory(audio.currentTime);
+		} catch {
+			fetched = 0; // it still plays from the stream; the next play tries again
+		} finally {
+			if (fetching === me) fetching = null;
+		}
+	}
+
+	function useMemory(t: number) {
+		if (!audio || !memory || fromMemory) return;
+		const on = !audio.paused;
+		fromMemory = true;
+		last = null;
+		time = t;
 		audio.preload = 'auto';
-		audio.load();
+		audio.src = memory;
+		audio.currentTime = t; // before the metadata is in, this is where it will start
+		if (on) play();
 	}
 
 	function updateLoaded() {
 		if (!audio || !length) return;
 		const b = audio.buffered;
-		const out: [number, number][] = [];
+		const out: [number, number][] = fetched ? [[0, fetched]] : [];
 		for (let i = 0; i < b.length; i++) out.push([b.start(i) / length, Math.min(1, b.end(i) / length)]);
 		loaded = out;
 	}
@@ -157,6 +209,9 @@
 		return () => {
 			cancelAnimationFrame(frame);
 			track?.pause();
+			fetching?.abort();
+			if (memory) URL.revokeObjectURL(memory);
+			memory = null;
 			if (sounding?.audio === track) sounding = null;
 		};
 	});
@@ -174,17 +229,19 @@
 		if (!audio || !length) return;
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
 		last = null;
-		audio.currentTime = ratio(e) * length;
-		time = audio.currentTime;
-		if (onseek) onseek(audio.currentTime);
+		const t = ratio(e) * length;
+		seek(t);
+		time = t;
+		if (onseek) onseek(t);
 		else play();
 	}
 	function onpointermove(e: PointerEvent) {
 		hover = ratio(e);
 		if (audio && e.buttons === 1 && length) {
-			audio.currentTime = hover * length;
-			time = audio.currentTime;
-			onseek?.(audio.currentTime);
+			const t = hover * length;
+			seek(t);
+			time = t;
+			onseek?.(t);
 		}
 	}
 
@@ -238,6 +295,17 @@
 		{src}
 		preload="metadata"
 		onerror={() => {
+			if (fromMemory && audio) {
+				// The copy won't play: back to the stream, where it was.
+				if (memory) URL.revokeObjectURL(memory);
+				memory = null;
+				fromMemory = false;
+				fetched = 0;
+				audio.src = src;
+				audio.currentTime = time;
+				if (playing) play();
+				return;
+			}
 			failed = true;
 			waiting = playing = false;
 		}}
@@ -245,7 +313,6 @@
 		onplay={() => {
 			if (sounding && sounding.audio !== audio && !(group && sounding.group === group)) sounding.audio.pause();
 			sounding = audio ? { audio, group } : null;
-			if (audio) audio.preload = 'auto'; // it loads by playing: warm() must not start it over
 			playing = true;
 			last = audio?.currentTime ?? null;
 			cancelAnimationFrame(frame);
@@ -257,6 +324,7 @@
 			tick();
 			playing = false;
 			last = null;
+			if (audio && !audio.ended) useMemory(audio.currentTime);
 		}}
 		onended={() => {
 			playing = false;
