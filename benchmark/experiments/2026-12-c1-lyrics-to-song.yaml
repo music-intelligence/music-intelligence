@@ -26,6 +26,7 @@ systems:
   - minimax/music3-bf16        # remote GPU, audio.cpp BF16 GGUF: prompt + lyrics, frame budget 300 s
   - minimax/music3-q8_0        # remote GPU, audio.cpp Q8_0 GGUF: prompt + lyrics, frame budget 300 s
   - ruach-studio/yue2-rs-ftw-4.6b-v1-bf16 # v1, remote GPU, yue2.cpp (Ruach Studio), BF16: prompt as style + lyrics, maker's preset, cap 300 s
+  - ruach-studio/yue2-rs-ftw-4.6b-v2-bf16 # v2, the same way with the maker's preset for v2 (Heun, 64 steps) and its 256-chain decoder (PyTorch)
   - elevenlabs/eleven-music-v2.5        # official hosted MCP: a Flow music node, lyrics_type custom, own length
   - levo/levo2-medium-mlx-4bit         # local, SongGeneration-MLX 4-bit + official decoder: prompt + lyrics in LeVo's format, own length up to 270 s
   - heartmula/oss-3b-q8_0               # local, audio.cpp (Metal), Q8_0 GGUF: prompt as tags + lyrics with HeartMuLa's section tags, up to 240 s

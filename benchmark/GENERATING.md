@@ -529,7 +529,7 @@ account and credits). It uses that account's Flow credits.
 ./mib brief generate --all --model google/lyria-3.5 --experiment 2026-12-c1-lyrics-to-song --import
 ```
 
-### On a rented GPU (MiniMax Music 3 BF16, YuE2-RS-FTW-4.6B v1, ACE Music v1 Flash BF16, YuE2-3B BF16)
+### On a rented GPU (MiniMax Music 3 BF16, YuE2-RS-FTW-4.6B v1 and v2, ACE Music v1 Flash BF16, YuE2-3B BF16)
 
 Some `kind: command` systems run on a GPU machine reached over SSH instead of
 this one: `cli/adapters/ssh_worker.py` sends the adapter scripts, runs the
@@ -552,7 +552,8 @@ instance still bills for its disk).
   29 GB in about 3 minutes, FTW 10 GB in about 1) and writes a manifest with
   each file's sha256. FTW also needs yue2.cpp built for the GPU
   (`cli/remote/build_yue2cpp.sh`, about 12 minutes on 64 cores; the downloads run
-  alongside). The built engine (25 MB) is kept in `~/.cache/mib/worker-cache/`
+  alongside). The built engine (25 MB) is kept in `/Volumes/RemiqoraData/worker-cache/`
+  (`~/.cache/mib/worker-cache/` without that volume; `MIB_WORKER_CACHE` sets another folder)
   and uploaded to the next worker, which skips the build when the GPU
   architecture matches. Later takes only check all of this.
 - **Records.** The adapter's line (`MIB_AUDIOCPP`, `MIB_YUE2CPP`) becomes the
@@ -601,6 +602,17 @@ instance still bills for its disk).
   waits for loading. `acemusic_http.py` refuses to run unless `/api/info` reports
   vLLM, BF16 and PyTorch audio, then makes the song through the same HTTP calls
   as on the Mac and copies the FLAC home. No draft model (the NVIDIA default).
+- **YuE2-RS-FTW-4.6B v2 BF16** (`ruach-studio/yue2-rs-ftw-4.6b-v2-bf16`) runs like
+  v1, two takes per run, with three differences: yue2.cpp is built from Ruach
+  Studio v2.2.1 into `/opt/yue2cpp-2.2.1` (v1's build stays in `/opt/yue2cpp`, so
+  both fit on one worker); the sound stage takes 64 Heun steps, two network
+  calls each, so about 2.7 times v1's sound stage; and the maker's 256 chain
+  decodes the songs. The chain is PyTorch only: `setup_yue2_chain.sh` installs it
+  into `/opt/yue2-chain-env`, `yue2cpp.py` has yue-synth write each song's
+  latents, and `yue2_chain.py` decodes them (about 6 GB of GPU memory by the
+  maker's figure, after yue-synth has exited). If the chain fails, the take
+  fails: the engine's own x3 v2 decode is never kept. First downloads are 11 GB
+  of weights plus PyTorch; take 80 GB of disk when v1 shares the machine.
 - **YuE2-3B BF16** (`yue/yue2-bf16`) runs the official inference package the
   model's repository ships (`yue2_infer` 0.1.5 wheel, fetched with the weights at
   the pinned commit; `setup_yue2.sh` installs it with uv into `/opt/yue2-env`).
@@ -613,6 +625,7 @@ instance still bills for its disk).
 ```bash
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model minimax/music3-bf16 --experiment 2026-12-c1-lyrics-to-song
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ruach-studio/yue2-rs-ftw-4.6b-v1-bf16 --experiment 2026-12-c1-lyrics-to-song
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ruach-studio/yue2-rs-ftw-4.6b-v2-bf16 --experiment 2026-12-c1-lyrics-to-song
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate lyrics-0001 --model ace-music/v1-flash-bf16 --experiment 2026-12-c1-lyrics-to-song
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ace-music/v1-flash-bf16 --experiment 2026-12-c1-native-instrumental
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model yue/yue2-bf16 --experiment 2026-12-c1-lyrics-to-song

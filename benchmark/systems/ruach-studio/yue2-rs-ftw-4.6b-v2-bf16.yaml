@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: ruach-studio/yue2-rs-ftw-4.6b-v2-bf16
+name: YuE2-RS-FTW-4.6B v2 (BF16)
+model: ruach-studio/yue2-rs-ftw-4.6b-v2
+variant: BF16
+download: { id: gguf, precision: BF16 }
+provider: Ruach Studio
+weights: open
+url: https://huggingface.co/goldhub/YuE2-RS-FTW-4.6B_v2
+access: remote GPU (rented)
+service: ruach-studio
+licence: >-
+  Weights CC BY-NC-SA 4.0 (non-commercial; based on m-a-p's YuE2-3B, CC BY-NC
+  4.0); engine yue2.cpp MIT inside Ruach Studio (AGPL-3.0); decoder
+  CC BY-NC 4.0, its code Apache-2.0.
+description: >-
+  Ruach Studio's YuE2-RS-FTW-4.6B v2 (13 December 2026, pinned by its Hugging
+  Face commit): v1's 38-layer model with its sound tower trained further to
+  remove a hiss in the top octaves; the score tower is v1's, bit for bit. Run at
+  full precision (the maker's BF16 GGUF) on a rented NVIDIA GPU by yue2.cpp, the
+  engine it was made for (Ruach Studio v2.2.1's build/ folder, built for the GPU
+  on the worker), with the maker's recommended preset for v2 and the decoder it
+  recommends on NVIDIA cards, the 256 chain, which is Ruach Studio's default there.
+duration: own              # ends its songs itself, capped at the task's max_duration_s
+pipeline:
+  - name: YuE2-RS-FTW-4.6B music tower
+    role: writes an ABC score (key, meter, sections, melody, chords), then 25 semantic tokens per second following it
+    precision: BF16 GGUF (maker's own)
+  - name: YuE2-RS-FTW-4.6B sound tower
+    role: turns the semantic tokens into acoustic latents by flow matching (64 Heun steps)
+    precision: BF16 GGUF (same file)
+  - name: YuE2-VAE-RS 256 chain (U1 v1 165K, D256 v1 60K)
+    role: widens the 64-channel latents to 256 (U1), then decodes them to 48 kHz stereo (D256)
+    url: https://huggingface.co/goldhub/YuE2-VAE-RS-x3
+    precision: FP32 (PyTorch)
+output_policy:
+  policy: all
+  per_call: 2              # one run makes both takes of a brief (the engine's own batch); {{takes}} is 1 when only one is left
+configurations:
+  - id: default
+    description: >-
+      The maker's preset «Music · up to 8:00» (guidance 2.4 for the music and 1.6
+      for the lyrics, full score, score 0.98/0.95/50, music tokens 0.92/0.95/100
+      with repetition 1.3, 64 Heun steps, score guard with two retries), the
+      task's max_duration_s as the length cap. Both takes of a brief come from one
+      run of the engine (lm_batch_size 2): one random seed s per run; the first
+      song's music on s, the second's on s+1, and the sound on s for both (the
+      engine's batch rule); each take records its own seeds and the ABC score it wrote. The
+      brief's prompt goes in as the style line unchanged; section tags are written
+      the way YuE2 learned them ("[verse]" → "[Verse]"). The 256 chain
+      decodes; a song whose peak passes full scale is brought to -0.1 dBFS by one
+      gain, as Ruach Studio does.
+# Runs on a GPU machine reached over SSH, as v1 does (see GENERATING.md, "On a
+# rented GPU"): set MIB_WORKER=ssh://user@host:port. On the first take
+# build_yue2cpp.sh builds yue-synth at the pinned Ruach Studio commit, in a folder
+# of its own beside v1's, setup_yue2_chain.sh installs PyTorch for the decoder, and
+# hf_fetch.py downloads the model (9.2 GB) and decoders (1.7 GB) at pinned commits,
+# all at once; the take starts when all four have succeeded.
+# yue-synth cannot run without a decoder of its own, so it gets the maker's x3 v2;
+# that decode is dropped and the 256 chain decodes the same latents.
+generate:
+  kind: command
+  run:
+    command: [python3, "{{repo}}/cli/adapters/ssh_worker.py",
+      --send, "{{repo}}/cli/adapters/yue2cpp.py", --send, "{{repo}}/cli/adapters/yue2_chain.py", --send, "{{repo}}/cli/adapters/runinfo.py",
+      --send, "{{repo}}/cli/remote/hf_fetch.py", --send, "{{repo}}/cli/remote/build_yue2cpp.sh", --send, "{{repo}}/cli/remote/setup_yue2_chain.sh",
+      --cache, /opt/yue2cpp-2.2.1, --receipt, "{{out}}",
+      --prepare, 'python3 hf_fetch.py goldhub/YuE2-RS-FTW-4.6B_v2 4f1bfe0d4ba892cef4d6e90affce45db2c0dc398 /models/YuE2-RS-FTW-4.6B_v2 YuE2-RS-FTW-4.6B-BF16.gguf & m=$!; python3 hf_fetch.py goldhub/YuE2-VAE-RS-x3 bbe142eb29d7de26b1a9a713dfa723822fdfc6c4 /models/YuE2-VAE-RS-256 VAE-RS/YuE2-VAE-RS-U1_v1_165K.safetensors VAE-RS/YuE2-VAE-RS-D256_v1_60K.safetensors VAE-RS/YuE2-VAE-RS-x3_v2-F32.gguf VAE-RS/kit/yue2_vae_rs.py VAE-RS/kit/yue2_vae_rs256.py & v=$!; bash setup_yue2_chain.sh /opt/yue2-chain-env & e=$!; bash build_yue2cpp.sh 3031e159b4edde7d84aa2aa304abd8dd31de43f0 /opt/yue2cpp-2.2.1; b=$?; wait $m; fm=$?; wait $v; fv=$?; wait $e; fe=$?; [ $b -eq 0 ] && [ $fm -eq 0 ] && [ $fv -eq 0 ] && [ $fe -eq 0 ]', --,
+      python3, "{{repo}}/cli/adapters/yue2cpp.py", --synth, /opt/yue2cpp-2.2.1/yue-synth,
+      --model, /models/YuE2-RS-FTW-4.6B_v2/YuE2-RS-FTW-4.6B-BF16.gguf, --vae, /models/YuE2-VAE-RS-256/VAE-RS/YuE2-VAE-RS-x3_v2-F32.gguf,
+      --chain-python, /opt/yue2-chain-env/bin/python, --chain-kit, /models/YuE2-VAE-RS-256/VAE-RS/kit,
+      --chain-u1, /models/YuE2-VAE-RS-256/VAE-RS/YuE2-VAE-RS-U1_v1_165K.safetensors, --chain-d256, /models/YuE2-VAE-RS-256/VAE-RS/YuE2-VAE-RS-D256_v1_60K.safetensors,
+      --set, "steps=64", --set, 'solver="heun"',
+      --prompt, "{{prompt}}", --lyrics, "{{lyrics}}", --max-duration, "{{max_duration_s}}", --seed, "{{seed}}", --batch, "{{takes}}", --output, "{{out}}"]
+    output: json             # a receipt naming the batch's two songs
+    info:
+      - [python3, "{{repo}}/cli/adapters/ssh_worker.py", --no-lock, --, sh, -c, "cat /opt/yue2cpp-2.2.1/build.json 2>/dev/null || echo 'yue-synth not built yet'; cat /opt/yue2-chain-env/.mib-ok 2>/dev/null || echo 'chain environment not installed yet'; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; cat /models/YuE2-RS-FTW-4.6B_v2/.mib-manifest.json /models/YuE2-VAE-RS-256/.mib-manifest.json 2>/dev/null || echo 'weights not fetched yet'"]
+    timeout_s: 5400
+    concurrency: 2           # the next brief queues on the worker while this one's songs copy home
+  model_version: YuE2-RS-FTW-4.6B v2 (goldhub @4f1bfe0d, BF16 GGUF; RS 256 chain U1 v1 + D256 v1 @bbe142eb; yue2.cpp, Ruach Studio v2.2.1, CUDA)
+verified: false            # set true once version, terms and output rights are checked

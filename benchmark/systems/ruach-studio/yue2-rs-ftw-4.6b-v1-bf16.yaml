@@ -54,7 +54,7 @@ configurations:
 # Ruach Studio commit (~10 min) while hf_fetch.py downloads the model (9.2 GB)
 # and the decoder (0.8 GB) at pinned commits alongside; the take starts when all
 # three have succeeded. Later takes only check them. The built engine is kept on
-# this machine (ssh_worker.py --cache → ~/.cache/mib/worker-cache/) and uploaded
+# this machine (ssh_worker.py --cache → /Volumes/RemiqoraData/worker-cache/) and uploaded
 # to the next rental, so a new worker with the same GPU architecture skips the build. About
 # 8–11 GB of GPU memory by the maker's table.
 generate:

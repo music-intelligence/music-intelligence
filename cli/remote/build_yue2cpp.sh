@@ -16,9 +16,12 @@ DEST=${2:?dest}
 REPO=https://github.com/igrbible/Ruach_Studio.git
 
 # A build (made here, or kept by ssh_worker.py --cache from an earlier worker)
-# is used only for the same commit and the same GPU architecture.
+# is used only for the same commit and the same GPU architecture, and only if it
+# was built for any x86-64 CPU with AVX2 (GGML_NATIVE=OFF), not just the CPU of
+# the worker that built it: a kept build moves between workers.
 ARCH_NOW=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1)
 if [[ -x "$DEST/yue-synth" && -f "$DEST/build.json" ]] && grep -q "\"commit\": \"$COMMIT\"" "$DEST/build.json" \
+	&& grep -q "GGML_NATIVE=OFF" "$DEST/build.json" \
 	&& grep -q "\"gpu_compute_cap\": \"$ARCH_NOW\"" "$DEST/build.json" \
 	&& ! LD_LIBRARY_PATH="$DEST" ldd "$DEST/yue-synth" | grep -q "not found"; then
 	echo "build_yue2cpp: yue-synth @${COMMIT:0:8} for sm_${ARCH_NOW/./} already in $DEST" >&2
@@ -42,7 +45,7 @@ if [[ ! -x "$CUDA_DIR/bin/nvcc" ]]; then
 fi
 export PATH="$CUDA_DIR/bin:$PATH"
 
-SRC=/opt/ruach-src
+SRC=/opt/ruach-src-${COMMIT:0:8}  # one per commit: two systems may build different ones side by side
 if [[ ! -d "$SRC/.git" ]]; then
 	log "cloning Ruach Studio"
 	git clone -q "$REPO" "$SRC"
@@ -53,7 +56,7 @@ if [[ ! -f "$SRC/build/ggml/CMakeLists.txt" ]]; then
 	git -C "$SRC" submodule update -q --init build/ggml 2>/dev/null || git -C "$SRC/build" submodule update -q --init ggml
 fi
 
-FLAGS=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DGGML_CUDA_FA=ON -DCMAKE_CUDA_ARCHITECTURES=native "-DCMAKE_CUDA_COMPILER=$CUDA_DIR/bin/nvcc")
+FLAGS=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_CUDA=ON -DGGML_CUDA_FA=ON -DCMAKE_CUDA_ARCHITECTURES=native "-DCMAKE_CUDA_COMPILER=$CUDA_DIR/bin/nvcc")
 log "building yue-synth @${COMMIT:0:8} (CUDA $CV)"
 cd "$SRC/build"
 rm -rf build-mib

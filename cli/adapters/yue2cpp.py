@@ -12,6 +12,11 @@ itself), --seed (used for both the score/music seed and the sound seed),
 8:00»: guidance 2.4 music / 1.6 lyrics, full score, 48 multistep steps, two
 score retries); --set key=value (JSON value) overrides a field.
 
+With --chain-python, --chain-kit, --chain-u1 and --chain-d256 the songs are
+decoded by Ruach Studio's 256 chain instead (yue2_chain.py, PyTorch, which yue2.cpp
+cannot run): yue-synth writes each song's latents beside its own decode with --vae,
+and the chain's decode of those latents replaces that file.
+
 Prints one line starting with "MIB_YUE2CPP " holding JSON for mib's record: the
 request, the engine build (build.json from build_yue2cpp.sh, sha256 of the
 binary), the weights (hf_fetch.py's manifest), the GPU, peak GPU memory, the
@@ -84,13 +89,20 @@ def main() -> None:
     p.add_argument("--batch", type=int, default=1,
                    help="songs from one run (lm_batch_size; music seeds seed, seed+1, …); above 1 needs a .json --output")
     p.add_argument("--device", default="CUDA0")
+    p.add_argument("--chain-python", help="python of the 256 chain's environment; with it the chain decodes the songs")
+    p.add_argument("--chain-kit", help="folder with the chain's code (yue2_vae_rs256.py)")
+    p.add_argument("--chain-u1", help="the chain's latent upscaler (safetensors)")
+    p.add_argument("--chain-d256", help="the chain's decoder (safetensors)")
     p.add_argument("--set", action="append", default=[], metavar="KEY=JSON", help="override a request field")
     a = p.parse_args()
     if a.batch < 1:
         sys.exit("--batch must be 1 or more")
 
     synth, model, vae = Path(a.synth), Path(a.model), Path(a.vae)
-    for f in (synth, model, vae):
+    chain = [a.chain_python, a.chain_kit, a.chain_u1, a.chain_d256]
+    if any(chain) and not all(chain):
+        sys.exit("the 256 chain needs --chain-python, --chain-kit, --chain-u1 and --chain-d256")
+    for f in (synth, model, vae, *(Path(c) for c in chain if c)):
         if not f.exists():
             sys.exit(f"not found: {f}")
     lyrics, mapping = yue_lyrics(a.lyrics) if a.lyrics.strip() else ("", [])
@@ -119,6 +131,9 @@ def main() -> None:
     cmd = [str(synth), "--model", str(model), "--vae", str(vae), "--request", str(req_path),
            "--device", a.device, "--lm-seed", str(a.seed), "--seed", str(a.seed),
            "--score", str(score_path), "--out", str(target)]
+    latent_path = work / (out.stem + ".vae")
+    if a.chain_python:
+        cmd += ["--latent", str(latent_path)]
     build = synth.parent / "build.json"
     info = {"engine": "yue2.cpp (Ruach Studio)", "synth": str(synth), "synth_sha256": sha256(synth),
             "build": json.loads(build.read_text()) if build.is_file() else None,
@@ -141,6 +156,24 @@ def main() -> None:
     def indexed(path: Path, i: int) -> Path:
         return path if a.batch == 1 else path.with_name(f"{path.stem}{i}0{path.suffix}")
 
+    # The engine's own decode stays only until the chain has replaced it: if the
+    # chain fails the run fails, so a song never comes from the other decoder.
+    failed = f"yue-synth failed with exit code {code}" if code != 0 else None
+    if a.chain_python and code == 0:
+        pairs = [str(p) for i in range(a.batch) for p in (indexed(latent_path, i), indexed(target, i))]
+        for wav in pairs[1::2]:
+            Path(wav).unlink(missing_ok=True)
+        chain_cmd = [a.chain_python, str(Path(__file__).resolve().parent / "yue2_chain.py"), "--kit", a.chain_kit,
+                     "--u1", a.chain_u1, "--d256", a.chain_d256, *pairs]
+        print("decoding with the 256 chain", flush=True)
+        done = subprocess.run(chain_cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+        sys.stdout.write(done.stdout)
+        report = next((l for l in done.stdout.splitlines() if l.startswith("YUE2_CHAIN ")), None)
+        info["chain"] = {"command": chain_cmd, "weights": manifest_of(Path(a.chain_d256)), "exit_code": done.returncode,
+                         **(json.loads(report.split(" ", 1)[1]) if report else {})}
+        if done.returncode != 0 or not report:
+            failed = f"the 256 chain failed with exit code {done.returncode}"
+
     # One entry per song: its own seeds, music tokens, score and length.
     songs = []
     for i in range(a.batch):
@@ -162,8 +195,8 @@ def main() -> None:
     else:
         info["songs"] = [s["metadata"] for s in songs]
     print("MIB_YUE2CPP " + json.dumps(info, ensure_ascii=False), flush=True)
-    if code != 0:
-        sys.exit(f"yue-synth failed with exit code {code}")
+    if failed:
+        sys.exit(failed)
 
     if not receipt:
         if not out.exists():

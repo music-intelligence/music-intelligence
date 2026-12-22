@@ -25,7 +25,7 @@ a Vast.ai instance, a box under your desk. Nothing here rents or stops one.
               nvidia-smi) that must not wait behind a take that is generating.
 --cache DIR   a folder on the worker that COMMAND builds once (an engine compiled
               for that GPU, with a build.json describing it). After a good run
-              it is copied home once, to ~/.cache/mib/worker-cache/; on a fresh
+              it is copied home once, to $MIB_WORKER_CACHE; on a fresh
               worker it is uploaded before the run, so the build is skipped.
               The command still decides whether that build fits (commit, GPU).
 
@@ -47,6 +47,9 @@ which mib keeps in the record as `worker`.
 Settings (environment):
   MIB_WORKER          ssh://user@host[:port]  (required)
   MIB_WORKER_SSH_KEY  optional identity file
+  MIB_WORKER_CACHE    where --cache keeps builds on this machine (default:
+                      /Volumes/RemiqoraData/worker-cache, or
+                      ~/.cache/mib/worker-cache when that volume is not there)
 
 Needs only the standard library and the system's ssh and scp.
 """
@@ -86,7 +89,10 @@ def ssh_opts(port: str, scp: bool = False) -> list[str]:
     return opts
 
 
-CACHE = Path.home() / ".cache" / "mib" / "worker-cache"
+VOLUME = Path("/Volumes/RemiqoraData")
+CACHE = (Path(os.environ["MIB_WORKER_CACHE"]).expanduser() if os.environ.get("MIB_WORKER_CACHE")
+         else VOLUME / "worker-cache" if VOLUME.is_dir()
+         else Path.home() / ".cache" / "mib" / "worker-cache")
 
 
 def cache_dir(remote_dir: str) -> Path:

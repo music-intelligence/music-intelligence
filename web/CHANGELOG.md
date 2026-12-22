@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.182 · 21 December 2026
+
+- New in the catalogue: **YuE2-RS-FTW-4.6B v2** from Ruach Studio, the second version of its open model grown from YuE2-3B. It is trained further to remove a hiss in v1's high end; the part that writes the song is unchanged.
+- It joins lyrics-to-song as a system of its own, YuE2-RS-FTW-4.6B v2 (BF16), run on a rented GPU with the settings and the decoder its maker recommends for v2. It has no songs yet, and v1's results stay apart.
+
 ## v0.181 · 21 December 2026
 
 - Services keeps its filters in the address: the kind, the model it offers, the ways you use it, the order and the search. A copied link opens the same view.
