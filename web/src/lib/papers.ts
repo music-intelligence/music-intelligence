@@ -8,9 +8,8 @@ export interface Paper {
 	/** Its full title. */
 	name: string;
 	meta: {
-		/** What people call it, and what it is about in one plain line. */
+		/** What people call it: DuetJudge. */
 		short: string;
-		headline: string;
 		url: string;
 		authors: string[];
 		labs?: string[];

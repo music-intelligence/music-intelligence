@@ -41,9 +41,8 @@
 				<a href="/papers">Papers</a>{#each m.topics as t (t)}<a href="/papers?topic={t}">{TOPIC[t].label}</a>{/each}
 			</p>
 			{#if !PAPERS_PUBLIC}<p class="only"><span class="admin-tag">Admins only</span></p>{/if}
-			<h1>{m.headline}</h1>
+			<h1>{p.name}</h1>
 			<p class="by">{byline(p)}{#if m.labs?.length}{' '}<span class="muted">· {m.labs.join(', ')}</span>{/if}</p>
-			<p class="full">{p.name}</p>
 			<p class="d-desc">{m.summary}</p>
 			<div class="d-actions"><a class="btn btn-primary" href={m.url} rel="external noopener">Read it on {host(m.url)} ↗</a></div>
 		</div>
@@ -118,12 +117,12 @@
 </div>
 
 <style>
-	/* The headline is a sentence, not a name: it gets the whole width. */
+	/* A paper's title is long: it gets the whole width. */
 	.d-hero {
 		grid-template-columns: minmax(0, 1fr);
 	}
 	h1 {
-		max-width: 28ch;
+		max-width: 32ch;
 		font-size: clamp(1.9rem, 3.8vw, 3rem);
 		line-height: 1.08;
 		letter-spacing: -0.03em;
@@ -136,11 +135,6 @@
 	}
 	.by .muted {
 		font-weight: 400;
-	}
-	.full {
-		max-width: 70ch;
-		margin: 4px 0 0;
-		color: var(--muted);
 	}
 	.only {
 		margin: 0 0 12px;

@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.188 · 23 December 2026
+
+- Papers (admins only for now) go by their own titles instead of a line of ours. A Detailed view adds the labs, a summary, what the authors report and the links to each paper in the list.
+
 ## v0.187 · 22 December 2026
 
 - Directory: each section's number and hover colour now match its illustration, so Hardware is yellow instead of red.

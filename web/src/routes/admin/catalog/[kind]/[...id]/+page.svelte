@@ -16,7 +16,7 @@
 		model: () => ({ id: 'vendor-id/model-id', vendor: 'vendor-id', name: 'Model name', kind: 'model', status: 'available', weights: 'closed', capabilities: ['C1'], released: today(), description: 'What it does, in a few sentences.' }),
 		service: () => ({ id: 'service-id', name: 'Service', url: 'https://', kinds: ['app'], description: 'What it is and who runs it.', verified: today(), offers: [] }),
 		dataset: () => ({ id: 'dataset-id', name: 'Dataset', url: 'https://', publisher: 'Who published it', description: 'What is in it and what it is known for.', used_for: ['training'], contents: ['recordings'], verified: today() }),
-		paper: () => ({ id: 'paper-id', name: 'The paper’s full title', short: 'What it introduces', headline: 'What it is about, in one plain line', url: 'https://arxiv.org/abs/', authors: ['First Author'], published: today(), topics: ['generation'], summary: 'What it does and why it matters, in plain words.', verified: today() })
+		paper: () => ({ id: 'paper-id', name: 'The paper’s full title', short: 'What it introduces', url: 'https://arxiv.org/abs/', authors: ['First Author'], published: today(), topics: ['generation'], summary: 'What it does and why it matters, in plain words.', verified: today() })
 	};
 	const toYAML = (d: Record<string, unknown>) => YAML.stringify(d, { lineWidth: 0 });
 	const initial = () => toYAML(data.doc ?? SKELETON[data.kind]?.() ?? {});

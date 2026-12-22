@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Research on music and audio AI, one light line each. The topic and the order live in the address.
+	// Research on music and audio AI, by title and authors, or in detail. The topic, order and view live in the address.
 	import Seo, { GITHUB_URL } from '#lib/components/Seo.svelte';
 	import DirectoryHead from '#lib/components/DirectoryHead.svelte';
 	import PaperRows from '#lib/components/PaperRows.svelte';
@@ -25,7 +25,7 @@
 	}
 	let query = $state('');
 	const matches = (p: Paper) => {
-		const hay = fold([p.name, p.meta.short, p.meta.headline, ...p.meta.authors, ...(p.meta.labs ?? []), p.meta.summary, p.meta.finding ?? ''].join(' '));
+		const hay = fold([p.name, p.meta.short, ...p.meta.authors, ...(p.meta.labs ?? []), p.meta.summary, p.meta.finding ?? ''].join(' '));
 		return fold(query).split(' ').every((w) => hay.includes(w));
 	};
 	const topic = $derived(asked('topic'));
@@ -33,11 +33,12 @@
 	const topics = $derived((Object.keys(TOPIC) as PaperTopic[]).map((id) => ({ id, n: all.filter((p) => p.meta.topics.includes(id)).length })).filter((x) => x.n));
 	const ORDER = { newest: 'Newest first', oldest: 'Oldest first', name: 'A to Z', code: 'Code or weights first' };
 	const order = $derived((Object.keys(ORDER) as (keyof typeof ORDER)[]).find((k) => k === asked('sort')) ?? 'newest');
-	const newer = (a: Paper, b: Paper) => b.meta.published.localeCompare(a.meta.published) || a.meta.headline.localeCompare(b.meta.headline);
+	const detailed = $derived(asked('view') === 'detail');
+	const newer = (a: Paper, b: Paper) => b.meta.published.localeCompare(a.meta.published) || a.name.localeCompare(b.name);
 	const COMPARE: Record<keyof typeof ORDER, (a: Paper, b: Paper) => number> = {
 		newest: newer,
 		oldest: (a, b) => a.meta.published.localeCompare(b.meta.published) || newer(a, b),
-		name: (a, b) => a.meta.headline.localeCompare(b.meta.headline),
+		name: (a, b) => a.name.localeCompare(b.name),
 		code: (a, b) => Number(hasCode(b)) - Number(hasCode(a)) || newer(a, b)
 	};
 	const shown = $derived(all.filter((p) => (!topic || p.meta.topics.includes(topic as PaperTopic)) && matches(p)).sort(COMPARE[order]));
@@ -75,6 +76,10 @@
 				<input type="text" role="searchbox" placeholder="Search papers and authors" bind:value={query} aria-label="Search papers and authors" />
 			</label>
 			<div class="d-quiet"><Select label="Order" value={order} options={Object.entries(ORDER).map(([value, label]) => ({ value, label }))} onchange={(v) => set('sort', v === 'newest' ? null : v)} /></div>
+			<ToggleGroup.Root class="d-filter" value={[detailed ? 'detail' : 'list']} onValueChange={(d) => d.value[0] && set('view', d.value[0] === 'list' ? null : d.value[0])} aria-label="View">
+				<ToggleGroup.Item value="detail">Detailed</ToggleGroup.Item>
+				<ToggleGroup.Item value="list">List</ToggleGroup.Item>
+			</ToggleGroup.Root>
 			<ToggleGroup.Root class="d-filter topics" value={[topic ?? 'all']} onValueChange={(d) => d.value[0] && set('topic', d.value[0] === 'all' ? null : d.value[0])} aria-label="Topic">
 				<ToggleGroup.Item value="all">All</ToggleGroup.Item>
 				{#each topics as x (x.id)}<ToggleGroup.Item value={x.id}><TopicIcon topic={x.id} size={22} />{TOPIC[x.id].label}</ToggleGroup.Item>{/each}
@@ -86,7 +91,7 @@
 		{:else if !shown.length}
 			<p class="nothing">No paper matches.</p>
 		{:else}
-			<div class="list"><PaperRows papers={shown} /></div>
+			<div class="list"><PaperRows papers={shown} {detailed} /></div>
 		{/if}
 	</section>
 

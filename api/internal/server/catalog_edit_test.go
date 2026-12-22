@@ -397,7 +397,7 @@ func testPapers(t *testing.T, srv *Server, key string, call func(method, path, a
 		return call("PUT", "/api/admin/catalog/"+kind+"/"+id, key, map[string]any{"doc": d, "source": "test"})
 	}
 	const url = "https://example.com/zz-paper"
-	p := map[string]any{"id": id, "name": "ZZ Paper", "short": "ZZ", "headline": "A test", "url": url, "authors": []string{"Zed Zed"}, "published": "2026-12-20",
+	p := map[string]any{"id": id, "name": "ZZ Paper", "short": "ZZ", "url": url, "authors": []string{"Zed Zed"}, "published": "2026-12-20",
 		"topics": []string{"astrology"}, "summary": "A test paper.", "vendors": []string{vendor}, "datasets": []string{ds}, "verified": "2026-12-22"}
 	if code, out := put("paper", id, p); code != 400 {
 		t.Fatalf("an unknown topic saved: %d %v", code, out)
@@ -416,7 +416,7 @@ func testPapers(t *testing.T, srv *Server, key string, call func(method, path, a
 	if code, out := put("paper", id, p); code != 200 || out["action"] != "create" {
 		t.Fatalf("create paper: %d %v", code, out)
 	}
-	if code, out := put("paper", twin, map[string]any{"id": twin, "name": "ZZ Twin", "short": "ZZ", "headline": "A test", "url": url + "/", "authors": []string{"Zed Zed"},
+	if code, out := put("paper", twin, map[string]any{"id": twin, "name": "ZZ Twin", "short": "ZZ", "url": url + "/", "authors": []string{"Zed Zed"},
 		"published": "2026-12-20", "topics": []string{"tools"}, "summary": "The same paper.", "verified": "2026-12-22"}); code != 400 {
 		t.Fatalf("the same paper saved twice: %d %v", code, out)
 	}

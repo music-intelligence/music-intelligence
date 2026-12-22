@@ -90,7 +90,7 @@ export async function paperCard(f: Fetch, id: string, host: string): Promise<Car
 	const { paper: p } = res;
 	return {
 		eyebrow: `Paper · ${p.meta.short}`,
-		name: p.meta.headline,
+		name: p.name,
 		logo: p.logo,
 		facts: [p.meta.published.slice(0, 4), ...p.meta.topics.slice(0, 2).map((t) => TOPIC[t].label)],
 		note: p.meta.labs?.slice(0, 3).join(', '),

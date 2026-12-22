@@ -158,7 +158,7 @@ There is one entry per paper, whatever its versions, linked to the paper's own p
 
 Each page has:
 
-- **one plain line** saying what it is about. Lists show this line and the authors, not the paper's title;
+- **its title**, exactly as its authors wrote it, here and in every list;
 - **a summary** in our own plain words, never the abstract;
 - **its main finding**, marked as what the authors report. Music Intelligence has not tested it, and it never counts as a [benchmark](/spec/suite) result;
 - its authors, where they work, the day it was first published and, when its page says so, where it was accepted;

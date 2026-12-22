@@ -141,11 +141,11 @@ export async function GET({ fetch }) {
 	for (const x of d.papers) {
 		items.push({
 			kind: 'paper',
-			title: x.meta.headline,
+			title: x.name,
 			href: `/papers/${x.id}`,
 			logo: x.logo,
 			sub: [x.meta.short, x.meta.topics.map((t) => TOPIC[t].label).join(', ')].join(' · '),
-			terms: [x.id, x.name, ...x.meta.authors, ...(x.meta.labs ?? []), x.meta.summary, 'paper research'].join(' ')
+			terms: [x.id, ...x.meta.authors, ...(x.meta.labs ?? []), x.meta.summary, 'paper research'].join(' ')
 		});
 	}
 

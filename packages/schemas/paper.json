@@ -8,7 +8,6 @@
     "id",
     "name",
     "short",
-    "headline",
     "url",
     "authors",
     "published",
@@ -25,19 +24,13 @@
     "name": {
       "type": "string",
       "minLength": 1,
-      "description": "The paper's full title, as its authors write it."
+      "description": "The paper's full title, exactly as its authors write it. Lists and its page show it."
     },
     "short": {
       "type": "string",
       "minLength": 1,
       "maxLength": 32,
       "description": "What people call it: the name of what it introduces, or its first words. DuetJudge."
-    },
-    "headline": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 70,
-      "description": "What it is about, in one plain line for the list: no jargon, no full stop. It says what the paper does or asks, never its result as a fact."
     },
     "url": {
       "type": "string",

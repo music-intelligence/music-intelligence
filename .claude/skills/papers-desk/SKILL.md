@@ -85,7 +85,6 @@ logos follow `AGENTS.md`). A paper without weights or a service needs no model e
 id: deformer
 name: "DeFormer: Latent-Based Music Source Separation Beyond Four Stems"
 short: DeFormer
-headline: Splitting a song into 12 parts instead of four
 url: https://arxiv.org/abs/2612.27220
 authors: [Or Tal, Yossi Adi]
 labs: [FAIR at Meta, The Hebrew University of Jerusalem]
@@ -104,13 +103,11 @@ links:
 verified: "2026-12-22"
 ```
 
-- **headline** (70 characters at most) is what the list shows. A musician must understand it without the title. Say what
-  the paper does or asks, never its result as a fact, and take no side.
-  - Good: "Splitting a song into 12 parts instead of four", "Whose voice is the AI singing with?"
-  - Bad: "Latent-based MSS beyond four stems" (jargon), "The best separator yet" (a claim), "How AI steals songs" (takes a
-    side).
+- **name**: the paper's title, exactly as its authors write it. Lists and the page show it. Never shorten it, reword it or
+  replace it with a line of your own.
 - **short**: the name of what it introduces, or the first words of the title.
-- **summary**: two or three sentences of our own on what it does and why it matters. Never the abstract, not even
+- **summary**: two or three sentences of our own on what it does and why it matters, so that a musician who
+  cannot follow the title understands the paper. Take no side. Never the abstract, not even
   reworded line by line. Explain a term or leave it out.
 - **finding**: the main result as the authors' claim, with what it was compared with. No "state of the art",
   "groundbreaking" or "outperforms" without a number. No clear result? Leave it out.
@@ -143,5 +140,5 @@ New entries need no changelog line or version step. Changes to these rules do.
 
 ## 7. Report
 
-List the papers added (headline, authors, link), catalogue entries added or changed, what you passed over and why, and
+List the papers added (title, authors, link), catalogue entries added or changed, what you passed over and why, and
 anything you could not check.
