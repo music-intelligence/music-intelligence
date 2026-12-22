@@ -708,6 +708,7 @@
 					<div class="mix">
 						<Player
 							bind:this={playerMix}
+							glow
 							bind:time={mixTime}
 							bind:trail={trailMix}
 							plain
@@ -774,6 +775,7 @@
 			<div class="duel">
 				<Player
 					bind:this={playerA}
+					glow
 					label="A"
 					src={battle.a.url}
 					duration={battle.a.durationS}
@@ -811,6 +813,7 @@
 				</Player>
 				<Player
 					bind:this={playerB}
+					glow
 					label="B"
 					src={battle.b.url}
 					duration={battle.b.durationS}

@@ -11,6 +11,7 @@
 	// never adds time, so the vote can require listening to both sides.
 	import type { Snippet } from 'svelte';
 	import { Toggle } from '@ark-ui/svelte/toggle';
+	import { PULSE_FPS, pulseOf, type Pulse } from '#lib/pulse.ts';
 
 	let {
 		label,
@@ -32,6 +33,7 @@
 		onflag,
 		flagAfter = 0,
 		muted = false,
+		glow = false,
 		group,
 		ontoggle,
 		onseek
@@ -62,6 +64,8 @@
 		flagAfter?: number;
 		/** Playing but silent: one of several tracks played in step, not the one being listened to. Silent time isn't counted as heard. */
 		muted?: boolean;
+		/** A soft light behind the track while it is heard, pulsing with its music (battles). */
+		glow?: boolean;
 		/** Players that play together in step (see sounding). */
 		group?: string;
 		/** Replaces the play button's own play/pause (tracks played in step). */
@@ -148,7 +152,9 @@
 				updateLoaded();
 			}
 			if (me.signal.aborted) return;
-			memory = URL.createObjectURL(new Blob(parts, { type: res.headers.get('content-type') ?? 'audio/mp4' }));
+			const file = new Blob(parts, { type: res.headers.get('content-type') ?? 'audio/mp4' });
+			memory = URL.createObjectURL(file);
+			if (glow) pulseOf(file).then((p) => (pulse = p));
 			fetched = 1;
 			updateLoaded();
 			if (audio?.paused) useMemory(audio.currentTime);
@@ -169,6 +175,26 @@
 		audio.src = memory;
 		audio.currentTime = t; // before the metadata is in, this is where it will start
 		if (on) play();
+	}
+
+	// The glow: steady until the song is downloaded and measured, then it follows the bass and the level.
+	let light: HTMLSpanElement | undefined = $state();
+	let pulse: Pulse | null = null;
+	let beat = 0;
+	let swell = 0.5;
+	let lit = 0; // when the glow was last moved (ms)
+	function shine(t: number) {
+		if (!light) return;
+		const now = performance.now();
+		const dt = Math.min(0.1, (now - lit) / 1000);
+		lit = now;
+		const i = pulse ? Math.min(pulse.length / 2 - 1, Math.max(0, Math.floor(t * PULSE_FPS))) * 2 : -1;
+		const bass = pulse ? pulse[i] : 0;
+		// Up at once with a kick, down slowly.
+		beat += (bass - beat) * (1 - Math.exp(-dt / (bass > beat ? 0.025 : 0.22)));
+		swell += ((pulse ? pulse[i + 1] : 0.5) - swell) * (1 - Math.exp(-dt / 0.3));
+		light.style.setProperty('--beat', beat.toFixed(3));
+		light.style.setProperty('--swell', swell.toFixed(3));
 	}
 
 	function updateLoaded() {
@@ -199,6 +225,7 @@
 		if (!audio) return;
 		const t = audio.currentTime;
 		time = t;
+		if (glow && !audio.muted) shine(t);
 		if (!audio.paused && !audio.seeking && !audio.muted && last !== null && t > last && t - last < 1) addHeard(last, t);
 		last = audio.paused || audio.seeking ? null : t;
 		if (!audio.paused) frame = requestAnimationFrame(tick);
@@ -256,6 +283,7 @@
 </script>
 
 <section class="side" class:playing={playing && !muted} class:picked class:flagged aria-label="Version {label}">
+	{#if glow}<span class="glow" bind:this={light} aria-hidden="true"></span>{/if}
 	{#if !plain}
 	<header>
 		<span class="letter">{label}</span>
@@ -450,6 +478,55 @@
 	}
 	.side.picked::before {
 		width: 100%;
+	}
+	/* The light behind the track being heard: it falls from the line on top. */
+	.side {
+		isolation: isolate;
+	}
+	.glow {
+		--beat: 0;
+		--swell: 0.5;
+		position: absolute;
+		inset: 0 -20px -20px;
+		z-index: -1;
+		overflow: hidden;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.7s ease;
+	}
+	.playing .glow {
+		opacity: 1;
+		transition-duration: 0.35s;
+	}
+	.glow::before,
+	.glow::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		transform-origin: 50% 0%;
+	}
+	.glow::before {
+		background: radial-gradient(ellipse 62% 95% at 50% 0%, color-mix(in srgb, var(--signal) 34%, transparent), color-mix(in srgb, var(--signal) 12%, transparent) 50%, transparent);
+		opacity: calc(0.45 + 0.55 * var(--swell));
+	}
+	.glow::after {
+		background: radial-gradient(ellipse 45% 70% at 50% 0%, color-mix(in srgb, var(--signal) 48%, transparent), transparent);
+		opacity: var(--beat);
+		transform: scale(calc(0.75 + 0.4 * var(--beat)));
+	}
+	@media (max-width: 600px) {
+		.glow {
+			inset-inline: -14px;
+		}
+	}
+	/* Less motion asked for: the light stays, without pulsing. */
+	@media (prefers-reduced-motion: reduce) {
+		.glow::before {
+			opacity: 0.75;
+		}
+		.glow::after {
+			display: none;
+		}
 	}
 	header {
 		display: flex;

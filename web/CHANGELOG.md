@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.186 · 22 December 2026
+
+- In blind battles a soft blue light now glows behind the track you are hearing and pulses with its music: it swells as the song gets fuller and jumps with the bass. A and B get the same light, and each song is measured against its own loudest moments, so a louder one doesn't glow brighter. If your device asks for reduced motion, the light stays still.
+
 ## v0.185 · 22 December 2026
 
 - Groundwork for a coming Papers section: research on music AI in plain words, with what each paper's authors found and the models, datasets and makers it is about. A list you can search and filter by topic, a page for each paper, and links back from the pages of what it covers. Only the site's admins see it for now.
