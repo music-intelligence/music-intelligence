@@ -41,10 +41,10 @@
 	<section>
 		<h2>Browse</h2>
 		{#each dirs as dir (dir.id)}
-			<a href={dir.href} class="row {dir.id}" class:admin-only={hidden(dir.id)}>
+			<a href={dir.href} class="row {dir.id}">
 				<span class="art" aria-hidden="true"></span>
 				<div>
-					<h3>{dir.label}{#if hidden(dir.id)} <span class="admin-tag">Admins only</span>{/if}</h3>
+					<h3>{dir.label}{#if hidden(dir.id)}<span class="admin-tag">Admins only</span>{/if}</h3>
 					<p>{descriptions[dir.id]}</p>
 				</div>
 				{#if data.counts}<span class="count mono">{(data.counts[dir.id] ?? 0).toLocaleString('en')}</span>{/if}
@@ -89,14 +89,23 @@
 		text-decoration: none;
 	}
 	h3 {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 2px 10px;
 		margin: 0;
 		font-size: 1.17rem;
+	}
+	/* No taller than the title, so every row's text starts at the same height. */
+	.admin-tag {
+		margin-block: -2px;
 	}
 	a p {
 		max-width: 64ch;
 		margin: 4px 0 0;
 		color: var(--ink-2);
 		font-size: 0.92rem;
+		text-wrap: pretty;
 	}
 	.row {
 		grid-template-columns: auto 1fr auto auto;
@@ -114,6 +123,7 @@
 		background-size: 200% 200%;
 		transition: transform 0.22s var(--ease-out);
 	}
+	/* Each row's colour is its illustration's; the amber tag alone says who sees it. */
 	.models { --c: var(--create); }
 	.makers { --c: var(--manipulate); }
 	.services { --c: var(--understand); }
@@ -121,17 +131,16 @@
 	.makers .art { background-position: right top; }
 	.services .art { background-position: left bottom; }
 	.apps .art { background-position: right bottom; }
-	.hardware { --c: var(--create); }
+	.hardware { --c: light-dark(#8f6200, #f3b52f); }
 	.hardware .art { background: url('/illustrations/hardware.webp') center / contain no-repeat; }
 	.datasets { --c: var(--manipulate); }
-	.papers { --c: var(--understand); }
-	.row.admin-only { --c: var(--admin); }
-	.admin-only h3 { color: var(--admin); }
+	.papers { --c: light-dark(#cf1250, #ff5a8c); }
 	.datasets .art { background: url('/illustrations/directory/datasets.svg') center / contain no-repeat; }
 	.papers .art { background: url('/illustrations/directory/papers.webp') center / contain no-repeat; }
 	.count {
 		color: var(--c);
 		font-size: 1.1rem;
+		font-variant-numeric: tabular-nums;
 	}
 	a :global(svg) {
 		width: 22px;
