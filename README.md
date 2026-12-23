@@ -5,7 +5,7 @@ reference-based tests and public leaderboards, across ten benchmark families.
 
 - **Specification:** https://spec.musicintelligence.xyz/
 - **Community:** [Discord](https://discord.gg/XmbGCnyQmA)
-- **Status:** Phase 1. Two music generation experiments are being generated, both in draft: text-to-song (`2026-12-c1-text-to-song`, the 10 editors' briefs in `songs@v1`) and lyrics-to-song (`2026-12-c1-lyrics-to-song`, 10 basic songs with original lyrics in `lyrics@v1`, for comparing YuE2, ACE-Step and Suno). Native instrumental (`instrumentals`, 4 draft briefs) has a task but no experiment yet.
+- **Status:** Phase 1. Six experiments are active: text-to-song, lyrics-to-song and native instrumental (music generation), text to sound, vocal separation, and a scored music-understanding pilot. Score-to-music is a draft.
 
 ## Repository
 
@@ -44,6 +44,9 @@ make setup
 It starts Postgres if it is not running, applies migrations, and runs the API (:8787, which also rates votes) and the web app (:5173), each line prefixed with its name. Ctrl-C stops both. (`make api` and `make web` still run them one by one.)
 
 Open http://localhost:5173 and create an account with a passkey. Generating and importing audio is described in [Using the CLI](#using-the-cli); the brief explorer at `/admin/briefs` (editors only) shows what is generated.
+
+`make check` lints and tests everything. GitHub runs the same checks on every push to
+main and every pull request (`.github/workflows/check.yml`), on an empty database.
 
 `make help` lists everything else: `validate`, `sync`, `ratings`, `check`, `spec`, `db-start` and `db-stop`.
 
@@ -224,10 +227,13 @@ Everything lives in one folder on the server, `/corn/music-intelligence-benchmar
 - **Backups**: the `mib-backup` timer dumps the database daily at about 03:15 UTC to
   `data/backups/mib-<time>.dump.zst` (pg_dump, compressed with zstd level 19; kept
   14 days, never fewer than the newest 3). `./mib backup` makes one now, `./mib backup list`
-  lists them, `./mib backup pull` copies the newest to `.data/backups` here, and
+  lists them, `./mib backup pull` copies the newest to `.data/backups` here,
+  `./mib backup offsite` copies every backup and all media (audio, avatars, catalog
+  pictures) that this machine does not have yet, and
   `./mib backup restore <file>` restores one on the server after asking. Settings:
   `BACKUP_DIR`, `BACKUP_KEEP_DAYS`, `BACKUP_ZSTD_LEVEL` in `mib.env`. Audio in
-  `data/media` is not in them.
+  `data/media` is not in them: `./mib backup offsite` copies it here. It only adds
+  files, so backups pruned on the server stay here. Nothing runs it on a schedule yet.
 - **Publish generated songs**: `./mib remote import <experiment>` (or `--all` for
   every experiment) imports into the server's database through an SSH tunnel, then
   uploads the new audio. Any command

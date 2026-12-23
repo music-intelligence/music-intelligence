@@ -356,12 +356,14 @@ func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
 // A device is a service with the device kind, an app one with a local, hybrid or installed kind, as the web app's serviceDir.
 func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 	var c struct {
-		Models    int `json:"models"`
-		Makers    int `json:"makers"`
-		Services  int `json:"services"`
-		Providers int `json:"providers"` // the older name of services
-		Apps      int `json:"apps"`
-		Hardware  int `json:"hardware"`
+		Models int `json:"models"`
+		// Models with a variant in at least one benchmark experiment, for the homepage.
+		Benchmarked int `json:"benchmarked"`
+		Makers      int `json:"makers"`
+		Services    int `json:"services"`
+		Providers   int `json:"providers"` // the older name of services
+		Apps        int `json:"apps"`
+		Hardware    int `json:"hardware"`
 		// Only for those who see datasets.
 		Datasets *int `json:"datasets,omitempty"`
 		// Only for those who see papers.
@@ -374,6 +376,8 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 	}
 	err := s.db.QueryRow(r.Context(), `SELECT
 		(SELECT count(*) FROM models m JOIN vendors v ON v.id = m.vendor_id),
+		(SELECT count(DISTINCT s.model_id) FROM systems s JOIN models m ON m.id = s.model_id
+			WHERE EXISTS (SELECT 1 FROM experiments e WHERE s.id = ANY(e.systems))),
 		(SELECT count(*) FROM vendors),
 		(SELECT count(*) FROM services WHERE NOT coalesce(meta->'kinds' ?| ARRAY['local','hybrid','installed','device'], false)),
 		(SELECT count(*) FROM services WHERE coalesce(meta->'kinds' ?| ARRAY['local','hybrid','installed'], false)),
@@ -390,7 +394,7 @@ func (s *Server) counts(w http.ResponseWriter, r *http.Request) {
 				GROUP BY 1, 2, 3) per
 			GROUP BY experiment_id, brief_id) pairs),
 		(SELECT max(published_at) FROM news WHERE status = 'published' AND published_at <= now())`, seesDatasets(r), seesPapers(r)).
-		Scan(&c.Models, &c.Makers, &c.Services, &c.Apps, &c.Hardware, &c.Datasets, &c.Papers, &c.Battles, &c.NewsAt)
+		Scan(&c.Models, &c.Benchmarked, &c.Makers, &c.Services, &c.Apps, &c.Hardware, &c.Datasets, &c.Papers, &c.Battles, &c.NewsAt)
 	if err != nil {
 		s.internal(w, err)
 		return

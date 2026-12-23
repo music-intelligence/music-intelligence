@@ -1,0 +1,74 @@
+# The same checks as `make check`, on every push to main and every pull request.
+# The runner starts with an empty database: it is filled from benchmark/ and from the
+# site's public copy of the catalog.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: mib
+          POSTGRES_DB: mib
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['54329:5432']
+        options: >-
+          --health-cmd "pg_isready -U mib" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://mib@localhost:54329/mib?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: bun install --frozen-lockfile
+        working-directory: cli
+      - run: pnpm install --frozen-lockfile
+        working-directory: web
+      - name: Fill the database
+        run: |
+          mkdir -p .data
+          curl -fsS --retry 5 --retry-all-errors -o .data/catalog.json https://musicintelligence.xyz/api/data/catalog.json
+          make migrate sync
+      - name: API
+        run: go vet ./... && go test ./...
+        working-directory: api
+      - name: Benchmark declarations
+        run: ./mib validate
+      - name: CLI
+        run: bun test && bunx tsc --noEmit
+        working-directory: cli
+        env:
+          MIB_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
+      - name: Web
+        run: pnpm check && pnpm build
+        working-directory: web

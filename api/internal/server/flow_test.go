@@ -331,8 +331,12 @@ func TestPasskeyFlow(t *testing.T) {
 			t.Fatalf("unlistenable without playing it: want 400, got %d", code)
 		}
 	}
+	// A reason outside the protocol's list is refused; a listed one is kept, spelled as the protocol does.
+	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "adherence": "b", "reasons": []string{"Groove", "bogus"}, "listenA": need, "listenB": need}, nil); code != 400 {
+		t.Fatalf("unknown reason: want 400, got %d", code)
+	}
 	var rev map[string]any
-	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "adherence": "b", "reasons": []string{"Groove", "bogus"}, "listenA": need, "listenB": need}, &rev); code != 200 {
+	if code := c.do("POST", "/api/battles/"+bt.ID+"/vote", map[string]any{"choice": "a", "adherence": "b", "reasons": []string{"groove"}, "listenA": need, "listenB": need}, &rev); code != 200 {
 		t.Fatalf("vote: %d", code)
 	}
 	side := func(k string) string { m, _ := rev[k].(map[string]any); id, _ := m["id"].(string); return id }
@@ -345,7 +349,7 @@ func TestPasskeyFlow(t *testing.T) {
 	var reasons []string
 	_ = srv.db.QueryRow(ctx, `SELECT reasons FROM battles WHERE id = $1`, bt.ID).Scan(&reasons)
 	if len(reasons) != 1 || reasons[0] != "Groove" {
-		t.Fatalf("reasons not filtered to the protocol list: %v", reasons)
+		t.Fatalf("reasons not kept as the protocol spells them: %v", reasons)
 	}
 
 	// One-time sign-in link: signs in once, then is spent.
@@ -426,8 +430,8 @@ func TestPasskeyFlow(t *testing.T) {
 	if stored != "B has a clearer vocal and a real chorus." {
 		t.Fatalf("comment not stored: %q", stored)
 	}
-	// Every battle has a public page. While its experiment collects votes, the
-	// public sees the songs and the verdict but not which systems made them.
+	// Every battle has a public page: once it is voted on, everyone sees the songs,
+	// the verdict and which systems made them.
 	pub := &client{t: t, base: ts.URL, http: &http.Client{}}
 	var pb struct {
 		ID     string          `json:"id"`
@@ -440,7 +444,7 @@ func TestPasskeyFlow(t *testing.T) {
 	if code := pub.do("GET", "/api/battles/"+strings.ReplaceAll(abt.ID, "-", ""), nil, &pb); code != 200 {
 		t.Fatalf("public battle: %d", code)
 	}
-	if pb.Status != "voted" || pb.User != service || pb.Mine || pb.Battle == nil || string(pb.Reveal) != "null" {
+	if pb.Status != "voted" || pb.User != service || pb.Mine || pb.Battle == nil || string(pb.Reveal) == "null" {
 		t.Fatalf("public battle view: %+v reveal=%s", pb, pb.Reveal)
 	}
 	if code := ai.do("GET", "/api/battles/"+abt.ID, nil, &pb); code != 200 || !pb.Mine || string(pb.Reveal) == "null" {

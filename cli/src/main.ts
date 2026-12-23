@@ -107,10 +107,11 @@ Server (settings in remote.env)
   remote <command…>                run a command against the server's database, then upload new
                                    audio: mib remote import <experiment> (or --all), mib remote ratings
   deploy                           update the server to the latest main and restart it
-  backup [list | pull [file] | restore <file>]
+  backup [list | pull [file] | offsite | restore <file>]
                                    the server's database backups, zstd-compressed (a timer
                                    makes one daily, kept 14 days): none now, list them, copy
-                                   one to .data/backups here, or restore one (asks first)
+                                   one to .data/backups here, copy every backup and all media
+                                   here (offsite), or restore one (asks first)
   web [--login <username>]         this checkout's web app on :5174 against the server's API and
                                    data, to test front-end changes; --login prints a sign-in link
                                    for it (passkeys only work on the real domain)

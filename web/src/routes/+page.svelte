@@ -20,13 +20,15 @@
 	const votes = $derived(data.experiments.reduce((n, x) => n + x.experiment.votes, 0));
 	/** Every take Music Intelligence has imported for listening, across all experiments. */
 	const takes = $derived(data.experiments.reduce((n, x) => n + x.experiment.outputs, 0));
-	const ranked = $derived(data.catalog.filter((e) => e.benchmarked.length).length);
 	const fmt = (n: number) => n.toLocaleString('en');
 
 	const stats = $derived([
 		{ label: 'blind votes', value: votes },
-		{ label: 'models catalogued', value: data.catalog.length },
-		{ label: 'ranked by ear', value: ranked },
+		// From the layout's counts; the page works without them.
+		...(data.counts ? [
+			{ label: 'models catalogued', value: data.counts.models },
+			{ label: 'ranked by ear', value: data.counts.benchmarked }
+		] : []),
 		{ label: 'takes in the pool', value: takes }
 	]);
 

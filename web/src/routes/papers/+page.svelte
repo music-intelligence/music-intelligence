@@ -55,7 +55,7 @@
 			{ value: all.filter(hasCode).length, label: 'with code or weights' }
 		]}
 	>
-		{#snippet lede()}New research on music AI, in plain words (<a href="{PUBLIC_SPEC_URL}/directory#papers">what gets in</a>).{/snippet}
+		{#snippet lede()}Research on music AI, old and new, in plain words (<a href="{PUBLIC_SPEC_URL}/directory#papers">what gets in</a>).{/snippet}
 	</DirectoryHead>
 
 	<section class="d-sec" id="all">

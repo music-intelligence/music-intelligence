@@ -172,6 +172,8 @@ export interface FamilyBoard {
 /** How many entries each directory lists (GET /api/counts), for the sidebar. */
 export interface DirCounts {
 	models: number;
+	/** Models with a variant in at least one benchmark experiment. */
+	benchmarked: number;
 	makers: number;
 	services: number;
 	apps: number;

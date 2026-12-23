@@ -359,7 +359,7 @@ export async function peaks(path: string, bars = 160): Promise<number[]> {
 export const WEB_FORMAT = { v: 1, codec: 'aac', bit_rate: 256000, sample_rate: 48000, channels: 2 } as const;
 
 /** Whether a listening copy on disk is in WEB_FORMAT (for copies made before it was recorded). */
-async function isWebFormat(path: string) {
+export async function isWebFormat(path: string) {
 	if (!existsSync(path)) return null; // not on this machine: leave it
 	const p = Bun.spawnSync(['ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=codec_name,sample_rate,channels:format_tags', '-of', 'json', path]);
 	const j = JSON.parse(p.stdout.toString() || '{}');

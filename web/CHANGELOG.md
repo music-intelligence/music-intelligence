@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.191 · 23 December 2026
+
+- The homepage loads less: it no longer downloads the whole catalogue to show two numbers.
+- The Papers page no longer says that it lists only new research: older papers are welcome too.
+
 ## v0.190 · 23 December 2026
 
 - The Blind battle button stands at the bottom of the sidebar, above your account.

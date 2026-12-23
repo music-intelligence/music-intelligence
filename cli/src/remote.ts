@@ -6,7 +6,7 @@
 //                           generation manifests, so `mib remote import <exp>`
 //                           publishes what was generated here.
 //   mib deploy              updates the server to the latest main and restarts it.
-//   mib backup [list|pull|restore <file>]
+//   mib backup [list|pull|offsite|restore <file>]
 //                           the server's database backups (deploy/backup.sh).
 //
 // Settings come from remote.env at the repository root (git-ignored; see
@@ -141,7 +141,7 @@ export function deploy() {
 
 /** The server's database backups (deploy/backup.sh; the mib-backup timer makes one daily).
  *  No argument backs up now; list lists them; pull copies the newest (or a named one) to
- *  .data/backups here; restore <file> restores one on the server, after asking. */
+ *  .data/backups here; offsite copies every backup and all media here; restore <file> restores one on the server, after asking. */
 export function backup(args: string[]) {
 	const r = config();
 	const script = r.dir + '/repo/deploy/backup.sh';
@@ -160,10 +160,24 @@ export function backup(args: string[]) {
 		const res = spawnSync('rsync', ['-a', '--partial', `${r.ssh}:${dir}/${name}`, `${to}/`], { stdio: 'inherit' });
 		if (res.status !== 0) fail('copying the backup failed');
 		console.log(`pulled ${join(to, name)}`);
+	} else if (what === 'offsite') {
+		// A copy of everything that only the server holds. It only adds files: a backup the
+		// server has pruned since, or a file deleted there, stays here.
+		const steps: [string, string, string, string[]][] = [
+			['database backups', `${r.dir}/data/backups/`, join(repoRoot(), '.data', 'backups'), ['--include=mib-*.dump.zst', '--exclude=*']],
+			['media', `${r.dir}/data/media/`, mediaDir(), []]
+		];
+		for (const [label, from, to, filter] of steps) {
+			mkdirSync(to, { recursive: true });
+			const res = spawnSync('rsync', ['-a', '--ignore-existing', '--partial', '--stats', ...filter, `${r.ssh}:${from}`, `${to}/`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+			if (res.status !== 0) fail(`copying the ${label} failed`);
+			const n = /files transferred:\s*([\d,.]+)/.exec(res.stdout ?? '')?.[1] ?? '?';
+			console.log(`${label}: ${n} new → ${to}`);
+		}
 	} else if (what === 'restore') {
 		if (!file) fail('which backup? mib backup list');
 		// A terminal, so backup.sh can ask before it replaces the database.
 		const res = spawnSync('ssh', ['-t', r.ssh, 'bash', script, 'restore', file], { stdio: 'inherit' });
 		if (res.status !== 0) process.exitCode = res.status ?? 1;
-	} else fail('usage: mib backup [list | pull [file] | restore <file>]');
+	} else fail('usage: mib backup [list | pull [file] | offsite | restore <file>]');
 }
