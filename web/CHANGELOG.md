@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.190 · 23 December 2026
+
+- The Blind battle button stands at the bottom of the sidebar, above your account.
+
 ## v0.189 · 23 December 2026
 
 - Papers is open to everyone: a new Directory section with research on music AI, each paper with a summary in plain words, what its authors report and the models and makers it is about. It is in search and the open data too.

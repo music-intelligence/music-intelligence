@@ -392,14 +392,6 @@
 						{:else if g.title}
 							<p class="gtitle"><span class="lbl">{g.title}</span></p>
 						{/if}
-						{#if gi === 0}
-					<!-- The one thing to do here: judge a blind battle. -->
-					<a class="battle-cta" class:on={page.url.pathname.startsWith('/battle') && !page.url.pathname.startsWith('/battles')} href="/battle" title={collapsed ? 'Blind battle: judge two songs' : undefined}>
-						<BattleIcon class="bi" aria-hidden="true" />
-						<span class="bt"><strong>Blind battle</strong>{#if data.counts?.battles}<span>{about(data.counts.battles)} battles to judge</span>{/if}</span>
-						<span class="go" aria-hidden="true"><PlayIcon /></span>
-					</a>
-						{/if}
 						{#each g.items as it (it.href)}
 							<a href={it.href} class:on={on(it.href)} class:admin-only={it.adminOnly} aria-current={on(it.href) ? 'page' : undefined} title={it.adminOnly ? `${it.label}: only admins see this` : collapsed ? it.label : undefined}>
 								<it.icon aria-hidden="true" /><span class="lbl">{it.label}</span>
@@ -416,7 +408,12 @@
 		</nav>
 
 		<div class="bottom">
-
+			<!-- The one thing to do here: judge a blind battle. -->
+			<a class="battle-cta" class:on={page.url.pathname.startsWith('/battle') && !page.url.pathname.startsWith('/battles')} href="/battle" title={collapsed ? 'Blind battle: judge two songs' : undefined}>
+				<BattleIcon class="bi" aria-hidden="true" />
+				<span class="bt"><strong>Blind battle</strong>{#if data.counts?.battles}<span>{about(data.counts.battles)} battles to judge</span>{/if}</span>
+				<span class="go" aria-hidden="true"><PlayIcon /></span>
+			</a>
 			{#if data.me && signedIn}
 				<div class="xpwrap"><XpMeter xp={data.me.xp} who={data.me.username} side /></div>
 				<div class="menu" bind:this={menuEl}>
@@ -643,12 +640,12 @@
 			justify-content: center;
 			padding-inline: 0;
 		}
-		.collapsed .sidebar nav a.battle-cta {
+		.collapsed .sidebar a.battle-cta {
 			justify-content: center;
 			padding: 10px 0;
 		}
-		.collapsed .sidebar nav a.battle-cta .bt,
-		.collapsed .sidebar nav a.battle-cta .go {
+		.collapsed .sidebar a.battle-cta .bt,
+		.collapsed .sidebar a.battle-cta .go {
 			display: none;
 		}
 		/* Group titles become a short rule between the groups. */
@@ -864,9 +861,9 @@
 	.sidebar nav a.on :global(svg) {
 		color: var(--signal);
 	}
-	/* Blind battle, the site's main action, first in the menu (above Overview): a soft tint of the signal colour, the play button in full. */
-	.sidebar nav a.battle-cta {
-		margin-bottom: 8px;
+	/* Blind battle, the site's main action, at the foot of the sidebar, always in reach: a soft tint of the signal colour, the play button in full. */
+	.sidebar a.battle-cta {
+		margin-bottom: 2px;
 		display: flex;
 		align-items: center;
 		gap: 11px;
@@ -880,14 +877,14 @@
 			background 0.12s,
 			border-color 0.12s;
 	}
-	.sidebar nav a.battle-cta:hover {
+	.sidebar a.battle-cta:hover {
 		background: color-mix(in srgb, var(--signal) 15%, transparent);
 		border-color: color-mix(in srgb, var(--signal) 45%, transparent);
 	}
-	.sidebar nav a.battle-cta.on {
+	.sidebar a.battle-cta.on {
 		border-color: var(--signal);
 	}
-	.sidebar nav a.battle-cta :global(.bi) {
+	.sidebar a.battle-cta :global(.bi) {
 		width: 20px;
 		height: 20px;
 		flex: none;
@@ -920,7 +917,7 @@
 		background: var(--signal);
 		color: #fff;
 	}
-	.sidebar nav a.battle-cta .go :global(svg) {
+	.sidebar a.battle-cta .go :global(svg) {
 		width: 12px;
 		height: 12px;
 		color: #fff;
@@ -1325,13 +1322,13 @@
 		.group {
 			gap: 0;
 		}
-		.sidebar nav a:not(.glink, .battle-cta) {
+		.sidebar nav a:not(.glink) {
 			padding-block: 4px;
 			border-radius: 7px;
 			font-size: 0.86rem;
 			line-height: 20px;
 		}
-		.sidebar nav a:not(.glink, .battle-cta) :global(svg) {
+		.sidebar nav a:not(.glink) :global(svg) {
 			width: 16px;
 			height: 16px;
 		}
@@ -1354,7 +1351,7 @@
 		.shell:not(.collapsed) .sidebar nav .group.admin a :global(svg) {
 			display: none;
 		}
-		.collapsed .sidebar nav .group:not(.admin) a:not(.glink, .battle-cta) {
+		.collapsed .sidebar nav .group:not(.admin) a:not(.glink) {
 			min-height: 26px;
 			padding-block: 3px;
 		}
@@ -1368,8 +1365,8 @@
 			line-height: 18px;
 			padding-block: 0;
 		}
-		.sidebar nav a.battle-cta {
-			margin-bottom: 6px;
+		.sidebar a.battle-cta {
+			margin-bottom: 4px;
 			padding-block: 6px;
 		}
 		.sidebar nav a.bench.on::before {
@@ -1427,10 +1424,10 @@
 		nav[aria-label='Primary'] {
 			gap: 8px;
 		}
-		.shell:not(.collapsed) .sidebar nav .group:not(.admin) a:not(.glink, .battle-cta) {
+		.shell:not(.collapsed) .sidebar nav .group:not(.admin) a:not(.glink) {
 			padding-block: 3px;
 		}
-		.sidebar nav a.battle-cta .bt span {
+		.sidebar a.battle-cta .bt span {
 			display: none;
 		}
 	}
