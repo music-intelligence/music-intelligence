@@ -89,23 +89,21 @@ func (s *seeder) add(v *Version) error {
 }
 
 // update builds and seeds a new torrent if the takes changed, and drops old ones.
-func (s *seeder) update(ctx context.Context, tx pgx.Tx, dump *Dump) error {
-	takes, missing, digest, err := listTakes(ctx, tx, s.cfg.MediaDir)
-	if err != nil {
-		return err
-	}
+func (s *seeder) update(ctx context.Context, tx pgx.Tx, dump *Dump, takes *takeSet) error {
 	s.mu.Lock()
 	cur := append([]*Version(nil), s.versions...)
 	s.mu.Unlock()
-	if len(takes) == 0 {
-		return errors.New("no take has its audio in the media folder")
+	if n := len(takes.items); n == 0 {
+		return errors.New("no take has its audio here")
+	} else if without := len(takes.copies); float64(without) > maxWithout*float64(n) {
+		return fmt.Errorf("%d of %d takes have no original in %s: upload them with `mib remote originals`", without, n, s.cfg.OriginalsDir)
 	}
-	if len(cur) == 0 || cur[0].Digest != digest {
-		v, err := build(ctx, tx, s.cfg, dump, takes, missing, digest)
+	if len(cur) == 0 || cur[0].Digest != takes.digest {
+		v, err := build(ctx, tx, s.cfg, dump, takes)
 		if err != nil {
 			return err
 		}
-		s.log.Info("torrent built", "version", v.ID, "takes", v.Takes, "missing", len(missing), "infohash", v.InfoHash)
+		s.log.Info("torrent built", "version", v.ID, "takes", v.Takes, "copies", len(v.Copies), "missing", len(v.Missing), "infohash", v.InfoHash)
 		if len(cur) > 0 {
 			old := *cur[0]
 			old.Replaced = &v.At
@@ -148,10 +146,13 @@ func (s *seeder) stats() []Torrent {
 	s.mu.Unlock()
 	out := []Torrent{}
 	for _, v := range vs {
-		t := Torrent{Version: v.ID, At: v.At, InfoHash: v.InfoHash, Magnet: v.magnet(s.cfg), Takes: v.Takes, Missing: v.Missing,
+		t := Torrent{Version: v.ID, At: v.At, InfoHash: v.InfoHash, Magnet: v.magnet(s.cfg), Takes: v.Takes, Copies: v.Copies, Missing: v.Missing,
 			Files: len(v.Items), Bytes: v.Bytes, Replaced: v.Replaced, State: "Not started"}
 		if t.Missing == nil {
 			t.Missing = []string{}
+		}
+		if t.Copies == nil {
+			t.Copies = []string{}
 		}
 		if rt := s.ses.GetTorrent(v.ID); rt != nil {
 			st := rt.Stats()
@@ -165,7 +166,7 @@ func (s *seeder) stats() []Torrent {
 	return out
 }
 
-// readOnly is the torrent client's view of the media folder: it can read the
+// readOnly is the torrent client's view of the audio folders: it can read the
 // files of a version and nothing else, and can never write.
 type readOnly struct{ cfg Config }
 
@@ -174,7 +175,7 @@ func (p readOnly) GetStorage(id string) (storage.Storage, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &versionStorage{v.Sources(p.cfg.Dir, p.cfg.MediaDir)}, nil
+	return &versionStorage{v.Sources(p.cfg)}, nil
 }
 
 type versionStorage struct{ files map[string]string }
@@ -209,7 +210,7 @@ func (f readOnlyFile) ReadAt(b []byte, off int64) (int, error) {
 }
 
 func (readOnlyFile) WriteAt([]byte, int64) (int, error) {
-	return 0, errors.New("the media folder is read-only for torrents")
+	return 0, errors.New("audio is read-only for torrents")
 }
 
 func (readOnlyFile) Close() error { return nil }

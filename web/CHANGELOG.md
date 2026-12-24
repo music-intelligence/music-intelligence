@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.195 · 24 December 2026
+
+- The torrent with every take now holds **the original files**, as each system delivered them (mostly FLAC), instead of the copies made for listening. The few takes whose original is lost are marked as listening copies.
+- Admin › System shows how many of the takes in the torrent are originals.
+
 ## v0.193 · 24 December 2026
 
 - **Every take can be downloaded** as one torrent, from the [Data page](/data#downloads), with the public database inside. A new torrent comes out by itself when takes are added or changed, and adding it over the old download fetches only what is new. There is a magnet link and a feed for torrent clients, and the site itself serves the files too, so it works without other peers. Each system's own terms apply to its audio.

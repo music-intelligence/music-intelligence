@@ -43,9 +43,11 @@ const (
 )
 
 type Config struct {
-	Dir         string // where the files go
-	MediaDir    string
-	DatabaseURL string
+	Dir      string // where the files go
+	MediaDir string
+	// OriginalsDir holds the files as the systems made them: <experiment>/<source_file>.
+	OriginalsDir string
+	DatabaseURL  string
 	// PublicURL: the site's address, for the torrent's web seed; "" for none.
 	PublicURL string
 	Torrent   string
@@ -102,7 +104,8 @@ type Torrent struct {
 	InfoHash string    `json:"infoHash"`
 	Magnet   string    `json:"magnet"`
 	Takes    int       `json:"takes"`
-	Missing  []string  `json:"missing"` // takes in the database whose audio is not in the media folder
+	Copies   []string  `json:"copies"`  // of these, takes in it as listening copies: their original is not here
+	Missing  []string  `json:"missing"` // takes in the database with no audio here
 	Files    int       `json:"files"`
 	Bytes    int64     `json:"bytes"`
 	// Replaced: when a newer version took its place.
@@ -264,12 +267,17 @@ func (w *worker) run(ctx context.Context) (r runResult) {
 		return
 	}
 	defer tx.Rollback(context.Background())
-	if r.dump, err = makeDump(ctx, tx, w.cfg); err != nil {
+	takes, err := listTakes(ctx, tx, w.cfg)
+	if err != nil {
+		r.err = err
+		return
+	}
+	if r.dump, err = makeDump(ctx, tx, w.cfg, takes.files); err != nil {
 		r.dump, r.err = nil, fmt.Errorf("database dump: %w", err)
 		return
 	}
 	if w.seed != nil {
-		if err := w.seed.update(ctx, tx, r.dump); err != nil {
+		if err := w.seed.update(ctx, tx, r.dump, takes); err != nil {
 			r.err = fmt.Errorf("torrent: %w", err)
 		}
 	}

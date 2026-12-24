@@ -219,7 +219,7 @@
 		<header class="d-head"><p class="n">{rep.weeks.length ? '03' : '02'}</p><h2>Download</h2></header>
 		<ul class="d-rows">
 			{#if torrent}
-				<li><a class="d-row-link" href="/api/1/data/takes.torrent" download>Every take</a> <span class="muted">{n(torrent.takes)} takes with the database, {size(torrent.bytes)}, from {day(torrent.at)} · <a href={torrent.magnet}>magnet link</a> · <a href="/api/1/data/takes.rss">feed</a></span><span class="go">Torrent ↓</span></li>
+				<li><a class="d-row-link" href="/api/1/data/takes.torrent" download>Every take</a> <span class="muted">{n(torrent.takes)} takes, the original files, with the database, {size(torrent.bytes)}, from {day(torrent.at)} · <a href={torrent.magnet}>magnet link</a> · <a href="/api/1/data/takes.rss">feed</a></span><span class="go">Torrent ↓</span></li>
 			{/if}
 			{#if dump}
 				<li><a class="d-row-link" href="/api/1/data/music-intelligence.sqlite.gz" download>The public database</a> <span class="muted">briefs, systems, takes, rankings, directory and news, {size(dump.sqlite.bytes)}, made daily · <a href="/api/1/data/music-intelligence.csv.zip" download>as CSV files</a></span><span class="go">SQLite ↓</span></li>

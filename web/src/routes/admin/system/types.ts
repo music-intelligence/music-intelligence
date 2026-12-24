@@ -57,7 +57,7 @@ export interface ExportsStatus {
 }
 export interface ExportFile { name: string; bytes: number; sha256: string }
 export interface ExportTorrent {
-	version: string; at: string; infoHash: string; magnet: string; takes: number; missing: string[]; files: number; bytes: number;
+	version: string; at: string; infoHash: string; magnet: string; takes: number; copies: string[]; missing: string[]; files: number; bytes: number;
 	replaced?: string; state: string; error?: string; peers: number; uploaded: number; port: number;
 }
 export interface WebProcess {

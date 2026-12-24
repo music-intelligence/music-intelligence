@@ -67,7 +67,7 @@ Votes are the community's contribution, and they are published back to everyone,
 
 **The database, daily.** The public part of the database as one file, SQLite or CSV: briefs, systems, every take with its measurements, every ranking, the directory and published news. Accounts, individual votes, chat and drafts are not in it.
 
-**Every take, as a torrent.** All generated audio, as listeners hear it, with that database. A new torrent comes out when takes are added or changed. Takes are public from the day they are imported, also while their experiment is open for voting: a battle hides the names until the vote, which is what keeps an honest listener unbiased. Someone set on cheating could look a take up, and we accept that.
+**Every take, as a torrent.** All generated audio, as the original files each system delivered, with that database. The few takes whose original is lost are in it as the copy listeners hear. A new torrent comes out when takes are added or changed. Takes are public from the day they are imported, also while their experiment is open for voting: a battle hides the names until the vote, which is what keeps an honest listener unbiased. Someone set on cheating could look a take up, and we accept that.
 
 **Vote releases.** Individual votes are released per experiment:
 

@@ -5,6 +5,8 @@
 //                           (through an SSH tunnel), then uploads new audio and
 //                           generation manifests, so `mib remote import <exp>`
 //                           publishes what was generated here.
+//   mib remote originals    uploads the takes' original files that the server lacks, for the
+//                           torrent (mib remote import does it too).
 //   mib deploy              updates the server to the latest main and restarts it.
 //   mib backup [list|pull|offsite|restore <file>]
 //                           the server's database backups (deploy/backup.sh).
@@ -13,9 +15,10 @@
 // remote.env.example). The database password never leaves the server: it is read
 // from the server's mib.env over SSH for each run.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer, connect } from 'node:net';
 import { join } from 'node:path';
+import postgres from 'postgres';
 import { fail, mediaDir, repoRoot } from './env.ts';
 
 interface Remote {
@@ -102,11 +105,13 @@ export async function remote(args: string[], o: { publicUrl?: string } = {}) {
 		url.hostname = '127.0.0.1';
 		url.port = String(port);
 		console.error(`→ ${r.ssh} (${env.PUBLIC_URL ?? 'server'}): mib ${args.join(' ')}`);
+		if (args[0] === 'originals') return await uploadOriginals(r, env, url.toString());
 		const child = spawnSync('bun', [join(import.meta.dir, 'main.ts'), ...args], {
 			stdio: 'inherit',
 			env: { ...process.env, DATABASE_URL: url.toString(), MIB_PUBLIC_URL: o.publicUrl ?? env.PUBLIC_URL ?? '', MIB_TARGET: r.ssh }
 		});
 		if (UPLOADS.has(args[0])) upload(r);
+		if (args[0] === 'import') await uploadOriginals(r, env, url.toString());
 		if (child.status) process.exitCode = child.status;
 	} finally {
 		tunnel.kill();
@@ -127,6 +132,42 @@ function upload(r: Remote) {
 		console.log(res.status === 0 ? `uploaded ${what}` : `warning: uploading ${what} failed`);
 		if (res.status !== 0) process.exitCode = 1;
 	}
+}
+
+/** The originals of the takes in the server's database, for the torrent (api/internal/exports).
+ *  Only files the server lacks are sent, and only if its disk keeps room to spare. */
+async function uploadOriginals(r: Remote, env: Record<string, string>, databaseUrl: string) {
+	const from = join(repoRoot(), 'generation');
+	const to = env.ORIGINALS_DIR || env.GENERATION_DIR || `${r.dir}/data/generation`;
+	const sql = postgres(databaseUrl, { max: 1 });
+	let files: string[];
+	try {
+		files = (await sql`SELECT experiment_id || '/' || (meta->>'source_file') AS file FROM outputs WHERE meta ? 'source_file' ORDER BY 1`).map((x) => x.file as string);
+	} finally {
+		await sql.end();
+	}
+	const q = JSON.stringify(to);
+	const there = new Map(
+		onServer(r, `mkdir -p ${q} && cd ${q} && find -L . -type f \\( -name '*.flac' -o -name '*.mp3' -o -name '*.m4a' -o -name '*.wav' -o -name '*.ogg' \\) -printf '%s %P\\n'`)
+			.split('\n').filter(Boolean).map((l) => [l.slice(l.indexOf(' ') + 1), Number(l.slice(0, l.indexOf(' ')))] as const)
+	);
+	const here = files.filter((f) => existsSync(join(from, f)));
+	const send = here.filter((f) => there.get(f) !== statSync(join(from, f)).size);
+	const lost = files.filter((f) => !there.has(f) && !here.includes(f)).length;
+	if (lost) console.log(`warning: ${lost} originals are neither here nor on the server`);
+	if (!send.length) return console.log(`originals: all ${there.size} on the server`);
+	const need = send.reduce((a, f) => a + statSync(join(from, f)).size, 0);
+	const free = Number(onServer(r, `df -B1 --output=avail ${q} | tail -1`).trim());
+	const gb = (n: number) => `${(n / 1e9).toFixed(1)} GB`;
+	if (need + 5e9 > free) {
+		console.log(`warning: ${send.length} originals not uploaded: they need ${gb(need)} and ${to} has ${gb(free)} free (5 GB must stay free)`);
+		process.exitCode = 1;
+		return;
+	}
+	console.log(`uploading ${send.length} originals, ${gb(need)}`);
+	const res = spawnSync('rsync', ['-a', '--partial', '--files-from=-', `${from}/`, `${r.ssh}:${to}/`], { input: send.join('\n') + '\n', stdio: ['pipe', 'ignore', 'inherit'] });
+	console.log(res.status === 0 ? 'uploaded originals' : 'warning: uploading originals failed');
+	if (res.status !== 0) process.exitCode = 1;
 }
 
 /** Bring the server to the latest main: pull, build, migrate, sync, restart. */

@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -52,7 +53,7 @@ var tables = []table{
 	{name: "experiments", about: "Which systems meet on which task",
 		sql: `SELECT id, task_id, status, to_json(systems)::text AS systems, config::text AS config FROM experiments ORDER BY id`},
 	{name: "takes", about: "Every take; file is its path in the torrent",
-		sql: `SELECT id::text AS id, experiment_id, system_id, brief_id, take, ` + takePath + ` AS file, duration_s, lufs,
+		sql: `SELECT id::text AS id, experiment_id, system_id, brief_id, take, NULL::text AS file, duration_s, lufs,
 			source_sha256, meta->>'model_version' AS model_version, meta->>'generated_at' AS generated_at,
 			meta->>'source_codec' AS source_codec, (meta->>'sample_rate')::float8 AS source_sample_rate, (meta->>'channels')::float8 AS source_channels,
 			(meta->>'source_bit_rate')::float8 AS source_bit_rate, (meta->>'source_lufs')::float8 AS source_lufs,
@@ -130,7 +131,8 @@ func (t table) read(ctx context.Context, tx pgx.Tx, cfg Config) (*data, error) {
 }
 
 // makeDump writes today's dump as one SQLite file and as a zip of CSV files.
-func makeDump(ctx context.Context, tx pgx.Tx, cfg Config) (*Dump, error) {
+// files: each take's path in the torrent, by its id.
+func makeDump(ctx context.Context, tx pgx.Tx, cfg Config, files map[string]string) (*Dump, error) {
 	dir := filepath.Join(cfg.Dir, "dump")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
@@ -171,6 +173,14 @@ func makeDump(ctx context.Context, tx pgx.Tx, cfg Config) (*Dump, error) {
 		d, err := t.read(ctx, tx, cfg)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", t.name, err)
+		}
+		if t.name == "takes" {
+			id, file := slices.Index(d.cols, "id"), slices.Index(d.cols, "file")
+			for _, r := range d.rows {
+				if p := files[r[id].(string)]; p != "" {
+					r[file] = p
+				}
+			}
 		}
 		if t.catalog != "" && len(d.rows) == 0 {
 			continue // a part of the directory that is not public yet

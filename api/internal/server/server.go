@@ -55,6 +55,8 @@ type Config struct {
 	NewsDraftVotes int
 	// ExportsDir: where the exports worker leaves the open data's files (exports.go).
 	ExportsDir string
+	// OriginalsDir: the takes as the systems made them, for the torrent.
+	OriginalsDir string
 	// Exports runs that worker; nil when it is off here.
 	Exports *exports.Supervisor
 }

@@ -54,6 +54,7 @@ func main() {
 		AnthropicKey:   os.Getenv("ANTHROPIC_API_KEY"),
 		NewsDraftVotes: atoi(os.Getenv("NEWS_DRAFT_VOTES")),
 		ExportsDir:     exportsDir(),
+		OriginalsDir:   originalsDir(),
 	}
 	// The open data's files and their torrent, made by a process of its own. On where
 	// the site has a public address, unless EXPORTS says otherwise.
@@ -89,10 +90,13 @@ func exportsDir() string {
 	return env("EXPORTS_DIR", filepath.Join(filepath.Dir(filepath.Clean(env("MEDIA_DIR", "../.data/media"))), "exports"))
 }
 
+// originalsDir: ORIGINALS_DIR, or the generation folder.
+func originalsDir() string { return env("ORIGINALS_DIR", env("GENERATION_DIR", "../generation")) }
+
 // runExports is the worker process the API starts as `<program> exports`. It ends when its stdin closes.
 func runExports(log *slog.Logger) {
 	cfg := exports.Config{
-		Dir: exportsDir(), MediaDir: env("MEDIA_DIR", "../.data/media"),
+		Dir: exportsDir(), MediaDir: env("MEDIA_DIR", "../.data/media"), OriginalsDir: originalsDir(),
 		DatabaseURL: env("DATABASE_URL", "postgres://mib@localhost:54329/mib?sslmode=disable"),
 		PublicURL:   os.Getenv("PUBLIC_URL"),
 		Torrent:     env("TORRENT", exports.TorrentOn),

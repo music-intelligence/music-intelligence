@@ -132,7 +132,7 @@ func (s *Server) dataFile(w http.ResponseWriter, r *http.Request) {
 	files := s.seeds.m[version]
 	if files == nil {
 		if v, err := exports.ReadVersion(s.cfg.ExportsDir, version); err == nil {
-			files = v.Sources(s.cfg.ExportsDir, s.cfg.MediaDir)
+			files = v.Sources(exports.Config{Dir: s.cfg.ExportsDir, MediaDir: s.cfg.MediaDir, OriginalsDir: s.cfg.OriginalsDir})
 			if len(s.seeds.m) >= exports.TorrentPorts || s.seeds.m == nil {
 				s.seeds.m = map[string]map[string]string{}
 			}

@@ -26,16 +26,35 @@ const torrentName = "music-intelligence-takes"
 
 // pieceLen: every file starts on a piece (BEP 47 padding), so adding or changing
 // a take changes no other file's pieces.
-const pieceLen = 1 << 20
+const pieceLen = 2 << 20
 
-// takePath is a take's path in the torrent, from outputs' columns.
-const takePath = `experiment_id || '/' || replace(system_id, '/', '__') || '/' || brief_id || '-t' || take || lower(coalesce(substring(audio_key from '\.[A-Za-z0-9]+$'), ''))`
+// takePath is a take's path in the torrent without its ending, from outputs' columns.
+const takePath = `experiment_id || '/' || replace(system_id, '/', '__') || '/' || brief_id || '-t' || take`
 
-// Item is one file of a torrent: a take in the media folder (Key), or a file of the version's own folder.
+// maxWithout: the share of takes that may go in as listening copies because their
+// original is not on this machine. Beyond it the originals have not been uploaded,
+// and a torrent of listening copies is not what this publishes.
+const maxWithout = 0.1
+
+// Item is one file of a torrent: a take's original (Original, in the originals
+// folder), its listening copy (Key, in the media folder) where there is no
+// original, or a file of the version's own folder.
 type Item struct {
-	Path string `json:"path"`
-	Key  string `json:"key,omitempty"`
-	Size int64  `json:"size"`
+	Path     string `json:"path"`
+	Original string `json:"original,omitempty"`
+	Key      string `json:"key,omitempty"`
+	Size     int64  `json:"size"`
+	// SHA256 the original must have, as recorded at import.
+	SHA256 string `json:"sha256,omitempty"`
+}
+
+// takeSet is every take in the database and the file each goes into the torrent as.
+type takeSet struct {
+	items   []Item
+	files   map[string]string // output id → path in the torrent
+	copies  []string          // takes that go in as listening copies
+	missing []string          // takes with no audio here at all
+	digest  string
 }
 
 // Version is one built torrent: torrents/<id>/version.json.
@@ -44,6 +63,7 @@ type Version struct {
 	At       time.Time  `json:"at"`
 	InfoHash string     `json:"infoHash"`
 	Takes    int        `json:"takes"`
+	Copies   []string   `json:"copies"` // of the takes, those in it as listening copies
 	Missing  []string   `json:"missing"`
 	Bytes    int64      `json:"bytes"`
 	Digest   string     `json:"digest"` // of the takes: the same digest needs no new torrent
@@ -90,18 +110,21 @@ func ReadVersion(dir, id string) (*Version, error) {
 }
 
 // source is the file on disk behind an item.
-func (v *Version) source(dir, media string, it Item) string {
-	if it.Key != "" {
-		return filepath.Join(media, filepath.FromSlash(it.Key))
+func (v *Version) source(cfg Config, it Item) string {
+	switch {
+	case it.Original != "":
+		return filepath.Join(cfg.OriginalsDir, filepath.FromSlash(it.Original))
+	case it.Key != "":
+		return filepath.Join(cfg.MediaDir, filepath.FromSlash(it.Key))
 	}
-	return filepath.Join(versionDir(dir, v.ID), "files", it.Path)
+	return filepath.Join(versionDir(cfg.Dir, v.ID), "files", it.Path)
 }
 
 // Sources maps every path a client may ask the web seed for ("<torrent name>/<path>") to its file.
-func (v *Version) Sources(dir, media string) map[string]string {
+func (v *Version) Sources(cfg Config) map[string]string {
 	m := make(map[string]string, len(v.Items))
 	for _, it := range v.Items {
-		m[torrentName+"/"+it.Path] = v.source(dir, media, it)
+		m[torrentName+"/"+it.Path] = v.source(cfg, it)
 	}
 	return m
 }
@@ -151,37 +174,54 @@ func versions(dir string) ([]*Version, error) {
 	return out, nil
 }
 
-// listTakes: every take in the database, whatever its experiment's status.
-// missing are those whose audio is not in the media folder.
-func listTakes(ctx context.Context, tx pgx.Tx, media string) (items []Item, missing []string, digest string, err error) {
-	rows, err := tx.Query(ctx, `SELECT `+takePath+`, audio_key FROM outputs`)
+// listTakes finds the file of every take in the database, whatever its experiment's status.
+func listTakes(ctx context.Context, tx pgx.Tx, cfg Config) (*takeSet, error) {
+	rows, err := tx.Query(ctx, `SELECT id::text, `+takePath+`, experiment_id || '/' || coalesce(meta->>'source_file', ''), source_sha256, audio_key FROM outputs`)
 	if err != nil {
-		return nil, nil, "", err
+		return nil, err
 	}
 	defer rows.Close()
-	for rows.Next() {
-		var it Item
-		if err := rows.Scan(&it.Path, &it.Key); err != nil {
-			return nil, nil, "", err
+	size := func(dir, name string) (int64, bool) {
+		if dir == "" || !filepath.IsLocal(filepath.FromSlash(name)) {
+			return 0, false
 		}
-		st, err := os.Stat(filepath.Join(media, filepath.FromSlash(it.Key)))
-		if err != nil || st.IsDir() || !filepath.IsLocal(filepath.FromSlash(it.Key)) {
-			missing = append(missing, it.Path)
+		st, err := os.Stat(filepath.Join(dir, filepath.FromSlash(name)))
+		if err != nil || !st.Mode().IsRegular() {
+			return 0, false
+		}
+		return st.Size(), true
+	}
+	t := &takeSet{files: map[string]string{}}
+	for rows.Next() {
+		var id, path, original, sha, key string
+		if err := rows.Scan(&id, &path, &original, &sha, &key); err != nil {
+			return nil, err
+		}
+		it := Item{}
+		if n, ok := size(cfg.OriginalsDir, original); ok {
+			it = Item{Path: path + strings.ToLower(filepath.Ext(original)), Original: original, Size: n, SHA256: sha}
+		} else if n, ok := size(cfg.MediaDir, key); ok {
+			it = Item{Path: path + ".listening-copy" + strings.ToLower(filepath.Ext(key)), Key: key, Size: n}
+			t.copies = append(t.copies, path)
+		} else {
+			t.missing = append(t.missing, path)
 			continue
 		}
-		it.Size = st.Size()
-		items = append(items, it)
+		t.files[id] = it.Path
+		t.items = append(t.items, it)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, nil, "", err
+		return nil, err
 	}
-	slices.Sort(missing)
-	slices.SortFunc(items, func(a, b Item) int { return strings.Compare(a.Path, b.Path) })
+	slices.Sort(t.copies)
+	slices.Sort(t.missing)
+	slices.SortFunc(t.items, func(a, b Item) int { return strings.Compare(a.Path, b.Path) })
 	h := sha256.New()
-	for _, it := range items {
-		fmt.Fprintf(h, "%s|%s|%d\n", it.Path, it.Key, it.Size)
+	for _, it := range t.items {
+		fmt.Fprintf(h, "%s|%s|%s|%d\n", it.Path, it.SHA256, it.Key, it.Size)
 	}
-	return items, missing, hex.EncodeToString(h.Sum(nil)), nil
+	t.digest = hex.EncodeToString(h.Sum(nil))
+	return t, nil
 }
 
 type bFile struct {
@@ -211,11 +251,15 @@ func hashFiles(ctx context.Context, items []Item, source func(Item) string) (bIn
 		}
 		info.Files = append(info.Files, bFile{Length: it.Size, Path: strings.Split(it.Path, "/")})
 		last := i == len(items)-1
+		whole := sha256.New()
 		for left := it.Size; left > 0; {
 			n := min(left, pieceLen)
 			if _, err := io.ReadFull(f, buf[:n]); err != nil {
 				f.Close()
 				return info, fmt.Errorf("%s: %w", it.Path, err)
+			}
+			if it.SHA256 != "" {
+				whole.Write(buf[:n])
 			}
 			left -= n
 			end := n
@@ -228,14 +272,17 @@ func hashFiles(ctx context.Context, items []Item, source func(Item) string) (bIn
 			info.Pieces = append(info.Pieces, sum[:]...)
 		}
 		f.Close()
+		if it.SHA256 != "" && hex.EncodeToString(whole.Sum(nil)) != it.SHA256 {
+			return info, fmt.Errorf("%s is not the file that was imported (its SHA-256 differs)", it.Original)
+		}
 	}
 	return info, nil
 }
 
 // build makes a new version of the torrent: the takes, the dump of the same moment and a README.
-func build(ctx context.Context, tx pgx.Tx, cfg Config, dump *Dump, takes []Item, missing []string, digest string) (*Version, error) {
+func build(ctx context.Context, tx pgx.Tx, cfg Config, dump *Dump, set *takeSet) (*Version, error) {
 	now := time.Now().UTC().Truncate(time.Second)
-	v := &Version{ID: now.Format("2006-01-02"), At: now, Takes: len(takes), Missing: missing, Digest: digest}
+	v := &Version{ID: now.Format("2006-01-02"), At: now, Takes: len(set.items), Copies: set.copies, Missing: set.missing, Digest: set.digest}
 	for n := 2; ; n++ {
 		if _, err := ReadVersion(cfg.Dir, v.ID); err != nil {
 			break
@@ -260,11 +307,11 @@ func build(ctx context.Context, tx pgx.Tx, cfg Config, dump *Dump, takes []Item,
 	if err := copyFile(filepath.Join(cfg.Dir, "dump", dump.SQLite.Name), filepath.Join(dir, "files", db)); err != nil {
 		return nil, err
 	}
-	v.Items = append([]Item{{Path: "README.txt", Size: int64(len(readme))}, {Path: db, Size: dump.SQLite.Bytes}}, takes...)
+	v.Items = append([]Item{{Path: "README.txt", Size: int64(len(readme))}, {Path: db, Size: dump.SQLite.Bytes}}, set.items...)
 	for _, it := range v.Items {
 		v.Bytes += it.Size
 	}
-	info, err := hashFiles(ctx, v.Items, func(it Item) string { return v.source(cfg.Dir, cfg.MediaDir, it) })
+	info, err := hashFiles(ctx, v.Items, func(it Item) string { return v.source(cfg, it) })
 	if err != nil {
 		return nil, err
 	}
@@ -327,8 +374,11 @@ func readmeText(ctx context.Context, tx pgx.Tx, v *Version) ([]byte, error) {
 
 %d takes, %s. From https://musicintelligence.xyz, an open benchmark of music AI.
 
-  <experiment>/<system>/<brief>-t<take>.m4a   the takes, as listeners hear them:
-                                              AAC 256 kbit/s, matched to -16 LUFS
+  <experiment>/<system>/<brief>-t<take>.*     the takes: the original files, untouched, as
+                                              each system gave them (FLAC, MP3 or M4A; a WAV
+                                              was turned into FLAC, which loses nothing)
+  ....listening-copy.m4a                      %d takes whose original we do not have here:
+                                              the copy listeners hear, AAC at -16 LUFS
   music-intelligence.sqlite.gz                the public database of the same day: briefs,
                                               systems, takes, rankings and the directory
                                               (takes.file is the path of each take here)
@@ -347,7 +397,7 @@ The audio is not: Music Intelligence does not relicense it. The terms of the
 system that made a take apply to it. Read them before you reuse the audio or
 train on it.
 
-`, v.Takes, v.At.Format("2 January 2006"))
+`, v.Takes, v.At.Format("2 January 2006"), len(v.Copies))
 	rows, err := tx.Query(ctx, `SELECT s.id, s.name, count(*), coalesce(s.meta->>'licence', ''), coalesce(m.doc->'rights'->>'source', m.doc->'terms'->>'source', s.meta->>'url', '')
 		FROM outputs o JOIN systems s ON s.id = o.system_id LEFT JOIN models m ON m.id = s.model_id GROUP BY s.id, m.id ORDER BY s.id`)
 	if err != nil {

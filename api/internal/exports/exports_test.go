@@ -5,7 +5,9 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"log/slog"
@@ -13,6 +15,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -47,42 +50,59 @@ func testTx(t *testing.T) pgx.Tx {
 	return tx
 }
 
-// addTake inserts a take with audio of its own; nil audio leaves the file out.
-func addTake(t *testing.T, tx pgx.Tx, media string, take int, audio []byte) string {
+// addTake inserts a take with an original of its own; nil audio leaves the file out.
+func addTake(t *testing.T, tx pgx.Tx, cfg Config, take int, audio []byte) string {
 	t.Helper()
-	key := fmt.Sprintf("audio/te/st-%d-%d.m4a", take, len(audio))
-	if audio != nil {
-		p := filepath.Join(media, key)
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(p, audio, 0o444); err != nil {
-			t.Fatal(err)
-		}
-	}
-	var path string
-	err := tx.QueryRow(context.Background(), `INSERT INTO outputs (experiment_id, system_id, brief_id, take, source_sha256, audio_key, duration_s, meta)
-		SELECT (SELECT id FROM experiments ORDER BY id LIMIT 1), (SELECT id FROM systems ORDER BY id LIMIT 1), (SELECT id FROM briefs ORDER BY id LIMIT 1),
-			$1, 'x', $2, 1, '{"notes":"private-note","generation":{"secret":"private-record"}}' RETURNING `+takePath, take, key).Scan(&path)
+	ctx := context.Background()
+	sum := sha256.Sum256(audio)
+	var id, path, original string
+	err := tx.QueryRow(ctx, `INSERT INTO outputs (experiment_id, system_id, brief_id, take, source_sha256, audio_key, duration_s, meta)
+		SELECT e, s, b, $1, $2, $3, 1, jsonb_build_object('notes', 'private-note', 'generation', '{"secret":"private-record"}'::jsonb,
+			'source_file', replace(s, '/', '__') || '/' || b || '-t' || $1::int || '.flac')
+		FROM (SELECT (SELECT id FROM experiments ORDER BY id LIMIT 1) e, (SELECT id FROM systems ORDER BY id LIMIT 1) s, (SELECT id FROM briefs ORDER BY id LIMIT 1) b) x
+		RETURNING id::text, `+takePath+`, experiment_id || '/' || (meta->>'source_file')`, take, hex.EncodeToString(sum[:]), fmt.Sprintf("audio/%d.m4a", take)).Scan(&id, &path, &original)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return path
+	if audio == nil {
+		return path
+	}
+	writeTest(t, filepath.Join(cfg.OriginalsDir, original), audio)
+	return path + ".flac"
+}
+
+func writeTest(t *testing.T, p string, b []byte) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, b, 0o444); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func mustTakes(t *testing.T, tx pgx.Tx, cfg Config) *takeSet {
+	t.Helper()
+	set, err := listTakes(context.Background(), tx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return set
 }
 
 func testConfig(t *testing.T) Config {
-	return Config{Dir: t.TempDir(), MediaDir: t.TempDir(), Torrent: TorrentLocal, Port: 27100, UploadKBps: 0,
+	return Config{Dir: t.TempDir(), MediaDir: t.TempDir(), OriginalsDir: t.TempDir(), Torrent: TorrentLocal, Port: 27100, UploadKBps: 0,
 		Catalog: func(kind string, doc []byte) ([]byte, bool) { return []byte(`{"public":true}`), kind != "dataset" }}
 }
 
 func TestDumpHoldsOnlyPublicData(t *testing.T) {
 	tx, cfg, ctx := testTx(t), testConfig(t), context.Background()
-	addTake(t, tx, cfg.MediaDir, 901, []byte("a"))
+	file := addTake(t, tx, cfg, 901, []byte("a"))
 	if _, err := tx.Exec(ctx, `INSERT INTO news (kind, slug, title, dek, body, section, source_name, source_url, status)
 		SELECT 'brief', 'zz-draft', 'private-draft', '', '', 'research', 'x', 'https://example.org/zz', 'draft'`); err != nil {
 		t.Fatalf("draft: %v", err)
 	}
-	d, err := makeDump(ctx, tx, cfg)
+	d, err := makeDump(ctx, tx, cfg, mustTakes(t, tx, cfg).files)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,6 +141,10 @@ func TestDumpHoldsOnlyPublicData(t *testing.T) {
 		}
 		have[tr.Name] = n
 	}
+	var got string
+	if err := db.QueryRow(`SELECT file FROM takes WHERE take = 901`).Scan(&got); err != nil || got != file {
+		t.Errorf("takes.file is %q, the torrent has %q (%v)", got, file, err)
+	}
 	var outputs int
 	_ = tx.QueryRow(ctx, `SELECT count(*) FROM outputs`).Scan(&outputs)
 	if have["takes"] != outputs {
@@ -142,15 +166,15 @@ func TestDumpHoldsOnlyPublicData(t *testing.T) {
 }
 
 // TestTorrent: every take goes in, others can download it from the seeder or from
-// the web seed alone, a newer version costs only what is new, and nothing is written to the media folder.
+// the web seed alone, a newer version costs only what is new, and nothing is written to the originals.
 func TestTorrent(t *testing.T) {
 	tx, cfg, ctx := testTx(t), testConfig(t), context.Background()
 	big := func(b byte, n int) []byte { return bytes.Repeat([]byte{b, 1, 2, 3, 5}, n/5) }
 	audio := map[string][]byte{}
 	for i, a := range [][]byte{big(7, 3_000_000), big(8, 200_000), big(9, 1<<20)} {
-		audio[addTake(t, tx, cfg.MediaDir, 910+i, a)] = a
+		audio[addTake(t, tx, cfg, 910+i, a)] = a
 	}
-	gone := addTake(t, tx, cfg.MediaDir, 920, nil)
+	gone := addTake(t, tx, cfg, 920, nil)
 
 	web := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id, path, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, "/api/data/files/"), "/")
@@ -159,7 +183,7 @@ func TestTorrent(t *testing.T) {
 			http.NotFound(w, r)
 			return
 		}
-		http.ServeFile(w, r, v.Sources(cfg.Dir, cfg.MediaDir)[path])
+		http.ServeFile(w, r, v.Sources(cfg)[path])
 	}))
 	defer web.Close()
 	cfg.PublicURL = web.URL
@@ -169,18 +193,18 @@ func TestTorrent(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { s.close() }()
-	dump, err := makeDump(ctx, tx, cfg)
+	dump, err := makeDump(ctx, tx, cfg, mustTakes(t, tx, cfg).files)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.update(ctx, tx, dump); err != nil {
+	if err := s.update(ctx, tx, dump, mustTakes(t, tx, cfg)); err != nil {
 		t.Fatal(err)
 	}
 	st := s.stats()
 	if len(st) != 1 || st[0].Takes != 3 || len(st[0].Missing) != 1 || st[0].Missing[0] != gone {
 		t.Fatalf("stats: %+v", st)
 	}
-	if err := s.update(ctx, tx, dump); err != nil || len(s.stats()) != 1 {
+	if err := s.update(ctx, tx, dump, mustTakes(t, tx, cfg)); err != nil || len(s.stats()) != 1 {
 		t.Fatalf("the same takes made another torrent (%v)", err)
 	}
 	waitSeeding(t, s, st[0].Version)
@@ -192,8 +216,8 @@ func TestTorrent(t *testing.T) {
 
 	// A new take, sorted before the others' end: the update downloads it, the README and the dump.
 	extra := big(4, 2_000_000)
-	audio[addTake(t, tx, cfg.MediaDir, 9100, extra)] = extra
-	if err := s.update(ctx, tx, dump); err != nil {
+	audio[addTake(t, tx, cfg, 9100, extra)] = extra
+	if err := s.update(ctx, tx, dump, mustTakes(t, tx, cfg)); err != nil {
 		t.Fatal(err)
 	}
 	st = s.stats()
@@ -226,7 +250,7 @@ func TestTorrent(t *testing.T) {
 	old := s.versions[1]
 	week := time.Now().Add(-keepReplaced - time.Hour)
 	old.Replaced = &week
-	if err := s.update(ctx, tx, dump); err != nil {
+	if err := s.update(ctx, tx, dump, mustTakes(t, tx, cfg)); err != nil {
 		t.Fatal(err)
 	}
 	if len(s.stats()) != 1 {
@@ -236,9 +260,9 @@ func TestTorrent(t *testing.T) {
 		t.Error("the old torrent's folder is still there")
 	}
 	for path, a := range audio {
-		b, err := os.ReadFile(s.versions[0].Sources(cfg.Dir, cfg.MediaDir)[torrentName+"/"+path])
+		b, err := os.ReadFile(s.versions[0].Sources(cfg)[torrentName+"/"+path])
 		if err != nil || !bytes.Equal(a, b) {
-			t.Errorf("%s changed in the media folder (%v)", path, err)
+			t.Errorf("%s changed in the originals folder (%v)", path, err)
 		}
 	}
 }
@@ -308,6 +332,36 @@ func check(t *testing.T, dir string, audio map[string][]byte) {
 		if err != nil || !bytes.Equal(a, b) {
 			t.Errorf("%s: not the same after the download (%v)", path, err)
 		}
+	}
+}
+
+// TestOriginals: the originals go in; a few takes without one go in as listening
+// copies, but a torrent of mostly copies, or of a file that changed, is refused.
+func TestOriginals(t *testing.T) {
+	tx, cfg, ctx := testTx(t), testConfig(t), context.Background()
+	s := &seeder{cfg: cfg, log: quiet}
+	addTake(t, tx, cfg, 1, nil)
+	writeTest(t, filepath.Join(cfg.MediaDir, "audio/1.m4a"), []byte("copy"))
+	set := mustTakes(t, tx, cfg)
+	if len(set.items) != 1 || len(set.copies) != 1 || !strings.HasSuffix(set.items[0].Path, "-t1.listening-copy.m4a") {
+		t.Fatalf("%+v", set)
+	}
+	if err := s.update(ctx, tx, nil, set); err == nil || !strings.Contains(err.Error(), "no original") {
+		t.Errorf("a torrent of listening copies: %v", err)
+	}
+	path := addTake(t, tx, cfg, 2, []byte("original"))
+	set = mustTakes(t, tx, cfg)
+	i := slices.IndexFunc(set.items, func(it Item) bool { return it.Path == path })
+	if i < 0 || set.items[i].Original == "" || set.items[i].Key != "" {
+		t.Fatalf("%+v", set.items)
+	}
+	src := func(it Item) string { return (&Version{}).source(cfg, it) }
+	if _, err := hashFiles(ctx, set.items, src); err != nil {
+		t.Error(err)
+	}
+	set.items[i].SHA256 = strings.Repeat("0", 64)
+	if _, err := hashFiles(ctx, set.items, src); err == nil {
+		t.Error("a changed original was accepted")
 	}
 }
 

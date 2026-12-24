@@ -346,7 +346,12 @@
 						<dt>Takes in it</dt>
 						<dd class:bad={current.missing.length > 0}>
 							{num(current.takes)} of {num(current.takes + current.missing.length)}
-							{#if current.missing.length}<details><summary>Without audio in the media folder</summary><ul class="mono">{#each current.missing as m (m)}<li>{m}</li>{/each}</ul></details>{/if}
+							{#if current.missing.length}<details><summary>No audio on this server</summary><ul class="mono">{#each current.missing as m (m)}<li>{m}</li>{/each}</ul></details>{/if}
+						</dd>
+						<dt>Originals</dt>
+						<dd>
+							{num(current.takes - current.copies.length)} of {num(current.takes)}
+							{#if current.copies.length}<details><summary>In it as listening copies</summary><ul class="mono">{#each current.copies as m (m)}<li>{m}</li>{/each}</ul></details>{/if}
 						</dd>
 						<dt>Peers</dt>
 						<dd>{num(current.peers)} connected {#if seeding}<span class="muted">· {bytes(current.uploaded)} uploaded, without web seed downloads</span>{/if}</dd>

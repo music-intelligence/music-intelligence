@@ -106,6 +106,7 @@ Admin
 Server (settings in remote.env)
   remote <command…>                run a command against the server's database, then upload new
                                    audio: mib remote import <experiment> (or --all), mib remote ratings
+  remote originals                 upload the takes' original files the server lacks, for the torrent
   deploy                           update the server to the latest main and restart it
   backup [list | pull [file] | offsite | restore <file>]
                                    the server's database backups, zstd-compressed (a timer
