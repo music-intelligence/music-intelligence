@@ -1,9 +1,11 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import Tip from '#lib/components/ui/Tip.svelte';
+	import { Accordion } from '@ark-ui/svelte/accordion';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
-	import type { DataOutcomes } from '#lib/api.ts';
+	import type { DataOutcomes, DataReport } from '#lib/api.ts';
 
 	let { data } = $props();
 	const rep = $derived(data.report);
@@ -29,6 +31,15 @@
 	const sliceLabel = (kind: string, value: string) => (kind === 'language' ? langName(value) : value.replace(/-/g, ' '));
 	const KIND: Record<string, string> = { language: 'Language', prompt_style: 'Prompt style' };
 
+	type Experiment = DataReport['experiments'][number];
+	const votesOf = (e: Experiment) => (judges === 'ai' ? e.aiVotes : e.votes);
+	const outcomes = (s: Experiment['systems'][number]): DataOutcomes => (judges === 'ai' ? s.ai : s.people);
+	/** Most votes first; experiments without any are only named, below the list. */
+	const voted = $derived(rep.experiments.filter((e) => votesOf(e) > 0).sort((a, b) => votesOf(b) - votesOf(a)));
+	const waiting = $derived(rep.experiments.filter((e) => votesOf(e) === 0));
+	// The busiest experiment starts open.
+	let open = $state(untrack(() => voted.slice(0, 1).map((e) => e.id)));
+
 	// Votes per week: people and AI judges stacked, each with its own colour and legend.
 	const maxWeek = $derived(Math.max(1, ...rep.weeks.map((w) => w.votes + (hasAI ? w.aiVotes : 0))));
 	const weekLabel = (w: string) => new Date(w + 'T00:00:00Z').toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -50,34 +61,82 @@
 			<p class="d-kicker"><span>Open data</span><a href="https://creativecommons.org/licenses/by/4.0/" rel="external noopener">{rep.licence}</a><span>Updated {updated}</span></p>
 			<h1 class="oh1">The benchmark in numbers</h1>
 			<p class="d-desc">
-				Everything here comes from counted votes: people's and AI judges' are kept apart, as in the rankings, and guests' are never included. Free to reuse under
-				<a href="https://creativecommons.org/licenses/by/4.0/" rel="external noopener">CC BY 4.0</a>; please credit “Music Intelligence”. These are raw counts, not
-				rankings: for those, see the <a href="/benchmarks">benchmarks</a>.{#if dump || torrent}
-					You can also <a href="#downloads">download</a> {dump && torrent ? 'the whole public database and every take' : dump ? 'the whole public database' : 'every take'}.{/if}
+				Vote counts, takes and rankings from the benchmark. The data is free to reuse under
+				<a href="https://creativecommons.org/licenses/by/4.0/" rel="external noopener">CC BY 4.0</a>: please credit “Music Intelligence”. The numbers here are raw counts; for
+				rankings, see the <a href="/benchmarks">benchmarks</a>.
 			</p>
-			<div class="d-actions">
-				<a class="btn" href="/api/1/data/systems.csv" download>Download the CSV</a>
-				<a class="d-link" href="#downloads">All downloads →</a>
-			</div>
 		</div>
 		<div class="d-verdict">
 			<span class="d-v-k">Votes by people</span>
 			<span class="d-v-n">{n(t.votes)}</span>
 			<span class="d-v-place">from <b>{n(t.judges)}</b> judges</span>
-			{#if hasAI}<span class="d-v-sub">and {n(t.aiVotes)} by {n(t.aiJudges)} AI judges, kept apart</span>{/if}
+			{#if hasAI}<span class="d-v-sub">and {n(t.aiVotes)} by {n(t.aiJudges)} AI {t.aiJudges === 1 ? 'judge' : 'judges'}, kept apart</span>{/if}
 		</div>
 	</header>
 
-	<dl class="d-sheet">
-		<div><dt>Songs in battles</dt><dd>{n(t.takes)}</dd></div>
+	<dl class="d-sheet totals">
+		<div><dt>Takes</dt><dd>{n(t.takes)}</dd></div>
 		<div><dt>Briefs</dt><dd>{n(t.briefs)}</dd></div>
 		<div><dt>Systems</dt><dd>{n(t.systems)}</dd></div>
 		<div><dt>Experiments</dt><dd>{n(t.experiments)}</dd></div>
 	</dl>
 
+	<section class="d-sec" id="downloads">
+		<header class="d-head"><p class="n">01</p><h2>Download</h2></header>
+		{#if torrent || dump}
+			<div class="files">
+				{#if torrent}
+					<article class="file">
+						<h3>Every take</h3>
+						<p class="size">{size(torrent.bytes)} <span>{n(torrent.takes)} takes, {day(torrent.at)}</span></p>
+						<p class="what">The original audio as each system delivered it, with the public database inside.</p>
+						<div class="get">
+							<a class="btn btn-primary" href="/api/1/data/takes.torrent" download>Torrent file</a>
+							<a class="btn" href={torrent.magnet}>Magnet link</a>
+							<a class="d-link" href="/api/1/data/takes.rss">Feed</a>
+						</div>
+						<p class="fine">Each system’s own terms apply to its audio; the README inside lists them. When a new torrent comes out, add it over the same folder to get only the new takes.</p>
+					</article>
+				{/if}
+				{#if dump}
+					<article class="file">
+						<h3>The public database</h3>
+						<p class="size">{size(dump.sqlite.bytes)} <span>made daily, {day(dump.at)}</span></p>
+						<p class="what">Briefs, systems, takes, rankings, the directory and news.</p>
+						<div class="get">
+							<a class="btn btn-primary" href="/api/1/data/music-intelligence.sqlite.gz" download>SQLite</a>
+							<a class="btn" href="/api/1/data/music-intelligence.csv.zip" download>CSV files</a>
+						</div>
+						<p class="fine">
+							Without accounts or individual votes. Those will be released per experiment, anonymised: see the
+							<a href="{PUBLIC_SPEC_URL}/governance#open-data">open data policy</a>.
+						</p>
+					</article>
+				{/if}
+			</div>
+		{/if}
+		<div class="small-files">
+			<div>
+				<h4>Just the numbers</h4>
+				<ul>
+					<li><a href="/api/1/data/systems.csv" download>Results by system</a> <span>CSV</span></li>
+					<li><a href="/api/1/data/weeks.csv" download>Votes per week</a> <span>CSV</span></li>
+				</ul>
+			</div>
+			<div>
+				<h4>API</h4>
+				<ul>
+					<li><a href="/api/1/data">This page</a> <span>JSON</span></li>
+					<li><a href="/api/1/leaderboards">Every ranking</a> <span>JSON</span></li>
+				</ul>
+				<p class="fine">At <code>https://api.musicintelligence.xyz/1/</code>. No key needed to read.</p>
+			</div>
+		</div>
+	</section>
+
 	{#if rep.weeks.length}
 		<section class="d-sec" id="weeks">
-			<header class="d-head"><p class="n">01</p><h2>Votes per week</h2></header>
+			<header class="d-head"><p class="n">02</p><h2>Votes per week</h2></header>
 			{#if hasAI}
 				<div class="legend">
 					<span><i class="sw people"></i>People</span>
@@ -101,8 +160,8 @@
 
 	<section class="d-sec" id="experiments">
 		<div class="d-head exp-head">
-			<p class="n">{rep.weeks.length ? '02' : '01'}</p>
-			<h2>By experiment</h2>
+			<p class="n">{rep.weeks.length ? '03' : '02'}</p>
+			<h2>Results by experiment</h2>
 			{#if hasAI}
 				<Select
 					label="Judges"
@@ -116,129 +175,106 @@
 			{/if}
 		</div>
 
-		{#each rep.experiments as e (e.id)}
-			<article class="exp">
-				<header>
-					<h3>{e.task} <span class="mono muted small">{e.id}</span></h3>
-					<p class="facts">
-						<span><span class="k">Briefs</span> <span class="mono">{e.briefs}</span></span>
-						<span><span class="k">Songs</span> {n(e.takes)} of {n(e.planned)} planned</span>
-						<span><span class="k">Votes</span> {n(judges === 'ai' ? e.aiVotes : e.votes)}</span>
-						<span><span class="k">Status</span> {e.status}</span>
-					</p>
-				</header>
-
-				{#if (judges === 'ai' ? e.aiVotes : e.votes) === 0}
-					<p class="muted small">No counted votes yet. Systems: {e.systems.map((s) => s.name).join(', ')}.</p>
-				{:else}
-					<div class="table-wrap">
-						<table>
-							<thead>
-								<tr>
-									<th>System</th>
-									<th class="num">Songs</th>
-									<th class="num">Battles</th>
-									<th class="num">Won</th>
-									<th class="num">Lost</th>
-									<th class="num">Tie</th>
-									<th class="num">Both bad</th>
-									<th class="num"><Tip text="Battles won ÷ battles. Raw, not a rating: opponents differ."><span>Win rate</span></Tip></th>
-									<th class="num"><Tip text="How often judges said its song follows the request more closely, of the votes that answered"><span>Follows</span></Tip></th>
-									<th class="num"><Tip text="How often a judge marked its song unlistenable (noise, broken audio, garbled singing)"><span>Unlistenable</span></Tip></th>
-									<th class="num"><Tip text="Mean time judges listened to its song before voting"><span>Listened</span></Tip></th>
-								</tr>
-							</thead>
-							<tbody>
-								{#each [...e.systems].sort((a, b) => (judges === 'ai' ? b.ai.votes - a.ai.votes : b.people.votes - a.people.votes)) as s (s.id)}
-									{@const o: DataOutcomes = judges === 'ai' ? s.ai : s.people}
+		<Accordion.Root multiple value={open} onValueChange={(d) => (open = d.value)}>
+			{#each voted as e (e.id)}
+				{@const systems = e.systems.filter((s) => outcomes(s).votes > 0).sort((a, b) => outcomes(b).votes - outcomes(a).votes)}
+				{@const idle = e.systems.filter((s) => outcomes(s).votes === 0)}
+				{@const slices = judges === 'people' ? e.slices.filter((sl) => sl.shown && sl.data) : []}
+				{@const has = (f: (o: DataOutcomes) => number) => systems.some((s) => f(outcomes(s)) > 0)}
+				{@const ties = has((o) => o.ties)}
+				{@const bad = has((o) => o.bothBad)}
+				{@const follows = systems.filter((s) => outcomes(s).followsOf > 0).length * 2 > systems.length}
+				{@const broken = has((o) => o.unlistenable)}
+				{@const heard = has((o) => o.listenS)}
+				<Accordion.Item value={e.id} class="exp">
+					<h3>
+						<Accordion.ItemTrigger class="exp-row">
+							<svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+							<span class="name">{e.task}</span>
+							<span class="fact"><b>{n(votesOf(e))}</b> {votesOf(e) === 1 ? 'vote' : 'votes'}</span>
+							<span class="fact"><b>{n(e.takes)}</b> takes</span>
+							<span class="fact"><b>{systems.length}</b> {systems.length === 1 ? 'system' : 'systems'}</span>
+						</Accordion.ItemTrigger>
+					</h3>
+					<Accordion.ItemContent class="exp-body">
+						<div class="table-wrap">
+							<table>
+								<thead>
 									<tr>
-										<td><a href={s.model ? `/models/${s.model}` : `/systems/${s.id}`}>{s.name}</a></td>
-										<td class="num">{s.takes || '–'}</td>
-										<td class="num">{o.votes || '–'}</td>
-										<td class="num">{o.votes ? (o.won ?? 0) : '–'}</td>
-										<td class="num">{o.votes ? (o.lost ?? 0) : '–'}</td>
-										<td class="num">{o.votes ? o.ties : '–'}</td>
-										<td class="num">{o.votes ? o.bothBad : '–'}</td>
-										<td class="num mono"><strong>{pct(o.won ?? 0, o.votes)}</strong></td>
-										<td class="num mono">{pct(o.followsWon, o.followsOf)}</td>
-										<td class="num mono">{o.votes ? pct(o.unlistenable, o.votes) : '–'}</td>
-										<td class="num mono">{secs(o.listenS)}</td>
+										<th>System</th>
+										<th class="num"><Tip text="Battles won ÷ battles. Raw, not a rating: opponents differ."><span>Win rate</span></Tip></th>
+										<th class="num">Battles</th>
+										<th class="num">Won</th>
+										<th class="num">Lost</th>
+										{#if ties}<th class="num">Tie</th>{/if}
+										{#if bad}<th class="num">Both bad</th>{/if}
+										{#if follows}<th class="num"><Tip text="How often judges said its song follows the request more closely, of the votes that answered"><span>Follows</span></Tip></th>{/if}
+										{#if broken}<th class="num"><Tip text="How often a judge marked its song unlistenable (noise, broken audio, garbled singing)"><span>Unlistenable</span></Tip></th>{/if}
+										{#if heard}<th class="num"><Tip text="Mean time judges listened to its song before voting"><span>Listened</span></Tip></th>{/if}
 									</tr>
-								{/each}
-							</tbody>
-						</table>
-					</div>
-				{/if}
+								</thead>
+								<tbody>
+									{#each systems as s (s.id)}
+										{@const o = outcomes(s)}
+										<tr>
+											<td><a href={s.model ? `/models/${s.model}` : `/systems/${s.id}`}>{s.name}</a></td>
+											<td class="num mono"><strong>{pct(o.won ?? 0, o.votes)}</strong></td>
+											<td class="num">{o.votes}</td>
+											<td class="num">{o.won ?? 0}</td>
+											<td class="num">{o.lost ?? 0}</td>
+											{#if ties}<td class="num" class:nil={!o.ties}>{o.ties}</td>{/if}
+											{#if bad}<td class="num" class:nil={!o.bothBad}>{o.bothBad}</td>{/if}
+											{#if follows}<td class="num mono">{pct(o.followsWon, o.followsOf)}</td>{/if}
+											{#if broken}<td class="num mono" class:nil={!o.unlistenable}>{pct(o.unlistenable, o.votes)}</td>{/if}
+											{#if heard}<td class="num mono">{secs(o.listenS)}</td>{/if}
+										</tr>
+									{/each}
+								</tbody>
+							</table>
+						</div>
+						{#if idle.length}<p class="d-note">No votes yet: {idle.map((s) => s.name).join(', ')}.</p>{/if}
 
-				{#if e.slices.length && judges === 'people' && e.votes > 0}
-					<h4>How votes went, by brief</h4>
-					<p class="muted small">
-						A slice is shown once it has at least {rep.sliceMin} votes from {rep.sliceJudges} or more people; smaller ones are hidden, so
-						no one's votes can be picked out.
-					</p>
-					<div class="table-wrap">
-						<table>
-							<thead>
-								<tr>
-									<th></th>
-									<th></th>
-									<th class="num">Votes</th>
-									<th class="num"><Tip text="One song chosen over the other"><span>Decided</span></Tip></th>
-									<th class="num">Tie</th>
-									<th class="num">Both bad</th>
-									<th class="num"><Tip text="Votes where a song was marked unlistenable"><span>Unlistenable</span></Tip></th>
-									<th class="num"><Tip text="Mean time listened to each song"><span>Listened</span></Tip></th>
-								</tr>
-							</thead>
-							<tbody>
-								{#each e.slices as sl, i (sl.kind + sl.value)}
-									<tr>
-										<td class="k">{i === 0 || e.slices[i - 1].kind !== sl.kind ? KIND[sl.kind] : ''}</td>
-										<td>{sliceLabel(sl.kind, sl.value)}</td>
-										{#if sl.shown && sl.data}
-											<td class="num">{sl.data.votes}</td>
-											<td class="num mono">{pct(sl.data.decisive ?? 0, sl.data.votes)}</td>
-											<td class="num mono">{pct(sl.data.ties, sl.data.votes)}</td>
-											<td class="num mono">{pct(sl.data.bothBad, sl.data.votes)}</td>
-											<td class="num mono">{pct(sl.data.unlistenable, sl.data.votes)}</td>
-											<td class="num mono">{secs(sl.data.listenS)}</td>
-										{:else}
-											<td colspan="6" class="muted small hidden">not enough votes yet</td>
-										{/if}
-									</tr>
-								{/each}
-							</tbody>
-						</table>
-					</div>
-				{/if}
-			</article>
-		{/each}
-	</section>
-
-	<section class="d-sec downloads" id="downloads">
-		<header class="d-head"><p class="n">{rep.weeks.length ? '03' : '02'}</p><h2>Download</h2></header>
-		<ul class="d-rows">
-			{#if torrent}
-				<li><a class="d-row-link" href="/api/1/data/takes.torrent" download>Every take</a> <span class="muted">{n(torrent.takes)} takes, the original files, with the database, {size(torrent.bytes)}, from {day(torrent.at)} · <a href={torrent.magnet}>magnet link</a> · <a href="/api/1/data/takes.rss">feed</a></span><span class="go">Torrent ↓</span></li>
-			{/if}
-			{#if dump}
-				<li><a class="d-row-link" href="/api/1/data/music-intelligence.sqlite.gz" download>The public database</a> <span class="muted">briefs, systems, takes, rankings, directory and news, {size(dump.sqlite.bytes)}, made daily · <a href="/api/1/data/music-intelligence.csv.zip" download>as CSV files</a></span><span class="go">SQLite ↓</span></li>
-			{/if}
-			<li><a class="d-row-link" href="/api/1/data/systems.csv" download>mib-systems.csv</a> <span class="muted">one row per experiment, system and kind of judge</span><span class="go">CSV ↓</span></li>
-			<li><a class="d-row-link" href="/api/1/data/weeks.csv" download>mib-votes-by-week.csv</a> <span class="muted">counted votes per week</span><span class="go">CSV ↓</span></li>
-			<li><a class="d-row-link" href="/api/1/data">/1/data</a> <span class="muted">everything on this page as JSON</span><span class="go">JSON →</span></li>
-			<li><a class="d-row-link" href="/api/1/leaderboards">/1/leaderboards</a> <span class="muted">every ranking as JSON</span><span class="go">JSON →</span></li>
-		</ul>
-		{#if torrent}
-			<p class="d-note">
-				The torrent changes only when takes are added or changed. Add the newer one over the same folder and your client downloads only what is new; with the feed it can do so by itself.
-				CC BY 4.0 covers the data, not the audio: each system's own terms apply to its takes. The README inside lists them.
-			</p>
-		{/if}
+						{#if slices.length}
+							<h4>How votes went, by brief</h4>
+							<div class="table-wrap">
+								<table>
+									<thead>
+										<tr>
+											<th>Briefs</th>
+											<th class="num">Votes</th>
+											<th class="num"><Tip text="One song chosen over the other"><span>Decided</span></Tip></th>
+											<th class="num">Tie</th>
+											<th class="num">Both bad</th>
+											<th class="num"><Tip text="Votes where a song was marked unlistenable"><span>Unlistenable</span></Tip></th>
+											<th class="num"><Tip text="Mean time listened to each song"><span>Listened</span></Tip></th>
+										</tr>
+									</thead>
+									<tbody>
+										{#each slices as sl (sl.kind + sl.value)}
+											{@const d = sl.data!}
+											<tr>
+												<td>{sliceLabel(sl.kind, sl.value)} <span class="muted small">{KIND[sl.kind].toLowerCase()}</span></td>
+												<td class="num">{d.votes}</td>
+												<td class="num mono">{pct(d.decisive ?? 0, d.votes)}</td>
+												<td class="num mono">{pct(d.ties, d.votes)}</td>
+												<td class="num mono">{pct(d.bothBad, d.votes)}</td>
+												<td class="num mono">{pct(d.unlistenable, d.votes)}</td>
+												<td class="num mono">{secs(d.listenS)}</td>
+											</tr>
+										{/each}
+									</tbody>
+								</table>
+							</div>
+						{/if}
+						<p class="exp-id mono">{e.id}</p>
+					</Accordion.ItemContent>
+				</Accordion.Item>
+			{/each}
+		</Accordion.Root>
+		{#if waiting.length}<p class="d-note">No votes yet: {waiting.map((e) => e.task).join(', ')}.</p>{/if}
 		<p class="d-note">
-			Everything else here comes from the public API, version 1, at <a href="https://api.musicintelligence.xyz/1/leaderboards"><code>https://api.musicintelligence.xyz/1/</code></a>
-			(also <code>musicintelligence.xyz/api/1/</code>): JSON, no key needed to read. Refreshed every few minutes. Individual votes will be released per experiment, anonymised, as the
-			<a href="{PUBLIC_SPEC_URL}/governance#open-data">open data policy</a> describes.
+			Guests’ votes are never counted, and people’s and AI judges’ are never mixed. Votes are also split by language and prompt style, once a group has at least {rep.sliceMin} votes from {rep.sliceJudges}
+			people, so that nobody’s votes can be picked out.
 		</p>
 	</section>
 </div>
@@ -278,7 +314,7 @@
 		background: var(--signal);
 	}
 	.ai {
-		background: var(--manipulate);
+		background: color-mix(in srgb, var(--ink) 38%, transparent);
 	}
 	/* Votes per week: thin columns over one baseline, the number on top. */
 	.chart {
@@ -324,46 +360,177 @@
 		margin-top: 6px;
 		white-space: nowrap;
 	}
-	/* Each experiment: a sub-heading with its facts, then its table. */
-	.exp {
-		padding: 22px 0 28px;
-		border-top: 1px solid var(--line);
+	.totals {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
-	.exp:first-of-type {
-		border-top: 0;
-		padding-top: 0;
+	/* The two big files side by side, a hairline between them. */
+	.files {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+		gap: 40px 0;
 	}
-	.exp h3 {
-		margin: 0 0 8px;
-		font-size: 1.15rem;
-		font-weight: 650;
+	.file {
+		display: flex;
+		flex-direction: column;
 	}
-	.exp h4 {
-		margin: 24px 0 4px;
-		font-family: var(--font-mono);
-		font-size: 0.66rem;
-		font-weight: 400;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--muted);
+	.file + .file {
+		padding-left: 36px;
+		border-left: 1px solid var(--line);
 	}
-	.facts {
+	.file:has(+ .file) {
+		padding-right: 36px;
+	}
+	.file h3 {
+		margin: 0 0 14px;
+		font-size: 1.05rem;
+		font-weight: 600;
+	}
+	.size {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px 26px;
+		align-items: baseline;
+		gap: 4px 12px;
+		margin: 0;
+		font-size: 2.3rem;
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: -0.035em;
+	}
+	.size span {
 		font-size: 0.88rem;
-		margin: 0 0 14px;
-	}
-	.k {
+		font-weight: 400;
+		letter-spacing: 0;
 		color: var(--muted);
-		font-family: var(--font-mono);
-		font-size: 0.64rem;
-		text-transform: uppercase;
-		letter-spacing: 0.1em;
-		margin-right: 4px;
 	}
-	td.k {
+	.what {
+		margin: 16px 0 0;
+		color: var(--ink-2);
+		text-wrap: pretty;
+	}
+	.get {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+		margin: 20px 0 16px;
+	}
+	.get .d-link {
+		margin-left: 8px;
+	}
+	.fine {
+		margin: 0;
+		font-size: 0.82rem;
+		color: var(--muted);
+		text-wrap: pretty;
+	}
+	.small-files {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+		gap: 28px 72px;
+		margin-top: 40px;
+		padding-top: 24px;
+		border-top: 1px solid var(--line);
+	}
+	.small-files ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.small-files li {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 12px;
+		padding: 6px 0;
+	}
+	.small-files li a {
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.small-files li a:hover {
+		color: var(--signal-ink);
+	}
+	.small-files li span {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		color: var(--muted);
+	}
+	.small-files .fine {
+		margin-top: 8px;
+	}
+	h4 {
+		margin: 0 0 8px;
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	/* Each experiment: one line that opens to its table. */
+	:global(.exp) {
+		border-bottom: 1px solid var(--line);
+	}
+	.exp-head {
+		margin-bottom: 0;
+	}
+	#experiments h3 {
+		margin: 0;
+		font: inherit;
+	}
+	:global(.exp-row) {
+		display: grid;
+		grid-template-columns: 12px minmax(0, 1fr) repeat(3, 96px);
+		align-items: baseline;
+		gap: 0 14px;
+		width: 100%;
+		padding: 14px 0;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	.chev {
+		align-self: center;
+		color: var(--muted);
+		transition: transform 0.15s;
+	}
+	:global(.exp-row[data-state='open']) .chev {
+		transform: rotate(90deg);
+	}
+	.name {
+		font-size: 1.05rem;
+		font-weight: 600;
+	}
+	:global(.exp-row:hover) .name {
+		color: var(--signal-ink);
+	}
+	.fact {
+		text-align: right;
+		font-size: 0.84rem;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
+	}
+	.fact b {
+		font-weight: 550;
+		color: var(--ink);
+	}
+	:global(.exp-body) {
+		padding: 2px 0 26px 26px;
+	}
+	:global(.exp-body) h4 {
+		margin-top: 28px;
+	}
+	.exp-id {
+		margin: 16px 0 0;
+		font-size: 0.7rem;
+		color: var(--muted);
+	}
+	#experiments > .d-note {
+		margin-top: 16px;
 	}
 	table {
 		font-size: 0.88rem;
@@ -375,6 +542,9 @@
 	th {
 		white-space: nowrap;
 	}
+	.nil {
+		color: color-mix(in srgb, var(--muted) 60%, transparent);
+	}
 	td a {
 		color: var(--ink);
 		text-decoration: none;
@@ -382,36 +552,34 @@
 	td a:hover {
 		color: var(--signal-ink);
 	}
-	.hidden {
-		font-style: italic;
+	:global(.exp-body) td:first-child {
+		white-space: nowrap;
 	}
-	.downloads .d-rows > li {
-		display: grid;
-		grid-template-columns: minmax(0, 260px) minmax(0, 1fr) auto;
-		align-items: center;
-		gap: 16px;
-		padding: 12px 0;
-	}
-	.downloads .d-row-link {
-		font-family: var(--font-mono);
-		font-size: 0.9rem;
-		color: var(--ink);
-		text-decoration: none;
-	}
-	.downloads .d-rows > li:hover .d-row-link,
-	.go {
-		color: var(--signal-ink);
-	}
-	.go {
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-	}
-	@media (max-width: 640px) {
-		.downloads .d-rows > li {
-			grid-template-columns: minmax(0, 1fr) auto;
+	@media (max-width: 760px) {
+		.exp-head :global([data-scope='select'][data-part='root']) {
+			grid-column: 1 / -1;
+			justify-self: start;
+			margin-top: 8px;
 		}
-		.downloads .muted {
-			grid-row: 2;
+		.totals {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.file + .file {
+			padding: 32px 0 0;
+			border-left: 0;
+			border-top: 1px solid var(--line);
+		}
+		.file:has(+ .file) {
+			padding-right: 0;
+		}
+		:global(.exp-row) {
+			grid-template-columns: 12px minmax(0, 1fr) auto;
+		}
+		.fact ~ .fact {
+			display: none;
+		}
+		:global(.exp-body) {
+			padding-left: 0;
 		}
 	}
 </style>

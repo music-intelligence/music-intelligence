@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.198 · 24 December 2026
+
+- The [Data page](/data) is **tidier**: downloads come first, as two clear choices (every take, or the public database), with the small CSV files and the API below them.
+- Results by experiment fold into one line each, busiest first, and show only systems with votes. Empty rows are gone; what has no votes yet is named in one line.
+
 ## v0.197 · 24 December 2026
 
 - **Faster torrent**: peers now get most of the server's upload, and the files the site itself sends for the torrent share a fixed speed, so big downloads don't slow the site down.
