@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.197 · 24 December 2026
+
+- **Faster torrent**: peers now get most of the server's upload, and the files the site itself sends for the torrent share a fixed speed, so big downloads don't slow the site down.
+
 ## v0.195 · 24 December 2026
 
 - The torrent with every take now holds **the original files**, as each system delivered them (mostly FLAC), instead of the copies made for listening. The few takes whose original is lost are marked as listening copies.

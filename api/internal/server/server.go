@@ -57,6 +57,8 @@ type Config struct {
 	ExportsDir string
 	// OriginalsDir: the takes as the systems made them, for the torrent.
 	OriginalsDir string
+	// WebSeedKBps caps what the torrent's files take over HTTPS, all downloads together; 0: no cap.
+	WebSeedKBps int64
 	// Exports runs that worker; nil when it is off here.
 	Exports *exports.Supervisor
 }
@@ -85,6 +87,8 @@ type Server struct {
 	cache *sharedCache
 	// seeds: the files the torrent's web seed serves (exports.go).
 	seeds webSeeds
+	// seedSpeed: the speed the web seed's downloads share.
+	seedSpeed *throttle
 	// stop ends the chat's helpers (link previews, the Discord bridge), so Close need not wait for the start context.
 	stop context.CancelFunc
 }
@@ -113,6 +117,7 @@ func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
 	} else {
 		s.schemas = sch
 	}
+	s.seedSpeed = newThrottle(cfg.WebSeedKBps)
 	s.drafter = newNewsDrafter(cfg.AnthropicKey, cfg.NewsDraftVotes)
 	if s.drafter != nil && cfg.Jobs {
 		s.bg.Add(1)

@@ -70,7 +70,7 @@ func (s *Server) dataDump(pick func(*exports.Dump) exports.File, contentType str
 			return
 		}
 		f := pick(st.Dump)
-		s.serveExport(w, r, filepath.Join(s.cfg.ExportsDir, "dump", f.Name), f.Name, contentType, "public, max-age=300")
+		s.serveExport(w, r, filepath.Join(s.cfg.ExportsDir, "dump", f.Name), f.Name, contentType, "public, max-age=300", nil)
 	}
 }
 
@@ -95,10 +95,10 @@ func (s *Server) dataTorrentVersion(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) serveTorrent(w http.ResponseWriter, r *http.Request, version, cache string) {
-	s.serveExport(w, r, exports.TorrentFile(s.cfg.ExportsDir, version), "music-intelligence-takes-"+version+".torrent", "application/x-bittorrent", cache)
+	s.serveExport(w, r, exports.TorrentFile(s.cfg.ExportsDir, version), "music-intelligence-takes-"+version+".torrent", "application/x-bittorrent", cache, nil)
 }
 
-func (s *Server) serveExport(w http.ResponseWriter, r *http.Request, path, name, contentType, cache string) {
+func (s *Server) serveExport(w http.ResponseWriter, r *http.Request, path, name, contentType, cache string, speed *throttle) {
 	f, err := os.Open(path)
 	if err != nil {
 		writeErr(w, http.StatusNotFound, "not_found", "No such file.")
@@ -116,7 +116,7 @@ func (s *Server) serveExport(w http.ResponseWriter, r *http.Request, path, name,
 	if name != "" {
 		h.Set("Content-Disposition", `attachment; filename="`+name+`"`)
 	}
-	http.ServeContent(w, r, "", st.ModTime(), f)
+	http.ServeContent(w, r, "", st.ModTime(), speed.file(r.Context(), f))
 }
 
 // webSeeds keeps the file list of the versions asked for lately: a client asks once per piece.
@@ -126,6 +126,7 @@ type webSeeds struct {
 }
 
 // GET /api/data/files/{version}/{path...}: the torrent's web seed (BEP 19).
+// Its downloads share one speed, so that peers carry most of a torrent and the site stays quick.
 func (s *Server) dataFile(w http.ResponseWriter, r *http.Request) {
 	version := r.PathValue("version")
 	s.seeds.mu.Lock()
@@ -149,7 +150,7 @@ func (s *Server) dataFile(w http.ResponseWriter, r *http.Request) {
 	if ct == "" {
 		ct = "application/octet-stream"
 	}
-	s.serveExport(w, r, path, "", ct, "public, max-age=86400")
+	s.serveExport(w, r, path, "", ct, "public, max-age=86400", s.seedSpeed)
 }
 
 // GET /api/data/takes.rss: the torrents as a feed, for clients that add new ones by themselves.

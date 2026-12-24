@@ -55,6 +55,7 @@ func main() {
 		NewsDraftVotes: atoi(os.Getenv("NEWS_DRAFT_VOTES")),
 		ExportsDir:     exportsDir(),
 		OriginalsDir:   originalsDir(),
+		WebSeedKBps:    int64(atoi(env("TORRENT_WEB_KBPS", "20000"))),
 	}
 	// The open data's files and their torrent, made by a process of its own. On where
 	// the site has a public address, unless EXPORTS says otherwise.
