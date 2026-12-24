@@ -37,6 +37,9 @@ function setup() {
 	return ready;
 }
 
+// X lays the page's title over the bottom of the image, more of it on a phone: no text goes there.
+const CLEAR = 124;
+
 // The site's dark palette (app.css).
 const C = { bg: '#0c0d10', ink: '#eef0f3', ink2: '#c4c9d2', muted: '#8a919e', line: '#23262e', signal: '#4d8bff' };
 
@@ -128,7 +131,7 @@ function layout(c: Card): Node {
 			boxSizing: 'border-box', // the padding is inside the 630 px, not added to it
 			flexDirection: 'column',
 			justifyContent: 'space-between',
-			padding: '72px 80px 64px',
+			padding: `64px 80px ${CLEAR}px`,
 			backgroundColor: C.bg,
 			backgroundImage: 'radial-gradient(circle at 100% 0%, rgba(77,139,255,0.2), rgba(12,13,16,0) 55%)',
 			color: C.ink,
@@ -311,11 +314,9 @@ export interface NewsCard {
 	/** A hex colour for the section (the CSS tokens' dark values). */
 	tone: string;
 	title: string;
-	kind: 'article' | 'brief';
 	/** "17 December 2026 · 6 min read". */
 	meta: string;
 	seed: string;
-	address: string;
 }
 
 function waves(seed: string, tone: string): Node {
@@ -355,8 +356,7 @@ function newsLayout(n: NewsCard): Node {
 			height: 630,
 			boxSizing: 'border-box',
 			flexDirection: 'column',
-			justifyContent: 'space-between',
-			padding: '64px 80px 60px',
+			padding: `64px 80px ${CLEAR}px`,
 			backgroundColor: C.bg,
 			color: C.ink,
 			fontFamily: 'Inter Tight'
@@ -370,15 +370,9 @@ function newsLayout(n: NewsCard): Node {
 		),
 		h(
 			'div',
-			{ flexDirection: 'column', gap: 22 },
-			label(n.kind === 'brief' ? `${n.section} · Short news` : n.section, n.tone, 22),
+			{ flexDirection: 'column', flexGrow: 1, justifyContent: 'center', gap: 24 },
+			h('div', { gap: 14 }, label(n.section, n.tone, 22), n.meta ? label(`· ${n.meta}`, C.muted, 22) : null),
 			h('div', { fontSize: size, fontWeight: 700, letterSpacing: -size * 0.035, lineHeight: 1.05, maxWidth: 1040 }, n.title)
-		),
-		h(
-			'div',
-			{ justifyContent: 'space-between', alignItems: 'flex-end', gap: 40 },
-			h('div', { fontSize: 28, color: C.ink2 }, n.meta),
-			h('div', { fontFamily: 'JetBrains Mono', fontSize: 24, color: C.muted }, n.address)
 		)
 	);
 }

@@ -173,9 +173,10 @@ func (s *Server) listNews(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"items": items})
 }
 
-// getNews: GET /api/news/{slug}, one published piece with its body.
+// getNews: GET /api/news/{slug}, one published piece with its body. Its number works too, for
+// short links (/n/33).
 func (s *Server) getNews(w http.ResponseWriter, r *http.Request) {
-	n, err := scanNews(s.db.QueryRow(r.Context(), `SELECT `+newsCols+`, n.body`+newsFrom+` WHERE n.slug = $1 AND `+newsPublished, r.PathValue("slug")), true)
+	n, err := scanNews(s.db.QueryRow(r.Context(), `SELECT `+newsCols+`, n.body`+newsFrom+` WHERE (n.slug = $1 OR n.id::text = $1) AND `+newsPublished+` ORDER BY n.slug = $1 DESC LIMIT 1`, r.PathValue("slug")), true)
 	if isNotFound(err) {
 		writeErr(w, http.StatusNotFound, "not_found", "No such story.")
 		return

@@ -79,7 +79,8 @@
 	});
 </script>
 
-<Seo title={n.title} description={n.dek ? plain(n.dek) : n.title} type="article" image={n.imageUrl || `/og/news/${n.slug}.png`} imageAlt={n.title} {jsonld} />
+<!-- v: raised when the image's design changes, as X and others keep the one they fetched. -->
+<Seo title={n.title} description={n.dek ? plain(n.dek) : n.title} type="article" image={n.imageUrl || `/og/news/${n.slug}.png?v=2`} imageAlt={n.title} {jsonld} />
 
 {#if article}<div class="progress" style:transform="scaleX({progress})" style:--tone={tone} aria-hidden="true"></div>{/if}
 

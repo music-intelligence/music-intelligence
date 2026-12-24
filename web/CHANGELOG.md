@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.199 · 24 December 2026
+
+- Posts about news on social networks say more: they carry the story's opening instead of repeating its headline, and use short links such as musicintelligence.xyz/n/33.
+- Link preview images for news, models, makers, papers and judges keep their text clear of the title that X lays over the bottom.
+
 ## v0.198 · 24 December 2026
 
 - The [Data page](/data) is **tidier**: downloads come first, as two clear choices (every take, or the public database), with the small CSV files and the API below them.

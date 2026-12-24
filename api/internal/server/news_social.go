@@ -36,7 +36,7 @@ const (
 )
 
 // socialNetworks Typefully can post a short text to, and how long that text may be.
-var socialNetworks = map[string]int{"x": 270, "bluesky": 295, "threads": 480, "mastodon": 480, "linkedin": 480}
+var socialNetworks = map[string]int{"x": 280, "bluesky": 300, "threads": 480, "mastodon": 480, "linkedin": 480}
 
 type typefully struct {
 	key, base string
@@ -148,9 +148,16 @@ func (t *typefully) target(ctx context.Context) (int64, []string, error) {
 	return set, on, nil
 }
 
-// socialLen: how long X counts a text; Chinese, Japanese and Korean characters and emoji count twice.
+// bareDomain: a name X turns into a link by itself ("LALAL.AI", "Audio.com").
+var bareDomain = regexp.MustCompile(`(?i)\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(ai|com|org|net|io|fm|xyz|co|app|dev|me|tv|ly|music)\b`)
+
+// socialLen: how long X counts a text. Chinese, Japanese and Korean characters and emoji count
+// twice, and anything that looks like an address 23.
 func socialLen(s string) int {
 	n := 0
+	for _, d := range bareDomain.FindAllString(s, -1) {
+		n += 23 - len(d)
+	}
 	for _, r := range s {
 		if n++; r > 4351 && !(r >= 8192 && r <= 8247) {
 			n++
@@ -159,28 +166,60 @@ func socialLen(s string) int {
 	return n
 }
 
-// socialText: the headline, as many whole sentences of the story as fit, and its address.
-// It only ever repeats the story, so a post says nothing the story doesn't.
-func socialText(title, text, link string, limit int, linkLen int) string {
-	room := limit - linkLen - 2
-	out := title
-	for socialLen(out) > room {
-		_, size := utf8.DecodeLastRuneInString(out)
-		out = strings.TrimRight(out[:len(out)-size], " …") + "…"
-		if socialLen(out) <= room {
-			break
+// socialText: as many whole sentences of the story as fit, in its paragraphs, and its address.
+// The headline is left out: the link's preview shows it. A first sentence that is too long is
+// cut at a word. The text only ever repeats the story, so a post says nothing the story doesn't.
+func socialText(title, text, link string, limit int) string {
+	// The address counts in full: X would count 23, but Typefully refuses a post by its real length.
+	room := limit - utf8.RuneCountInString(link) - 2
+	out := ""
+fill:
+	for _, para := range strings.Split(newsLink.ReplaceAllString(text, "$1"), "\n\n") {
+		sep := "\n\n"
+		for _, sentence := range sentences(para) {
+			next := out + sep + sentence
+			if out == "" {
+				next = sentence
+			}
+			if socialLen(next) > room {
+				if out != "" && socialLen(out) < room*3/5 { // much room left: begin the next one
+					out = cutWords(next, room)
+				}
+				break fill
+			}
+			out, sep = next, " "
 		}
-		out = strings.TrimSuffix(out, "…")
 	}
-	sep := "\n\n"
-	for _, sentence := range sentences(newsLink.ReplaceAllString(text, "$1")) {
-		if socialLen(out+sep+sentence) > room {
-			break
+	if out == "" {
+		out = strings.Join(strings.Fields(newsLink.ReplaceAllString(text, "$1")), " ")
+		if out == "" {
+			out = title
 		}
-		out += sep + sentence
-		sep = " "
+		out = cutWords(out, room)
 	}
 	return out + "\n\n" + link
+}
+
+// cutWords: a text cut at a word to fit, with an ellipsis; its line breaks are kept.
+func cutWords(s string, room int) string {
+	if socialLen(s) <= room {
+		return s
+	}
+	for {
+		i := strings.LastIndexAny(s, " \n")
+		if i <= 0 {
+			break
+		}
+		s = strings.TrimRight(s[:i], " \n,;:–-(")
+		if socialLen(s+"…") <= room {
+			return s + "…"
+		}
+	}
+	for socialLen(s+"…") > room { // one long word, as in Chinese or Japanese
+		r := []rune(s)
+		s = string(r[:len(r)-1])
+	}
+	return s + "…"
 }
 
 // sentences splits plain text where a full stop is followed by a space and a capital. A short
@@ -209,11 +248,7 @@ func sentences(s string) []string {
 func socialPlatforms(on []string, title, text, link string) map[string]any {
 	out := map[string]any{}
 	for _, p := range on {
-		linkLen := utf8.RuneCountInString(link)
-		if p == "x" {
-			linkLen = 23 // X counts every address so
-		}
-		out[p] = map[string]any{"enabled": true, "posts": []map[string]string{{"text": socialText(title, text, link, socialNetworks[p], linkLen)}}}
+		out[p] = map[string]any{"enabled": true, "posts": []map[string]string{{"text": socialText(title, text, link, socialNetworks[p])}}}
 	}
 	return out
 }
@@ -331,7 +366,10 @@ func (s *Server) socialRefused(err error) {
 	s.log.Warn("news: social", "err", err)
 }
 
-func (s *Server) storyURL(slug string) string { return s.cfg.PublicURL + "/news/" + slug }
+// storyLink: a story's short address, /n/<id>, which leads to its page (web/src/routes/n).
+func (s *Server) storyLink(id int64) string {
+	return s.cfg.PublicURL + "/n/" + strconv.FormatInt(id, 10)
+}
 
 // socialBody: what a post is made from, kept to see when a story has changed.
 func socialBody(title, dek, link string) string { return title + "\n" + dek + "\n" + link }
@@ -343,11 +381,11 @@ func (s *Server) queueSocial(ctx context.Context) error {
 		return nil
 	}
 	type story struct {
-		id               int64
-		slug, title, dek string
-		live             time.Time
+		id         int64
+		title, dek string
+		live       time.Time
 	}
-	rows, err := s.db.Query(ctx, `SELECT n.id, n.slug, n.title, n.dek, n.live_at FROM news n
+	rows, err := s.db.Query(ctx, `SELECT n.id, n.title, n.dek, n.live_at FROM news n
 		WHERE `+newsPublished+` AND n.live_at <= now() AND n.live_at > now() - make_interval(secs => $1)
 		AND NOT EXISTS (SELECT 1 FROM news_social p WHERE p.news_id = n.id) ORDER BY n.live_at, n.id`, socialWindow.Seconds())
 	if err != nil {
@@ -356,7 +394,7 @@ func (s *Server) queueSocial(ctx context.Context) error {
 	var stories []story
 	for rows.Next() {
 		var n story
-		if err := rows.Scan(&n.id, &n.slug, &n.title, &n.dek, &n.live); err != nil {
+		if err := rows.Scan(&n.id, &n.title, &n.dek, &n.live); err != nil {
 			rows.Close()
 			return err
 		}
@@ -385,7 +423,7 @@ func (s *Server) queueSocial(ctx context.Context) error {
 			at = last.Add(socialSpacing)
 		}
 		at = at.UTC().Truncate(time.Second)
-		link := s.storyURL(n.slug)
+		link := s.storyLink(n.id)
 		var row int64
 		err := s.db.QueryRow(ctx, `INSERT INTO news_social (news_id, state, social_set, platforms, body, scheduled_for)
 			VALUES ($1, 'creating', $2, $3, $4, $5) ON CONFLICT (news_id) DO NOTHING RETURNING id`, n.id, set, on, socialBody(n.title, n.dek, link), at).Scan(&row)
@@ -450,11 +488,11 @@ func (s *Server) syncSocial(ctx context.Context) error {
 		body            string
 		at              time.Time
 		live            bool
-		slug, title     string
-		dek             string
+		news            int64
+		title, dek      string
 	}
 	rows, err := s.db.Query(ctx, `SELECT p.id, p.social_set, p.draft_id, p.platforms, p.body, p.scheduled_for,
-		coalesce(`+newsPublished+`, false), coalesce(n.slug, ''), coalesce(n.title, ''), coalesce(n.dek, '')
+		coalesce(`+newsPublished+`, false), coalesce(n.id, 0), coalesce(n.title, ''), coalesce(n.dek, '')
 		FROM news_social p LEFT JOIN news n ON n.id = p.news_id WHERE p.state = 'scheduled' ORDER BY p.id`)
 	if err != nil {
 		return err
@@ -462,7 +500,7 @@ func (s *Server) syncSocial(ctx context.Context) error {
 	var posts []post
 	for rows.Next() {
 		var p post
-		if err := rows.Scan(&p.row, &p.set, &p.draft, &p.on, &p.body, &p.at, &p.live, &p.slug, &p.title, &p.dek); err != nil {
+		if err := rows.Scan(&p.row, &p.set, &p.draft, &p.on, &p.body, &p.at, &p.live, &p.news, &p.title, &p.dek); err != nil {
 			rows.Close()
 			return err
 		}
@@ -473,7 +511,7 @@ func (s *Server) syncSocial(ctx context.Context) error {
 		return err
 	}
 	for _, p := range posts {
-		body := socialBody(p.title, p.dek, s.storyURL(p.slug))
+		body := socialBody(p.title, p.dek, s.storyLink(p.news))
 		due := time.Now().After(p.at.Add(2 * time.Minute))
 		if p.live && body == p.body && !due {
 			continue
@@ -509,7 +547,7 @@ func (s *Server) syncSocial(ctx context.Context) error {
 		case due && d.Status != "scheduled":
 			err = s.endSocial(ctx, p.row, "cancelled", "taken off the schedule in Typefully")
 		case body != p.body:
-			err = s.typefully.do(ctx, "PATCH", draftPath(p.set, p.draft), map[string]any{"platforms": socialPlatforms(p.on, p.title, p.dek, s.storyURL(p.slug))}, nil)
+			err = s.typefully.do(ctx, "PATCH", draftPath(p.set, p.draft), map[string]any{"platforms": socialPlatforms(p.on, p.title, p.dek, s.storyLink(p.news))}, nil)
 			if err == nil {
 				_, err = s.db.Exec(ctx, `UPDATE news_social SET body = $2, updated_at = now() WHERE id = $1`, p.row, body)
 			}

@@ -13,7 +13,7 @@ const TONE: Record<NewsSection, string> = {
 	culture: '#c4c9d2'
 };
 
-export async function GET({ fetch, params, url }) {
+export async function GET({ fetch, params }) {
 	const n = await api<NewsItem>(`/news/${encodeURIComponent(params.slug)}`, {}, fetch).catch((e) => {
 		if (e instanceof ApiError && e.status === 404) return null;
 		throw e;
@@ -25,10 +25,8 @@ export async function GET({ fetch, params, url }) {
 			section: NEWS_SECTIONS[n.section],
 			tone: TONE[n.section],
 			title: n.title,
-			kind: n.kind,
-			meta: n.kind === 'article' ? `${date}  ·  ${readingMinutes(n.words)} min read` : date,
-			seed: n.slug,
-			address: url.host
+			meta: n.kind === 'article' ? `${date} · ${readingMinutes(n.words)} min read` : date,
+			seed: n.slug
 		})
 	);
 }

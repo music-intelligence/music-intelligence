@@ -97,6 +97,7 @@ Only when they apply: `"review": "…"` (above), and `"lead": 3`, the number of 
 
 - `section`: models, research, apps, industry, rights or culture.
 - At most 600 characters of text (links don't count); plain and factual, no hype, no "groundbreaking".
+- The opening is also the post on X, which has room for about 250 characters and shows the headline in its image. So the first sentence says what happened, names who did it, makes sense without the headline, and is under 200 characters; the second adds a fact and does not repeat the headline.
 - `related`: only what the story is *about*, never what it merely mentions: their logos show beside the story.
 - The command skips stories News already has. It doesn't save a story that names a catalogue page still missing: add the page (step 3) and run it again.
 

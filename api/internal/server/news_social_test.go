@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -15,13 +16,41 @@ import (
 )
 
 func TestSocialText(t *testing.T) {
-	link := "https://musicintelligence.xyz/news/acme"
-	got := socialText("Acme sues", "Acme Inc. filed [a suit](https://a.example). The complaint names v. Suno too. "+"A "+strings.Repeat("long ", 60)+"end.", link, 270, 23)
-	if want := "Acme sues\n\nAcme Inc. filed a suit. The complaint names v. Suno too.\n\n" + link; got != want {
-		t.Errorf("got %q", got)
+	link := "https://musicintelligence.xyz/n/33"
+	for _, c := range []struct{ text, want string }{
+		{"Acme Inc. filed [a suit](https://a.example). It names Koda v. Suno too, and says that both sides have been in talks about a licence since the spring of this year.\n\nMore here. A " + strings.Repeat("long ", 60) + "end.",
+			"Acme Inc. filed a suit. It names Koda v. Suno too, and says that both sides have been in talks about a licence since the spring of this year.\n\nMore here."},
+		{"", "The headline"},
+	} {
+		if got := socialText("The headline", c.text, link, 280); got != c.want+"\n\n"+link {
+			t.Errorf("got %q", got)
+		}
 	}
-	if got := socialText(strings.Repeat("音楽", 100), "", link, 270, 23); socialLen(strings.TrimSuffix(got, link))+23 > 270 || !strings.Contains(got, "…\n\n") {
-		t.Errorf("a long wide headline: %q", got)
+	for _, long := range []string{strings.Repeat("word, ", 80), strings.Repeat("音楽", 200), strings.Repeat("LALAL.AI ", 40)} {
+		got := strings.TrimSuffix(socialText("T", long, link, 280), "\n\n"+link)
+		if n := socialLen(got); n > 280-2-len(link) || n < 215 || !strings.HasSuffix(got, "…") {
+			t.Errorf("%d long: %q", n, got)
+		}
+	}
+}
+
+// TestSocialSample prints the posts of real stories: NEWS_SAMPLE is an answer of /api/news.
+func TestSocialSample(t *testing.T) {
+	b, err := os.ReadFile(os.Getenv("NEWS_SAMPLE"))
+	if err != nil {
+		t.Skip("no NEWS_SAMPLE")
+	}
+	var in struct{ Items []newsItem }
+	if err := json.Unmarshal(b, &in); err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range in.Items {
+		link := "https://musicintelligence.xyz/n/" + strconv.FormatInt(n.ID, 10)
+		got := socialText(n.Title, n.Dek, link, 280)
+		t.Logf("%d characters\n%s\n", socialLen(strings.TrimSuffix(got, link))+len(link), got)
+		if socialLen(strings.TrimSuffix(got, link))+len(link) > 280 {
+			t.Error("too long")
+		}
 	}
 }
 
@@ -154,7 +183,7 @@ func TestNewsSocial(t *testing.T) {
 		t.Fatalf("networks: %v", on)
 	}
 
-	exec(`UPDATE news SET title = 'Acme corrects Song-1' WHERE slug = 'test-social-1'`)
+	exec(`UPDATE news SET dek = 'Acme corrects it.' WHERE slug = 'test-social-1'`)
 	srv.newsTick(ctx)
 	if _, d = f.one(t); !strings.Contains(mustJSON(d), "Acme corrects") {
 		t.Fatalf("not corrected: %v", d)
