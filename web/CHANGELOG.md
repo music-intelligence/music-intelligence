@@ -10,6 +10,12 @@
 
 - **Faster torrent**: peers now get most of the server's upload, and the files the site itself sends for the torrent share a fixed speed, so big downloads don't slow the site down.
 
+## v0.196 · 24 December 2026
+
+- **News is published faster**: an AI agent checks each story at its source and publishes it, and an editor steps in only when a story needs a person's judgement. Links posted by judges can become stories the same way, with the usual credit and XP.
+- Each new story is posted to social networks an hour after it goes live.
+- Admin › News shows why a draft is waiting, and the editor gets a Discord message about it.
+
 ## v0.195 · 24 December 2026
 
 - The torrent with every take now holds **the original files**, as each system delivered them (mostly FLAC), instead of the copies made for listening. The few takes whose original is lost are marked as listening copies.

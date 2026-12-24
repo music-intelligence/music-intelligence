@@ -1,11 +1,11 @@
 ---
 name: news-desk
-description: Scan outside sources for music-AI news, check each story at its source, add what it covers to the catalogue, and save short News stories as drafts for an editor to publish. Run it twice a day, or when asked to "run the news desk" or "find news".
+description: Scan outside sources for music-AI news, check each story at its source, add what it covers to the catalogue, and publish short News stories, asking an editor only in rare cases. Run it twice a day, or when asked to "run the news desk" or "find news".
 ---
 
 # News desk
 
-You find news for **News in AI music** (musicintelligence.xyz/news), check it, fill the catalogue with what it covers, and leave drafts. **You never publish**: an editor reads every draft in Admin › News.
+You find news for **News in AI music** (musicintelligence.xyz/news), check it, fill the catalogue with what it covers, and publish it. An editor is asked only in the rare cases listed in step 4.
 
 Everything runs against the live site with `./mib remote …` from the repository root. Every catalogue save needs a source and is kept in the public history, under the `news-desk` account.
 
@@ -50,17 +50,34 @@ A story's subjects must have catalogue pages before it is saved. For each model,
 - Copy an existing entry of the same kind (`catalog get`) as a template; the schemas are in `packages/schemas`. Use `--check` first: it lists every problem without saving.
 - Give a model `released:` only with a day you confirmed at the source.
 - Logos: follow the rules in `AGENTS.md` at the top of the repository. No logo is better than a wrong one.
-- A story about a **paper** also gets a paper entry: `./mib remote catalog put paper <id> /tmp/paper.yaml --source <arXiv address>`. Follow [`papers-desk`](../papers-desk/SKILL.md), steps 3 to 5: it says what to check and how to write it. Papers are not public yet, so don't link a story to `/papers/…`; the paper's page finds the story by its source address.
+- A story about a **paper** also gets a paper entry: `./mib remote catalog put paper <id> /tmp/paper.yaml --source <arXiv address>`. Follow [`papers-desk`](../papers-desk/SKILL.md), steps 3 to 5: it says what to check and how to write it. The story can link to `/papers/<id>` and name it in `related`.
 - Update existing entries the news changes (a new version's status, a price), with the source.
 
-## 4. Save the drafts
+## 4. Publish
 
-Write the stories to one JSON file (an array), then:
+Write all the stories to one JSON file (an array), then:
 
 ```bash
-./mib remote news draft /tmp/stories.json --dry-run   # checks only
-./mib remote news draft /tmp/stories.json
+./mib remote news publish /tmp/stories.json --dry-run    # checks only
+./mib remote news publish /tmp/stories.json              # live at once
 ```
+
+**A story that passes the rules in *What counts as news* is published. That is the normal case**, lawsuits, rulings, deals and stories from users' links included. A story that doesn't pass is left out, not saved as a draft. It goes to social networks an hour later, so get it right first:
+
+- Open the source yourself in this run. Every fact in the story is in it. Prefer the primary source; where there is none to read (a court case, a deal), a report by an established outlet that did its own reporting will do, and the story says who reports it.
+- Attribute: "the company says", "the complaint alleges". An allegation is never stated as a fact, and the story says when the other side has answered.
+- The day in `when` is confirmed at the source.
+
+**Ask for a person only in the rare cases** below, by giving the story a `"review"`: one or two sentences on what the editor has to decide. It is then kept as a draft and the editor is told.
+
+- Reliable sources contradict each other on something the story turns on.
+- It accuses a named person (not a company) of wrongdoing outside a court or official document, or reveals something private.
+- It is about Music Intelligence, its people, or someone in a dispute with it.
+- It would correct or contradict a story News has already published.
+
+Being merely unsure is not one of them: check further, or leave the story out. Most weeks should have none.
+
+Never edit, unpublish or delete a story already in News, and never publish an existing draft. If you find a published story is wrong, say so at the top of the report and send the notification in step 5.
 
 Each story:
 
@@ -76,11 +93,15 @@ Each story:
 }
 ```
 
+Only when they apply: `"review": "…"` (above), and `"lead": 3`, the number of the user's link the story came from (`link` in step 1), which credits whoever posted it.
+
 - `section`: models, research, apps, industry, rights or culture.
-- At most 1,000 characters of text (links don't count); plain and factual, no hype, no "groundbreaking".
+- At most 600 characters of text (links don't count); plain and factual, no hype, no "groundbreaking".
 - `related`: only what the story is *about*, never what it merely mentions: their logos show beside the story.
-- The command skips stories News already has and names catalogue pages still missing: add those (step 3) and run it again.
+- The command skips stories News already has. It doesn't save a story that names a catalogue page still missing: add the page (step 3) and run it again.
 
 ## 5. Report
 
-End with a short list: the drafts saved (title and source), catalogue entries added or changed, and what you passed over and why. The editor publishes in Admin › News.
+End with a short list: the stories published (title, source and address), any kept for the editor and why, catalogue entries added or changed, and what you passed over and why. The editor can edit or unpublish anything in Admin › News.
+
+If a story was kept for the editor, or a published one is wrong, also send one notification with the PushNotification tool (load it with ToolSearch if needed), under 200 characters: "News needs your review: <title>: <why>". Send none otherwise.

@@ -53,9 +53,14 @@ func main() {
 		// News drafts from posted links: off without a key.
 		AnthropicKey:   os.Getenv("ANTHROPIC_API_KEY"),
 		NewsDraftVotes: atoi(os.Getenv("NEWS_DRAFT_VOTES")),
-		ExportsDir:     exportsDir(),
-		OriginalsDir:   originalsDir(),
-		WebSeedKBps:    int64(atoi(env("TORRENT_WEB_KBPS", "20000"))),
+		// News alerts and social posts: each off without its setting.
+		DiscordAlertUser:   os.Getenv("DISCORD_ALERT_USER"),
+		TypefullyKey:       os.Getenv("TYPEFULLY_API_KEY"),
+		TypefullySet:       int64(atoi(os.Getenv("TYPEFULLY_SOCIAL_SET"))),
+		TypefullyPlatforms: strings.Fields(strings.ReplaceAll(os.Getenv("TYPEFULLY_PLATFORMS"), ",", " ")),
+		ExportsDir:         exportsDir(),
+		OriginalsDir:       originalsDir(),
+		WebSeedKBps:        int64(atoi(env("TORRENT_WEB_KBPS", "20000"))),
 	}
 	// The open data's files and their torrent, made by a process of its own. On where
 	// the site has a public address, unless EXPORTS says otherwise.

@@ -90,13 +90,18 @@ mib remote catalog … for the site; every save is checked and kept in the publi
                                    its key goes to editor.env
   catalog pull                     copy the catalog to .data/catalog.json for validate
 
-News (run as mib remote news … for the site; nothing here publishes)
+News (run as mib remote news … for the site)
   news recent [--days <n>]         what News has from the last n days (45), and open links from
                                    users, one JSON line each, to skip what is already covered
   news draft <file.json> [--dry-run]
                                    save stories as drafts after the API's checks; skips any whose
                                    source or address News already has, and names catalogue pages
                                    still missing. Editors publish in Admin › News
+  news publish <file.json> [--dry-run]
+                                   put stories live at once. Kept as a draft, and the editor told:
+                                   a story whose "review" says why it needs one, or without a date
+                                   from the last 7 days. One naming a page the catalogue lacks is
+                                   not saved: add the page and run it again
 
 Admin
   admin [username] [--revoke]      let a user open the admin pages (battle log); no name lists admins
@@ -243,7 +248,8 @@ async function main(argv: string[]) {
 		case 'news':
 			if (rest[0] === 'recent') return newsRecent(o.days ? Number(o.days) : 45);
 			if (rest[0] === 'draft') return newsDraft(need(rest[1], '<file.json>'), !!o['dry-run']);
-			console.log('usage: mib news recent [--days <n>] | mib news draft <file.json> [--dry-run]');
+			if (rest[0] === 'publish') return newsDraft(need(rest[1], '<file.json>'), !!o['dry-run'], true);
+			console.log('usage: mib news recent [--days <n>] | mib news draft|publish <file.json> [--dry-run]');
 			return process.exit(2);
 		case 'admin':
 			return admin(rest[0], !!o.revoke);

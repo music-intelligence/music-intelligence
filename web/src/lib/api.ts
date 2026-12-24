@@ -740,6 +740,8 @@ export interface NewsItem {
 	author: { username: string; name?: string; avatarUrl: string | null; kind: string; admin?: boolean } | null;
 	/** The judge whose posted link it came from, credited under it. */
 	lead?: { link: number; username: string; name?: string };
+	/** Editors only: why this draft needs a person. */
+	reviewNote?: string;
 }
 /** A link a judge posted for News (/news/links), with votes, as on Hacker News. */
 export interface NewsLink {

@@ -1,7 +1,8 @@
 // News drafts from the command line, for the news-desk skill: `mib news recent` lists what
 // News already has (to skip duplicates), `mib news draft <file.json>` saves checked stories
-// as drafts. Nothing here publishes: an editor reviews each draft in Admin › News. Run with
-// `mib remote news …` to work on the server's database.
+// as drafts, and `mib news publish <file.json>` puts them live at once, except those that say
+// why they need an editor ("review"): these wait in Admin › News, and the API tells the editor.
+// Neither touches a story News already has. Run with `mib remote news …` for the server's database.
 import { readFileSync } from 'node:fs';
 import { closeDb, db, fail } from './env.ts';
 
@@ -39,6 +40,8 @@ export interface Draft {
 	related?: string[]; // catalogue pages the story is about: its logos and cards
 	when?: string; // when it happened, ISO 8601; the editor may change it
 	slug?: string;
+	review?: string; // why an editor must see it first; it is then kept as a draft
+	lead?: number; // the posted link it came from (news recent), whose judge is credited
 }
 
 /** Problems with a draft; empty when it can be saved. */
@@ -57,6 +60,8 @@ export function check(d: Draft): string[] {
 	for (const [, , href] of (d.text + ' ' + (d.line ?? '')).matchAll(LINK)) {
 		if (!href.startsWith('/') && !/^https?:\/\//.test(href)) p.push(`link ${href} is neither a page of this site nor https://`);
 	}
+	if ([...(d.review ?? '')].length > 800) p.push('review is at most 800 characters');
+	if (d.lead !== undefined && !Number.isInteger(d.lead)) p.push('lead is the number of a posted link');
 	if (d.when && Number.isNaN(Date.parse(d.when))) p.push('when is a date and time, ISO 8601');
 	return p;
 }
@@ -92,8 +97,22 @@ export async function recent(days = 45) {
 	await closeDb();
 }
 
-/** Saves each draft in the file (one object, or a list) unless it fails its checks or repeats a story. */
-export async function draft(file: string, dryRun = false) {
+const DAY = 86_400_000;
+
+/** Why a story needs an editor before it goes live; empty when it doesn't. */
+export function holds(d: Draft, now = Date.now()): string[] {
+	const h: string[] = [];
+	if (d.review?.trim()) h.push(d.review.trim());
+	const at = d.when ? Date.parse(d.when) : NaN;
+	if (Number.isNaN(at)) h.push('No confirmed date.');
+	else if (at > now + DAY) h.push('Its date is in the future.');
+	else if (at < now - 7 * DAY) h.push('It happened more than 7 days ago.');
+	return h;
+}
+
+/** Saves each story in the file (one object, or a list) unless it fails its checks or repeats a
+ *  story: as a draft, or live with `publish` when nothing holds it back. */
+export async function draft(file: string, dryRun = false, publish = false) {
 	let input: Draft | Draft[];
 	try {
 		input = JSON.parse(readFileSync(file, 'utf8'));
@@ -104,7 +123,10 @@ export async function draft(file: string, dryRun = false) {
 	const sql = db();
 	// The news desk's own account when there is one (mib catalog key news-desk), so its drafts say who wrote them.
 	const [author] = await sql`SELECT id FROM users WHERE username = 'news-desk' OR is_admin ORDER BY (username = 'news-desk') DESC, id LIMIT 1`;
+	// Before migration 0040 is on the server there is nowhere to keep the reason.
+	const [canNote] = await sql`SELECT 1 FROM information_schema.columns WHERE table_name = 'news' AND column_name = 'review_note'`;
 	let saved = 0;
+	let live = 0;
 	for (const d of drafts) {
 		const slug = slugOf(d.slug || d.title || '');
 		const problems = check(d);
@@ -122,18 +144,38 @@ export async function draft(file: string, dryRun = false) {
 			continue;
 		}
 		const missing = await missingPages(d);
+		const held = publish ? holds(d) : [];
+		const goLive = publish && !held.length;
+		if (goLive && (missing.length || d.related?.some((r) => r.startsWith('/datasets/')))) {
+			console.log(`✗ ${slug} not saved: ${missing.length ? `add these to the catalogue, then run this again: ${missing.join(', ')}` : 'dataset pages are not public, leave them out of related'}`);
+			process.exitCode = 1;
+			continue;
+		}
+		if (dryRun && publish) {
+			console.log(goLive ? `✓ ${slug} would be published` : `✓ ${slug} would be kept as a draft: ${held.join(' ')}`);
+			continue;
+		}
 		if (dryRun) {
 			console.log(`✓ ${slug} would be saved${missing.length ? `; not in this catalogue yet: ${missing.join(', ')}` : ''}`);
 			continue;
 		}
-		await sql`
+		// A time later today (noon, when only the day is known) must not hide a live story until then.
+		const when = d.when ? new Date(goLive ? Math.min(Date.parse(d.when), Date.now()) : d.when) : null;
+		const [row] = await sql`
 			INSERT INTO news (kind, slug, title, dek, body, section, source_name, source_url, related, status, published_at, author_id)
 			VALUES ('brief', ${slug}, ${d.title.trim()}, ${d.text.trim()}, ${(d.line ?? '').trim()}, ${d.section},
-				${d.source_name.trim()}, ${d.source_url.trim()}, ${d.related ?? []}, 'draft',
-				${d.when ? new Date(d.when) : null}, ${author?.id ?? null})`;
+				${d.source_name.trim()}, ${d.source_url.trim()}, ${d.related ?? []}, ${goLive ? 'published' : 'draft'},
+				${when}, ${author?.id ?? null}) RETURNING id`;
+		if (held.length && canNote) await sql`UPDATE news SET review_note = ${held.join(' ')} WHERE id = ${row.id}`;
+		// The API credits the link's judge once the story is live.
+		if (d.lead) await sql`UPDATE news_links SET news_id = ${row.id}, status = 'drafted' WHERE id = ${d.lead} AND status = 'open' AND deleted_at IS NULL`;
 		saved++;
-		console.log(`✓ ${slug} saved as a draft${missing.length ? `; publishing waits for these catalogue pages: ${missing.join(', ')}` : ''}`);
+		if (goLive) {
+			live++;
+			console.log(`✓ ${slug} published: /news/${slug}`);
+		} else if (publish) console.log(`✓ ${slug} kept as a draft for the editor: ${held.join(' ')}`);
+		else console.log(`✓ ${slug} saved as a draft${missing.length ? `; publishing waits for these catalogue pages: ${missing.join(', ')}` : ''}`);
 	}
-	if (!dryRun) console.log(`${saved} of ${drafts.length} saved as drafts; review them in Admin › News.`);
+	if (!dryRun) console.log(`${live ? `${live} published, ` : ''}${saved - live} of ${drafts.length} saved as drafts; review them in Admin › News.`);
 	await closeDb();
 }

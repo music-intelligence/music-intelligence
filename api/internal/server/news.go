@@ -46,6 +46,8 @@ type newsItem struct {
 	Author      *chatAuthor `json:"author"`
 	// Lead: the judge whose posted link the story came from, credited under it.
 	Lead *newsLead `json:"lead,omitempty"`
+	// ReviewNote: why a draft needs an editor; never on a published story.
+	ReviewNote string `json:"reviewNote,omitempty"`
 }
 
 type newsLead struct {
@@ -61,7 +63,8 @@ const newsCols = `n.id, n.kind, n.slug, n.title, n.dek,
 	(SELECT count(*) FROM news_comments c WHERE c.news_id = n.id AND c.deleted_at IS NULL), n.featured, n.status, n.published_at, n.updated_at,
 	u.username, u.display_name, u.avatar_key, u.kind, u.is_admin,
 	(SELECT json_build_object('link', l.id, 'username', lu.username, 'name', coalesce(lu.display_name, ''))
-		FROM news_links l JOIN users lu ON lu.id = l.user_id WHERE l.news_id = n.id AND l.deleted_at IS NULL ORDER BY l.id LIMIT 1)`
+		FROM news_links l JOIN users lu ON lu.id = l.user_id WHERE l.news_id = n.id AND l.deleted_at IS NULL ORDER BY l.id LIMIT 1),
+	CASE WHEN n.status = 'draft' THEN n.review_note ELSE '' END`
 
 const newsFrom = ` FROM news n LEFT JOIN users u ON u.id = n.author_id`
 
@@ -84,7 +87,7 @@ func scanNews(row interface{ Scan(...any) error }, withBody bool) (newsItem, err
 	var admin *bool
 	var lead []byte
 	dest := []any{&n.ID, &n.Kind, &n.Slug, &n.Title, &n.Dek, &n.Words, &n.Section, &n.SourceName, &n.SourceURL, &n.ImageURL, &n.ImageCaption, &n.Related, &n.Comments,
-		&n.Featured, &n.Status, &n.PublishedAt, &n.UpdatedAt, &username, &name, &avatar, &kind, &admin, &lead}
+		&n.Featured, &n.Status, &n.PublishedAt, &n.UpdatedAt, &username, &name, &avatar, &kind, &admin, &lead, &n.ReviewNote}
 	if withBody {
 		dest = append(dest, &n.Body)
 	}

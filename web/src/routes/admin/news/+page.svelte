@@ -53,7 +53,7 @@
 <svelte:head><title>Admin · News · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
-	<PageHead title="News" summary="Short stories on music AI, each a few lines with its source; long reads now and then. Drafts stay here until you publish them; a date in the future schedules a story.">
+	<PageHead title="News" summary="Short stories on music AI, each a few lines with its source; long reads now and then. The news desk publishes by itself and leaves a draft here, with the reason, only when it needs you; a date in the future schedules a story.">
 		{#snippet actions()}
 			<a class="btn btn-sm" href="/news">Open News</a>
 			<a class="btn btn-sm" href="/admin/news/new?kind=article">New long read</a>
@@ -137,6 +137,7 @@
 						<td class="t">
 							<a href="/admin/news/{n.id}"><span class="k mono">{n.kind === 'article' ? 'Long read' : 'Short'}</span>{n.title}</a>
 							{#if n.featured}<span class="feat mono">Lead</span>{/if}
+							{#if n.reviewNote}<p class="why">{n.reviewNote}</p>{/if}
 						</td>
 						<td><span class="sec" style:--tone={NEWS_TONE[n.section]}>{NEWS_SECTIONS[n.section]}</span></td>
 						<td class="r mono muted">{n.words || '–'}</td>
@@ -344,6 +345,12 @@
 		font-weight: 500;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.why {
+		margin: 3px 0 0;
+		max-width: 80ch;
+		font-size: 0.8rem;
 		color: var(--muted);
 	}
 	.feat {

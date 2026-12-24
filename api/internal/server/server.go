@@ -53,6 +53,13 @@ type Config struct {
 	BackupKeepDays int
 	AnthropicKey   string
 	NewsDraftVotes int
+	// DiscordAlertUser: the Discord user id the bot tells about news that needs an editor (news_social.go).
+	DiscordAlertUser string
+	// Typefully posts stories to social networks an hour after they go live (news_social.go): off
+	// without a key. The set is needed only with several; no networks means every connected one.
+	TypefullyKey       string
+	TypefullySet       int64
+	TypefullyPlatforms []string
 	// ExportsDir: where the exports worker leaves the open data's files (exports.go).
 	ExportsDir string
 	// OriginalsDir: the takes as the systems made them, for the torrent.
@@ -79,6 +86,10 @@ type Server struct {
 	links *linkFetcher
 	// drafter: drafts News stories from posted links; nil without an Anthropic key.
 	drafter *newsDrafter
+	// typefully: schedules stories' social posts (news_social.go); nil without a key.
+	typefully  *typefully
+	socialTold time.Time          // when its last refusal was reported
+	alertVia   func(string) error // tests: instead of Discord
 	// schemas: the catalog's JSON schemas, by file name (catalog_edit.go); nil if not found.
 	schemas map[string]*jsonschema.Schema
 	// mon: process and request metrics for the admin System page (system.go).
@@ -118,6 +129,14 @@ func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
 		s.schemas = sch
 	}
 	s.seedSpeed = newThrottle(cfg.WebSeedKBps)
+	s.typefully = newTypefully(cfg.TypefullyKey, cfg.TypefullySet, cfg.TypefullyPlatforms)
+	if cfg.Jobs {
+		s.bg.Add(1)
+		go func() {
+			defer s.bg.Done()
+			s.newsLoop(helpers)
+		}()
+	}
 	s.drafter = newNewsDrafter(cfg.AnthropicKey, cfg.NewsDraftVotes)
 	if s.drafter != nil && cfg.Jobs {
 		s.bg.Add(1)

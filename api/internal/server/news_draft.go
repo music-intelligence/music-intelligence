@@ -207,15 +207,20 @@ func (s *Server) draftLink(ctx context.Context, linkID int64, author any) (int64
 		in.Title = clipLine(in.Title, 160)
 		note = clipText("The draft needs work: "+msg+" "+note, 1000)
 	}
+	// A draft made by the loop is announced to the editor (news_social.go); one an editor asked for is not.
+	reviewNote := ""
+	if author == nil {
+		reviewNote = clipText("Written from a judge's link. "+note, 1000)
+	}
 	var newsID int64
 	for i := 0; i < 5; i++ {
 		slug := in.Slug
 		if i > 0 {
 			slug = fmt.Sprintf("%s-%d", in.Slug, i+1)
 		}
-		err = s.db.QueryRow(ctx, `INSERT INTO news (kind, slug, title, dek, section, source_name, source_url, related, status, author_id)
-			VALUES ('brief', $1, $2, $3, $4, $5, $6, $7, 'draft', $8) RETURNING id`,
-			slug, in.Title, in.Dek, in.Section, in.SourceName, in.SourceURL, in.Related, author).Scan(&newsID)
+		err = s.db.QueryRow(ctx, `INSERT INTO news (kind, slug, title, dek, section, source_name, source_url, related, status, author_id, review_note)
+			VALUES ('brief', $1, $2, $3, $4, $5, $6, $7, 'draft', $8, $9) RETURNING id`,
+			slug, in.Title, in.Dek, in.Section, in.SourceName, in.SourceURL, in.Related, author, reviewNote).Scan(&newsID)
 		var pg *pgconn.PgError
 		if !(errors.As(err, &pg) && pg.Code == "23505") {
 			break

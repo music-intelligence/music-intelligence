@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Links: what judges found about music AI, voted up as on Hacker News. The best become
-	// News stories: an editor writes them up (with a model's draft to check) and credits the
+	// News stories: the news desk or an editor checks them, writes them up and credits the
 	// judge who posted the link. Votes choose what's worth covering, not what's published.
 	import { goto, invalidate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -71,7 +71,7 @@
 	<header class="mast">
 		<p class="kick mono"><a href="/news">News</a><span>Links</span></p>
 		<h1>Links</h1>
-		<p class="tag">What users found about music and audio AI, voted up. The best become <a href="/news">News</a> stories, checked by an editor and credited to whoever posted them.</p>
+		<p class="tag">What users found about music and audio AI, voted up. The best become <a href="/news">News</a> stories, checked at the source and credited to whoever posted them.</p>
 	</header>
 
 	<section class="post">
