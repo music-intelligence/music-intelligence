@@ -295,35 +295,63 @@ func testDatasets(t *testing.T, srv *Server, key string, call func(method, path,
 			return row["id"] == id || row["itemId"] == id
 		})
 	}
-	// Only admins see datasets and training data (datasetsPublic): everyone else gets neither, anywhere.
+	// While datasetsPublic is off, only admins see datasets and training data: everyone else gets
+	// neither, anywhere. Once it is on, visitors see both.
+	if datasetsPublic {
+		if code, _ := call("GET", "/api/datasets/"+ds, "", nil); code != 200 {
+			t.Fatalf("a visitor cannot open a dataset: %d", code)
+		}
+		if !has("/api/data/catalog.json", "datasets", ds) || !has("/api/catalog/history?kind=dataset&id="+ds, "items", ds) {
+			t.Fatal("the open data or the changes lack a dataset")
+		}
+		for _, path := range []string{"/api/models/" + model, "/api/data/catalog.json"} {
+			_, out := call("GET", path, "", nil)
+			if b, _ := json.Marshal(out); !strings.Contains(string(b), `"training":{`) {
+				t.Fatalf("a visitor misses training data in %s", path)
+			}
+		}
+		if _, out := call("GET", "/api/counts", "", nil); out["datasets"] == nil {
+			t.Fatal("visitors get no count of datasets")
+		}
+	}
 	for _, path := range []string{"/api/datasets", "/api/datasets/" + ds} {
+		if datasetsPublic {
+			break
+		}
 		if code, _ := call("GET", path, "", nil); code != 404 {
 			t.Fatalf("a visitor opened %s: %d", path, code)
 		}
 	}
-	if has("/api/data/catalog.json", "datasets", ds) || has("/api/catalog/history", "items", ds) ||
-		has("/api/catalog/history?kind=dataset", "items", ds) || has("/api/catalog/history?kind=dataset&id="+ds, "items", ds) {
+	if !datasetsPublic && (has("/api/data/catalog.json", "datasets", ds) || has("/api/catalog/history", "items", ds) ||
+		has("/api/catalog/history?kind=dataset", "items", ds) || has("/api/catalog/history?kind=dataset&id="+ds, "items", ds)) {
 		t.Fatal("a visitor sees a dataset in the open data or the changes")
 	}
 	for _, path := range []string{"/api/models/" + model, "/api/vendors/" + vendor, "/api/catalog", "/api/data/catalog.json", "/api/catalog/history?kind=model&id=" + model, "/api/counts"} {
+		if datasetsPublic {
+			break
+		}
 		_, out := call("GET", path, "", nil)
 		if b, _ := json.Marshal(out); strings.Contains(string(b), `"training":{`) || strings.Contains(string(b), `"training"]`) || (path == "/api/counts" && out["datasets"] != nil) {
 			t.Fatalf("a visitor sees training data or datasets in %s", path)
 		}
 	}
-	// An edit of the training data alone does not show as a change.
+	// An edit of the training data alone shows as a change only once training data is public.
 	training["note"] = "Another note."
 	if code, out := put("model", model, m); code != 200 {
 		t.Fatalf("change training: %d %v", code, out)
 	}
 	_, hist := call("GET", "/api/catalog/history?kind=model&id="+model, "", nil)
-	if n := len(hist["items"].([]any)); n != 1 {
-		t.Fatalf("a visitor sees %d changes of the model, not 1", n)
+	wantChanges, wantRevision := 1, 404
+	if datasetsPublic {
+		wantChanges, wantRevision = 2, 200
+	}
+	if n := len(hist["items"].([]any)); n != wantChanges {
+		t.Fatalf("a visitor sees %d changes of the model, not %d", n, wantChanges)
 	}
 	var rev string
 	_ = srv.db.QueryRow(ctx, `SELECT max(id)::text FROM catalog_revisions WHERE item_id = $1`, model).Scan(&rev)
-	if code, _ := call("GET", "/api/catalog/revisions/"+rev, "", nil); code != 404 {
-		t.Fatalf("a visitor opened a change of training data: %d", code)
+	if code, _ := call("GET", "/api/catalog/revisions/"+rev, "", nil); code != wantRevision {
+		t.Fatalf("a visitor's view of a change of training data: %d, not %d", code, wantRevision)
 	}
 
 	// An admin, signed in, sees both, before and after visitors filled the kept answers.
@@ -344,7 +372,7 @@ func testDatasets(t *testing.T, srv *Server, key string, call func(method, path,
 	}
 	if code, _ := call("GET", "/api/counts", "", nil); code != 200 {
 		t.Fatal(code)
-	} else if _, out := call("GET", "/api/counts", "", nil); out["datasets"] != nil {
+	} else if _, out := call("GET", "/api/counts", "", nil); !datasetsPublic && out["datasets"] != nil {
 		t.Fatal("an admin's answer was kept for visitors")
 	}
 	if code, _ := call("GET", "/api/datasets/zz-no-such-dataset", "", nil); code != 404 {

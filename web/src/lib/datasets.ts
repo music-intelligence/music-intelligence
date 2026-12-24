@@ -101,8 +101,8 @@ export const BASIS: Record<TrainingBasis, { label: string; tip: string }> = {
 
 /** While false, only admins see datasets and what models were trained on, marked in the admin
  *  colour; search, the sitemap, llms.txt and link previews leave them out. The API decides who
- *  gets the data: turn it on together with datasetsPublic in api/internal/server/datasets.go. */
-export const DATASETS_PUBLIC: boolean = false;
+ *  gets the data: keep it the same as datasetsPublic in api/internal/server/datasets.go. */
+export const DATASETS_PUBLIC: boolean = true;
 /** Whether this visitor sees datasets: the API counts them (DirCounts) only for those who do. */
 export const datasetsListed = (n: number | undefined) => n !== undefined;
 

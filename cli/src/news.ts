@@ -162,8 +162,8 @@ export async function draft(file: string, dryRun = false, publish = false) {
 		const missing = await missingPages(d);
 		const held = publish ? holds(d) : [];
 		const goLive = publish && !held.length;
-		if (goLive && (missing.length || d.related?.some((r) => r.startsWith('/datasets/')))) {
-			console.log(`✗ ${slug} not saved: ${missing.length ? `add these to the catalogue, then run this again: ${missing.join(', ')}` : 'dataset pages are not public, leave them out of related'}`);
+		if (goLive && missing.length) {
+			console.log(`✗ ${slug} not saved: add these to the catalogue, then run this again: ${missing.join(', ')}`);
 			process.exitCode = 1;
 			continue;
 		}

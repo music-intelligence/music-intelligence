@@ -12,9 +12,9 @@ import (
 // a model names the ones it was trained on in its own document, under training.
 
 // datasetsPublic: while false, only admins see datasets and what models were trained on:
-// other answers leave both out, the open data and the histories included. Turn it on
-// together with DATASETS_PUBLIC in web/src/lib/datasets.ts.
-const datasetsPublic = false
+// other answers leave both out, the open data and the histories included. Keep it the
+// same as DATASETS_PUBLIC in web/src/lib/datasets.ts.
+const datasetsPublic = true
 
 type adminViewKey struct{}
 

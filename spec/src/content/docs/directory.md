@@ -100,8 +100,6 @@ Where a model runs doesn't decide whether a device is listed. Music Intelligence
 
 ## Datasets
 
-**This section is being prepared.** Datasets, and what each model was trained on, are not on the site or in the open data yet. These are the rules they will follow.
-
 Models learn from music somebody made. This part of the directory records which music, as far as the sources say. A dataset gets in when both hold:
 
 - music AI is trained or tested on it, or it was made for that;

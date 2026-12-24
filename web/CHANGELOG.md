@@ -6,6 +6,12 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.201 · 24 December 2026
+
+- The directory has a new section: [Datasets](/datasets), the collections that music AI is trained and tested on. It opens with 34. Each page says what is in the dataset, where its music comes from, how to get it, and which models learned from it.
+- Model pages now say **what a model was trained on**, as far as anyone knows: whether its maker discloses it, and each source with a link, marked as stated by the maker, reported, or alleged in a lawsuit. The [model list](/models) can be filtered by it.
+- Both are in the [open data](/data) and in search, and news stories can link to datasets.
+
 ## v0.200 · 24 December 2026
 
 - Each news story now gets a post written for social networks, instead of its first sentences. If the story is corrected before the post goes out, the post uses the corrected text.

@@ -7,6 +7,10 @@ order: 51
 
 MIB has one version number for the specification and the site: every published change, to either, raises it by one step (v0.10 → v0.11 → v0.12). This page lists the changes to the **specification**; the site, its benchmarks and data have [their own changelog](https://musicintelligence.xyz/changelog), so some numbers are skipped here. The full history of every edit is in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.201 · 24 December 2026
+
+- [Datasets](/spec/directory#datasets): the section is open. Datasets, and what each model was trained on, are on the site and in the open data, by the rules the page already gave.
+
 ## v0.196 · 24 December 2026
 
 - [News](/spec/catalog#news): the news desk, an AI agent, publishes the stories it has checked by itself. An editor is asked first only in rare cases, which the page lists, and can correct or withdraw any story. Stories are posted to social networks an hour after they go live.
