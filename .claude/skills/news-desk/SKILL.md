@@ -47,6 +47,7 @@ A story's subjects must have catalogue pages before it is saved. For each model,
 ./mib remote catalog upload logo /tmp/acme.svg              # the maker's own mark; prints the name for logo:
 ```
 
+- **Never add a classic DAW** (Ableton Live, Logic Pro, FL Studio, Cubase…), even for a new AI feature: see *No classic DAWs* in `AGENTS.md`. A story about one goes without a catalogue page: don't link to one or name one in `related`.
 - Copy an existing entry of the same kind (`catalog get`) as a template; the schemas are in `packages/schemas`. Use `--check` first: it lists every problem without saving.
 - Give a model `released:` only with a day you confirmed at the source.
 - Logos: follow the rules in `AGENTS.md` at the top of the repository. No logo is better than a wrong one.
