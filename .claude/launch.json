@@ -30,7 +30,7 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "LISTEN=127.0.0.1:8788 make api"
+        "LISTEN=127.0.0.1:8788 ORIGINS=http://localhost:5174 PUBLIC_URL=http://localhost:5174 EXPORTS=true TORRENT=local make api"
       ],
       "port": 8788
     },

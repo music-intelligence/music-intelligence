@@ -8,16 +8,23 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
 	"time"
 
+	"github.com/music-intelligence/music-intelligence/api/internal/exports"
 	"github.com/music-intelligence/music-intelligence/api/internal/server"
 )
 
 func main() {
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	if len(os.Args) > 1 && os.Args[1] == "exports" {
+		runExports(log.With("part", "exports"))
+		return
+	}
 	cfg := server.Config{
 		Listen:         env("LISTEN", "127.0.0.1:8787"),
 		DatabaseURL:    env("DATABASE_URL", "postgres://mib@localhost:54329/mib?sslmode=disable"),
@@ -46,6 +53,12 @@ func main() {
 		// News drafts from posted links: off without a key.
 		AnthropicKey:   os.Getenv("ANTHROPIC_API_KEY"),
 		NewsDraftVotes: atoi(os.Getenv("NEWS_DRAFT_VOTES")),
+		ExportsDir:     exportsDir(),
+	}
+	// The open data's files and their torrent, made by a process of its own. On where
+	// the site has a public address, unless EXPORTS says otherwise.
+	if on := os.Getenv("EXPORTS"); on == "true" || (on == "" && cfg.PublicURL != "") {
+		cfg.Exports = exports.NewSupervisor(log.With("part", "exports"))
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -68,6 +81,43 @@ func main() {
 	if err := httpSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Error("server failed", "err", err)
 		os.Exit(1)
+	}
+}
+
+// exportsDir: EXPORTS_DIR, or exports beside the media folder.
+func exportsDir() string {
+	return env("EXPORTS_DIR", filepath.Join(filepath.Dir(filepath.Clean(env("MEDIA_DIR", "../.data/media"))), "exports"))
+}
+
+// runExports is the worker process the API starts as `<program> exports`. It ends when its stdin closes.
+func runExports(log *slog.Logger) {
+	cfg := exports.Config{
+		Dir: exportsDir(), MediaDir: env("MEDIA_DIR", "../.data/media"),
+		DatabaseURL: env("DATABASE_URL", "postgres://mib@localhost:54329/mib?sslmode=disable"),
+		PublicURL:   os.Getenv("PUBLIC_URL"),
+		Torrent:     env("TORRENT", exports.TorrentOn),
+		Port:        atoi(env("TORRENT_PORT", "26900")),
+		Trackers:    exports.DefaultTrackers,
+		UploadKBps:  int64(atoi(env("TORRENT_UPLOAD_KBPS", "5000"))),
+		Catalog:     server.PublicCatalog,
+	}
+	if t := os.Getenv("TORRENT_TRACKERS"); t != "" {
+		cfg.Trackers = strings.Fields(strings.ReplaceAll(t, ",", " "))
+	}
+	fail := func(err error) {
+		log.Error("exports worker failed", "err", err)
+		os.Exit(1)
+	}
+	if !slices.Contains([]string{exports.TorrentOn, exports.TorrentLocal, exports.TorrentOff}, cfg.Torrent) {
+		fail(errors.New("TORRENT must be on, local or off"))
+	}
+	if cfg.Port < 1024 || cfg.Port+exports.TorrentPorts > 65535 {
+		fail(errors.New("TORRENT_PORT is out of range"))
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := exports.Run(ctx, cfg, os.Stdin, log); err != nil {
+		fail(err)
 	}
 }
 

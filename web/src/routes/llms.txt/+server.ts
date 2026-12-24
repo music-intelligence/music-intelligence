@@ -65,6 +65,8 @@ export async function GET({ fetch, url }) {
 		'',
 		`- [Rankings as JSON](${o}/api/leaderboards): every benchmark's current ranking`,
 		`- [Open data](${o}/data): counted votes in aggregate, per experiment, system and slice (CC BY 4.0); as JSON at ${o}/api/data, as CSV at ${o}/api/data/systems.csv and ${o}/api/data/weeks.csv`,
+		`- [The public database](${o}/api/data/music-intelligence.sqlite.gz): briefs, systems, takes, rankings, directory and news as one SQLite file (gzip), made daily (CC BY 4.0); as CSV files at ${o}/api/data/music-intelligence.csv.zip`,
+		`- [Every take as a torrent](${o}/api/data/takes.torrent): all generated audio with the database; each system's own terms apply to its audio. Feed of new versions: ${o}/api/data/takes.rss`,
 		`- [Catalog as JSON](${o}/api/catalog): every catalogued model with its ratings, declared features, specs and ways to use it`,
 		`- [Capability registry as JSON](${o}/api/capabilities): the features and specs a model page can show, with definitions`,
 		`- One model as JSON: ${o}/api/models/{vendor}/{name}, with its ratings and its profile (features Music Intelligence verified, audio Music Intelligence measured, head-to-head record)`,

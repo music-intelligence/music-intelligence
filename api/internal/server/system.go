@@ -442,6 +442,7 @@ func (s *Server) adminSystem(w http.ResponseWriter, r *http.Request) {
 		"endpoints": s.mon.endpointRows(),
 		"chat":      map[string]any{"sockets": now.Sockets, "people": people, "guests": guests, "readers": p.Readers, "discord": s.discord != nil},
 		"backups":   s.backups(ctx),
+		"exports":   s.exportsState(),
 		"series":    series,
 		"every":     sampleEvery.Seconds(),
 	})

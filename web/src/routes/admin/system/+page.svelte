@@ -75,6 +75,27 @@
 	};
 	const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
 
+	// Public data: the daily dump and the torrent of every take, made by a process of its own.
+	const ex = $derived(sys.exports);
+	const exs = $derived(ex?.status ?? null);
+	const seeded = $derived(exs?.torrents ?? []);
+	const current = $derived(seeded[0]);
+	const seeding = $derived(current?.state === 'Seeding');
+	let asked = $state(false);
+	let runError = $state('');
+	async function runExports() {
+		asked = true;
+		runError = '';
+		try {
+			await api('/admin/exports/run', { method: 'POST' });
+			await new Promise((r) => setTimeout(r, 1500)); // the process reports when it starts
+			await refresh();
+		} catch (e) {
+			runError = e instanceof Error ? e.message : 'It did not start.';
+		}
+		asked = false;
+	}
+
 	// Response times per endpoint: the costliest (most total time) first; a filter narrows them.
 	let epQuery = $state('');
 	let epAll = $state(false);
@@ -101,7 +122,11 @@
 			!web ? 'the web process did not answer' : '',
 			bkExpected && !newest ? 'there is no database backup yet' : '',
 			bkExpected && newest && newestHours > 36 ? `the newest database backup is ${Math.round(newestHours)} h old` : '',
-			bkFailed ? `the last backup run failed (${bk.timer?.lastResult})` : ''
+			bkFailed ? `the last backup run failed (${bk.timer?.lastResult})` : '',
+			ex?.enabled && !ex.alive ? 'the public data process is not running' : '',
+			ex?.enabled && exs?.error ? 'the last public data run failed' : '',
+			ex?.enabled && current?.error ? 'the torrent of takes has stopped' : '',
+			ex?.enabled && current?.missing.length ? `${num(current.missing.length)} take${current.missing.length === 1 ? ' is' : 's are'} missing from the torrent` : ''
 		].filter(Boolean)
 	);
 	let tick = $state(0);
@@ -115,7 +140,7 @@
 <svelte:head><title>Admin · System · Music Intelligence</title></svelte:head>
 
 <div class="a-page">
-	<PageHead title="System" summary="The API and web processes, their host, the database and its backups, jobs, requests and the chat.">
+	<PageHead title="System" summary="The API and web processes, their host, the database and its backups, the public data, jobs, requests and the chat.">
 		{#snippet actions()}
 			<span class="live mono" class:bad={failed}><i aria-hidden="true"></i>{failed ? 'Not updating' : `Updated ${since} s ago`}</span>
 			<button class="btn btn-sm" onclick={refresh}>Refresh</button>
@@ -291,6 +316,67 @@
 			{/if}
 		</section>
 
+		<section class="sec" id="public-data">
+			<h2>Public data</h2>
+			{#if exs}
+				<dl>
+					<dt>Process</dt>
+					<dd class:bad={ex.enabled && !ex.alive}>
+						{#if ex.alive}{exs.running ? 'Making the files now' : 'Running'} <span class="muted">· pid {exs.pid}</span>{:else}{ex.enabled ? 'Not running' : 'Off on this host'} <span class="muted">· last seen {ago(exs.at)}</span>{/if}
+					</dd>
+					<dt>Last run</dt>
+					<dd class:bad={!!exs.error}>
+						{#if exs.lastRun}{exs.error ? 'Failed' : 'Succeeded'} <span class="muted">· {ago(exs.lastRun)}, took {exs.lastMs < 1000 ? ms(exs.lastMs) : dur(exs.lastMs / 1000)}</span>{:else}<span class="muted">Not yet</span>{/if}
+					</dd>
+					{#if exs.error}<dt>Error</dt><dd class="mono err">{exs.error}</dd>{/if}
+					{#if ex.alive}<dt>Next run</dt><dd>{inTime(exs.nextRun)} <span class="muted">· {when(exs.nextRun)}</span></dd>{/if}
+					<dt>Database dump</dt>
+					<dd>
+						{#if exs.dump}<a href="/api/data/music-intelligence.sqlite.gz" download>SQLite</a> {bytes(exs.dump.sqlite.bytes)} · <a href="/api/data/music-intelligence.csv.zip" download>CSV</a> {bytes(exs.dump.csv.bytes)} <span class="muted">· {exs.dump.tables.length} tables, {ago(exs.dump.at)}</span>{:else}<span class="muted">None yet</span>{/if}
+					</dd>
+					<dt>Torrent</dt>
+					{#if exs.mode === 'off'}
+						<dd class="muted">Off (<span class="mono">TORRENT=off</span>)</dd>
+					{:else if current}
+						<dd class:bad={!!current.error}>
+							<a href="/api/data/takes.torrent" download>{current.version}</a> · {current.state}{exs.mode === 'local' ? ', on this machine only' : ''}
+							<span class="muted">· {bytes(current.bytes)}</span>
+						</dd>
+						{#if current.error}<dt>Torrent error</dt><dd class="mono err">{current.error}</dd>{/if}
+						<dt>Takes in it</dt>
+						<dd class:bad={current.missing.length > 0}>
+							{num(current.takes)} of {num(current.takes + current.missing.length)}
+							{#if current.missing.length}<details><summary>Without audio in the media folder</summary><ul class="mono">{#each current.missing as m (m)}<li>{m}</li>{/each}</ul></details>{/if}
+						</dd>
+						<dt>Peers</dt>
+						<dd>{num(current.peers)} connected {#if seeding}<span class="muted">· {bytes(current.uploaded)} uploaded, without web seed downloads</span>{/if}</dd>
+						<dt>Ports</dt><dd class="mono">TCP {exs.port}–{exs.port + 7}{exs.dht ? ` · UDP ${exs.port}` : ''}</dd>
+						<dt>Info hash</dt><dd class="mono hash">{current.infoHash}</dd>
+					{:else}
+						<dd class="muted">None yet</dd>
+					{/if}
+					<dt>Folder</dt><dd class="mono">{ex.dir}</dd>
+				</dl>
+				{#if seeded.length > 1}
+					<table class="tbl">
+						<thead><tr><th>Replaced, seeded for a week more</th><th class="r">Takes</th><th class="r">Peers</th><th class="r">Uploaded</th></tr></thead>
+						<tbody>
+							{#each seeded.slice(1) as t (t.version)}
+								<tr><td class="mono">{t.version}</td><td class="r mono">{num(t.takes)}</td><td class="r mono">{num(t.peers)}</td><td class="r mono">{bytes(t.uploaded)}</td></tr>
+							{/each}
+						</tbody>
+					</table>
+				{/if}
+				<p class="eps-foot muted">
+					The dump is made daily, a new torrent only when takes were added or changed. Both are on the <a href="/data#downloads">Data page</a>.
+					{#if ex.enabled}<button class="linkish" onclick={runExports} disabled={asked || exs.running || !ex.alive}>{exs.running ? 'Running' : 'Run now'}</button>{/if}
+					{#if runError}<span class="bad">{runError}</span>{/if}
+				</p>
+			{:else}
+				<p class="muted">{ex?.enabled ? 'The process has not reported yet.' : 'Off on this host. Set EXPORTS=true to make the database dump and the torrent of takes here.'}</p>
+			{/if}
+		</section>
+
 		<section class="sec">
 			<h2>Jobs</h2>
 			<dl>
@@ -408,6 +494,17 @@
 	}
 	.bad {
 		color: var(--bad, #e5484d);
+	}
+	.hash {
+		overflow-wrap: anywhere;
+	}
+	details ul {
+		max-height: 12em;
+		overflow: auto;
+		margin: 6px 0 0;
+		padding: 0;
+		list-style: none;
+		font-size: 0.75rem;
 	}
 	.err {
 		max-height: 4.5em;

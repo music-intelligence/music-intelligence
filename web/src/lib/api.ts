@@ -1041,6 +1041,11 @@ export interface DataOutcomes {
 	/** Mean seconds listened to one song. */
 	listenS: number;
 }
+/** The open data as files: the daily database dump and the torrent of every take. */
+export interface DataExports {
+	dump: { at: string; sqlite: { bytes: number }; csv: { bytes: number } } | null;
+	torrent: { version: string; at: string; takes: number; bytes: number; infoHash: string; magnet: string } | null;
+}
 export interface DataReport {
 	updated: string;
 	licence: string;

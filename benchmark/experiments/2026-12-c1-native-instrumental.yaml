@@ -32,6 +32,7 @@ systems:
   # parked (see benchmark/parked): - ace-music/v1-flash-mlx-4bit        # local, acemusic service (MLX, LM 4-bit): prompt as caption, empty lyrics (its instrumental), own length
   - ace-music/v1-flash-mlx-8bit        # the same with the language model at 8 bits
   - ace-music/v1-flash-bf16            # remote GPU, acemusic service (vLLM BF16 LM, PyTorch audio): empty lyrics, own length
+  - xiaomi/musegran-co-planner         # remote GPU, Xiaomi's own code: its planner picks tempo, key, sections and length (at most 180 s) from the prompt
 outputs_per_brief: 2       # two takes, one run each
 selection: all
 seed: 20261203

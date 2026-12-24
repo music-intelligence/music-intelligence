@@ -12,9 +12,8 @@ import (
 
 // Open data: aggregates of the benchmark anyone may read, download and reuse
 // (CC BY 4.0). Only counted votes are used: people's and AI judges' kept
-// apart, as in the leaderboards, and guests' never. Nothing here ties a single
-// song to its system (that would break the blindness of open battles), and no
-// judge can be singled out: slices (by language, prompt style) are shown only
+// apart, as in the leaderboards, and guests' never. The
+// takes themselves are open too (exports.go). No judge can be singled out: slices (by language, prompt style) are shown only
 // with at least sliceMin votes from sliceMinJudges people, and suppressed
 // otherwise.
 

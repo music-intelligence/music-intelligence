@@ -18,6 +18,7 @@ import (
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/music-intelligence/music-intelligence/api/internal/exports"
 	"github.com/music-intelligence/music-intelligence/api/internal/ratings"
 )
 
@@ -52,6 +53,10 @@ type Config struct {
 	BackupKeepDays int
 	AnthropicKey   string
 	NewsDraftVotes int
+	// ExportsDir: where the exports worker leaves the open data's files (exports.go).
+	ExportsDir string
+	// Exports runs that worker; nil when it is off here.
+	Exports *exports.Supervisor
 }
 
 type Server struct {
@@ -76,6 +81,8 @@ type Server struct {
 	mon *monitor
 	// cache: public answers kept for a few seconds (shared.go).
 	cache *sharedCache
+	// seeds: the files the torrent's web seed serves (exports.go).
+	seeds webSeeds
 	// stop ends the chat's helpers (link previews, the Discord bridge), so Close need not wait for the start context.
 	stop context.CancelFunc
 }
@@ -129,6 +136,13 @@ func New(ctx context.Context, cfg Config, log *slog.Logger) (*Server, error) {
 			s.discord.run(helpers)
 		}()
 	}
+	if cfg.Exports != nil {
+		s.bg.Add(1)
+		go func() {
+			defer s.bg.Done()
+			cfg.Exports.Start(helpers)
+		}()
+	}
 	if cfg.Jobs {
 		// Votes queue a ratings job; leaderboards are recomputed here, off the request path.
 		s.bg.Add(1)
@@ -163,6 +177,14 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/data", s.openData)
 	mux.HandleFunc("GET /api/data/systems.csv", s.openDataSystemsCSV)
 	mux.HandleFunc("GET /api/data/weeks.csv", s.openDataWeeksCSV)
+	// The daily database dump and the torrent of every take (exports.go).
+	mux.HandleFunc("GET /api/data/exports", s.dataExports)
+	mux.HandleFunc("GET /api/data/music-intelligence.sqlite.gz", s.dataDump(func(d *exports.Dump) exports.File { return d.SQLite }, "application/gzip"))
+	mux.HandleFunc("GET /api/data/music-intelligence.csv.zip", s.dataDump(func(d *exports.Dump) exports.File { return d.CSV }, "application/zip"))
+	mux.HandleFunc("GET /api/data/takes.torrent", s.dataTorrent)
+	mux.HandleFunc("GET /api/data/takes.rss", s.dataTorrentFeed)
+	mux.HandleFunc("GET /api/data/torrents/{version}", s.dataTorrentVersion)
+	mux.HandleFunc("GET /api/data/files/{version}/{path...}", s.dataFile)
 	mux.HandleFunc("GET /api/briefs", s.listBriefs)
 	mux.HandleFunc("GET /api/briefs/{id}", s.getBrief)
 	mux.HandleFunc("GET /api/systems", s.shared(30*time.Second, s.listSystems))
@@ -284,6 +306,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/admin/battles", s.requireAdmin(s.adminBattles))
 	mux.HandleFunc("GET /api/admin/overview", s.requireAdmin(s.adminOverview))
 	mux.HandleFunc("GET /api/admin/system", s.requireAdmin(s.adminSystem))
+	mux.HandleFunc("POST /api/admin/exports/run", s.requireAdmin(s.adminRunExports))
 	mux.HandleFunc("GET /api/admin/setup-checks", s.requireAdmin(s.adminSetupChecks))
 	mux.HandleFunc("GET /api/admin/take", s.requireAdmin(s.adminTake))
 	mux.HandleFunc("GET /api/admin/takes", s.requireAdmin(s.adminTakes))
@@ -368,7 +391,8 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 		pattern := new(string)
 		r = r.WithContext(context.WithValue(r.Context(), patternKey{}, pattern))
 		next.ServeHTTP(sw, r)
-		if !strings.HasPrefix(r.URL.Path, "/api/chat/socket") { // a socket's lifetime is not a response time
+		// A socket's lifetime is not a response time, nor is how long a big download takes.
+		if !strings.HasPrefix(r.URL.Path, "/api/chat/socket") && !isDownload(r.URL.Path) {
 			d := time.Since(start)
 			s.mon.record(sw.status, d)
 			s.mon.endpoint(*pattern, sw.status, d)
@@ -377,7 +401,7 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead && sw.status < 300 && strings.HasPrefix(r.URL.Path, "/api/admin/") {
 			s.cache.forget()
 		}
-		if !strings.HasPrefix(r.URL.Path, "/api/media/") || sw.status >= 400 {
+		if !(strings.HasPrefix(r.URL.Path, "/api/media/") || strings.HasPrefix(r.URL.Path, "/api/data/files/")) || sw.status >= 400 {
 			path := r.URL.Path
 			if isMCP(path) {
 				path = "/api/mcp" // the path may hold a judge's key
@@ -388,6 +412,11 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 }
 
 // ── helpers ───────────────────────────────────────────────────
+
+// isDownload: the open data's files (exports.go).
+func isDownload(path string) bool {
+	return strings.HasPrefix(path, "/api/data/files/") || strings.HasPrefix(path, "/api/data/music-intelligence.")
+}
 
 func isMCP(path string) bool { return path == "/api/mcp" || strings.HasPrefix(path, "/api/mcp/") }
 

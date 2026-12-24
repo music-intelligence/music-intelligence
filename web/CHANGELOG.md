@@ -6,6 +6,16 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.193 · 24 December 2026
+
+- **Every take can be downloaded** as one torrent, from the [Data page](/data#downloads), with the public database inside. A new torrent comes out by itself when takes are added or changed, and adding it over the old download fetches only what is new. There is a magnet link and a feed for torrent clients, and the site itself serves the files too, so it works without other peers. Each system's own terms apply to its audio.
+- **The public database** as one file, made every day: briefs, systems, takes, rankings, the directory and news, as SQLite or CSV. Accounts and individual votes are not in it.
+- Admin › System shows both: the last and next run, the takes in the torrent, its peers and uploads, and a button to run it now.
+
+## v0.192 · 24 December 2026
+
+- **MuseGran** from Xiaomi, an open model for instrumental music, joins native instrumental. It runs on a rented GPU with its own planner, which picks the tempo, key, sections and length from the description. It has no pieces yet.
+
 ## v0.191 · 23 December 2026
 
 - The homepage loads less: it no longer downloads the whole catalogue to show two numbers.

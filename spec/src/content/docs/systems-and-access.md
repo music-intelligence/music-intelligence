@@ -41,7 +41,7 @@ Many commercial music services expose official APIs or MCP servers, and most do 
 
 - **Use official interfaces**: public APIs, MCP servers or documented product features. No scraping, no circumventing rate limits or technical restrictions.
 - **Record the terms.** Archive the applicable terms of service and output licence on each test date.
-- **Respect output rights.** Generation is not the same as redistribution: audio is published only where the terms and rights allow, otherwise only metrics and hashes.
+- **Respect output rights.** Generation is not the same as redistribution: Music Intelligence publishes every take with the terms of the system that made it, does not relicense it, and those terms apply to whoever reuses it.
 - **Disclose special access.** Free credits, early access or provider-supplied endpoints are disclosed with the result.
 - **Equal treatment.** A provider cannot request removal of unfavourable results, only corrections of factual errors.
 

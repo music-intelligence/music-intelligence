@@ -33,6 +33,12 @@
 	const maxWeek = $derived(Math.max(1, ...rep.weeks.map((w) => w.votes + (hasAI ? w.aiVotes : 0))));
 	const weekLabel = (w: string) => new Date(w + 'T00:00:00Z').toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
+	// The database dump and the torrent, once the server has made them.
+	const dump = $derived(data.files.dump);
+	const torrent = $derived(data.files.torrent);
+	const size = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
+	const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
 	const updated = $derived(new Date(rep.updated).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }));
 </script>
 
@@ -46,7 +52,8 @@
 			<p class="d-desc">
 				Everything here comes from counted votes: people's and AI judges' are kept apart, as in the rankings, and guests' are never included. Free to reuse under
 				<a href="https://creativecommons.org/licenses/by/4.0/" rel="external noopener">CC BY 4.0</a>; please credit “Music Intelligence”. These are raw counts, not
-				rankings: for those, see the <a href="/benchmarks">benchmarks</a>. Nothing here links a single song to its system, so battles stay blind.
+				rankings: for those, see the <a href="/benchmarks">benchmarks</a>.{#if dump || torrent}
+					You can also <a href="#downloads">download</a> {dump && torrent ? 'the whole public database and every take' : dump ? 'the whole public database' : 'every take'}.{/if}
 			</p>
 			<div class="d-actions">
 				<a class="btn" href="/api/1/data/systems.csv" download>Download the CSV</a>
@@ -211,13 +218,25 @@
 	<section class="d-sec downloads" id="downloads">
 		<header class="d-head"><p class="n">{rep.weeks.length ? '03' : '02'}</p><h2>Download</h2></header>
 		<ul class="d-rows">
+			{#if torrent}
+				<li><a class="d-row-link" href="/api/1/data/takes.torrent" download>Every take</a> <span class="muted">{n(torrent.takes)} takes with the database, {size(torrent.bytes)}, from {day(torrent.at)} · <a href={torrent.magnet}>magnet link</a> · <a href="/api/1/data/takes.rss">feed</a></span><span class="go">Torrent ↓</span></li>
+			{/if}
+			{#if dump}
+				<li><a class="d-row-link" href="/api/1/data/music-intelligence.sqlite.gz" download>The public database</a> <span class="muted">briefs, systems, takes, rankings, directory and news, {size(dump.sqlite.bytes)}, made daily · <a href="/api/1/data/music-intelligence.csv.zip" download>as CSV files</a></span><span class="go">SQLite ↓</span></li>
+			{/if}
 			<li><a class="d-row-link" href="/api/1/data/systems.csv" download>mib-systems.csv</a> <span class="muted">one row per experiment, system and kind of judge</span><span class="go">CSV ↓</span></li>
 			<li><a class="d-row-link" href="/api/1/data/weeks.csv" download>mib-votes-by-week.csv</a> <span class="muted">counted votes per week</span><span class="go">CSV ↓</span></li>
 			<li><a class="d-row-link" href="/api/1/data">/1/data</a> <span class="muted">everything on this page as JSON</span><span class="go">JSON →</span></li>
 			<li><a class="d-row-link" href="/api/1/leaderboards">/1/leaderboards</a> <span class="muted">every ranking as JSON</span><span class="go">JSON →</span></li>
 		</ul>
+		{#if torrent}
+			<p class="d-note">
+				The torrent changes only when takes are added or changed. Add the newer one over the same folder and your client downloads only what is new; with the feed it can do so by itself.
+				CC BY 4.0 covers the data, not the audio: each system's own terms apply to its takes. The README inside lists them.
+			</p>
+		{/if}
 		<p class="d-note">
-			Everything here comes from the public API, version 1, at <a href="https://api.musicintelligence.xyz/1/leaderboards"><code>https://api.musicintelligence.xyz/1/</code></a>
+			Everything else here comes from the public API, version 1, at <a href="https://api.musicintelligence.xyz/1/leaderboards"><code>https://api.musicintelligence.xyz/1/</code></a>
 			(also <code>musicintelligence.xyz/api/1/</code>): JSON, no key needed to read. Refreshed every few minutes. Individual votes will be released per experiment, anonymised, as the
 			<a href="{PUBLIC_SPEC_URL}/governance#open-data">open data policy</a> describes.
 		</p>
@@ -373,13 +392,13 @@
 		gap: 16px;
 		padding: 12px 0;
 	}
-	.downloads a {
+	.downloads .d-row-link {
 		font-family: var(--font-mono);
 		font-size: 0.9rem;
 		color: var(--ink);
 		text-decoration: none;
 	}
-	.downloads .d-rows > li:hover a,
+	.downloads .d-rows > li:hover .d-row-link,
 	.go {
 		color: var(--signal-ink);
 	}

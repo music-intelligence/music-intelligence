@@ -286,6 +286,8 @@ sign-in is bound to.
 | `MEDIA_DIR` | api, mib, web (catalog logos for link previews) | `.data/media` |
 | `SCHEMA_DIR` | api (checks catalog edits) | `packages/schemas` beside the binary's checkout |
 | `GENERATION_DIR` | api | `generation` (mib's local manifests: the admin brief page shows takes made but not imported yet) |
+| `EXPORTS`, `EXPORTS_DIR` | api (daily public database dump and torrent of every take) | on where `PUBLIC_URL` is set; `exports` beside `MEDIA_DIR` |
+| `TORRENT`, `TORRENT_PORT`, `TORRENT_UPLOAD_KBPS`, `TORRENT_TRACKERS` | api (the torrent) | `on` (`local`: this machine only, `off`), `26900` (TCP up to `26907`, UDP `26900`), `5000`, public trackers |
 | `LISTEN` | api | `127.0.0.1:8787` |
 | `RP_ID`, `ORIGINS` | api (passkeys) | `localhost`, `http://localhost:5173` |
 | `COOKIE_SECURE` | api | `false`; set to `true` behind HTTPS |

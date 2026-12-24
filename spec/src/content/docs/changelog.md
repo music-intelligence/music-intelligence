@@ -7,6 +7,10 @@ order: 51
 
 MIB has one version number for the specification and the site: every published change, to either, raises it by one step (v0.10 → v0.11 → v0.12). This page lists the changes to the **specification**; the site, its benchmarks and data have [their own changelog](https://musicintelligence.xyz/changelog), so some numbers are skipped here. The full history of every edit is in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.193 · 24 December 2026
+
+- [Open data](/spec/governance#open-data): every take can be downloaded as a torrent, also while its experiment is open for voting, and the public part of the database is published daily. Battles still hide the names until the vote. Audio is no longer held back by a system's terms; the terms are listed with it and still apply to whoever reuses it.
+
 ## v0.189 · 23 December 2026
 
 - [Papers](/spec/directory#papers) are public, on the site and in the open data. The datasets a paper is about stay out until datasets are public.

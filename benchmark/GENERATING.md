@@ -38,7 +38,7 @@ Lyria 3.5 and Lyria 4 (Flow’s `--instrumental`), Suno v6 (simple mode with
 (its Instrumental switch, `--instrumental` in the adapter) and LeVo 2
 (upstream's pure-music route, `--bgm` in the adapter: lyrics `.`, the
 description after `[Musicality-very-high], [Pure-Music]`, and only the
-accompaniment decoded). HeartMuLa always sings, so it is not in it. YuE2 can
+accompaniment decoded), and MuseGran-Co, which has no vocals at all. HeartMuLa always sings, so it is not in it. YuE2 can
 make instrumentals only through its maker's separate workflow (plan a score,
 move the vocal melody to the instrument part, render without lyrics), which Music Intelligence
 does not run yet.
@@ -529,7 +529,7 @@ account and credits). It uses that account's Flow credits.
 ./mib brief generate --all --model google/lyria-3.5 --experiment 2026-12-c1-lyrics-to-song --import
 ```
 
-### On a rented GPU (MiniMax Music 3 BF16, YuE2-RS-FTW-4.6B v1 and v2, ACE Music v1 Flash BF16, YuE2-3B BF16)
+### On a rented GPU (MiniMax Music 3 BF16, YuE2-RS-FTW-4.6B v1 and v2, ACE Music v1 Flash BF16, YuE2-3B BF16, MuseGran-Co)
 
 Some `kind: command` systems run on a GPU machine reached over SSH instead of
 this one: `cli/adapters/ssh_worker.py` sends the adapter scripts, runs the
@@ -621,6 +621,20 @@ instance still bills for its disk).
   language models, the FP32 YuE2-Vae decoder. Its model card measures a
   3.6-minute song in 71 s on an RTX 4090, 11 GiB peak. Lyrics-to-song only, like
   the other YuE2 builds.
+- **MuseGran-Co with its planner** (`xiaomi/musegran-co-planner`) needs another
+  machine than the rest: **a GPU with 40 GB or more** (its planner, Qwen3-14B at
+  BF16, takes about 30 GB by its file sizes) that is **not a Blackwell card**
+  (its code wants PyTorch below 2.6, which does not know them): an A100, A6000,
+  RTX 6000 Ada, L40S or H100, with 80 GB of disk. Any CUDA 12 image with python3
+  and curl will do. `setup_musegran.sh` refuses a wrong card before the weights
+  download, then installs Xiaomi's repository at the pinned commit into
+  `/opt/musegran-env`; `zenodo_fetch.py` gets MuseGran's weights (5.4 GB, checked
+  by MD5) and `hf_fetch.py` the planner and text encoders (35 GB).
+  `musegran_co.py` writes the plans of the brief's two takes, takes the planner off
+  the GPU, then makes the audio as Xiaomi's `inference.py --structplanner` does.
+  The plan sets the length, at most 180 s. An answer that is not a usable plan is
+  asked for again, up to three tries; the original code would quietly use the
+  bare prompt at 120 BPM. Each take's plan is in its record. Native instrumental only.
 
 ```bash
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model minimax/music3-bf16 --experiment 2026-12-c1-lyrics-to-song
@@ -629,6 +643,7 @@ MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ruach
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate lyrics-0001 --model ace-music/v1-flash-bf16 --experiment 2026-12-c1-lyrics-to-song
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ace-music/v1-flash-bf16 --experiment 2026-12-c1-native-instrumental
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model yue/yue2-bf16 --experiment 2026-12-c1-lyrics-to-song
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --limit 1 --model xiaomi/musegran-co-planner --experiment 2026-12-c1-native-instrumental   # one brief first, then without --limit
 ```
 
 ### Separating vocals (M1: BS-RoFormer, Mel-Band RoFormers, HTDemucs, Open-Unmix)

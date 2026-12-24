@@ -63,7 +63,11 @@ Providers (commercial companies, labs and open-weight projects) can work with Mu
 
 Votes are the community's contribution, and they are published back to everyone, so anyone can check a ranking or build on it.
 
-**Aggregates, now.** The [Data page](https://musicintelligence.xyz/data) shows counted votes in aggregate (per experiment, per system, and per brief language and prompt style), with JSON and CSV downloads. People's and AI judges' votes are kept apart, guests' are left out, and a slice appears only with at least 20 votes from 3 or more people. Nothing there links a single song to its system, so open battles stay blind.
+**Aggregates, now.** The [Data page](https://musicintelligence.xyz/data) shows counted votes in aggregate (per experiment, per system, and per brief language and prompt style), with JSON and CSV downloads. People's and AI judges' votes are kept apart, guests' are left out, and a slice appears only with at least 20 votes from 3 or more people.
+
+**The database, daily.** The public part of the database as one file, SQLite or CSV: briefs, systems, every take with its measurements, every ranking, the directory and published news. Accounts, individual votes, chat and drafts are not in it.
+
+**Every take, as a torrent.** All generated audio, as listeners hear it, with that database. A new torrent comes out when takes are added or changed. Takes are public from the day they are imported, also while their experiment is open for voting: a battle hides the names until the vote, which is what keeps an honest listener unbiased. Someone set on cheating could look a take up, and we accept that.
 
 **Vote releases.** Individual votes are released per experiment:
 

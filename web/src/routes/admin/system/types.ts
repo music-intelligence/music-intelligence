@@ -31,6 +31,7 @@ export interface ApiSystem {
 	endpoints: Endpoint[];
 	chat: { sockets: number; people: number; guests: number; readers: number; discord: boolean };
 	backups: Backups;
+	exports: Exports;
 	series: Sample[];
 }
 /** Database backups (deploy/backup.sh); timer is null where there is no mib-backup timer. */
@@ -40,6 +41,24 @@ export interface Backups {
 	files: { name: string; bytes: number; at: string }[];
 	total: number;
 	timer: { next: string | null; lastRun: string | null; lastResult: string } | null;
+}
+/** The open data's files and their torrent (api/internal/exports); status is null before the first run. */
+export interface Exports {
+	enabled: boolean;
+	alive: boolean;
+	dir: string;
+	status: ExportsStatus | null;
+}
+export interface ExportsStatus {
+	at: string; pid: number; started: string; running: boolean; lastRun: string | null; lastMs: number; nextRun: string; error: string;
+	dump: { at: string; sqlite: ExportFile; csv: ExportFile; tables: { name: string; rows: number }[] } | null;
+	mode: 'on' | 'local' | 'off'; port: number; dht: boolean;
+	torrents: ExportTorrent[] | null;
+}
+export interface ExportFile { name: string; bytes: number; sha256: string }
+export interface ExportTorrent {
+	version: string; at: string; infoHash: string; magnet: string; takes: number; missing: string[]; files: number; bytes: number;
+	replaced?: string; state: string; error?: string; peers: number; uploaded: number; port: number;
 }
 export interface WebProcess {
 	pid: number; node: string; os: string; uptime: number; cpu: number; cpuUser: number; cpuSystem: number;

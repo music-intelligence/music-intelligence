@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: xiaomi/musegran-co-planner
+name: MuseGran-Co (with its planner)
+model: xiaomi/musegran
+variant: Co + planner
+download: { id: co, precision: FP32 }
+provider: Xiaomi
+weights: open
+url: https://github.com/xiaomi-research/musegran
+access: local inference (remote GPU)
+licence: Apache-2.0 (code and MuseGran weights)
+description: >-
+  MuseGran-Co run on a rented NVIDIA GPU with Xiaomi's own code and its
+  StructPlanner, a Qwen3-14B fine-tuned for the job. The planner reads the
+  brief's prompt and chooses the key, tempo, metre, length and what each section
+  plays; MuseGran-Co makes the audio from that plan. The plan is the system's own
+  work: nothing but the prompt is given. Without the planner MuseGran has to be
+  told a tempo, which the briefs only give in words. It has no vocals, so it takes
+  part in native instrumental only, and makes at most 180 seconds.
+pipeline:
+  - name: StructPlanner (Qwen3-14B with Xiaomi's LoRA)
+    role: writes the plan (key, tempo, metre, sections) from the prompt
+    url: https://huggingface.co/Qwen/Qwen3-14B
+    precision: BF16
+  - name: MuseGran-Co
+    role: diffusion transformer, 100 steps, guided by the plan
+    url: https://zenodo.org/records/22804440
+    precision: FP32 weights, FP16 autocast
+  - name: T5-base, GLAP and Qwen3-Embedding-0.6B
+    role: text encoders for the plan's descriptions
+  - name: MuseGran VAE
+    role: decodes latents to 44.1 kHz stereo audio
+    precision: FP32
+output_policy:
+  policy: all              # every song is kept
+  per_call: 2              # one run loads the models once and makes a brief's two takes (seeds s, s+1), each with its own plan
+configurations:
+  - id: default
+    description: >-
+      The settings of Xiaomi's inference.py --structplanner: planner temperature
+      0.3, top-p 0.9; dpmpp-3m-sde, 100 steps, guidance 5, its negative prompt;
+      the length the plan adds up to, at most 180 s. An answer of the planner that
+      is not a usable plan is asked for again, up to three tries, all recorded; the
+      original code would go on with the bare prompt at 120 BPM.
+# Generated on a rented GPU (see GENERATING.md, "On a rented GPU"): 40 GB of memory
+# or more, and not a Blackwell card. The code is pinned to a commit, its packages to
+# a date, the weights to MD5 sums (Zenodo) and Hugging Face commits.
+generate:
+  kind: command
+  run:
+    command: [python3, "{{repo}}/cli/adapters/ssh_worker.py",
+      --send, "{{repo}}/cli/adapters/musegran_co.py", --send, "{{repo}}/cli/adapters/runinfo.py",
+      --send, "{{repo}}/cli/remote/hf_fetch.py", --send, "{{repo}}/cli/remote/zenodo_fetch.py", --send, "{{repo}}/cli/remote/setup_musegran.sh",
+      --receipt, "{{out}}",
+      --prepare, 'bash setup_musegran.sh bd6ecd5858dfacc6b6c882f40886299951a2ea63 2026-12-24T00:00:00Z /opt/musegran /opt/musegran-env && { python3 zenodo_fetch.py 22804440 /models/MuseGran musegran_co.ckpt=2a09019e2f00fd77b7032fed2fc624e4 vae_sr.ckpt=4113e28ac2dae7a0d0a9911e1971110b adapter_model.safetensors=8711a08726e926f39070fe352953ac52 & z=$!; python3 hf_fetch.py Qwen/Qwen3-14B 40c069824f4251a91eefaf281ebe4c544efd3e18 /models/Qwen3-14B config.json generation_config.json merges.txt vocab.json tokenizer.json tokenizer_config.json model.safetensors.index.json model-00001-of-00008.safetensors model-00002-of-00008.safetensors model-00003-of-00008.safetensors model-00004-of-00008.safetensors model-00005-of-00008.safetensors model-00006-of-00008.safetensors model-00007-of-00008.safetensors model-00008-of-00008.safetensors & q=$!; python3 hf_fetch.py Qwen/Qwen3-Embedding-0.6B 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3 /models/Qwen3-Embedding-0.6B config.json merges.txt vocab.json tokenizer.json tokenizer_config.json model.safetensors & e=$!; python3 hf_fetch.py mispeech/GLAP 79b13014511e2d5628cb57c4712a90edd19cebbd /models/GLAP __init__.py config.json configuration_glap.py modeling_glap.py model.safetensors sentencepiece.source.256000.model & g=$!; python3 hf_fetch.py google-t5/t5-base a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1 /models/t5-base config.json generation_config.json spiece.model tokenizer.json model.safetensors & t=$!; f=0; for p in $z $q $e $g $t; do wait $p || f=1; done; [ $f -eq 0 ]; }', --,
+      /opt/musegran-env/bin/python, "{{repo}}/cli/adapters/musegran_co.py", --src, /opt/musegran, --models, /models,
+      --prompt, "{{prompt}}", --seed, "{{seed}}", --batch, "{{takes}}", --output, "{{out}}"]
+    output: json             # a receipt naming the run's songs (WAV)
+    info:
+      - [python3, "{{repo}}/cli/adapters/ssh_worker.py", --no-lock, --, sh, -c, "cat /opt/musegran-env/.mib-ok 2>/dev/null || echo 'musegran not installed yet'; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; cat /models/MuseGran/.mib-manifest.json /models/Qwen3-14B/.mib-manifest.json 2>/dev/null || echo 'weights not fetched yet'"]
+    timeout_s: 5400
+    concurrency: 2           # the next brief queues on the worker while this one's songs copy home
+  model_version: MuseGran-Co with StructPlanner (musegran @bd6ecd58, Zenodo 22804440, Qwen3-14B @40c06982 BF16, PyTorch, CUDA)
+verified: false            # set true once a take has been generated and checked
