@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: openai/sound
+name: OpenAI Sound
+model: openai/sound
+provider: OpenAI
+weights: closed
+url: https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex
+access: Codex CLI plugin (Sound), with a paid ChatGPT plan
+description: >-
+  OpenAI's sound model through its Sound plugin (audiogen) in the Codex CLI, as
+  it has no API. Codex passes on one call with the brief's exact prompt and
+  length and a recorded seed. Its other tools are off, so the assistant does not
+  rewrite, layer or edit anything. Stereo 48 kHz WAV. OpenAI does not say which
+  model version serves a request.
+duration: requested        # seconds is required: every take is told the brief's length
+configurations:
+  - id: default
+    description: >-
+      generate_audio with the brief's prompt, its length and a recorded seed; the model's
+      default guidance and sampling; no sections, transcript or voice.
+output_policy:
+  policy: all
+  per_call: 1
+# Sign in with `codex login` (ChatGPT) and install the Sound plugin in Codex.
+# Takes count against the plan's Codex usage limits. The first 32 takes were made
+# on 24 December 2026 with seed 20261224 for take 1 and 20261225 for take 2.
+generate:
+  kind: command
+  run:
+    command: [python3, "{{repo}}/cli/adapters/openai_sound.py", --prompt, "{{prompt}}", --duration, "{{duration_s}}", --seed, "{{seed}}", --output, "{{out}}"]
+    output: wav
+    info:
+      - [codex, --version]
+    timeout_s: 1200
+  model_version: OpenAI Sound (version not disclosed), audiogen plugin
+verified: false

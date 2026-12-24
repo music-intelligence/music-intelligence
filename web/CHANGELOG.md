@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.202 · 24 December 2026
+
+- [OpenAI Sound](/models/openai/sound), the model behind sound generation in ChatGPT and Codex, joins the [sound benchmark](/benchmarks/sound). It has no API, so its takes are made through OpenAI's own Sound plugin for Codex: one call with each brief's exact prompt and length, and nothing edited afterwards. Of its 32 takes, 31 are in; one came back silent and is recorded as failed.
+- Benchmark pages now show **how many takes** can be heard in their battles, beside the votes, models and tasks.
+
 ## v0.201 · 24 December 2026
 
 - The directory has a new section: [Datasets](/datasets), the collections that music AI is trained and tested on. It opens with 34. Each page says what is in the dataset, where its music comes from, how to get it, and which models learned from it.

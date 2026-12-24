@@ -30,6 +30,8 @@
 	const live = $derived(experiments.some((e) => e.status === 'active'));
 	/** Votes across its tasks; a live benchmark under NEW_BELOW of them is new, and says so. */
 	const votes = $derived(experiments.reduce((n, e) => n + e.votes, 0));
+	/** Takes that can be heard in its battles, over all its tasks. */
+	const takes = $derived(experiments.reduce((n, e) => n + e.outputs, 0));
 	const NEW_BELOW = 500;
 	const isNew = $derived(f.status === 'active' && votes < NEW_BELOW);
 
@@ -146,6 +148,7 @@
 			{#if board?.votesRated}<dl class="facts">
 				<div><dd>{board.votesRated.toLocaleString('en')}</dd><dt>votes rated</dt></div>
 				<div><dd>{ratedOverall}</dd><dt>models rated</dt></div>
+				<div><dd>{takes.toLocaleString('en')}</dd><dt>{takes === 1 ? 'take' : 'takes'}</dt></div>
 				<div><dd>{experiments.length}</dd><dt>{experiments.length === 1 ? 'task' : 'tasks'}</dt></div>
 				<div><dd><Ago at={board.computedAt} /></dd><dt>updated</dt></div>
 			</dl>{:else if !isNew}<p class="muted first">No votes rated yet: yours can be among the first.</p>{/if}
