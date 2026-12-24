@@ -98,7 +98,8 @@ News (run as mib remote news … for the site)
                                    source or address News already has, and names catalogue pages
                                    still missing. Editors publish in Admin › News
   news publish <file.json> [--dry-run]
-                                   put stories live at once. Kept as a draft, and the editor told:
+                                   put stories live at once, each with its post for social
+                                   networks ("social"). Kept as a draft, and the editor told:
                                    a story whose "review" says why it needs one, or without a date
                                    from the last 7 days. One naming a page the catalogue lacks is
                                    not saved: add the page and run it again

@@ -40,9 +40,17 @@ export interface Draft {
 	related?: string[]; // catalogue pages the story is about: its logos and cards
 	when?: string; // when it happened, ISO 8601; the editor may change it
 	slug?: string;
+	social?: string; // the post for X and other networks, without the link; needed to go live
 	review?: string; // why an editor must see it first; it is then kept as a draft
 	lead?: number; // the posted link it came from (news recent), whose judge is credited
 }
+
+/** Room for a post on X: 280, less the short link and the blank line before it. */
+const SOCIAL_MAX = 240;
+/** As X counts: wide characters and emoji twice, and a name that looks like an address 23 (as in the API). */
+const socialLen = (s: string) =>
+	[...s].reduce((n, c) => n + (c.codePointAt(0)! > 4351 && !(c >= '\u2000' && c <= '\u2037') ? 2 : 1), 0) +
+	(s.match(/\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(ai|com|org|net|io|fm|xyz|co|app|dev|me|tv|ly|music)\b/gi) ?? []).reduce((n, m) => n + 23 - m.length, 0);
 
 /** Problems with a draft; empty when it can be saved. */
 export function check(d: Draft): string[] {
@@ -59,6 +67,12 @@ export function check(d: Draft): string[] {
 	for (const r of d.related ?? []) if (!RELATED.test(r)) p.push(`related ${r} is not a catalogue page (/models/…, /vendors/…, /services/…, /apps/…, /hardware/…, /datasets/…, /papers/…)`);
 	for (const [, , href] of (d.text + ' ' + (d.line ?? '')).matchAll(LINK)) {
 		if (!href.startsWith('/') && !/^https?:\/\//.test(href)) p.push(`link ${href} is neither a page of this site nor https://`);
+	}
+	if (d.social !== undefined) {
+		const post = d.social.trim();
+		if (socialLen(post) > SOCIAL_MAX) p.push(`social is ${socialLen(post)} long; at most ${SOCIAL_MAX}, the link needs the rest`);
+		if (/https?:\/\/|\]\(|(^|\s)[#@]\w/.test(post)) p.push('social has no links, hashtags or @names: the link is added');
+		if (/(…|\.\.\.)$/.test(post)) p.push('social ends with a whole sentence');
 	}
 	if ([...(d.review ?? '')].length > 800) p.push('review is at most 800 characters');
 	if (d.lead !== undefined && !Number.isInteger(d.lead)) p.push('lead is the number of a posted link');
@@ -123,13 +137,15 @@ export async function draft(file: string, dryRun = false, publish = false) {
 	const sql = db();
 	// The news desk's own account when there is one (mib catalog key news-desk), so its drafts say who wrote them.
 	const [author] = await sql`SELECT id FROM users WHERE username = 'news-desk' OR is_admin ORDER BY (username = 'news-desk') DESC, id LIMIT 1`;
-	// Before migration 0040 is on the server there is nowhere to keep the reason.
-	const [canNote] = await sql`SELECT 1 FROM information_schema.columns WHERE table_name = 'news' AND column_name = 'review_note'`;
+	// Until its migration is on the server, there is nowhere to keep a reason (0040) or a post (0041).
+	const has = async (column: string) => (await sql`SELECT 1 FROM information_schema.columns WHERE table_name = 'news' AND column_name = ${column}`).length > 0;
+	const [canNote, canPost] = [await has('review_note'), await has('social')];
 	let saved = 0;
 	let live = 0;
 	for (const d of drafts) {
 		const slug = slugOf(d.slug || d.title || '');
 		const problems = check(d);
+		if (publish && !d.social?.trim()) problems.push('a story that goes live needs its social post');
 		if (!slug || slug === 'links') problems.push('the headline needs letters or digits');
 		if (problems.length) {
 			console.log(`✗ ${d.title}: ${problems.join('; ')}`);
@@ -166,6 +182,7 @@ export async function draft(file: string, dryRun = false, publish = false) {
 			VALUES ('brief', ${slug}, ${d.title.trim()}, ${d.text.trim()}, ${(d.line ?? '').trim()}, ${d.section},
 				${d.source_name.trim()}, ${d.source_url.trim()}, ${d.related ?? []}, ${goLive ? 'published' : 'draft'},
 				${when}, ${author?.id ?? null}) RETURNING id`;
+		if (d.social && canPost) await sql`UPDATE news SET social = ${d.social.trim()} WHERE id = ${row.id}`;
 		if (held.length && canNote) await sql`UPDATE news SET review_note = ${held.join(' ')} WHERE id = ${row.id}`;
 		// The API credits the link's judge once the story is live.
 		if (d.lead) await sql`UPDATE news_links SET news_id = ${row.id}, status = 'drafted' WHERE id = ${d.lead} AND status = 'open' AND deleted_at IS NULL`;

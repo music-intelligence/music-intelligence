@@ -34,6 +34,19 @@ func TestSocialText(t *testing.T) {
 	}
 }
 
+func TestSocialPost(t *testing.T) {
+	link := "https://musicintelligence.xyz/n/33"
+	if got := socialPost("One.\n\nTwo.", "T", "The story.", link, 280); got != "One.\n\nTwo.\n\n"+link {
+		t.Errorf("written: %q", got)
+	}
+	if got := socialPost(strings.Repeat("x", 260), "T", "The story.", link, 280); got != "The story.\n\n"+link {
+		t.Errorf("too long: %q", got)
+	}
+	if got := sentences("It plays MIDI. Then Suno. Then J. Cole v. Acme Inc. Next"); len(got) != 3 {
+		t.Errorf("sentences: %q", got)
+	}
+}
+
 // TestSocialSample prints the posts of real stories: NEWS_SAMPLE is an answer of /api/news.
 func TestSocialSample(t *testing.T) {
 	b, err := os.ReadFile(os.Getenv("NEWS_SAMPLE"))
@@ -183,9 +196,15 @@ func TestNewsSocial(t *testing.T) {
 		t.Fatalf("networks: %v", on)
 	}
 
+	exec(`UPDATE news SET social = 'Written for the network.' WHERE slug = 'test-social-1'`)
+	srv.newsTick(ctx)
+	if _, d = f.one(t); !strings.Contains(mustJSON(d), "Written for the network.") {
+		t.Fatalf("the written post is not used: %v", d)
+	}
+	// A correction puts the written post aside.
 	exec(`UPDATE news SET dek = 'Acme corrects it.' WHERE slug = 'test-social-1'`)
 	srv.newsTick(ctx)
-	if _, d = f.one(t); !strings.Contains(mustJSON(d), "Acme corrects") {
+	if _, d = f.one(t); !strings.Contains(mustJSON(d), "Acme corrects") || strings.Contains(mustJSON(d), "Written for") {
 		t.Fatalf("not corrected: %v", d)
 	}
 	exec(`UPDATE news SET status = 'draft' WHERE slug = 'test-social-1'`)

@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.200 · 24 December 2026
+
+- Each news story now gets a post written for social networks, instead of its first sentences. If the story is corrected before the post goes out, the post uses the corrected text.
+
 ## v0.199 · 24 December 2026
 
 - Posts about news on social networks say more: they carry the story's opening instead of repeating its headline, and use short links such as musicintelligence.xyz/n/33.

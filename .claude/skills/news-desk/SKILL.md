@@ -89,7 +89,8 @@ Each story:
   "source_name": "Acme",
   "source_url": "https://acme.example/blog/song-1",
   "related": ["/models/acme/song-1", "/vendors/acme"],
-  "when": "2026-12-18T09:00:00Z"
+  "when": "2026-12-18T09:00:00Z",
+  "social": "Acme's Song-1 writes full songs and runs on a laptop.\n\nThe weights are open for commercial use. The company says it was trained only on licensed music."
 }
 ```
 
@@ -97,9 +98,22 @@ Only when they apply: `"review": "…"` (above), and `"lead": 3`, the number of 
 
 - `section`: models, research, apps, industry, rights or culture.
 - At most 600 characters of text (links don't count); plain and factual, no hype, no "groundbreaking".
-- The opening is also the post on X, which has room for about 250 characters and shows the headline in its image. So the first sentence says what happened, names who did it, makes sense without the headline, and is under 200 characters; the second adds a fact and does not repeat the headline.
+- `social`: the post for X and other networks. See below.
 - `related`: only what the story is *about*, never what it merely mentions: their logos show beside the story.
 - The command skips stories News already has. It doesn't save a story that names a catalogue page still missing: add the page (step 3) and run it again.
+
+### The social post
+
+Every story needs one: it is what most people will see, and many read only that. The link is added after it, and the link's image shows the headline.
+
+- **Lead with the fact that makes someone stop**: the number, the change, who won, what you can now do. Not "Researchers at X released Y": who did it can come second.
+- Then, after a blank line (`\n\n`), one or two short sentences with what matters next: how it compares, what it costs, the catch. A limit that changes the story (non-commercial, not released yet, the company's own claim) belongs in the post.
+- Use words a musician knows. Spell out or leave out jargon and metric names.
+- At most 240 characters, whole sentences, nothing the story doesn't say. Don't repeat the headline. No hashtags, @names, links, emoji, questions, "Introducing", "game-changer" or exclamation marks.
+
+Weak: "Researchers at Queen Mary University of London and Sony CSL Paris released SIMAP, 97,494 playable instruments for training music models."
+
+Better: "97,494 playable instruments are now available for training music AI.\n\nUnlike NSynth's fixed recordings, SIMAP's can play any new notes. It comes from Queen Mary University of London and Sony CSL Paris, for non-commercial research only."
 
 ## 5. Report
 

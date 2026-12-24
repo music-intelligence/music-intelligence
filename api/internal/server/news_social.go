@@ -166,6 +166,14 @@ func socialLen(s string) int {
 	return n
 }
 
+// socialPost: the post the news desk wrote for the story, or else the story's opening.
+func socialPost(written, title, text, link string, limit int) string {
+	if written = strings.TrimSpace(written); written != "" && socialLen(written)+2+utf8.RuneCountInString(link) <= limit {
+		return written + "\n\n" + link
+	}
+	return socialText(title, text, link, limit)
+}
+
 // socialText: as many whole sentences of the story as fit, in its paragraphs, and its address.
 // The headline is left out: the link's preview shows it. A first sentence that is too long is
 // cut at a word. The text only ever repeats the story, so a post says nothing the story doesn't.
@@ -182,9 +190,6 @@ fill:
 				next = sentence
 			}
 			if socialLen(next) > room {
-				if out != "" && socialLen(out) < room*3/5 { // much room left: begin the next one
-					out = cutWords(next, room)
-				}
 				break fill
 			}
 			out, sep = next, " "
@@ -222,9 +227,10 @@ func cutWords(s string, room int) string {
 	return s + "…"
 }
 
-// sentences splits plain text where a full stop is followed by a space and a capital. A short
-// capitalised word or a "v." before the stop ("Inc.", "J. Cole", "Koda v. Suno") is an abbreviation.
-var abbreviation = regexp.MustCompile(`^\W*(\p{Lu}\p{L}{0,3}|vs?|(\p{L}\.)+\p{L})\.$`)
+// abbreviation: a word whose full stop doesn't end a sentence ("Inc.", "J. Cole", "Koda v. Suno").
+var abbreviation = regexp.MustCompile(`^\W*(\p{Lu}|(\p{L}\.)+\p{L}|vs?|Inc|Ltd|Corp|Co|No|Nos|Dr|Mr|Mrs|Ms|St|Jr|Sr|Prof|feat|approx)\.$`)
+
+// sentences splits plain text where a full stop is followed by a space and a capital.
 
 func sentences(s string) []string {
 	words := strings.Fields(s)
@@ -245,10 +251,10 @@ func sentences(s string) []string {
 }
 
 // socialPlatforms: the "platforms" of a Typefully draft.
-func socialPlatforms(on []string, title, text, link string) map[string]any {
+func socialPlatforms(on []string, written, title, text, link string) map[string]any {
 	out := map[string]any{}
 	for _, p := range on {
-		out[p] = map[string]any{"enabled": true, "posts": []map[string]string{{"text": socialText(title, text, link, socialNetworks[p])}}}
+		out[p] = map[string]any{"enabled": true, "posts": []map[string]string{{"text": socialPost(written, title, text, link, socialNetworks[p])}}}
 	}
 	return out
 }
@@ -372,7 +378,13 @@ func (s *Server) storyLink(id int64) string {
 }
 
 // socialBody: what a post is made from, kept to see when a story has changed.
-func socialBody(title, dek, link string) string { return title + "\n" + dek + "\n" + link }
+func socialBody(written, title, dek, link string) string {
+	body := title + "\n" + dek + "\n" + link
+	if written != "" {
+		body += "\n" + written
+	}
+	return body
+}
 
 // queueSocial schedules stories that went live and have no post yet.
 func (s *Server) queueSocial(ctx context.Context) error {
@@ -381,11 +393,11 @@ func (s *Server) queueSocial(ctx context.Context) error {
 		return nil
 	}
 	type story struct {
-		id         int64
-		title, dek string
-		live       time.Time
+		id                  int64
+		title, dek, written string
+		live                time.Time
 	}
-	rows, err := s.db.Query(ctx, `SELECT n.id, n.title, n.dek, n.live_at FROM news n
+	rows, err := s.db.Query(ctx, `SELECT n.id, n.title, n.dek, n.social, n.live_at FROM news n
 		WHERE `+newsPublished+` AND n.live_at <= now() AND n.live_at > now() - make_interval(secs => $1)
 		AND NOT EXISTS (SELECT 1 FROM news_social p WHERE p.news_id = n.id) ORDER BY n.live_at, n.id`, socialWindow.Seconds())
 	if err != nil {
@@ -394,7 +406,7 @@ func (s *Server) queueSocial(ctx context.Context) error {
 	var stories []story
 	for rows.Next() {
 		var n story
-		if err := rows.Scan(&n.id, &n.title, &n.dek, &n.live); err != nil {
+		if err := rows.Scan(&n.id, &n.title, &n.dek, &n.written, &n.live); err != nil {
 			rows.Close()
 			return err
 		}
@@ -426,7 +438,7 @@ func (s *Server) queueSocial(ctx context.Context) error {
 		link := s.storyLink(n.id)
 		var row int64
 		err := s.db.QueryRow(ctx, `INSERT INTO news_social (news_id, state, social_set, platforms, body, scheduled_for)
-			VALUES ($1, 'creating', $2, $3, $4, $5) ON CONFLICT (news_id) DO NOTHING RETURNING id`, n.id, set, on, socialBody(n.title, n.dek, link), at).Scan(&row)
+			VALUES ($1, 'creating', $2, $3, $4, $5) ON CONFLICT (news_id) DO NOTHING RETURNING id`, n.id, set, on, socialBody(n.written, n.title, n.dek, link), at).Scan(&row)
 		if isNotFound(err) {
 			continue
 		} else if err != nil {
@@ -435,7 +447,7 @@ func (s *Server) queueSocial(ctx context.Context) error {
 		var d typefullyDraft
 		err = t.do(ctx, "POST", fmt.Sprintf("/v2/social-sets/%d/drafts", set), map[string]any{
 			"draft_title": "News " + strconv.FormatInt(n.id, 10) + ": " + clipLine(n.title, 80),
-			"platforms":   socialPlatforms(on, n.title, n.dek, link),
+			"platforms":   socialPlatforms(on, n.written, n.title, n.dek, link),
 			"publish_at":  at.Format(time.RFC3339),
 		}, &d)
 		switch st := typefullyStatus(err); {
@@ -490,9 +502,10 @@ func (s *Server) syncSocial(ctx context.Context) error {
 		live            bool
 		news            int64
 		title, dek      string
+		written         string
 	}
 	rows, err := s.db.Query(ctx, `SELECT p.id, p.social_set, p.draft_id, p.platforms, p.body, p.scheduled_for,
-		coalesce(`+newsPublished+`, false), coalesce(n.id, 0), coalesce(n.title, ''), coalesce(n.dek, '')
+		coalesce(`+newsPublished+`, false), coalesce(n.id, 0), coalesce(n.title, ''), coalesce(n.dek, ''), coalesce(n.social, '')
 		FROM news_social p LEFT JOIN news n ON n.id = p.news_id WHERE p.state = 'scheduled' ORDER BY p.id`)
 	if err != nil {
 		return err
@@ -500,7 +513,7 @@ func (s *Server) syncSocial(ctx context.Context) error {
 	var posts []post
 	for rows.Next() {
 		var p post
-		if err := rows.Scan(&p.row, &p.set, &p.draft, &p.on, &p.body, &p.at, &p.live, &p.news, &p.title, &p.dek); err != nil {
+		if err := rows.Scan(&p.row, &p.set, &p.draft, &p.on, &p.body, &p.at, &p.live, &p.news, &p.title, &p.dek, &p.written); err != nil {
 			rows.Close()
 			return err
 		}
@@ -511,7 +524,7 @@ func (s *Server) syncSocial(ctx context.Context) error {
 		return err
 	}
 	for _, p := range posts {
-		body := socialBody(p.title, p.dek, s.storyLink(p.news))
+		body := socialBody(p.written, p.title, p.dek, s.storyLink(p.news))
 		due := time.Now().After(p.at.Add(2 * time.Minute))
 		if p.live && body == p.body && !due {
 			continue
@@ -547,7 +560,7 @@ func (s *Server) syncSocial(ctx context.Context) error {
 		case due && d.Status != "scheduled":
 			err = s.endSocial(ctx, p.row, "cancelled", "taken off the schedule in Typefully")
 		case body != p.body:
-			err = s.typefully.do(ctx, "PATCH", draftPath(p.set, p.draft), map[string]any{"platforms": socialPlatforms(p.on, p.title, p.dek, s.storyLink(p.news))}, nil)
+			err = s.typefully.do(ctx, "PATCH", draftPath(p.set, p.draft), map[string]any{"platforms": socialPlatforms(p.on, p.written, p.title, p.dek, s.storyLink(p.news))}, nil)
 			if err == nil {
 				_, err = s.db.Exec(ctx, `UPDATE news_social SET body = $2, updated_at = now() WHERE id = $1`, p.row, body)
 			}
