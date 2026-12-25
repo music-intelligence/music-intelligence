@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: aslp-lab/diffrhythm-2
+name: DiffRhythm 2
+model: aslp-lab/diffrhythm-2
+provider: ASLP Lab
+weights: open
+url: https://github.com/ASLP-lab/DiffRhythm2
+access: local inference (remote GPU)
+licence: Apache-2.0
+description: >-
+  DiffRhythm 2 run on a rented NVIDIA GPU with ASLP Lab's own code and settings.
+  It gets the brief's prompt as its style prompt and the brief's lyrics with
+  their section tags, and ends its songs itself, at most 210 seconds. Its text
+  frontend reads Chinese and Latin letters only, so lyrics in other scripts
+  (Japanese, Korean, Arabic, Hindi) are recorded as failed; other languages in
+  Latin letters go through its English pronunciation rules. It has no
+  instrumental mode and does not write lyrics, so it is in lyrics-to-song only.
+pipeline:
+  - name: MuQ-MuLan
+    role: turns the style prompt into an embedding
+    url: https://huggingface.co/OpenMuQ/MuQ-MuLan-large
+    precision: FP32
+  - name: DiffRhythm 2
+    role: block flow-matching transformer, guided by style and lyrics
+    precision: FP16
+  - name: BigVGAN decoder
+    role: decodes latents to audio; the stereo is made from its mono signal
+    precision: FP16
+output_policy:
+  policy: all              # every song is kept
+  per_call: 2              # one run loads the model once and makes a brief's two takes (seeds s, s+1)
+configurations:
+  - id: default
+    description: >-
+      The settings of ASLP Lab's inference.py: 16 steps, guidance 2, at most 210 s,
+      its fake stereo. Section tags the model lacks become the nearest one it has
+      (pre-chorus becomes verse); the words are untouched.
+# Generated on a rented GPU (see GENERATING.md, "On a rented GPU"). Code, packages
+# and weights are pinned.
+generate:
+  kind: command
+  run:
+    command: [python3, "{{repo}}/cli/adapters/ssh_worker.py",
+      --send, "{{repo}}/cli/adapters/diffrhythm2_gen.py", --send, "{{repo}}/cli/adapters/torch_run.py", --send, "{{repo}}/cli/adapters/runinfo.py",
+      --send, "{{repo}}/cli/remote/hf_fetch.py", --send, "{{repo}}/cli/remote/setup_model_env.sh",
+      --receipt, "{{out}}",
+      --prepare, 'bash setup_model_env.sh diffrhythm2 7804f821b797b4f276090e1a9dcd37e97d9915d5 2025-12-31T00:00:00Z /opt/diffrhythm2 /opt/diffrhythm2-env && { python3 hf_fetch.py ASLP-lab/DiffRhythm2 9aa15742e4889c0eb2e198db6fdab1facf1b6761 /models/DiffRhythm2 config.json model.safetensors decoder.json decoder.bin & a=$!; python3 hf_fetch.py OpenMuQ/MuQ-MuLan-large 2e01c796b71dca71b45251384c04cd7b237c9020 /models/MuQ-MuLan-large config.json pytorch_model.bin & b=$!; python3 hf_fetch.py OpenMuQ/MuQ-large-msd-iter 0562a57814f6f8bbd9fdea0a25921a2fce1a841a /models/MuQ-large-msd-iter config.json model.safetensors & c=$!; python3 hf_fetch.py FacebookAI/xlm-roberta-base e73636d4f797dec63c3081bb6ed5c7b0bb3f2089 /models/xlm-roberta-base config.json model.safetensors sentencepiece.bpe.model tokenizer.json tokenizer_config.json & d=$!; f=0; for p in $a $b $c $d; do wait $p || f=1; done; [ $f -eq 0 ]; }', --,
+      /opt/diffrhythm2-env/bin/python, "{{repo}}/cli/adapters/diffrhythm2_gen.py", --src, /opt/diffrhythm2, --models, /models, --prompt, "{{prompt}}", --lyrics, "{{lyrics}}",
+      --seed, "{{seed}}", --batch, "{{takes}}", --output, "{{out}}"]
+    output: json             # a receipt naming the run's songs (WAV)
+    info:
+      - [python3, "{{repo}}/cli/adapters/ssh_worker.py", --no-lock, --, sh, -c, "cat /opt/diffrhythm2-env/.mib-ok 2>/dev/null || echo 'not installed yet'; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; cat /models/DiffRhythm2/.mib-manifest.json /models/MuQ-MuLan-large/.mib-manifest.json 2>/dev/null || echo 'weights not fetched yet'"]
+    timeout_s: 3600
+    concurrency: 2           # the next brief queues on the worker while this one's files copy home
+  model_version: DiffRhythm 2 (ASLP-lab/DiffRhythm2 @9aa15742, code @7804f821, PyTorch, CUDA)
+verified: false            # set true once a take has been generated and checked

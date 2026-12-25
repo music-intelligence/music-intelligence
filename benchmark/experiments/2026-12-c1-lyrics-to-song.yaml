@@ -15,6 +15,7 @@ systems:
   - yue/yue2-q8_0                       # local, Remiqora (only the Q8_0 weights are installed)
   - yue/yue2-bf16                       # remote GPU, the official yue2_infer package at BF16 (FP32 decoder), two takes per run
   - ace-step/1.5-turbo-lm0.6b           # local, official ACE-Step API: prompt + lyrics
+  - ace-step/1.5-xl-turbo-lm1.7b       # remote GPU, ACE-Step's own code: the same request, XL DiT and LM 1.7B
   - ace-music/v1
   - ace-music/v1.1-preview
   - suno/v6
@@ -27,8 +28,11 @@ systems:
   - minimax/music3-q8_0        # remote GPU, audio.cpp Q8_0 GGUF: prompt + lyrics, frame budget 300 s
   - ruach-studio/yue2-rs-ftw-4.6b-v1-bf16 # v1, remote GPU, yue2.cpp (Ruach Studio), BF16: prompt as style + lyrics, maker's preset, cap 300 s
   - ruach-studio/yue2-rs-ftw-4.6b-v2-bf16 # v2, the same way with the maker's preset for v2 (Heun, 64 steps) and its 256-chain decoder (PyTorch)
+  - ruach-studio/yue2-rs-ftw-4.6b-v2-q8_0 # v2 at 8 bits: the maker's Q8_0 GGUF, everything else as the BF16 entry
+  - aslp-lab/diffrhythm-2              # remote GPU, ASLP Lab's own code: prompt as style + lyrics, up to 210 s; reads Chinese and Latin letters only, so the ja, ko, ar and hi briefs fail
   - elevenlabs/eleven-music-v2.5        # official hosted MCP: a Flow music node, lyrics_type custom, own length
   - levo/levo2-medium-mlx-4bit         # local, SongGeneration-MLX 4-bit + official decoder: prompt + lyrics in LeVo's format, own length up to 270 s
+  - levo/levo2-large                   # remote GPU, the makers' own code and full weights: prompt + lyrics in LeVo's format, own length up to 270 s
   - heartmula/oss-3b-q8_0               # local, audio.cpp (Metal), Q8_0 GGUF: prompt as tags + lyrics with HeartMuLa's section tags, up to 240 s
   - google/lyria-3.5                    # Flow Music (flowmusic-cli --direct): prompt verbatim + lyrics as given, own length
   - google/lyria-4                      # Flow Music (flowmusic-cli --direct): prompt verbatim + lyrics as given, own length

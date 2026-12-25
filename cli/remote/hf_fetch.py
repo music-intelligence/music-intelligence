@@ -9,7 +9,7 @@ checks the manifest and returns at once.
 The manifest (DIR/.mib-manifest.json) holds the repo, the commit, and each
 file's size and sha256 as Hugging Face reports them, so a take's record names
 the exact weights without hashing tens of GB. audiocpp.py copies it into the
-record.
+record. A FILE ending in "/" stands for every file below that folder.
 
 Files download in parallel, and a file over 512 MB in eight byte ranges at once:
 one connection from Hugging Face tops out around 25–35 MB/s. Needs only python3 and curl. Set HF_TOKEN on the worker
@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -45,19 +46,42 @@ def head(url: str) -> dict[str, str]:
     return h
 
 
+def listing(repo: str, rev: str, folder: str) -> list[str]:
+    """Every file below a folder of the repo at that commit."""
+    files: list[str] = []
+    url = f"{HF}/api/models/{repo}/tree/{rev}/{folder.rstrip('/')}?recursive=true"
+    while url:
+        # The next page's address comes in a Link header, so headers are kept.
+        cmd = ["curl", "-fsSL", "--retry", "3", "-A", "mib-worker/1.0", "-D", "/dev/stderr"]
+        if tok := os.environ.get("HF_TOKEN"):
+            cmd += ["-H", f"Authorization: Bearer {tok}"]
+        r = subprocess.run([*cmd, url], capture_output=True, text=True, check=True)
+        files += [x["path"] for x in json.loads(r.stdout) if x["type"] == "file"]
+        more = re.search(r'(?im)^link:.*<([^>]+)>;\s*rel="next"', r.stderr)
+        url = more.group(1) if more else ""
+    if not files:
+        raise RuntimeError(f"{repo}@{rev[:8]} has no files in {folder}")
+    return files
+
+
 def main() -> None:
     if len(sys.argv) < 5:
         sys.exit(__doc__)
     repo, rev, root, files = sys.argv[1], sys.argv[2], Path(sys.argv[3]), sys.argv[4:]
+    folders = [f for f in files if f.endswith("/")]
+    files = [f for f in files if not f.endswith("/")]
     manifest_path = root / ".mib-manifest.json"
     if manifest_path.exists():
         m = json.loads(manifest_path.read_text())
-        ok = m.get("repo") == repo and m.get("revision") == rev and all(
-            (root / f).is_file() and (root / f).stat().st_size == m["files"].get(f, {}).get("size") for f in files)
+        files_kept = [*files, *(f for f in m.get("files", {}) if f.startswith(tuple(folders)))]
+        ok = m.get("repo") == repo and m.get("revision") == rev and set(folders) <= set(m.get("folders", [])) and all(
+            (root / f).is_file() and (root / f).stat().st_size == m["files"].get(f, {}).get("size") for f in files_kept)
         if ok:
             print(f"hf_fetch: {repo}@{rev[:8]} already in {root}", file=sys.stderr)
             return
     root.mkdir(parents=True, exist_ok=True)
+    for folder in folders:
+        files += [f for f in listing(repo, rev, folder) if f not in files]
 
     def one(f: str) -> tuple[str, dict]:
         url = f"{HF}/{repo}/resolve/{rev}/{f}"
@@ -124,7 +148,7 @@ def main() -> None:
     finally:
         done.set()
     total = sum(i["size"] for i in got.values())
-    manifest = {"repo": repo, "revision": rev, "files": got, "total_bytes": total,
+    manifest = {"repo": repo, "revision": rev, "files": got, **({"folders": folders} if folders else {}), "total_bytes": total,
                 "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "fetch_s": round(time.time() - t0, 1)}
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"hf_fetch: {repo}@{rev[:8]} {total / 1e9:.1f} GB in {manifest['fetch_s']}s → {root}", file=sys.stderr)

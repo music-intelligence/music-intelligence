@@ -20,3 +20,5 @@ agents.env
 editor.env
 # server address for mib remote / deploy (see remote.env.example)
 remote.env
+# design drafts and exports
+/output/

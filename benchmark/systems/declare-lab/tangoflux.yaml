@@ -5,24 +5,25 @@ model: declare-lab/tangoflux
 provider: DeCLaRe Lab (SUTD)
 weights: open
 url: https://huggingface.co/declare-lab/TangoFlux
-access: local inference
+access: local inference (remote GPU)
 licence: Non-commercial research use; Stability AI Community License
 description: >-
-  TangoFlux run locally on the Mac (PyTorch, Apple GPU) with upstream's own
-  tangoflux package: the 515M flow-matching transformer with the FLAN-T5 Large
-  text encoder and the Stable Audio Open VAE, 44.1 kHz stereo. Told each
-  brief's length (up to 30 s). Upstream's inference wrapper always uses seed 0;
-  Music Intelligence's adapter passes each take's seed to the model. Parked: runs on the
-  16 GB Mac mini brought the machine down (December 2026), so it is in no
-  experiment until it is tried with less memory or on a rented GPU.
+  TangoFlux run on a rented NVIDIA GPU with upstream's own tangoflux package: the
+  515M flow-matching transformer with the FLAN-T5 Large text encoder and the
+  Stable Audio Open VAE, 44.1 kHz stereo. Told each brief's length (up to 30 s).
+  Upstream's inference wrapper always uses seed 0; Music Intelligence's adapter
+  passes each take's seed to the model.
 duration: requested        # told the brief's length; the decoded audio is trimmed to it
 pipeline:
   - name: FLAN-T5 Large
     role: text encoder for the prompt (google/flan-t5-large)
+    precision: FP32
   - name: TangoFlux transformer
     role: 515M flow-matching transformer (FLUX-style MMDiT and DiT blocks), duration-conditioned
+    precision: FP32
   - name: Stable Audio Open VAE (Oobleck)
     role: decoder from latents to 44.1 kHz stereo audio
+    precision: FP32
 configurations:
   - id: default
     description: >-
@@ -30,20 +31,23 @@ configurations:
       default), length from the brief, a random seed per take (recorded).
 output_policy:
   policy: all
-  per_call: 1              # local systems make one take at a time
-# Runs cli/adapters/tangoflux_gen.py in $TANGOFLUX_DIR's .venv (GENERATING.md). Both
-# Hugging Face repositories are pinned to a commit; missing weights are fetched
-# into hf-cache/ on the first run (4.06 GB TangoFlux + 3.13 GB FLAN-T5).
+  per_call: 2              # one run loads the model once and makes a brief's two takes (seeds s, s+1)
+# Generated on a rented GPU (see GENERATING.md, "On a rented GPU"): not a Blackwell
+# card, because the package pins PyTorch 2.4. Code, packages and weights are pinned.
 generate:
   kind: command
   run:
-    cwd: ${TANGOFLUX_DIR:-/Volumes/RemiqoraData/tangoflux}
-    command: [.venv/bin/python, "{{repo}}/cli/adapters/tangoflux_gen.py", --prompt, "{{prompt}}", --duration, "{{duration_s}}", --seed, "{{seed}}",
-      --revision, 367005e963cb3a9fb2e03a46104d7de23e34ceea, --text-encoder-revision, 0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a, --cache-dir, hf-cache, --output, "{{out}}"]
-    output: wav
+    command: [python3, "{{repo}}/cli/adapters/ssh_worker.py",
+      --send, "{{repo}}/cli/adapters/tangoflux_gen.py", --send, "{{repo}}/cli/adapters/torch_run.py", --send, "{{repo}}/cli/adapters/runinfo.py",
+      --send, "{{repo}}/cli/remote/hf_fetch.py", --send, "{{repo}}/cli/remote/setup_model_env.sh",
+      --receipt, "{{out}}",
+      --prepare, 'bash setup_model_env.sh tangoflux 164420faa2b3f8a28bb013ccde7006422a616fc7 2025-01-31T00:00:00Z /opt/tangoflux /opt/tangoflux-env && { python3 hf_fetch.py declare-lab/TangoFlux 367005e963cb3a9fb2e03a46104d7de23e34ceea /models/TangoFlux config.json tangoflux.safetensors vae.safetensors & a=$!; python3 hf_fetch.py google/flan-t5-large 0613663d0d48ea86ba8cb3d7a44f0f65dc596a2a /models/flan-t5-large config.json generation_config.json model.safetensors spiece.model tokenizer.json tokenizer_config.json special_tokens_map.json & b=$!; f=0; for p in $a $b; do wait $p || f=1; done; [ $f -eq 0 ]; }', --,
+      /opt/tangoflux-env/bin/python, "{{repo}}/cli/adapters/tangoflux_gen.py", --models, /models, --prompt, "{{prompt}}", --duration, "{{duration_s}}",
+      --seed, "{{seed}}", --batch, "{{takes}}", --output, "{{out}}"]
+    output: json             # a receipt naming the run's sounds (WAV)
     info:
-      - [git, -C, TangoFlux, rev-parse, HEAD]
-      - [.venv/bin/python, -c, "import importlib.metadata as m; print(*(f'{k} {m.version(k)}' for k in ('torch','diffusers','transformers')))"]
-    timeout_s: 1800
-  model_version: TangoFlux (declare-lab/TangoFlux @367005e9, FLAN-T5 Large @0613663d, PyTorch MPS)
+      - [python3, "{{repo}}/cli/adapters/ssh_worker.py", --no-lock, --, sh, -c, "cat /opt/tangoflux-env/.mib-ok 2>/dev/null || echo 'not installed yet'; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; cat /models/TangoFlux/.mib-manifest.json /models/flan-t5-large/.mib-manifest.json 2>/dev/null || echo 'weights not fetched yet'"]
+    timeout_s: 3600
+    concurrency: 2           # the next brief queues on the worker while this one's files copy home
+  model_version: TangoFlux (declare-lab/TangoFlux @367005e9, FLAN-T5 Large @0613663d, code @164420fa, PyTorch, CUDA)
 verified: false            # set true once version, terms and output rights are checked

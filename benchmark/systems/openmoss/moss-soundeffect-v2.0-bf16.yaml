@@ -6,44 +6,46 @@ variant: BF16
 provider: OpenMOSS
 weights: open
 url: https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0
-access: local inference
+access: local inference (remote GPU)
 licence: Apache-2.0
 description: >-
-  MOSS-SoundEffect v2.0 run by audio.cpp (Metal) on the Mac, from audio.cpp's
-  BF16 GGUF conversion (audio-cpp/audio.cpp-gguf, a community conversion, not an
-  official OpenMOSS release): Qwen3 text encoder, flow-matching DiT and DAC
-  decoder. Told each brief's length (up to 30 s).
-duration: requested        # told the brief's length (duration_sec)
+  MOSS-SoundEffect v2.0 run on a rented NVIDIA GPU with OpenMOSS's own pipeline
+  and weights, at the BF16 it uses by default. Told each brief's length (up to
+  30 s), which the pipeline adds to the prompt as in the model's training.
+duration: requested        # told the brief's length; the pipeline cuts the audio to it
 pipeline:
   - name: Qwen3 text encoder
     role: encodes the prompt
-    precision: BF16 GGUF
+    precision: BF16
   - name: MOSS-SoundEffect DiT
     role: 1.3B flow-matching diffusion transformer
-    precision: BF16 GGUF
+    precision: BF16
   - name: DAC VAE
-    role: decoder from latents to 48 kHz audio
-    precision: BF16 GGUF
+    role: decoder from latents to 48 kHz mono audio
 configurations:
   - id: default
     description: >-
-      audio.cpp's moss_soundeffect defaults (100 Euler steps, CFG 4, sigma
-      shift 5), length from the brief, a random seed per take (recorded).
+      The pipeline's defaults (100 steps, guidance 4, sigma shift 5), length from
+      the brief, a random seed per take (recorded).
 output_policy:
   policy: all
-  per_call: 1
-# audio.cpp as for HeartMuLa (GENERATING.md). Weights, 6.63 GB, in
-# $AUDIOCPP_MODELS_DIR: hf download audio-cpp/audio.cpp-gguf
-#   MOSS-SoundEffect-v2-GGUF/moss-soundeffect-v2-bf16.gguf --local-dir .
+  per_call: 2              # one run loads the model once and makes a brief's two takes (seeds s, s+1)
+# Generated on a rented GPU (see GENERATING.md, "On a rented GPU"). Code, packages
+# and weights are pinned.
 generate:
   kind: command
   run:
-    cwd: ${AUDIOCPP_MODELS_DIR:-/Volumes/RemiqoraData/audio-cpp-models}
-    command: [python3, "{{repo}}/cli/adapters/audiocpp.py", --family, moss_soundeffect, --model, MOSS-SoundEffect-v2-GGUF/moss-soundeffect-v2-bf16.gguf, --prompt, "{{prompt}}", --max-duration, "{{duration_s}}", --seed, "{{seed}}", --output, "{{out}}"]
-    output: wav
+    command: [python3, "{{repo}}/cli/adapters/ssh_worker.py",
+      --send, "{{repo}}/cli/adapters/moss_sfx.py", --send, "{{repo}}/cli/adapters/torch_run.py", --send, "{{repo}}/cli/adapters/runinfo.py",
+      --send, "{{repo}}/cli/remote/hf_fetch.py", --send, "{{repo}}/cli/remote/setup_model_env.sh",
+      --receipt, "{{out}}",
+      --prepare, 'bash setup_model_env.sh moss-soundeffect 6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0 2026-12-24T00:00:00Z /opt/moss-tts /opt/moss-soundeffect-env && python3 hf_fetch.py OpenMOSS-Team/MOSS-SoundEffect-v2.0 517659da401f2702565ddafda9379efc7ccfc6ab /models/MOSS-SoundEffect-v2.0 model_index.json scheduler/ text_encoder/ tokenizer/ transformer/ vae/', --,
+      /opt/moss-soundeffect-env/bin/python, "{{repo}}/cli/adapters/moss_sfx.py", --models, /models, --prompt, "{{prompt}}", --duration, "{{duration_s}}",
+      --seed, "{{seed}}", --batch, "{{takes}}", --output, "{{out}}"]
+    output: json             # a receipt naming the run's sounds (WAV)
     info:
-      - [sh, -c, "brew list --versions audio-cpp; ls -l $(command -v audiocpp_cli || echo /opt/homebrew/bin/audiocpp_cli)"]
-      - [sh, -c, "ls -l MOSS-SoundEffect-v2-GGUF/moss-soundeffect-v2-bf16.gguf; echo 'hf (commit, sha256):'; head -2 .cache/huggingface/download/MOSS-SoundEffect-v2-GGUF/moss-soundeffect-v2-bf16.gguf.metadata"]
-    timeout_s: 1800
-  model_version: MOSS-SoundEffect v2.0 (audio-cpp/audio.cpp-gguf BF16 GGUF, audio.cpp Metal)
+      - [python3, "{{repo}}/cli/adapters/ssh_worker.py", --no-lock, --, sh, -c, "cat /opt/moss-soundeffect-env/.mib-ok 2>/dev/null || echo 'not installed yet'; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; cat /models/MOSS-SoundEffect-v2.0/.mib-manifest.json 2>/dev/null || echo 'weights not fetched yet'"]
+    timeout_s: 3600
+    concurrency: 2           # the next brief queues on the worker while this one's files copy home
+  model_version: MOSS-SoundEffect v2.0 (OpenMOSS-Team @517659da BF16, code @6d24d68d, PyTorch, CUDA)
 verified: false

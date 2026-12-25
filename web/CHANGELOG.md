@@ -6,6 +6,11 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.203 · 24 December 2026
+
+- [YuE2-RS-FTW-4.6B v2](/models/ruach-studio/yue2-rs-ftw-4.6b-v2) joins lyrics to song a second time, at 8 bits (Q8_0). Everything else is as in its full-precision entry, so battles can show whether the smaller file costs any quality. Its takes are still to be made.
+- Five more open models are set up for the benchmark, each run with its makers' own code: [ACE-Step 1.5 XL Turbo](/models/ace-studio/ace-step-1.5-xl-turbo) (lyrics to song, text to song, native instrumental), [LeVo 2 Large](/models/tencent/levo-2-large) (lyrics to song, native instrumental), [DiffRhythm 2](/models/aslp-lab/diffrhythm-2) (lyrics to song), and [TangoFlux](/models/declare-lab/tangoflux) and [MOSS-SoundEffect v2.0](/models/openmoss/moss-soundeffect-v2.0) in the [sound benchmark](/benchmarks/sound). Their takes are still to be made.
+
 ## v0.202 · 24 December 2026
 
 - [OpenAI Sound](/models/openai/sound), the model behind sound generation in ChatGPT and Codex, joins the [sound benchmark](/benchmarks/sound). It has no API, so its takes are made through OpenAI's own Sound plugin for Codex: one call with each brief's exact prompt and length, and nothing edited afterwards. Of its 32 takes, 31 are in; one came back silent and is recorded as failed.

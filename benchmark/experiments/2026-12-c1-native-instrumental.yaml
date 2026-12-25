@@ -14,6 +14,7 @@ status: active             # mixed into battles with the other C1 categories
 systems:
   - stability/stable-audio-3-medium     # local, official MLX port: told 180 s
   - ace-step/1.5-turbo-lm0.6b           # local, official ACE-Step API: prompt + its instrumental switch, own length
+  - ace-step/1.5-xl-turbo-lm1.7b       # remote GPU, ACE-Step's own code: the same request, XL DiT and LM 1.7B
   # parked (see benchmark/parked): - minimax/music3-mlx-4bit             # local, mlx-audio 4-bit: prompt + its instrumental switch, own length
   - minimax/music3-bf16        # remote GPU, audio.cpp BF16 GGUF: prompt, lyrics "[instrumental]"
   - minimax/music3-q8_0        # remote GPU, audio.cpp Q8_0 GGUF: prompt, lyrics "[instrumental]"
@@ -29,6 +30,7 @@ systems:
   - suno/v6.1-wild                     # official MCP: simple mode + its instrumental switch, own length
   - treblo/melodia-v3                  # web app: its Instrumental switch, own length
   - levo/levo2-medium-mlx-4bit         # local, SongGeneration-MLX: upstream's pure-music route (bgm), its own length up to the task's limit
+  - levo/levo2-large                   # remote GPU, the makers' own code: its pure-music mode (bgm), own length up to 270 s
   # parked (see benchmark/parked): - ace-music/v1-flash-mlx-4bit        # local, acemusic service (MLX, LM 4-bit): prompt as caption, empty lyrics (its instrumental), own length
   - ace-music/v1-flash-mlx-8bit        # the same with the language model at 8 bits
   - ace-music/v1-flash-bf16            # remote GPU, acemusic service (vLLM BF16 LM, PyTorch audio): empty lyrics, own length

@@ -464,14 +464,12 @@ there plus a system YAML.
   section mapping and time taken.
 
 **Sound (C4) on audio.cpp.** Stable Audio 3 Small SFX
-(`stability/stable-audio-3-small-sfx-f16`, 2.36 GB) and MOSS-SoundEffect v2.0
-(`openmoss/moss-soundeffect-v2.0-bf16`, 6.63 GB) use audio.cpp's own
-full-precision GGUF conversions from the ungated `audio-cpp/audio.cpp-gguf`
-repository, downloaded into the models folder with their subfolder:
+(`stability/stable-audio-3-small-sfx-f16`, 2.36 GB) uses audio.cpp's own
+full-precision GGUF conversion from the ungated `audio-cpp/audio.cpp-gguf`
+repository, downloaded into the models folder with its subfolder:
 `hf download audio-cpp/audio.cpp-gguf Stable-Audio-3-Small-SFX-GGUF/stable-audio-3-small-sfx-f16.gguf --local-dir .`
-(and `MOSS-SoundEffect-v2-GGUF/moss-soundeffect-v2-bf16.gguf`). Both are
-`duration: requested`: the brief's own length goes to `duration_sec`. MOSS takes
-its seed as a request option. Stable Audio Open 1.0 and AudioGen are not in
+It is `duration: requested`: the brief's own length goes to `duration_sec`.
+Stable Audio Open 1.0 and AudioGen are not in
 audio.cpp.
 
 Foundation-1 (`royalcities/foundation-1-f16`) has no published GGUF in
@@ -486,8 +484,9 @@ download `Foundation_1.safetensors`, `model_config.json` and `LICENSE.md` from
 records the revisions and hashes. About 15 s a take and 3.9 GB peak memory on
 the Mac mini; lengths up to 20 s.
 
-TangoFlux (`declare-lab/tangoflux`, PyTorch on the Apple GPU) is parked: two
-runs brought the 16 GB Mac mini down.
+TangoFlux (`declare-lab/tangoflux`) and MOSS-SoundEffect v2.0 run on a rented GPU
+instead (below): TangoFlux brought the 16 GB Mac mini down twice, and MOSS took
+about 7 minutes a take there.
 
 **HeartMuLa-oss-3B** (`heartmula/oss-3b-q8_0`) is MuLa Labs'
 happy-new-year checkpoint with HeartCodec in one Q8_0 GGUF (7.7 GB,
@@ -529,7 +528,7 @@ account and credits). It uses that account's Flow credits.
 ./mib brief generate --all --model google/lyria-3.5 --experiment 2026-12-c1-lyrics-to-song --import
 ```
 
-### On a rented GPU (MiniMax Music 3 BF16, YuE2-RS-FTW-4.6B v1 and v2, ACE Music v1 Flash BF16, YuE2-3B BF16, MuseGran-Co)
+### On a rented GPU (MiniMax Music 3 BF16, YuE2-RS-FTW-4.6B v1 and v2 (BF16, Q8_0), ACE Music v1 Flash BF16, YuE2-3B BF16, MuseGran-Co, ACE-Step 1.5 XL Turbo, LeVo 2 Large, DiffRhythm 2, TangoFlux, MOSS-SoundEffect v2.0)
 
 Some `kind: command` systems run on a GPU machine reached over SSH instead of
 this one: `cli/adapters/ssh_worker.py` sends the adapter scripts, runs the
@@ -613,6 +612,8 @@ instance still bills for its disk).
   maker's figure, after yue-synth has exited). If the chain fails, the take
   fails: the engine's own x3 v2 decode is never kept. First downloads are 11 GB
   of weights plus PyTorch; take 80 GB of disk when v1 shares the machine.
+  **Q8_0** (`ruach-studio/yue2-rs-ftw-4.6b-v2-q8_0`) is the same setup with the
+  maker's 8-bit file (4.9 GB) in a folder of its own; engine and chain are shared.
 - **YuE2-3B BF16** (`yue/yue2-bf16`) runs the official inference package the
   model's repository ships (`yue2_infer` 0.1.5 wheel, fetched with the weights at
   the pinned commit; `setup_yue2.sh` installs it with uv into `/opt/yue2-env`).
@@ -635,15 +636,56 @@ instance still bills for its disk).
   The plan sets the length, at most 180 s. An answer that is not a usable plan is
   asked for again, up to three tries; the original code would quietly use the
   bare prompt at 120 BPM. Each take's plan is in its record. Native instrumental only.
+- **Five models with their makers' own PyTorch code** share one setup script and
+  one frame. `setup_model_env.sh MODEL COMMIT DATE SRC ENV` fetches the repository
+  at a pinned commit, installs its packages as of a fixed date into an
+  environment of its own (`/opt/<model>-env`) and refuses a card the model cannot
+  use before anything big downloads; a new model is one case there.
+  `torch_run.py` holds what the adapters share: seeds s and s+1 in one run, the
+  receipt, the record's line, and failing on silent audio. Nothing is fetched
+  while a model runs. Sizes are downloads, packages not included.
+
+  | System | Tasks | Card | Weights |
+  |---|---|---|---|
+  | `ace-step/1.5-xl-turbo-lm1.7b` | lyrics-to-song, text-to-song, native instrumental | 24 GB | 25 GB |
+  | `levo/levo2-large` | lyrics-to-song, native instrumental | 24 GB, not Blackwell | 19 GB |
+  | `aslp-lab/diffrhythm-2` | lyrics-to-song | 24 GB is enough by file size | 10 GB |
+  | `declare-lab/tangoflux` | text-to-sound | not Blackwell | 7 GB |
+  | `openmoss/moss-soundeffect-v2.0-bf16` | text-to-sound | 24 GB is enough by file size | 11 GB |
+
+  One 24 GB card that is not a Blackwell one (RTX 3090, 4090, A5000) runs all five,
+  and MiniMax and FTW too. TangoFlux pins PyTorch 2.4 and LeVo 2.6, which do not
+  know Blackwell cards (RTX 50, RTX PRO). Take 150 GB of disk for all five
+  together. None has run on a worker yet: make one brief first (`--limit 1`).
+  - **ACE-Step 1.5 XL Turbo** (`acestep_xl.py`) gets what ACE-Step's API server
+    gives the model for the same request as the 1.5 Turbo entry, with the 1.7B
+    language model its makers recommend for 24 GB. It fails instead of falling
+    back when the language model does not load. The length it chooses is capped at
+    the task's limit.
+  - **LeVo 2 Large** (`levo_official.py`) calls the low-memory route of the makers'
+    `generate.py`, which they use for this model below 36 GB. Lyrics are converted
+    as for LeVo 2 Medium; instrumentals use the makers' pure-music mode.
+  - **DiffRhythm 2** (`diffrhythm2_gen.py`) reads Chinese and Latin letters only. The
+    Japanese, Korean, Arabic and Hindi briefs (lyrics-0007, 0008, 0014, 0015)
+    fail at once with that message, before the model loads. Other languages in
+    Latin letters go through its English rules, as in its own code.
+  - **TangoFlux** (`tangoflux_gen.py`) and **MOSS-SoundEffect v2.0** (`moss_sfx.py`)
+    are told each brief's length. MOSS makes mono audio.
 
 ```bash
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model minimax/music3-bf16 --experiment 2026-12-c1-lyrics-to-song
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ruach-studio/yue2-rs-ftw-4.6b-v1-bf16 --experiment 2026-12-c1-lyrics-to-song
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ruach-studio/yue2-rs-ftw-4.6b-v2-bf16 --experiment 2026-12-c1-lyrics-to-song
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ruach-studio/yue2-rs-ftw-4.6b-v2-q8_0 --experiment 2026-12-c1-lyrics-to-song
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate lyrics-0001 --model ace-music/v1-flash-bf16 --experiment 2026-12-c1-lyrics-to-song
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model ace-music/v1-flash-bf16 --experiment 2026-12-c1-native-instrumental
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --model yue/yue2-bf16 --experiment 2026-12-c1-lyrics-to-song
 MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --limit 1 --model xiaomi/musegran-co-planner --experiment 2026-12-c1-native-instrumental   # one brief first, then without --limit
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --limit 1 --model ace-step/1.5-xl-turbo-lm1.7b --experiment 2026-12-c1-lyrics-to-song   # also 2026-12-c1-text-to-song and 2026-12-c1-native-instrumental
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --limit 1 --model levo/levo2-large --experiment 2026-12-c1-lyrics-to-song   # also 2026-12-c1-native-instrumental
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --limit 1 --model aslp-lab/diffrhythm-2 --experiment 2026-12-c1-lyrics-to-song
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --limit 1 --model declare-lab/tangoflux --experiment 2026-12-c4-text-to-sound
+MIB_WORKER=ssh://root@sshN.vast.ai:PORT ./mib brief generate --all --limit 1 --model openmoss/moss-soundeffect-v2.0-bf16 --experiment 2026-12-c4-text-to-sound
 ```
 
 ### Separating vocals (M1: BS-RoFormer, Mel-Band RoFormers, HTDemucs, Open-Unmix)

@@ -9,6 +9,7 @@ task: c1-text-to-song
 status: active             # mixed into battles with the other C1 categories
 systems:
   - ace-step/1.5-turbo-lm0.6b           # local, official ACE-Step API: description-only mode (its LM writes the lyrics)
+  - ace-step/1.5-xl-turbo-lm1.7b       # remote GPU, ACE-Step's own code: the same description-only mode, XL DiT and LM 1.7B
   - suno/v6                # official MCP, simple mode: Suno writes the lyrics; audio saved by hand
   - suno/v6-mini
   - suno/v6-wild

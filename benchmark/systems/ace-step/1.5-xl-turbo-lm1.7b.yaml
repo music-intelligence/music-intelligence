@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: ace-step/1.5-xl-turbo-lm1.7b
+name: ACE-Step 1.5 XL Turbo (LM 1.7B)
+model: ace-studio/ace-step-1.5-xl-turbo
+variant: LM 1.7B
+provider: ACE Studio
+weights: open
+url: https://github.com/ACE-Music/ACE-Step-1.5
+access: local inference (remote GPU)
+licence: MIT
+description: >-
+  ACE-Step 1.5 XL Turbo, the 4B diffusion transformer, run on a rented NVIDIA GPU
+  with ACE-Step's own code and the 1.7B language model its makers recommend for
+  24 GB cards. It gets what ACE-Step's API server would give it for the same
+  request, so it compares with the ACE-Step 1.5 Turbo entry: the prompt and the
+  lyrics for lyrics-to-song; the prompt alone for text-to-song, where its language
+  model writes the style and the lyrics; the prompt with its instrumental switch
+  for native instrumental. The vocal language is left to the model.
+pipeline:
+  - name: acestep-5Hz-lm-1.7B
+    role: language model; in description-only mode writes the caption and lyrics, then plans the audio codes
+  - name: acestep-v15-xl-turbo
+    role: 4B diffusion transformer that renders the audio, 8 steps
+    precision: BF16
+output_policy:
+  policy: all              # every song is kept
+  per_call: 2              # one run loads the models once and makes a brief's two takes (seeds s, s+1)
+configurations:
+  - id: default
+    description: >-
+      The API server's defaults: 8 steps, thinking on (the language model plans the
+      audio codes), its own length up to the task's limit, a random seed per take
+      (recorded).
+# Generated on a rented GPU (see GENERATING.md, "On a rented GPU"): 24 GB. The code is
+# pinned to a commit with its own lock file, the weights to Hugging Face commits.
+generate:
+  kind: command
+  run:
+    command: [python3, "{{repo}}/cli/adapters/ssh_worker.py",
+      --send, "{{repo}}/cli/adapters/acestep_xl.py", --send, "{{repo}}/cli/adapters/torch_run.py", --send, "{{repo}}/cli/adapters/runinfo.py",
+      --send, "{{repo}}/cli/remote/hf_fetch.py", --send, "{{repo}}/cli/remote/setup_model_env.sh",
+      --receipt, "{{out}}",
+      --prepare, 'bash setup_model_env.sh ace-step 2e59c9d00d62c86ddb3d3b779203a20663f001f7 lock-file /opt/ace-step /opt/ace-step-env && { python3 hf_fetch.py ACE-Music/acestep-v15-xl-turbo d4a0b288b83ebb7e25a8c0b32c573c22e134e8ee /models/acestep-v15-xl-turbo config.json configuration_acestep_v15.py modeling_acestep_v15_xl_turbo.py silence_latent.pt model.safetensors.index.json model-00001-of-00004.safetensors model-00002-of-00004.safetensors model-00003-of-00004.safetensors model-00004-of-00004.safetensors & a=$!; python3 hf_fetch.py ACE-Music/Ace-Step1.5 19671f406d603126926c1b7e2adc169acbcade22 /models/Ace-Step1.5 vae/ Qwen3-Embedding-0.6B/ acestep-5Hz-lm-1.7B/ & b=$!; f=0; for p in $a $b; do wait $p || f=1; done; [ $f -eq 0 ]; }', --,
+      /opt/ace-step-env/bin/python, "{{repo}}/cli/adapters/acestep_xl.py", --models, /models, --prompt, "{{prompt}}", --max-duration, "{{max_duration_s}}", --lyrics, "{{lyrics}}",
+      --seed, "{{seed}}", --batch, "{{takes}}", --output, "{{out}}"]
+    output: json             # a receipt naming the run's songs (FLAC)
+    info:
+      - [python3, "{{repo}}/cli/adapters/ssh_worker.py", --no-lock, --, sh, -c, "cat /opt/ace-step-env/.mib-ok 2>/dev/null || echo 'not installed yet'; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; cat /models/acestep-v15-xl-turbo/.mib-manifest.json /models/Ace-Step1.5/.mib-manifest.json 2>/dev/null || echo 'weights not fetched yet'"]
+    timeout_s: 3600
+    concurrency: 2           # the next brief queues on the worker while this one's files copy home
+  by_task:
+    c1-text-to-song:         # description only: its language model writes the style and the lyrics
+      run:
+        command: [python3, "{{repo}}/cli/adapters/ssh_worker.py",
+          --send, "{{repo}}/cli/adapters/acestep_xl.py", --send, "{{repo}}/cli/adapters/torch_run.py", --send, "{{repo}}/cli/adapters/runinfo.py",
+          --send, "{{repo}}/cli/remote/hf_fetch.py", --send, "{{repo}}/cli/remote/setup_model_env.sh",
+          --receipt, "{{out}}",
+          --prepare, 'bash setup_model_env.sh ace-step 2e59c9d00d62c86ddb3d3b779203a20663f001f7 lock-file /opt/ace-step /opt/ace-step-env && { python3 hf_fetch.py ACE-Music/acestep-v15-xl-turbo d4a0b288b83ebb7e25a8c0b32c573c22e134e8ee /models/acestep-v15-xl-turbo config.json configuration_acestep_v15.py modeling_acestep_v15_xl_turbo.py silence_latent.pt model.safetensors.index.json model-00001-of-00004.safetensors model-00002-of-00004.safetensors model-00003-of-00004.safetensors model-00004-of-00004.safetensors & a=$!; python3 hf_fetch.py ACE-Music/Ace-Step1.5 19671f406d603126926c1b7e2adc169acbcade22 /models/Ace-Step1.5 vae/ Qwen3-Embedding-0.6B/ acestep-5Hz-lm-1.7B/ & b=$!; f=0; for p in $a $b; do wait $p || f=1; done; [ $f -eq 0 ]; }', --,
+          /opt/ace-step-env/bin/python, "{{repo}}/cli/adapters/acestep_xl.py", --models, /models, --prompt, "{{prompt}}", --max-duration, "{{max_duration_s}}",
+          --seed, "{{seed}}", --batch, "{{takes}}", --output, "{{out}}"]
+        output: json
+    c1-native-instrumental:  # its own instrumental switch: lyrics "[Instrumental]"
+      run:
+        command: [python3, "{{repo}}/cli/adapters/ssh_worker.py",
+          --send, "{{repo}}/cli/adapters/acestep_xl.py", --send, "{{repo}}/cli/adapters/torch_run.py", --send, "{{repo}}/cli/adapters/runinfo.py",
+          --send, "{{repo}}/cli/remote/hf_fetch.py", --send, "{{repo}}/cli/remote/setup_model_env.sh",
+          --receipt, "{{out}}",
+          --prepare, 'bash setup_model_env.sh ace-step 2e59c9d00d62c86ddb3d3b779203a20663f001f7 lock-file /opt/ace-step /opt/ace-step-env && { python3 hf_fetch.py ACE-Music/acestep-v15-xl-turbo d4a0b288b83ebb7e25a8c0b32c573c22e134e8ee /models/acestep-v15-xl-turbo config.json configuration_acestep_v15.py modeling_acestep_v15_xl_turbo.py silence_latent.pt model.safetensors.index.json model-00001-of-00004.safetensors model-00002-of-00004.safetensors model-00003-of-00004.safetensors model-00004-of-00004.safetensors & a=$!; python3 hf_fetch.py ACE-Music/Ace-Step1.5 19671f406d603126926c1b7e2adc169acbcade22 /models/Ace-Step1.5 vae/ Qwen3-Embedding-0.6B/ acestep-5Hz-lm-1.7B/ & b=$!; f=0; for p in $a $b; do wait $p || f=1; done; [ $f -eq 0 ]; }', --,
+          /opt/ace-step-env/bin/python, "{{repo}}/cli/adapters/acestep_xl.py", --models, /models, --prompt, "{{prompt}}", --max-duration, "{{max_duration_s}}", --instrumental,
+          --seed, "{{seed}}", --batch, "{{takes}}", --output, "{{out}}"]
+        output: json
+  used: { each: "result.songs[]", style: metadata.caption, lyrics: metadata.lyrics }   # the caption and lyrics ACE-Step used
+  model_version: ACE-Step 1.5 XL Turbo (ACE-Music/acestep-v15-xl-turbo @d4a0b288, LM 1.7B, code @2e59c9d0, PyTorch, CUDA)
+verified: false            # set true once a take has been generated and checked

@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../../packages/schemas/system.json
+id: levo/levo2-large
+name: LeVo 2 Large
+model: tencent/levo-2-large
+variant: Large
+download: { id: official, precision: Original }
+provider: Tencent
+weights: open
+url: https://github.com/levo-demo/LeVo
+access: local inference (remote GPU)
+licence: LeVo licence (Tencent)
+description: >-
+  LeVo 2 Large (SongGeneration v2) run on a rented NVIDIA GPU with the makers' own
+  code and full weights, by the low-memory route that code takes on cards of
+  this size. It gets the brief's prompt as its description and the lyrics in
+  LeVo's format; for native instrumental it uses the makers' pure-music mode. It
+  ends its songs itself, at most 270 seconds. LeVo 2 Medium at 4 bits is a separate
+  entry.
+pipeline:
+  - name: LeLM (SongGeneration v2 large)
+    role: language model that writes mixed, vocal and accompaniment tokens
+    precision: FP16
+  - name: Flow1dVAE
+    role: diffusion decoder from tokens to 48 kHz stereo audio, 50 steps
+    precision: FP32
+output_policy:
+  policy: all              # every song is kept
+  per_call: 2              # one run loads the models once and makes a brief's two takes (seeds s, s+1)
+configurations:
+  - id: default
+    description: >-
+      The settings of the makers' generate.py: temperature 0.9, top-k 50, guidance
+      1.5, no prompt audio. Section tags LeVo lacks become the nearest one it has;
+      the words are untouched.
+# Generated on a rented GPU (see GENERATING.md, "On a rented GPU"): 24 GB, and not a
+# Blackwell card, because the code pins PyTorch 2.6. Code, packages and weights are pinned.
+generate:
+  kind: command
+  run:
+    command: [python3, "{{repo}}/cli/adapters/ssh_worker.py",
+      --send, "{{repo}}/cli/adapters/levo_official.py", --send, "{{repo}}/cli/adapters/levo_mlx.py", --send, "{{repo}}/cli/adapters/torch_run.py", --send, "{{repo}}/cli/adapters/runinfo.py",
+      --send, "{{repo}}/cli/remote/hf_fetch.py", --send, "{{repo}}/cli/remote/setup_model_env.sh",
+      --receipt, "{{out}}",
+      --prepare, 'bash setup_model_env.sh levo 653cbcf4716101834900c75b7d5da43b07e15d5b 2026-06-30T00:00:00Z /opt/levo /opt/levo-env && { python3 hf_fetch.py lglg666/SongGeneration-v2-large 115805364ad74479fb3764fe65970c92faeb1a5a /models/SongGeneration-v2-large config.yaml model.pt & a=$!; python3 hf_fetch.py lglg666/SongGeneration-Runtime cc258cc694a63114c61684cc26d0583b8ad777d0 /models/SongGeneration-Runtime ckpt/model_septoken/ ckpt/vae/ third_party/ & b=$!; f=0; for p in $a $b; do wait $p || f=1; done; [ $f -eq 0 ]; }', --,
+      /opt/levo-env/bin/python, "{{repo}}/cli/adapters/levo_official.py", --src, /opt/levo, --models, /models, --description, "{{prompt}}", --lyrics, "{{lyrics}}",
+      --seed, "{{seed}}", --batch, "{{takes}}", --output, "{{out}}"]
+    output: json             # a receipt naming the run's songs (FLAC)
+    info:
+      - [python3, "{{repo}}/cli/adapters/ssh_worker.py", --no-lock, --, sh, -c, "cat /opt/levo-env/.mib-ok 2>/dev/null || echo 'not installed yet'; nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader; cat /models/SongGeneration-v2-large/.mib-manifest.json 2>/dev/null || echo 'weights not fetched yet'"]
+    timeout_s: 7200
+    concurrency: 2           # the next brief queues on the worker while this one's files copy home
+  by_task:
+    c1-native-instrumental:  # the makers' pure-music mode (--generate_type bgm)
+      run:
+        command: [python3, "{{repo}}/cli/adapters/ssh_worker.py",
+          --send, "{{repo}}/cli/adapters/levo_official.py", --send, "{{repo}}/cli/adapters/levo_mlx.py", --send, "{{repo}}/cli/adapters/torch_run.py", --send, "{{repo}}/cli/adapters/runinfo.py",
+          --send, "{{repo}}/cli/remote/hf_fetch.py", --send, "{{repo}}/cli/remote/setup_model_env.sh",
+          --receipt, "{{out}}",
+          --prepare, 'bash setup_model_env.sh levo 653cbcf4716101834900c75b7d5da43b07e15d5b 2026-06-30T00:00:00Z /opt/levo /opt/levo-env && { python3 hf_fetch.py lglg666/SongGeneration-v2-large 115805364ad74479fb3764fe65970c92faeb1a5a /models/SongGeneration-v2-large config.yaml model.pt & a=$!; python3 hf_fetch.py lglg666/SongGeneration-Runtime cc258cc694a63114c61684cc26d0583b8ad777d0 /models/SongGeneration-Runtime ckpt/model_septoken/ ckpt/vae/ third_party/ & b=$!; f=0; for p in $a $b; do wait $p || f=1; done; [ $f -eq 0 ]; }', --,
+          /opt/levo-env/bin/python, "{{repo}}/cli/adapters/levo_official.py", --src, /opt/levo, --models, /models, --description, "{{prompt}}", --bgm,
+          --seed, "{{seed}}", --batch, "{{takes}}", --output, "{{out}}"]
+        output: json
+  model_version: LeVo 2 Large (lglg666/SongGeneration-v2-large @11580536, code @653cbcf4, PyTorch, CUDA)
+verified: false            # set true once a take has been generated and checked
