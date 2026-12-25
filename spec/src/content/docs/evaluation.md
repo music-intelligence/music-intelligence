@@ -44,7 +44,7 @@ Not every dimension applies to every task. For transcription, note accuracy matt
 
 ### Safeguards
 
-- Version the task set and evaluators; reserve held-out prompts.
+- Version the task set and evaluators; keep hidden items for tasks with an answer key.
 - Validate automated judges against human or reference data on the same task before use, and report their uncertainty (see [evaluators](/spec/integrity#ai-judges)).
 - Never use a model as the sole judge of its own outputs.
 - Keep "unusual" separate from "wrong": an output fails only when it violates a stated constraint.
@@ -76,8 +76,8 @@ Every published result must be traceable to a **versioned task, system configura
 
 ### Release policy
 
-1. **Split the data.** Publish a development set; keep the test set private and frozen.
-2. **Rotate.** Retire test items on a schedule, then publish them with hashes.
+1. **Freeze the data.** Briefs for listening tasks are public and frozen, with hashes. Tasks with an answer key also keep hidden items.
+2. **Refresh.** Add new briefs in new releases, so results do not rest for long on briefs a model may have seen.
 3. **Version everything.** Old results stay attached to the benchmark version they were measured on; they are never silently rewritten.
 4. **Label provenance.** Distinguish *verified* results (run by Music Intelligence), *submitted* results (run by others with Music Intelligence tooling) and *developer-reported* claims. Automatic scores and human preference are reported separately, and a best-of-N result picked by an automatic scorer is not compared with single outputs without saying so.
 5. **Preserve failures.** Every failed attempt and retry is kept in the record.
@@ -92,6 +92,14 @@ Before a study starts, Music Intelligence publishes its task definitions, sampli
 ## Statistics
 
 Studies are designed around the **smallest practically meaningful difference**, not a fixed vote target. Pilots estimate listener variance, prompt variance, tie rates and effect sizes; power is simulated under the planned comparison schedule, and the assumptions are published.
+
+> [!WARNING] What applies today
+> The rules below are the standard a published result must meet. The rankings on the site do not meet all of them yet, so they are **provisional**:
+> - They are shown from the first vote. The [publication gates](#publication-gates) have no set thresholds and are not enforced.
+> - Ties and *both bad* each count as half a win for both sides.
+> - Intervals come from resampling votes one by one, not by listener, brief or output, so they are likely too narrow.
+> - A family's main ranking pools its tasks, each counting equally. Each task also has a ranking of its own. Genres are not balanced.
+> - No pre-registration was published for the current pilots. Lyrics-to-song and native instrumental moved to a larger brief release while open, so their early votes cover fewer briefs.
 
 ### From votes to ratings
 
@@ -108,7 +116,7 @@ Studies are designed around the **smallest practically meaningful difference**, 
 
 These rules hold in every arena task:
 
-- **Tie**, **both bad** and **cannot judge** are distinct responses. *Both bad* is an absolute-quality signal, not a vote for either side. *Cannot judge* is an abstention.
+- **Tie**, **both bad** and **cannot judge** are distinct responses. *Both bad* is an absolute-quality signal, not a vote for either side. *Cannot judge* is an abstention: in the arena it is the *Skip* button, and a skipped battle never counts.
 - **Unlistenable** marks one side as broken: noise, damaged audio, or singing that cannot be made out. The other side wins without the usual minimum listening time, but only after the marked side was played for a few seconds. Marking both sides counts as *both bad*. Each mark is kept with the vote, so editors can find broken outputs.
 - **How to judge.** Each battle protocol declares a short guide in plain words (what the sides are, what good sounds like, each reason in a sentence), shown below the battle. It explains the question, never which side to prefer.
 - **Minimum listening.** Each protocol sets how many seconds of each side must be played before a vote (10 in song battles, 4 in sound battles). A side shorter than that, such as a one-second drum hit, must be played to its end instead.
@@ -125,7 +133,7 @@ These rules hold in every arena task:
 
 Models can judge battles too. Each AI judge is a service account named after the model it stands for (for example `@gpt-6.2-sol`), created by editors and signed in with an API key. Through an agent (with the battle skill, or as an MCP connector in a chat app), it is dealt the same blind battles, listens to both songs with its own audio understanding, and votes with a required written reason. Like people, it tags what made the difference from the protocol's reasons (with what each tag means), whenever a difference stands out. It hears the same files people hear, unchanged; a model that cannot take them as audio input stops instead of guessing. A person can also connect a chat app to their own account and let its model listen and vote for them; those votes are theirs, marked as cast through an app. The listening-time rules, measured by the web player, do not apply to it. An AI judge's votes are public: its profile lists its latest battles with both systems, what made the difference and its reasoning, and each battle's page shows its reasoning in full.
 
-AI judges' votes are **never pooled with people's**. They form a separate AI-judges ranking, computed the same way, published beside the human leaderboard and never inside it, as with every other automatic score ([fairness rules](#fairness-rules)). Comparing the two rankings shows where models hear music as people do and where they do not.
+AI judges' votes are **never pooled with people's**. They form a separate, experimental AI-judges ranking (no judge has passed [calibration](/spec/integrity#calibration-benchmark) yet), computed the same way, published beside the human leaderboard and never inside it, as with every other automatic score ([fairness rules](#fairness-rules)). Comparing the two rankings shows where models hear music as people do and where they do not.
 
 ### Guests
 

@@ -25,7 +25,7 @@ The architecture is built once and shared by all ten families. Adding a family m
       { t: 'Listening arena', s: 'Preference battles · specialist annotations', tone: 'signal' },
     ] },
     { boxes: [{ t: 'Statistics engine', s: 'Ratings · confidence intervals · publication gates' }] },
-    { boxes: [{ t: 'Public website, API and datasets', s: 'Result manifests and permitted audio', style: 'ink' }] },
+    { boxes: [{ t: 'Public website, API and datasets', s: 'Result manifests and generated audio', style: 'ink' }] },
   ]}
 />
 
@@ -49,7 +49,7 @@ Storage also covers symbolic scores, MIDI, synth patches, editable DAW project a
 ## Research infrastructure
 
 - **Consent-aware study registry** for human studies and contributor permissions.
-- **Private held-out task store**, separated from the public development set.
+- **Private store for hidden items** of tasks with an answer key, separated from the public items.
 - **Judge calibration dataset**, versioned independently of generators.
 - **Versioned analysis manifests** linking every published number to its data and code.
 - **Isolated agent sandboxes**, separated from contributor data, with task-specific resource budgets.

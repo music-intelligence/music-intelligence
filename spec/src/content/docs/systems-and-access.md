@@ -21,6 +21,7 @@ Each entry records:
 - Selection policy (for example "every output", "first output" or "best of 8 by declared rule"). Outputs chosen by people, or by an undocumented process, are not a configuration Music Intelligence can rank.
 - The pipeline: every model and tool one generation uses (planner, decoder, separate transcriber, external LLM agent). A pipeline's result is not credited to each of its components.
 - **Weights availability and licence**, recorded separately. Open weights do not imply unrestricted use.
+- Whether its version, terms and output rights have been **verified**. This check is still open for the systems in the current pilots, so their entries are marked unverified.
 
 > [!PRINCIPLE] Undisclosed versions
 > If a provider does not disclose which model serves a request, the registry says so. Behavioural changes are tracked as new *observed revisions* (see [silent updates](/spec/integrity#silent-model-updates)).
@@ -40,6 +41,7 @@ Best-of-N, quantised and accelerated variants are separate entries (for example 
 Many commercial music services expose official APIs or MCP servers, and most do not prohibit benchmarking. Music Intelligence still treats access as part of the experiment record:
 
 - **Use official interfaces**: public APIs, MCP servers or documented product features. No scraping, no circumventing rate limits or technical restrictions.
+- **Say when a run differs.** Two services in the current pilots do not fully follow the rule above: Treblo is run by automating its web app, and Suno's songs are requested through its official MCP server but their playback audio is saved through a browser extension. Each system's entry records how it is reached.
 - **Record the terms.** Archive the applicable terms of service and output licence on each test date.
 - **Respect output rights.** Generation is not the same as redistribution: Music Intelligence publishes every take with the terms of the system that made it, does not relicense it, and those terms apply to whoever reuses it.
 - **Disclose special access.** Free credits, early access or provider-supplied endpoints are disclosed with the result.

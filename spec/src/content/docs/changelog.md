@@ -7,6 +7,17 @@ order: 51
 
 MIB has one version number for the specification and the site: every published change, to either, raises it by one step (v0.10 → v0.11 → v0.12). This page lists the changes to the **specification**; the site, its benchmarks and data have [their own changelog](https://musicintelligence.xyz/changelog), so some numbers are skipped here. The full history of every edit is in the [source repository](https://github.com/music-intelligence/music-intelligence-benchmark/commits/main).
 
+## v0.204 · 25 December 2026
+
+Corrections only: no ranking or rule for voting changed.
+
+- [Evaluation](/spec/evaluation#statistics) says which statistical rules the site's rankings do not follow yet, and that those rankings are provisional. [Leaderboards](/spec/leaderboards) says the same of ties, and explains the pooled ranking.
+- Briefs and takes are public, so [Evaluation](/spec/evaluation#release-policy), [Integrity](/spec/integrity#contamination) and other pages no longer say that listening tests stay private. Tasks with an answer key keep hidden items.
+- [AI judges](/spec/integrity#ai-judges): their ranking is marked experimental, because none has passed calibration yet.
+- [Systems & access](/spec/systems-and-access) says that the current systems are not verified yet, and which two services are not reached purely through official interfaces.
+- [Music understanding](/spec/understanding#task-tracks): three metrics read "C1" where F1 was meant, since the families were renamed in v0.144.
+- Smaller fixes: XP per battle, the number of judge-profile questions, the second question in score-to-music, the weights of Stable Audio 3 and Melodia v3, and the systems in the [sound pilot](/spec/sound#first-pilot-text-to-sound).
+
 ## v0.201 · 24 December 2026
 
 - [Datasets](/spec/directory#datasets): the section is open. Datasets, and what each model was trained on, are on the site and in the open data, by the rules the page already gave.

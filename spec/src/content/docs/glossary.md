@@ -9,13 +9,13 @@ order: 50
 
 **Automated judge**: Any automated evaluator (metric, classifier or AI model) that scores outputs. Automated judges are validated before use.
 
-**Battle**: One blind pairwise comparison in the listening arena, with one primary question.
+**Battle**: One blind pairwise comparison in the listening arena, with one primary question. Score-to-music adds a second, separate one.
 
 **Both bad**: An arena response meaning neither output is acceptable. An absolute-quality signal, not a vote for either side.
 
 **Bradley–Terry model**: A statistical model that turns pairwise comparisons into ratings with uncertainty. Music Intelligence uses tie-aware variants, fitted per task.
 
-**Cannot judge**: An abstention, for example when audio fails to play or the judge lacks the context.
+**Cannot judge**: An abstention, made with *Skip* in the arena, for example when audio fails to play or the judge lacks the context.
 
 **Completion rate**: The share of attempts that produced a usable output. Reported separately from quality.
 
@@ -23,7 +23,7 @@ order: 50
 
 **Counterfactual prompt**: A prompt that changes exactly one musical parameter, used to test whether a model responds to it.
 
-**Development set / test set**: Public items for building and tuning; private, frozen items for official results.
+**Development set / test set**: Items for building and tuning; frozen items for official results. Listening tasks use public, frozen briefs; music understanding also keeps hidden items.
 
 **Extracted stem**: A stem obtained by separating a finished mix, as opposed to a *native stem* generated directly.
 
@@ -31,7 +31,7 @@ order: 50
 
 **Judge**: Anyone who votes in battles: a person, a guest, or an *AI judge* (a model voting through its own account, ranked on a separate board).
 
-**Judge profile**: A judge's answers to four optional questions about their musical background: private unless the judge shows them on their profile, and used in research only in aggregate. See [Judge profiles](/spec/evaluation#judge-profiles).
+**Judge profile**: A judge's answers to five optional questions about their musical background and languages: private unless the judge shows them on their profile, and used in research only in aggregate. See [Judge profiles](/spec/evaluation#judge-profiles).
 
 **Lab**: Personal blind comparisons on a judge's own brief and chosen systems. Never part of benchmark evidence. See [Lab & missions](/spec/lab).
 
@@ -47,7 +47,7 @@ order: 50
 
 **Observed revision**: A registry entry created when a commercial endpoint's behaviour changes without a disclosed version change.
 
-**Publication gate**: Predeclared conditions (connectivity, coverage, precision) a ranking must meet before it is shown.
+**Publication gate**: Predeclared conditions (connectivity, coverage, precision) a ranking must meet before it is published as a result. Until then it is provisional.
 
 **SDR / SI-SDR**: Signal-to-distortion ratio metrics for source separation.
 

@@ -17,7 +17,7 @@ The risks that can invalidate a benchmark, and the protocol Music Intelligence u
 
 #### Contamination
 
-Test prompts and references stay private until retirement. Duplicates and suspected training overlap are audited. Released subsets are published with dataset hashes.
+Briefs for listening tasks are public and frozen, with hashes, and so are the takes made from them ([open data](/spec/governance#open-data)). A model released later may therefore have seen them; new brief releases limit that. Tasks with an answer key also keep hidden items, whose totals alone are published, so a gap between public and hidden scores can show a leak. Duplicates and suspected training overlap are to be audited.
 
 #### Prompt sensitivity
 
@@ -62,7 +62,9 @@ Robustness suites include unfamiliar languages, unusual instrumentation, long-fo
 
 The judge benchmark is planned for the Phase 1 pilot.
 
-Automated judges are **models under test, not ground truth**. Before any metric or AI judge is used to score other systems, it must pass a calibration benchmark on the same task and listener cohort.
+Automated judges are **models under test, not ground truth**. Before any metric or AI judge is used as evidence about other systems, it must pass a calibration benchmark on the same task and listener cohort.
+
+The [AI-judges ranking](/spec/evaluation#ai-judges) on the site comes from judges that have not passed one yet. It is experimental: it shows how models vote, apart from the human ranking, and is not evidence of quality.
 
 ### Calibration benchmark
 

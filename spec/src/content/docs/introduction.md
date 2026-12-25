@@ -21,7 +21,7 @@ The benchmark is the flagship and the core: it is what makes everything else tru
 Proprietary and open-weight systems are tested on the same tasks under declared conditions, and progress is tracked over time.
 
 > [!NOTE] How to read this specification
-> This is a whitepaper for the complete vision. It describes the whole ecosystem, but it will be built and launched in parts. Each page states the phase in which its capability is planned (see the [roadmap](/spec/roadmap)). Nothing in this document is a measured result: every number, chart and interface shown is illustrative.
+> This is a whitepaper for the complete vision. It describes the whole ecosystem, but it will be built and launched in parts. Benchmark pages state the phase in which their capability is planned (see the [roadmap](/spec/roadmap)), and some also describe pilots that are already running. Charts, example battles and prototypes are illustrative; Music Intelligence's own results are in the [app](https://musicintelligence.xyz). The rules are the standard Music Intelligence builds towards, and not all are in use yet: [Evaluation](/spec/evaluation#statistics) lists the gaps that affect today's rankings.
 
 ## Research questions
 
@@ -44,7 +44,7 @@ These rules apply to every part of the ecosystem; those about results apply to e
 4. **Match the method to the claim.** Preferences, objectively correct answers and resource costs are different kinds of evidence (see the [evaluation framework](/spec/evaluation#choosing-the-evidence)).
 5. **Automated judges are tested too.** Automated evaluators are models under test, not ground truth. No model judges its own outputs.
 6. **Show failures.** Refusals, broken outputs and retries are published alongside successful results.
-7. **Open by default.** Methodology, code, datasets, results and permitted audio are published, along with limitations.
+7. **Open by default.** Methodology, code, datasets, results and generated audio are published, along with limitations.
 8. **Open weights welcome.** Music Intelligence runs open-weight models itself so anyone can reproduce the result; openness is reported, never scored (see [openness](/spec/governance#open-weights)).
 9. **No paid placement.** Funding and provider involvement are disclosed; nobody can buy a rank.
 

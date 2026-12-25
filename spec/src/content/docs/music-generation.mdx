@@ -58,7 +58,7 @@ The starting list covers every system on the public [Artificial Analysis](https:
 | 6 | Mureka V9 | Closed | 1060 | 1083 | Songs, instrumentals |
 | 7 | Google Lyria 3.5 | Closed | 1052 | 1078 | Songs, instrumentals |
 | 8 | Google Lyria 3 Pro | Closed | 1049 | 1080 | Songs, instrumentals |
-| 9 | Stable Audio 3 Large | Pending | | 1014 | Instrumentals |
+| 9 | Stable Audio 3 Large | Closed | | 1014 | Instrumentals |
 | 10 | Eleven Music v1 | Closed | 1000 | 1021 | Songs, instrumentals |
 | 11 | Eleven Music v2.5 | Closed | 1019 | 1001 | Songs, instrumentals |
 | 12 | Eleven Music v2 | Closed | 1007 | 1011 | Songs, instrumentals |
@@ -66,22 +66,22 @@ The starting list covers every system on the public [Artificial Analysis](https:
 | 14 | MiniMax Music 3.0 | Closed | 1000 | 1000 | Songs, instrumentals |
 | 15 | MiniMax Music 2.5+ | Closed | 990 | 1007 | Songs, instrumentals |
 | 16 | MiniMax Music 2.6 | Closed | 994 | 1001 | Songs, instrumentals |
-| 17 | Stable Audio 3 Medium | Pending | | 996 | Instrumentals |
+| 17 | Stable Audio 3 Medium | Open | | 996 | Instrumentals |
 | 18 | [ACE-Step 1.5](https://github.com/ACE-Music/ACE-Step-1.5) | Open | *est.* | *est.* | Songs, instrumentals |
 | 19 | Stable Audio 2.5 | Closed | | 984 | Instrumentals |
-| 20 | Melodia v3 | Pending | 967 | 986 | Songs, instrumentals |
+| 20 | Melodia v3 | Closed | 967 | 986 | Songs, instrumentals |
 | 21 | YuE2 | Open | *est.* | | Songs, lyrics-to-song |
 | 22 | SongGeneration (LeVo) | Open | *est.* | | Songs |
 | 23 | HeartMuLa | Open | *est.* | | Songs |
-| 24 | Stable Audio 3 Small | Pending | | 946 | Instrumentals |
+| 24 | Stable Audio 3 Small | Open | | 946 | Instrumentals |
 | 25 | DiffRhythm | Open | *est.* | | Full-length songs |
 | 26 | Google Lyria 2 | Closed | | 926 | Instrumentals |
 | 27 | [MusicGen](https://github.com/facebookresearch/audiocraft) | Open | | 868 | Instrumentals |
 | 28 | [Stable Audio Open](https://huggingface.co/stabilityai/stable-audio-open-1.0) | Open | | *est.* | Short instrumentals |
 
-*Weights*: **Open** means downloadable weights; **Announced** means a release is announced but weights are not yet available, so the system is not ranked until they are; **Pending** means weight availability is still being confirmed.
+*Weights*: **Open** means downloadable weights; **Announced** means a release is announced but weights are not yet available, so the system is not ranked until they are.
 
-Each configuration is a separate entry, for example Suno v6 Max mode, or YuE2 best-of-8 and Q4 quantised. ACE-Step 1.5 also enters [editing](/spec/editing), and Stable Audio Open [sound generation](/spec/sound). Listing a system is not an enrolment: each one is verified (version, interface, terms, output rights) before its first run. Open-weight systems are run by Music Intelligence on published hardware and settings (see [openness](/spec/governance)).
+Each configuration is a separate entry, for example Suno v6 Max mode, or YuE2 best-of-8 and Q4 quantised. ACE-Step 1.5 also enters [editing](/spec/editing), and Stable Audio Open [sound generation](/spec/sound). Listing a system is not an enrolment: each one is to be verified (version, interface, terms, output rights). That check is not complete for the systems in the current pilots, as [the registry](/spec/systems-and-access#registry-entries) says. Open-weight systems are run by Music Intelligence on published hardware and settings (see [openness](/spec/governance)).
 
 ## Component evaluation
 
@@ -128,7 +128,7 @@ Vocal style challenges include natural singing, spoken word, robotic or vocoded 
 
 ## Component listening battles
 
-Each battle asks **one primary question**. No listener rates every component of every song.
+Each battle asks **one primary question** ([score-to-music](#score-to-music) adds a second, on fidelity to the score). No listener rates every component of every song.
 
 | Battle | Audio presented | Question |
 | --- | --- | --- |

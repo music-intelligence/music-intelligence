@@ -34,8 +34,8 @@ Openness never changes how a system is scored. Proprietary and open systems are 
 - Benchmark definitions and task contracts
 - Reference implementations of adapters, metrics and statistics
 - Result schemas and versioned result manifests
-- Development sets, retired test sets and permitted evaluation data
-- Permitted audio and anonymised, consented human judgements
+- Briefs, public test items and permitted evaluation data; hidden items stay private
+- Every generated take, under its system's terms, and anonymised, consented human judgements
 
 ## Independence
 

@@ -4,7 +4,7 @@ description: "Instruments, one-shots, loops, textures, effects and playable inst
 part: families
 order: 23
 code: C4
-phase: Phase 2
+phase: Phase 1 pilot · Phase 2 full
 ---
 
 import Battle from '../../components/fig/Battle.astro';
@@ -55,9 +55,9 @@ The first C4 task, **text to sound** (`c4-text-to-sound`), asks for one short so
 - **Briefs.** `sounds@v1`: 16 descriptions written by the editors, from a 1-second snare to a 16-second kalimba loop, each with its own length and the spec track it belongs to. They are phrased in the ten prompt styles used across Music Intelligence, so no prompting convention is favoured. Some set a pitch, key, tempo or count of events that later automated checks can measure.
 - **Length.** Every system is told each brief's length, so a one-second kick is compared with a one-second kick.
 - **Battles.** Two sounds from the same description, heard in isolation and level-matched without a limiter, so envelopes are kept and loudness alone is never rewarded. The question is *Which sound would you rather use?*, with four reasons: fits the request, sound quality, character and ready to use. Each side must be played for 4 seconds, or to its end when it is shorter.
-- **Systems.** It opened on 15 December 2026 with Stable Audio 3 Small SFX and [Foundation-1](https://huggingface.co/RoyalCities/Foundation-1), two takes per brief each, made on a Mac mini through [audio.cpp](https://github.com/0xShug0/audio.cpp) at full precision. ElevenLabs Sound Effects v3, MOSS-SoundEffect v2.0, Stable Audio Open 1.0 and AudioGen (medium, the floor) join as their takes are made.
+- **Systems.** It opened on 15 December 2026 with Stable Audio 3 Small SFX and [Foundation-1](https://huggingface.co/RoyalCities/Foundation-1), two takes per brief each, made on a Mac mini through [audio.cpp](https://github.com/0xShug0/audio.cpp) at full precision. ElevenLabs Sound Effects v3, Mirelo SFX 2.1 and OpenAI Sound have joined since. TangoFlux and MOSS-SoundEffect v2.0 are set up, and Stable Audio Open 1.0 and AudioGen (medium, the floor) are planned; each joins as its takes are made.
 
-With two systems and a small pool it is a pilot: its results are early signs, not the benchmark's ranking. Hearing a sound in a musical context, such as a kick replaced in a standard drum loop, is a second question for a later version.
+With few systems and a small pool it is a pilot: its results are early signs, not the benchmark's ranking. Hearing a sound in a musical context, such as a kick replaced in a standard drum loop, is a second question for a later version.
 
 ## Starting points
 

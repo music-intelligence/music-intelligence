@@ -8,7 +8,7 @@ order: 40
 import Leaderboard from '../../components/fig/Leaderboard.astro';
 import Frontier from '../../components/fig/Frontier.astro';
 
-There is no global ranking of music AI. Results are navigated **family → task → metric**, and one system can hold many independent results.
+There is no global ranking of music AI. A family with several tasks also shows a pooled ranking, in which each task counts equally; it is a summary, not a separate measurement. Results are navigated **family → task → metric**, and one system can hold many independent results.
 
 ## Navigation
 
@@ -28,13 +28,13 @@ Cross-cutting views: evaluator validation and the AI judge leaderboard, human re
 
 ## What every result row shows
 
-- Rank **with ties shown** where intervals overlap
+- Rank **with ties shown** where intervals overlap (planned: today ranks are numbered in order, with the intervals beside them)
 - System, configuration and weights availability
 - Score with 95% interval
 - Listeners, prompts, outputs, valid votes
 - Completion rate (separately from quality)
 - Benchmark version and test date
-- Links to methodology, generation parameters and permitted audio samples
+- Links to methodology, generation parameters and audio samples
 
 By default a leaderboard lists each model once, by its best-rated variant (quantisation or runtime), with that variant's own rating and interval; ratings are never pooled across variants. A switch shows every variant, or one row per family.
 
