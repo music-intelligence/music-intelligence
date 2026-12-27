@@ -175,6 +175,8 @@ For now, News carries only **outside news that matters**:
 
 It leaves out routine software releases (a bug-fix version, a small feature), marketing without anything new behind it, and rumours.
 
+It also leaves out **follow-up reports**: a technical report or paper on a model News has already covered goes in the catalog, on the paper's and the model's pages. It is a story only if it changes what people can do with the model or reveals something important, such as training on unlicensed music.
+
 **Music has to be at the heart of the story, not at its edge.** Before a story goes in, it passes three tests:
 
 - **Is it about music or audio AI?** What the story turns on (the model, the paper, the product, the work in dispute) makes, edits or understands music or sound. A case about news articles, text or images is not music news because music companies take part in it or comment on it, nor is a general AI model's release because it can also hum.

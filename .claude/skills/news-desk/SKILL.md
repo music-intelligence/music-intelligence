@@ -17,6 +17,7 @@ Follow the rules in `spec/src/content/docs/catalog.md` (section *News*). In shor
 - **Music has to be at the heart of it.** A story about AI in general that mentions music is not one. Labels suing an AI firm over training on recordings is; a general AI copyright case is not.
 - **Something happened.** A release, a paper, a ruling, a deal: not a plan, a rumour, a teaser or an opinion piece.
 - **It matters.** Not a minor version, a bug-fix release, a price tweak, a marketing post or a listicle.
+- **Not a follow-up report.** A technical report or paper on a model News has already covered goes in the catalogue (its paper entry and the model's page), not in News. It is a story only if it changes what people can do with the model or reveals something important, such as training on unlicensed music. How the model works inside, or a narrow win in its makers' own tests, is not enough.
 - **Check it at its source.** Read the maker's own page, the paper, the filing or a primary report. Never write a story from a summary or a social post alone. If you can't confirm it, leave it out.
 - **Never guess a date** (release dates in the catalogue too): give only the month or year if no day can be confirmed, and leave it out if not even that can.
 
