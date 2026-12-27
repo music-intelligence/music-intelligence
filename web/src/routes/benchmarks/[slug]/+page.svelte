@@ -5,7 +5,7 @@
 	import { page } from '$app/state';
 	import Ago from '#lib/components/Ago.svelte';
 	import { PUBLIC_SPEC_URL } from '$app/env/public';
-	import { AREA_LABEL, type LeaderboardRow } from '#lib/api.ts';
+	import { AREA_LABEL, isDay, type LeaderboardRow } from '#lib/api.ts';
 	import ProgressChart from '#lib/components/ProgressChart.svelte';
 	import Ranking from '#lib/components/Ranking.svelte';
 	import RatingHistory from '#lib/components/RatingHistory.svelte';
@@ -70,7 +70,7 @@
 	]);
 
 	const ratedOverall = $derived(ratedCount(overall));
-	const progress = $derived(!!board?.rows.some((r) => r.rating != null && systems[r.system]?.released));
+	const progress = $derived(!!board?.rows.some((r) => r.rating != null && isDay(systems[r.system]?.released)));
 	const scoredBoards = $derived(referenceBoards.filter((r) => r.rows.length));
 	/** By task only says something new when there is more than one task. */
 	const byTask = $derived(experiments.length > 1);

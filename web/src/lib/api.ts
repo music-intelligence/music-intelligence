@@ -119,9 +119,12 @@ export const FIXED_LENGTH =
 /** How long a model counts as new after its release, in days. */
 export const NEW_DAYS = 30;
 
-/** Whether a release date (YYYY-MM-DD) is in the last NEW_DAYS days. */
+/** Whether a release date is an exact day, not only a month (YYYY-MM) or a year (YYYY). */
+export const isDay = (d: string | null | undefined): d is string => d?.length === 10;
+
+/** Whether a release date is in the last NEW_DAYS days. Without an exact day, it never is. */
 export function isNew(released: string | null | undefined, now = Date.now()): boolean {
-	if (!released) return false;
+	if (!isDay(released)) return false;
 	const t = Date.parse(`${released}T00:00:00Z`);
 	return t <= now && now - t < NEW_DAYS * 86_400_000;
 }

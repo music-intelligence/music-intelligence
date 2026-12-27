@@ -1,6 +1,6 @@
 <script lang="ts">
 	import MakerLogo from '#lib/components/MakerLogo.svelte';
-	import { systemHref, systemLabel, type LeaderboardRow, type System } from '#lib/api.ts';
+	import { isDay, systemHref, systemLabel, type LeaderboardRow, type System } from '#lib/api.ts';
 
 	/**
 	 * Rating against the model's release date: one dot per rated system, its 95%
@@ -31,7 +31,7 @@
 		const out: Point[] = [];
 		for (const row of rows) {
 			const s = systems[row.system];
-			if (row.rating == null || !s?.released) continue;
+			if (row.rating == null || !isDay(s?.released)) continue;
 			out.push({
 				id: row.system,
 				label: systemLabel(s, row.system),
@@ -62,8 +62,8 @@
 	const missing = $derived(
 		rows
 			.filter((r) => !focus || focus.includes(r.system))
-			.filter((r) => r.rating == null || !systems[r.system]?.released)
-			.map((r) => ({ label: systemLabel(systems[r.system], r.system), why: r.rating == null ? 'not rated yet' : 'no release date' }))
+			.filter((r) => r.rating == null || !isDay(systems[r.system]?.released))
+			.map((r) => ({ label: systemLabel(systems[r.system], r.system), why: r.rating == null ? 'not rated yet' : systems[r.system]?.released ? 'no exact release day' : 'no release date' }))
 	);
 
 	let width = $state(720);

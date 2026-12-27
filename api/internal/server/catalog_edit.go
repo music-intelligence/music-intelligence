@@ -216,7 +216,7 @@ func (s *Server) checkModel(ctx context.Context, id string, d catalogDoc, bad fu
 			*warns = append(*warns, "no expected date: the catalog lists announced models soonest first")
 		}
 	} else if dstr(d, "released") == "" {
-		*warns = append(*warns, "no release date: Latest releases and the charts over time skip the model (never guess one)")
+		*warns = append(*warns, "no release date: the catalog lists the model last, as Undated (a month or a year is enough; never guess one)")
 	}
 	// Features and specs: ids the capability registry knows.
 	caps := map[string]string{}

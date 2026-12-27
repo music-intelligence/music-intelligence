@@ -18,7 +18,7 @@ Follow the rules in `spec/src/content/docs/catalog.md` (section *News*). In shor
 - **Something happened.** A release, a paper, a ruling, a deal: not a plan, a rumour, a teaser or an opinion piece.
 - **It matters.** Not a minor version, a bug-fix release, a price tweak, a marketing post or a listicle.
 - **Check it at its source.** Read the maker's own page, the paper, the filing or a primary report. Never write a story from a summary or a social post alone. If you can't confirm it, leave it out.
-- **Never guess a date** (release dates in the catalogue too): leave it out if no day can be confirmed.
+- **Never guess a date** (release dates in the catalogue too): give only the month or year if no day can be confirmed, and leave it out if not even that can.
 
 ## 1. See what is already covered
 
@@ -49,7 +49,7 @@ A story's subjects must have catalogue pages before it is saved. For each model,
 
 - **Never add a classic DAW** (Ableton Live, Logic Pro, FL Studio, Cubase…), even for a new AI feature: see *No classic DAWs* in `AGENTS.md`. A story about one goes without a catalogue page: don't link to one or name one in `related`.
 - Copy an existing entry of the same kind (`catalog get`) as a template; the schemas are in `packages/schemas`. Use `--check` first: it lists every problem without saving.
-- Give a model `released:` only with a day you confirmed at the source.
+- Give a model `released:` the day you confirmed at the source, or only the month (`2026-06`) or year (`2026`) if that is all a source gives.
 - Logos: follow the rules in `AGENTS.md` at the top of the repository. No logo is better than a wrong one.
 - A story about a **paper** also gets a paper entry: `./mib remote catalog put paper <id> /tmp/paper.yaml --source <arXiv address>`. Follow [`papers-desk`](../papers-desk/SKILL.md), steps 3 to 5: it says what to check and how to write it. The story can link to `/papers/<id>` and name it in `related`.
 - Update existing entries the news changes (a new version's status, a price), with the source.

@@ -6,6 +6,10 @@
   entry in the changelog it belongs to (or both).
 -->
 
+## v0.206 · 27 December 2026
+
+- A model's release date can now be **a month or a year** when no source gives the exact day, such as "Jun 2026" or "2019". The [model list](/models) used to put those models at the very end, as undated. Charts over release date still show only models with an exact day.
+
 ## v0.203 · 24 December 2026
 
 - [YuE2-RS-FTW-4.6B v2](/models/ruach-studio/yue2-rs-ftw-4.6b-v2) joins lyrics to song a second time, at 8 bits (Q8_0). Everything else is as in its full-precision entry, so battles can show whether the smaller file costs any quality. Its takes are still to be made.
